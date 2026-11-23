@@ -17,14 +17,14 @@ import (
 type window struct {
 	st *chestui.Storage
 
-	mu     sync.Mutex
-	open   bool
-	quiet  bool
+	mu      sync.Mutex
+	open    bool
+	quiet   bool
 	layouts []string
 	// pressed are the screen's slots of the window's slots (Place).
 	pressed map[int]int
-	press  func(p *player.Player, tx *world.Tx, slot int)
-	closed func(p *player.Player, tx *world.Tx)
+	press   func(p *player.Player, tx *world.Tx, slot int)
+	closed  func(p *player.Player, tx *world.Tx)
 }
 
 var windows = struct {

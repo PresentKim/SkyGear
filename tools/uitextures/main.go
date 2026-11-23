@@ -399,6 +399,7 @@ func main() {
 	}
 	sliced("frame1", frame(1), 1)
 	sliced("frame2", frame(2), 2)
+	sliced("frame3", frame(3), 3)
 	for _, s := range []struct {
 		name              string
 		fill, hover, band color.RGBA
@@ -414,7 +415,7 @@ func main() {
 	}
 
 	// the lobby screens' buttons and windows
-	write("launcher_button", launcherBox(color.NRGBA{18, 28, 48, 200}, color.NRGBA{110, 135, 170, 230}, 1))
+	sliced("launcher_button", launcherBox(color.NRGBA{18, 28, 48, 200}, color.NRGBA{110, 135, 170, 230}, 1), 4)
 	write("icon_cube", glyph(
 		".......##.......",
 		".....##..##.....",

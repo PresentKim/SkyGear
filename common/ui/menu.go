@@ -661,6 +661,14 @@ func openMenu(p *player.Player, l *oreLayout, pg *menuPage) {
 	for _, s := range []int{invui.SlotEsc, invui.SlotUp, invui.SlotDown, invui.SlotLeft, invui.SlotRight} {
 		pg.text(s, "§r")
 	}
+	for k, slot := range map[Key]int{KeyUp: invui.SlotUp, KeyDown: invui.SlotDown, KeyLeft: invui.SlotLeft, KeyRight: invui.SlotRight} {
+		if id := l.keys[string(k)]; id != "" {
+			pg.ids[slot] = id
+		}
+	}
+	if id := l.keys[string(KeyOK)]; id != "" && invui.LayoutOf(pg.items[invui.SlotKey].CustomName()) == invui.KeyPlane {
+		pg.ids[invui.RowBtn0+invui.PlaneOK] = id
+	}
 	pg.faces()
 	invui.Show(p, pg.items, func(p *player.Player, tx *world.Tx, slot int) {
 		if slot == invui.SlotEsc || pg.ids[slot] == closeID {
@@ -684,7 +692,7 @@ func openMenu(p *player.Player, l *oreLayout, pg *menuPage) {
 			return
 		}
 		id := pg.ids[slot]
-		if dx, dy, ok := arrowOf(slot); ok {
+		if dx, dy, ok := arrowOf(slot); ok && id == "" {
 			id = pg.arrow(dx, dy)
 		}
 		run := l.runs[id]

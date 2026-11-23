@@ -7,6 +7,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/formicon"
@@ -21,8 +22,8 @@ import (
 // buy it.
 
 // expandPlaneReach is how many chunks around the selected one have a
-// button: more than the camera shows, so a wide screen has them all.
-const expandPlaneReach = 3
+// button: the cells of the screen's square (invui.PlaneSize).
+const expandPlaneReach = invui.PlaneSize / 2
 
 // showExpandPlane shows p the expansion screen for e.
 func showExpandPlane(s *core.Session, p *player.Player, e *expansion) {

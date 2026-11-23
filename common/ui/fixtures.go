@@ -246,11 +246,11 @@ func Fixtures(p *player.Player) map[string]func() {
 		},
 		"plane": func() {
 			PlaneMenu(p, Plane{
-				FOV: 70, Distance: 12,
+				FOV: 30, Distance: 65,
 				Spots: []PlaneSpot{
-					{X: -3, Z: -2, W: 2, H: 2, On: true, Tip: "선택됨", Run: nop},
-					{X: 0, Z: -2, W: 2, H: 2, Tip: "빈 땅", Run: nop},
-					{X: 3, Z: 1, W: 3, H: 2, Run: nop},
+					{X: -8, Z: -8, W: 16, H: 16, On: true, Tip: "선택됨", Run: nop},
+					{X: 8, Z: -8, W: 16, H: 16, Tip: "빈 땅", Run: nop},
+					{X: -24, Z: 8, W: 16, H: 16, Run: nop},
 				},
 				Info:    "§e땅을 고르세요\n§7왼쪽 위 칸이 선택되어 있습니다",
 				Actions: []Option{{Label: "확정", Icon: "textures/ui/confirm", Run: nop}, {Label: "취소", Run: nop}},

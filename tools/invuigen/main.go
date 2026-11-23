@@ -951,6 +951,7 @@ func defs() obj {
 		arrows = append(arrows, obj{a.name: with(keyButton("button.menu_"+a.name), obj{"collection_index": ix(a.slot)})})
 	}
 	d["arrow_keys"] = slots("vertical", []any{1, 1}, arrows)
+	planeDefs(d, keyButton)
 	d["esc_button"] = obj{
 		"type": "button", "size": []any{1, 1}, "layer": 0,
 		"default_control": "", "hover_control": "", "pressed_control": "",
@@ -988,12 +989,88 @@ func defs() obj {
 						obj{"lobby": slots("vertical", full, []any{at("g", "lobby_gate", invui.SlotKey, nil)})},
 						layoutGate(d, "loading", "loading_page", full, invui.KeyLoading),
 						layoutGate(d, "radial", "radial_page", full, numbered(invui.KeyRadial, 1, invui.RadialItems)...),
+						layoutGate(d, "plane", "plane_page", full, invui.KeyPlane),
 					},
 				}},
 			},
 		}}},
 	}
 	return d
+}
+
+// planeDefs adds the plane (invui.KeyPlane, oui-mc.css .mc-plane-screen, in
+// GUI pixels: 1rem is 5): the world not darkened, a square of cells as large
+// as the ground they cover on the screen, each edged in faint white and lit
+// while hovered, the chosen one framed in yellow outside its edge; a panel
+// at the top left and one at the bottom with the info and the buttons.
+func planeDefs(d obj, keyButton func(string) obj) {
+	prev := layout
+	layout = invui.KeyPlane
+	defer func() { layout = prev }()
+	cell := 100 * invui.PlaneCell / (2 * invui.PlaneDistance * math.Tan(invui.PlaneFOV/2*math.Pi/180))
+	pct := func(v float64) string { return fmt.Sprintf("%.4f%%", v) }
+
+	b := button([]any{"100%", "100%"}, "", "", "", false)
+	b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
+		obj{"lit": image("textures/ui/White", []any{"100%", "100%"}, 4, obj{"alpha": 0.15})},
+		obj{"tip": cellTip()},
+	)
+	d["plane_button"] = b
+	// A hidden child of a stack panel takes no room, so a cell keeps its place
+	// and only its content shows while it holds something.
+	d["plane_cell"] = panel([]any{"100%", "100%"}, obj{"spot": with(panel([]any{"100%", "100%"},
+		obj{"edge": image("textures/ui/sg/frame1", []any{"100%", "100%"}, 1, obj{"alpha": 0.35})},
+		obj{"chosen": image("textures/ui/sg/frame3", []any{"100% + 8px", "100% + 8px"}, 8, obj{"color": rgb(0xff, 0xd3, 0x4d), "bindings": shown(has(invui.KindChosen))})},
+		obj{"press": with(panel([]any{"100%", "100%"}, ref("b", "plane_button", nil)), obj{"bindings": shown(has(invui.KindRow))})},
+	), obj{"bindings": shown(filled)})})
+
+	side := 100.0 / invui.PlaneSize
+	rows := []any{}
+	for r := 0; r < invui.PlaneSize; r++ {
+		cells := []any{}
+		for c := 0; c < invui.PlaneSize; c++ {
+			cells = append(cells, at(fmt.Sprintf("c%d", c), "plane_cell", invui.Cell0+r*invui.PlaneSize+c, obj{"size": []any{pct(side), "100%"}}))
+		}
+		rows = append(rows, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{"100%", pct(side)}, cells)})
+	}
+	square := obj{"type": "stack_panel", "orientation": "vertical", "size": []any{"100%y", pct(cell * invui.PlaneSize)},
+		"anchor_from": "center", "anchor_to": "center", "controls": rows}
+
+	d["plane_text"] = label(light, 0.8, []any{"default", "default"}, nil)
+	text := func(slot int) obj {
+		return with(slots("vertical", []any{"100%c", "100%c"}, []any{at("t", "plane_text", slot, nil)}), obj{"anchor_from": "left_middle", "anchor_to": "left_middle"})
+	}
+	box := func(content obj, props obj) obj {
+		return image("textures/ui/sg/launcher_button", []any{"100%c + 10px", "100%cm + 6px"}, 10, with(obj{
+			"controls": []any{obj{"c": with(content, obj{"anchor_from": "center", "anchor_to": "center"})}},
+		}, props))
+	}
+	d["plane_corner"] = with(box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(invui.SlotBody)}}},
+		obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{8, 8}}), obj{"bindings": shown(filled)})
+
+	d["plane_action"] = with(panel([]any{40, 14},
+		obj{"b": press(button([]any{40, 14}, btnTex, btnHover, btnPress, false), "")},
+		obj{"i": with(panel([]any{10, 10}, obj{"i": icon(10)}), obj{"layer": 3, "offset": []any{2, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
+		obj{"l": faceLabel(light, 0.8, []any{25, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{14, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
+	), obj{"bindings": shown(filled)})
+	actions := []any{}
+	for i := 0; i < invui.PlaneActions; i++ {
+		actions = append(actions, obj{fmt.Sprintf("g%d", i): panel([]any{2, 14})},
+			at(fmt.Sprintf("a%d", i), "plane_action", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
+	}
+	bottom := box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{
+		obj{"info": text(invui.SlotInfo)},
+		obj{"gap": panel([]any{3, 14})},
+		obj{"actions": slots("horizontal", []any{"100%c", 14}, actions)},
+	}}, obj{"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": []any{0, -10}})
+
+	d["plane_page"] = panel([]any{"100%", "100%"},
+		obj{"square": square},
+		obj{"corner": with(slots("vertical", []any{"100% - 8px", "100% - 8px"}, []any{at("g", "plane_corner", invui.SlotBody, nil)}), obj{"offset": []any{8, 8}, "anchor_from": "top_left", "anchor_to": "top_left"})},
+		obj{"bottom": bottom},
+		ref("arrow_keys", "arrow_keys", nil),
+		obj{"ok": slots("vertical", []any{1, 1}, []any{obj{"b": with(keyButton("button.menu_ok"), obj{"collection_index": ix(invui.RowBtn0 + invui.PlaneOK)})}})},
+	)
 }
 
 // The quest book's window, its chapter list and the cells of its canvas: a

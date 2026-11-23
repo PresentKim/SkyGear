@@ -200,6 +200,11 @@
 				"requires": "(not (($container_title_copy - '§s§g§m§u') = $container_title_copy))",
 				"$screen_animations": [],
 				"$background_animations": []
+			},
+			// the plane (invui.KeyPlane) leaves the world undarkened
+			{
+				"requires": "(not (($container_title_copy - '|pl|') = $container_title_copy))",
+				"$screen_bg_content": "sg_menu.empty"
 			}
 		]
     },

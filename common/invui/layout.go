@@ -74,6 +74,23 @@ const (
 // the slots its layout uses (Slots), at most WindowSize.
 const Size = SlotRight + 1
 
+// KeyPlane draws buttons over the ground a straight-down camera shows, the
+// world not darkened: a square of PlaneSize by PlaneSize cells, the middle
+// one under the camera, each PlaneCell blocks wide, the camera PlaneDistance
+// blocks over the ground with a vertical field of view of PlaneFOV degrees.
+// The panel at the top left is SlotBody, the one at the bottom SlotInfo and
+// the rows from 0 (up to PlaneActions) as its buttons. Enter presses the
+// button slot of row PlaneOK.
+const (
+	PlaneOK       = PlaneActions
+	KeyPlane      = "pl"
+	PlaneSize     = 7
+	PlaneCell     = 16
+	PlaneFOV      = 30
+	PlaneDistance = 65
+	PlaneActions  = 4
+)
+
 // WindowSize is the number of slots of the menu window: the most a window
 // was seen to read (bedrock-research HOST-16 and the entity examples use
 // 243).
@@ -172,8 +189,8 @@ const (
 	// the chapters as rows down the left (row i its icon and name, the
 	// count in row QuestChapters+i), the chapter's heading in SlotInfo and
 	// its quests and lines on a dark canvas of cells, QuestGrids[n] wide.
-	KeyQuest     = "qk"
-	KeyRows      = "Q"
+	KeyQuest = "qk"
+	KeyRows  = "Q"
 	// KeyLobby after a key draws the lobby's logo and name over the screen.
 	KeyLobby = "Y"
 	// KeyOverlay after the home key draws the overlay panel.

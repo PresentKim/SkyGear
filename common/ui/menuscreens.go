@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/invui"
@@ -377,33 +376,26 @@ func radialPage(v radialData) *menuPage {
 
 // planePage draws the spots as cells on a map, a cell for a spot of the
 // smallest size.
+// planePage draws the spots as the cells of the square under the camera
+// (invui.KeyPlane): a spot one cell wide whose middle is d cells from the
+// camera is cell d of the square from its middle.
 func planePage(v planeData) *menuPage {
-	body := v.Info
+	pg := newMenuPage(invui.KeyPlane)
 	if v.Corner != "" {
-		body = v.Corner + "\n" + body
+		pg.text(invui.SlotBody, "§r"+i18n.Plain(v.Corner))
 	}
-	pg := listPage(invui.KeyBoard+invui.KeyRows, dChrome{}, body)
-	b := newBoard(pg, invui.BoardColumns)
-	if len(v.Spots) > 0 {
-		unit, minX, minZ := math.Inf(1), math.Inf(1), math.Inf(1)
-		for _, s := range v.Spots {
-			unit, minX, minZ = min(unit, s.At[2]), min(minX, s.At[0]), min(minZ, s.At[1])
+	pg.text(invui.SlotInfo, "§r"+i18n.Plain(v.Info))
+	half := invui.PlaneSize / 2
+	for _, s := range v.Spots {
+		c := int(math.Round((s.At[0]+s.At[2]/2)/invui.PlaneCell)) + half
+		r := int(math.Round((s.At[1]+s.At[3]/2)/invui.PlaneCell)) + half
+		if c < 0 || r < 0 || c >= invui.PlaneSize || r >= invui.PlaneSize {
+			continue
 		}
-		ground := oreIcon(ItemIcon(block.Grass{}))
-		for _, s := range v.Spots {
-			c, r := int((s.At[0]-minX)/unit), int((s.At[1]-minZ)/unit)
-			if c >= b.cols {
-				continue
-			}
-			b.at(r, c)
-			b.slot(dSlot{ID: s.ID, Icon: ground, Tip: s.Tip, Selected: s.On})
-		}
+		pg.cell(r*invui.PlaneSize+c, dSlot{ID: s.ID, Tip: s.Tip, Selected: s.On}, invui.KindRow, invui.KindStatic)
 	}
-	items := make([]dItem, 0, len(v.Actions))
-	for _, a := range v.Actions {
-		items = append(items, dItem{dButton: a})
-	}
-	pg.rows(0, items)
+	pg.buttons(0, invui.KindRow, v.Actions[:min(len(v.Actions), invui.PlaneActions)])
+	pg.button(invui.RowBtn0+invui.PlaneOK, "", invui.KindStatic, "")
 	return pg
 }
 
