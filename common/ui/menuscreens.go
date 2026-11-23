@@ -110,20 +110,23 @@ func listPage(key string, c dChrome, body string) *menuPage {
 }
 
 func slotMenuPage(v slotMenuData) *menuPage {
-	pg := listPage(invui.KeyBoard+invui.KeyRows, v.Chrome, v.Info)
-	b := newBoard(pg, invui.BoardColumns)
-	b.slot(v.Store)
-	b.line()
+	pg := newMenuPage(invui.KeySlotMenu)
+	pg.chrome(v.Chrome)
+	pg.text(invui.SlotInfo, "§r"+ink(v.Info))
+	pg.cell(0, v.Store, invui.KindRow, invui.KindStatic)
+	i := 1
 	for _, s := range v.Left {
-		b.slot(s)
+		pg.cell(i, s, invui.KindRow, invui.KindStatic)
+		i++
 	}
 	if len(v.Left) > 0 && len(v.Right) > 0 {
-		b.skip(1)
+		i++
 	}
 	for _, s := range v.Right {
-		b.slot(s)
+		pg.cell(i, s, invui.KindRow, invui.KindStatic)
+		i++
 	}
-	pg.rows(0, v.Items)
+	pg.rows(0, v.Items[:min(len(v.Items), invui.SlotMenuRows)])
 	return pg
 }
 

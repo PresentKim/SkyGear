@@ -13862,6 +13862,25 @@
                       ],
                       "type": "stack_panel"
                     }
+                  },
+                  {
+                    "slotmenu": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.slot_window_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|sm|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
                   }
                 ],
                 "layer": 1,
@@ -24107,6 +24126,655 @@
       18
     ],
     "type": "panel"
+  },
+  "slot_window": {
+    "controls": [
+      {
+        "title": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "controls": [
+            {
+              "s": {
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "t@sg_menu.title_slot": {
+                      "collection_index": 1
+                    }
+                  }
+                ],
+                "orientation": "vertical",
+                "size": [
+                  160,
+                  10
+                ],
+                "type": "stack_panel"
+              }
+            }
+          ],
+          "layer": 3,
+          "offset": [
+            8,
+            6
+          ],
+          "size": [
+            160,
+            10
+          ],
+          "type": "panel"
+        }
+      },
+      {
+        "tabs": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "t0@sg_menu.tab_cell": {
+                "$icon_index": 4,
+                "$press_index": 12,
+                "collection_index": 4
+              }
+            },
+            {
+              "t1@sg_menu.tab_cell": {
+                "$icon_index": 5,
+                "$press_index": 13,
+                "collection_index": 5
+              }
+            },
+            {
+              "t2@sg_menu.tab_cell": {
+                "$icon_index": 6,
+                "$press_index": 14,
+                "collection_index": 6
+              }
+            },
+            {
+              "t3@sg_menu.tab_cell": {
+                "$icon_index": 7,
+                "$press_index": 15,
+                "collection_index": 7
+              }
+            },
+            {
+              "t4@sg_menu.tab_cell": {
+                "$icon_index": 8,
+                "$press_index": 16,
+                "collection_index": 8
+              }
+            },
+            {
+              "t5@sg_menu.tab_cell": {
+                "$icon_index": 9,
+                "$press_index": 17,
+                "collection_index": 9
+              }
+            },
+            {
+              "t6@sg_menu.tab_cell": {
+                "$icon_index": 10,
+                "$press_index": 18,
+                "collection_index": 10
+              }
+            },
+            {
+              "t7@sg_menu.tab_cell": {
+                "$icon_index": 11,
+                "$press_index": 19,
+                "collection_index": 11
+              }
+            }
+          ],
+          "layer": 0,
+          "offset": [
+            8,
+            -22
+          ],
+          "orientation": "horizontal",
+          "size": [
+            "100%c",
+            24
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "tab_keys@sg_menu.tab_keys": {}
+      },
+      {
+        "arrow_keys@sg_menu.arrow_keys": {}
+      },
+      {
+        "toolbar": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "controls": [
+            {
+              "row": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "controls": [
+                  {
+                    "bar": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "b0@sg_menu.bar_cell": {
+                            "$icon_index": 20,
+                            "$press_index": 26,
+                            "collection_index": 20
+                          }
+                        },
+                        {
+                          "b1@sg_menu.bar_cell": {
+                            "$icon_index": 21,
+                            "$press_index": 27,
+                            "collection_index": 21
+                          }
+                        },
+                        {
+                          "b2@sg_menu.bar_cell": {
+                            "$icon_index": 22,
+                            "$press_index": 28,
+                            "collection_index": 22
+                          }
+                        },
+                        {
+                          "b3@sg_menu.bar_cell": {
+                            "$icon_index": 23,
+                            "$press_index": 29,
+                            "collection_index": 23
+                          }
+                        },
+                        {
+                          "b4@sg_menu.bar_cell": {
+                            "$icon_index": 24,
+                            "$press_index": 30,
+                            "collection_index": 24
+                          }
+                        },
+                        {
+                          "b5@sg_menu.bar_cell": {
+                            "$icon_index": 25,
+                            "$press_index": 31,
+                            "collection_index": 25
+                          }
+                        }
+                      ],
+                      "orientation": "horizontal",
+                      "size": [
+                        "100%c",
+                        22
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "close": {
+                      "controls": [
+                        {
+                          "x": {
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "collection_name": "container_items",
+                            "controls": [
+                              {
+                                "b": {
+                                  "bindings": [
+                                    {
+                                      "binding_collection_name": "container_items",
+                                      "binding_type": "collection_details"
+                                    }
+                                  ],
+                                  "button_mappings": [
+                                    {
+                                      "consume_event": false,
+                                      "from_button_id": "button.menu_select",
+                                      "mapping_type": "pressed",
+                                      "to_button_id": "button.container_auto_place"
+                                    },
+                                    {
+                                      "consume_event": false,
+                                      "from_button_id": "button.menu_ok",
+                                      "mapping_type": "pressed",
+                                      "to_button_id": "button.container_auto_place"
+                                    },
+                                    {
+                                      "mapping_type": "pressed",
+                                      "to_button_id": "button.container_slot_hovered"
+                                    }
+                                  ],
+                                  "collection_index": 34,
+                                  "controls": [
+                                    {
+                                      "default": {
+                                        "controls": [
+                                          {
+                                            "bg": {
+                                              "layer": 1,
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "texture": "textures/ui/close_button_default_light",
+                                              "type": "image"
+                                            }
+                                          }
+                                        ],
+                                        "size": [
+                                          "100%",
+                                          "100%"
+                                        ],
+                                        "type": "panel"
+                                      }
+                                    },
+                                    {
+                                      "hover": {
+                                        "controls": [
+                                          {
+                                            "bg": {
+                                              "layer": 1,
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "texture": "textures/ui/close_button_hover_light",
+                                              "type": "image"
+                                            }
+                                          }
+                                        ],
+                                        "size": [
+                                          "100%",
+                                          "100%"
+                                        ],
+                                        "type": "panel"
+                                      }
+                                    },
+                                    {
+                                      "pressed": {
+                                        "controls": [
+                                          {
+                                            "bg": {
+                                              "layer": 1,
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "texture": "textures/ui/close_button_pressed_light",
+                                              "type": "image"
+                                            }
+                                          }
+                                        ],
+                                        "size": [
+                                          "100%",
+                                          "100%"
+                                        ],
+                                        "type": "panel"
+                                      }
+                                    }
+                                  ],
+                                  "default_control": "default",
+                                  "focus_enabled": false,
+                                  "focus_magnet_enabled": false,
+                                  "hover_control": "hover",
+                                  "layer": 1,
+                                  "pressed_control": "pressed",
+                                  "size": [
+                                    15,
+                                    15
+                                  ],
+                                  "sound_name": "random.click",
+                                  "sound_pitch": 1,
+                                  "sound_volume": 1,
+                                  "type": "button"
+                                }
+                              }
+                            ],
+                            "orientation": "vertical",
+                            "size": [
+                              15,
+                              15
+                            ],
+                            "type": "stack_panel"
+                          }
+                        }
+                      ],
+                      "size": [
+                        17,
+                        22
+                      ],
+                      "type": "panel"
+                    }
+                  }
+                ],
+                "offset": [
+                  7,
+                  1
+                ],
+                "orientation": "horizontal",
+                "size": [
+                  "100%c",
+                  22
+                ],
+                "type": "stack_panel"
+              }
+            }
+          ],
+          "layer": 4,
+          "offset": [
+            0,
+            -22
+          ],
+          "size": [
+            "100%c + 14px",
+            25
+          ],
+          "texture": "textures/ui/toolbar_background",
+          "type": "image"
+        }
+      },
+      {
+        "body": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "controls": [
+            {
+              "top": {
+                "controls": [],
+                "size": [
+                  176,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "page": {
+                "controls": [
+                  {
+                    "left": {
+                      "controls": [],
+                      "size": [
+                        6,
+                        1
+                      ],
+                      "type": "panel"
+                    }
+                  },
+                  {
+                    "p": {
+                      "controls": [
+                        {
+                          "p@sg_menu.slotmenu_page": {}
+                        }
+                      ],
+                      "layer": 2,
+                      "size": [
+                        164,
+                        "100%c"
+                      ],
+                      "type": "panel"
+                    }
+                  }
+                ],
+                "orientation": "horizontal",
+                "size": [
+                  176,
+                  "100%cm"
+                ],
+                "type": "stack_panel"
+              }
+            },
+            {
+              "bottom": {
+                "controls": [],
+                "size": [
+                  176,
+                  6
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "vertical",
+          "size": [
+            176,
+            "100%c"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "layer": 1,
+    "size": [
+      176,
+      "100%cm"
+    ],
+    "texture": "textures/ui/dialog_background_opaque",
+    "type": "image"
+  },
+  "slot_window_gate": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'sm') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "p@sg_menu.slot_window": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "slotmenu_page": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "head": {
+          "controls": [
+            {
+              "store": {
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "s@sg_menu.cell": {
+                      "collection_index": 47
+                    }
+                  }
+                ],
+                "offset": [
+                  0,
+                  2
+                ],
+                "orientation": "vertical",
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "stack_panel"
+              }
+            },
+            {
+              "gap": {
+                "controls": [],
+                "size": [
+                  4,
+                  22
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "info": {
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "t@sg_menu.text_slot": {
+                      "$text_scale": 0.8,
+                      "collection_index": 3
+                    }
+                  }
+                ],
+                "orientation": "vertical",
+                "size": [
+                  "fill",
+                  "100%c"
+                ],
+                "type": "stack_panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            "100%",
+            22
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "gap": {
+          "controls": [],
+          "size": [
+            "100%",
+            6
+          ],
+          "type": "panel"
+        }
+      },
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c1@sg_menu.cell": {
+                "collection_index": 48
+              }
+            },
+            {
+              "c2@sg_menu.cell": {
+                "collection_index": 49
+              }
+            },
+            {
+              "c3@sg_menu.cell": {
+                "collection_index": 50
+              }
+            },
+            {
+              "c4@sg_menu.cell": {
+                "collection_index": 51
+              }
+            },
+            {
+              "c5@sg_menu.cell": {
+                "collection_index": 52
+              }
+            },
+            {
+              "c6@sg_menu.cell": {
+                "collection_index": 53
+              }
+            },
+            {
+              "c7@sg_menu.cell": {
+                "collection_index": 54
+              }
+            },
+            {
+              "c8@sg_menu.cell": {
+                "collection_index": 55
+              }
+            },
+            {
+              "c9@sg_menu.cell": {
+                "collection_index": 56
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            "100%",
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "gap": {
+          "controls": [],
+          "size": [
+            "100%",
+            4
+          ],
+          "type": "panel"
+        }
+      },
+      {
+        "rows": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "r0@sg_menu.row_cell": {
+                "$icon_index": 39,
+                "$press_index": 43,
+                "collection_index": 39
+              }
+            },
+            {
+              "r1@sg_menu.row_cell": {
+                "$icon_index": 40,
+                "$press_index": 44,
+                "collection_index": 40
+              }
+            },
+            {
+              "r2@sg_menu.row_cell": {
+                "$icon_index": 41,
+                "$press_index": 45,
+                "collection_index": 41
+              }
+            },
+            {
+              "r3@sg_menu.row_cell": {
+                "$icon_index": 42,
+                "$press_index": 46,
+                "collection_index": 42
+              }
+            }
+          ],
+          "orientation": "vertical",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      "100%",
+      "100%c"
+    ],
+    "type": "stack_panel"
   },
   "split_page": {
     "controls": [

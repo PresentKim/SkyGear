@@ -74,6 +74,15 @@ const (
 // the slots its layout uses (Slots), at most WindowSize.
 const Size = SlotRight + 1
 
+// KeySlotMenu draws a small window: the stored item in cell 0 with SlotInfo
+// beside it, cells 1 to SlotMenuCells-1 in a row under them and the rows
+// from 0 (up to SlotMenuRows) as list rows.
+const (
+	KeySlotMenu   = "sm"
+	SlotMenuCells = 10
+	SlotMenuRows  = 4
+)
+
 // KeyPlane draws buttons over the ground a straight-down camera shows, the
 // world not darkened: a square of PlaneSize by PlaneSize cells, the middle
 // one under the camera, each PlaneCell blocks wide, the camera PlaneDistance

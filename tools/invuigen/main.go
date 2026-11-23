@@ -965,6 +965,50 @@ func defs() obj {
 	layout = invui.KeyMenu
 	d["quest_window"] = window(questW, questH, []any{ref("quest", "quest_page", nil)})
 
+	// The slot menu (invui.KeySlotMenu): a window as narrow as a chest's,
+	// the stored item and its text, the slots under them and the rows.
+	layout = invui.KeySlotMenu
+	smCells := []any{}
+	for i := 1; i < invui.SlotMenuCells; i++ {
+		smCells = append(smCells, at(fmt.Sprintf("c%d", i), "cell", invui.Cell0+i, nil))
+	}
+	d["slotmenu_page"] = column("100%",
+		obj{"head": obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%", 22}, "controls": []any{
+			obj{"store": with(slots("vertical", []any{18, 18}, []any{at("s", "cell", invui.Cell0, nil)}), obj{"offset": []any{0, 2}})},
+			obj{"gap": panel([]any{4, 22})},
+			obj{"info": slots("vertical", []any{"fill", "100%c"}, []any{at("t", "text_slot", invui.SlotInfo, obj{"$text_scale": 0.8})})},
+		}}},
+		gap(6),
+		obj{"cells": slots("horizontal", []any{"100%", 18}, smCells)},
+		gap(4),
+		obj{"rows": rowList(invui.SlotMenuRows)},
+	)
+	// The window is as tall as its content: the frame is the window itself,
+	// sized by a column of the title's room, the page and a margin.
+	sw := window(176, 84, nil)
+	parts := []any{}
+	for _, c := range sw["controls"].([]any) {
+		if _, frame := c.(obj)["frame"]; frame {
+			continue
+		}
+		if _, content := c.(obj)["content"]; content {
+			continue
+		}
+		parts = append(parts, c)
+	}
+	parts = append(parts, obj{"body": with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{176, "100%c"}, "controls": []any{
+		obj{"top": panel([]any{176, 18})},
+		obj{"page": obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{176, "100%cm"}, "controls": []any{
+			obj{"left": panel([]any{6, 1})},
+			obj{"p": with(panel([]any{164, "100%c"}, ref("p", "slotmenu_page", nil)), obj{"layer": 2})},
+		}}},
+		obj{"bottom": panel([]any{176, 6})},
+	}}, top)})
+	// "100%c" of a panel added up its children's heights here (Windows
+	// 1.26.65.1); "100%cm" takes the tallest, the column.
+	d["slot_window"] = image("textures/ui/dialog_background_opaque", []any{176, "100%cm"}, 1, obj{"controls": parts})
+	layout = invui.KeyMenu
+
 	full := []any{"100%", "100%"}
 	d["overlay"] = obj{
 		"type": "panel", "size": []any{"100%", "100%"}, "layer": 1,
@@ -990,6 +1034,7 @@ func defs() obj {
 						layoutGate(d, "loading", "loading_page", full, invui.KeyLoading),
 						layoutGate(d, "radial", "radial_page", full, numbered(invui.KeyRadial, 1, invui.RadialItems)...),
 						layoutGate(d, "plane", "plane_page", full, invui.KeyPlane),
+						layoutGate(d, "slotmenu", "slot_window", full, invui.KeySlotMenu),
 					},
 				}},
 			},
