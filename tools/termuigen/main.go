@@ -129,7 +129,7 @@ func main() {
 			"anchor_from": "top_left", "anchor_to": "top_left",
 			"controls": []any{
 				obj{"info": slots("stack_panel", "vertical", []any{18, 22}, []any{
-					obj{"b@sg_machine.net_button": obj{"collection_index": termlayout.Info}},
+					obj{"b@sg_machine.bar_button": obj{"collection_index": termlayout.Info}},
 				})},
 				obj{"close": obj{"type": "panel", "size": []any{22, 22}, "controls": []any{
 					obj{"x@common.light_close_button": obj{"$close_button_offset": []any{0, 0}, "size": []any{15, 15}, "anchor_from": "center", "anchor_to": "center"}},

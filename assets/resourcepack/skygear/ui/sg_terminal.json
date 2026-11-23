@@ -13,7 +13,7 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "b@sg_machine.net_button": {
+                    "b@sg_machine.bar_button": {
                       "collection_index": 210
                     }
                   }
