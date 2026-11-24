@@ -42,7 +42,7 @@ Go에서 `world.CustomBlock`을 구현하면 Dragonfly가 블록 정의를 클�
 - RP: 같은 식별자로 **클라이언트 엔티티 정의**(`entity/*.entity.json`), 지오메트리, 텍스처, 애니메이션, 렌더 컨트롤러를 만든다.
 - AI·이동·상호작용은 전부 Go로 구현한다.
 - 엔티티가 `item.Carrier`를 구현하면 들고 있는 아이템이 클라이언트로 전송되고, 지오메트리의 `rightItem` 본에 그려진다.
-- 예: 서랍 표시용 `skygear:item_holder` ([drawer.md](drawer.md)), 도관 표시 엔티티([conduits.md](conduits.md)).
+- 예: 서랍 표시용 `skygear:item_holder` ([drawer.md](drawer.md)), 도관 연결부 판([conduits.md](conduits.md)).
 - 주의: 지오메트리를 바꿔도 팩 버전이 같으면 클라이언트가 캐시를 쓴다 → `resourcepack.Load`의 자동 버전으로 해결(§6).
 
 ## 5. UI

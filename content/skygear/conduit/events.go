@@ -48,16 +48,29 @@ func claimCell(s *core.Session, tx *world.Tx, pos cube.Pos, b Bundle) Bundle {
 	return b
 }
 
-// BlockChanged keeps the grids and the display entity in step with the bundle
-// at pos: conduit kinds that came, went or changed tier, and item settings.
-// A change of connection bits only touches nothing.
+// BlockChanged keeps the grids, the plates and the second storage layer in
+// step with the bundle at pos: conduit kinds that came, went or changed tier,
+// item settings, and its look on layer 1, which a block that replaced it
+// clears.
 func (Bundle) BlockChanged(tx *world.Tx, pos cube.Pos, before, after world.Block) {
+	old, wasBundle := before.(Bundle)
+	if l, legacy := before.(legacyBundle); legacy {
+		old, wasBundle = l.b, true
+	}
+	nb, isBundle := after.(Bundle)
+	if isBundle {
+		defer func() {
+			if cur, ok := tx.Block(pos).(Bundle); ok {
+				drawLayers(tx, pos, cur)
+			}
+		}()
+	} else if _, drawn := tx.SecondLayer(pos).(Bundle); drawn {
+		tx.SetSecondLayer(pos, nil)
+	}
 	s, ok := core.Of(tx)
 	if !ok {
 		return
 	}
-	old, wasBundle := before.(Bundle)
-	nb, isBundle := after.(Bundle)
 	if wasBundle && old.Buf != nil && (!isBundle || old.Buf != nb.Buf) {
 		delete(LocalOf(s).owners, old.Buf)
 	}
@@ -126,12 +139,18 @@ func (Bundle) BlockChanged(tx *world.Tx, pos cube.Pos, before, after world.Block
 }
 
 // LoadColumn puts the bundles of a column that was loaded into the grids with
-// their saved share, and makes their display entities. It reads only
+// their saved share and shows them; a bundle of a save from before bundles
+// were drawn as states (legacyBundle) is set again as its Bundle. It reads only
 // neighbours in loaded columns, so it never loads a column (which would fire
 // the load hook again). Bundles of loaded columns beside the new ones are
 // refreshed, since their NeighbourUpdateTick did not fire for the load.
 func LoadColumn(s *core.Session, tx *world.Tx, blockEntities map[cube.Pos]world.Block) {
 	for pos, blk := range blockEntities {
+		if l, ok := blk.(legacyBundle); ok {
+			tx.SetBlock(pos, l.b, &world.SetOpts{DisableBlockUpdates: true})
+			blk = l.b
+			blockEntities[pos] = blk
+		}
 		b, ok := blk.(Bundle)
 		if !ok {
 			continue

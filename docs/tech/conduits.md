@@ -1,24 +1,26 @@
-# 도관 그리기: 표시 엔티티
+# 도관 그리기: 블록 두 개, 저장 레이어 두 개
 
-도관(에너지·아이템·액체·망)의 모양은 **블록 상태가 아니라 표시 엔티티**가 그린다. 블록 상태로 모양을 구우면 종류·단계·종류별 연결 면의 곱으로 상태가 폭발한다(종류 둘이면 약 3만 7천, 셋이면 719만, 넷이면 약 4억 7천만). 자바판 EnderIO 가 블록 엔티티와 동적 모델로 푸는 문제를, 베드락에서는 엔티티와 렌더 컨트롤러로 푼다.
+도관(에너지·아이템·액체·망)의 모양은 **블록 상태**가 그린다. 정한 과정과 측정은 [2026-11-09-conduit-blocks.spec.md](../plans/2026-11-09-conduit-blocks.spec.md)에 있다. 한 블록 이름에 네 종류를 다 담으면 상태가 수억 개라, 종류 둘씩 짝지은 블록 이름 두 개를 저장 레이어 0과 1에 나눠 놓는다(pair2).
 
 ## 구조
 
-- **충돌·선택 상자·모양은 모두 같은 12픽셀 상자**(0.5~12.5, `BundleSelection`, `Properties.CollisionBox`)이다.
-- **블록** `Bundle`(`bundle.go`): 상태 하나(`skygear:conduit_node`), 모양은 **12픽셀 투명 큐브**(네 차선의 코어가 차지하는 공간 0.5~12.5)(텍스처의 투명한 첫 픽셀만 쓰는 큐브; 나머지 픽셀은 불투명 회색이라 부술 때 파편이 나온다. 클라이언트의 부수기 균열과 파편은 블록 큐브 위에 그려지므로 큐브가 커야 보인다). 선택 상자(같은 12픽셀)·부수기를 맡는다. 번들에는 `Tick`이 없다. 종류별 단계, 종류별 연결 면, 아이템 면 모드는 **블록 엔티티 NBT**에 저장한다.
-- **엔티티** `Visual`(`conduitvisual.go`, `skygear:conduit_visual`): 블록 하나에 하나. 충돌·소리 없음. `Variant`(정수)와 `MarkVariant`에 모양을 담아 보낸다.
-- **리소스팩**: `entity/conduit_visual.entity.json`(클라이언트 엔티티), `render_controllers/conduit_visual.render_controllers.json`(종류마다 컨트롤러 하나), `models/entity/conduit_visual.geo.json`(`tools/conduitgeo`로 생성, 종류마다 지오메트리 하나), `textures/entity/skygear/conduit_<종류>_<단계>.png`(`tools/conduittex`).
-- 아이템(`EnergyConduit`·`ItemConduit`·`FluidConduit`·`NetConduit`)은 **아이템용 블록**(`skygear:conduit_<종류>_N`, 모양은 `models/blocks/conduit_icon.geo.json`: **9픽셀 코어 큐브 하나**를 투명한 16픽셀 틀 큐브(시트의 투명한 한 픽셀) 안에 넣은 것. 클라이언트는 아이템 블록을 칸에 꽉 차게 키워 그리므로 틀이 있어야 일반 블록의 9/16 크기로 보인다. 텍스처는 엔티티와 같은 시트)이다. 인벤토리와 손에서 블록처럼 보이는 UX 만을 위한 것이고, 쓰면 블록이 놓이는 대신 `placeConduit`이 번들에 넣는다. 아이템 텍스처를 따로 관리하지 않는다.
+- **충돌·선택 상자는 같은 12픽셀 상자**(0.5~12.5, `BundleSelection`, 클라이언트 쪽은 x 가 뒤집힌 `BundleClientBox`)이다.
+- **블록** `Bundle`(`bundle.go`, `bundlestate.go`): 블록 엔티티다. 종류별 단계, 종류별 연결 면, 아이템 면 모드, 버퍼 몫은 **블록 엔티티 NBT**에 저장한다. 번들에는 `Tick`이 없다.
+- **블록 이름 두 개**: `skygear:conduit_energy_item`(짝 0, 에너지 + 아이템)과 `skygear:conduit_fluid_network`(짝 1, 액체 + 망). 둘 다 정수 상태 하나 `skygear:shape` 를 가진다.
+- **레이어**: 에너지나 아이템 도관이 있으면 짝 0 블록이 레이어 0 이고, 액체나 망 도관이 함께 있으면 그 모양이 짝 1 블록으로 레이어 1 에 놓인다(`drawLayers`, `Tx.SetSecondLayer`). 클라이언트는 레이어 0 에 보이는 블록이 있을 때만 레이어 1 을 그린다. 에너지와 아이템이 없으면 짝 1 블록이 레이어 0 이다. 레이어 1 의 블록은 모양만 담고 NBT 는 없다.
+- **리소스팩**: `models/blocks/conduit_bundle.geo.json`(`tools/conduitgeo`로 생성, 짝마다 지오메트리 하나에 두 종류의 뼈 `<종류>_core`, `<종류>_<방향>`), 텍스처는 `terrain_texture.json` 의 `skygear_conduit_<종류>_<단계>`(`tools/conduittex`).
+- 아이템(`EnergyConduit`·`ItemConduit`·`FluidConduit`·`NetConduit`)은 **아이템용 블록**(`skygear:conduit_<종류>_N`, 모양은 `models/blocks/conduit_icon.geo.json`: **9픽셀 코어 큐브 하나**를 투명한 16픽셀 틀 큐브(시트의 투명한 한 픽셀) 안에 넣은 것. 클라이언트는 아이템 블록을 칸에 꽉 차게 키워 그리므로 틀이 있어야 일반 블록의 9/16 크기로 보인다. 텍스처는 도관 블록과 같은 시트)이다. 인벤토리와 손에서 블록처럼 보이는 UX 만을 위한 것이고, 쓰면 블록이 놓이는 대신 `placeConduit`이 번들에 넣는다. 아이템 텍스처를 따로 관리하지 않는다.
+- **옛 세이브**: 모든 번들이 상태 하나(`skygear:conduit_node`)였던 세이브의 번들은 `legacyBundle` 로 읽히고, 칼럼이 로드될 때 `LoadColumn` 이 그 `Bundle` 로 다시 놓는다.
 
-## 코드 값
+## 상태 값
 
-종류마다 코드 하나: 없음이면 0, 아니면 `1 + (단계-1)*64 + 연결 면`(연결 면은 `Faces` 순서 비트 집합 0~63). 코드는 0~192(193가지). 망 도관은 단계가 하나라 코드가 0~64다.
+종류마다 코드 하나(`Code`): 없음이면 0, 아니면 `1 + (단계-1)*64 + 연결 면`(연결 면은 `Faces` 순서 비트 집합 0~63). 코드는 0~192(193가지, `Codes`). 망 도관은 단계가 하나라 코드가 0~64다.
 
-- `Variant` = 에너지 코드 + 193 × 아이템 코드 (최대 37,248)
-- `MarkVariant` = 액체 코드 + 193 × 망 코드 (최대 12,544)
-- 베드락 Molang은 float32 라서 **2²⁴(약 1,670만) 미만**이어야 정수가 정확하다. 네 종류를 한 수에 넣으면 4억 7천만이라 넘치므로, 두 수에 둘씩 나눠 담는다(`Look`).
+- 짝 0 의 `skygear:shape` = 에너지 코드 × 193 + 아이템 코드
+- 짝 1 의 `skygear:shape` = 액체 코드 × 193 + 망 코드
+- 이름마다 37,249 상태(합 74,498)로, 클라이언트가 이름 하나에서 아는 65,536 상태 아래다.
 
-렌더 컨트롤러는 이 수를 Molang으로 푼다(`part_visibility`): 에너지 코드는 `math.mod(query.variant, 193)`, 아이템 코드는 `math.floor(query.variant / 193)`, 액체 코드는 `math.mod(query.mark_variant, 193)`, 망 코드는 `math.floor(query.mark_variant / 193)`. 부위(`core`, `down`, `up`, `north`, `south`, `west`, `east`)마다 `코드 > 0 && 비트 i`를 평가한다. 단계는 `Array.tier[...]` 텍스처 배열 첨자로 고른다. 모든 코드 해석이 정확한지는 `TestConduitLookCodes` 가 같은 식을 Go 로 풀어 검사한다.
+permutation 은 짝마다 15개((앞 종류의 단계 또는 없음) × (뒤 종류의 단계 또는 없음) − 둘 다 없음)다. 각 permutation 은 종류의 `material_instance` 를 그 단계의 텍스처로 잇고, 팔은 `bone_visibility`(`common/clientdef` 의 `ClientExtras`)의 Molang 으로 켠다: 앞 종류는 `math.floor(v / 193)`, 뒤 종류는 `math.mod(v, 193)` 에서 비트 i 를 본다. 상태의 네트워크 해시가 다른 블록과 겹치면 Dragonfly 가 시작 때 멈추므로 `TestBundleNetworkHashes` 가 검사한다(겹치면 이름을 바꾼다).
 
 ## 위치(차선)
 
@@ -47,10 +49,9 @@
 
 ## 알아 둘 점
 
-- **엔티티 모델 좌표**: 엔티티 모델은 월드와 반 바퀴 돌아 그려진다고 보고(모델 앞면이 북쪽), 모델 z 만 월드의 부호 반대로 쓰고 x 는 그대로 둔다(`tools/conduitgeo`의 `flipZ`).
-- 엔티티는 월드와 함께 저장되므로 `Visual.Tick`이 번들이 없거나 세션이 모르는 것을 스스로 지운다. 없는 엔티티는 번들이 놓이거나 칼럼이 로드될 때(`conduit.LoadColumn`) 다시 만든다.
-- 모양이 바뀌면 엔티티를 지우고 다시 만든다(바뀔 때만).
-- **비용**: 도관 블록 수만큼 엔티티가 있다. 수천 개가 되면 클라이언트 부담이 커질 수 있다(시험 필요).
+- **모델 좌표**: 블록 지오메트리는 x 가 월드와 반대이고(`tools/conduitgeo` 의 `blockCube`), 연결부 판 엔티티 모델은 z 가 반대다(`flipZ`).
+- **레이어 1 관리**: Dragonfly 의 `SetBlock` 은 레이어 1 의 블록을 액체일 때만 내리거나 지운다(패치). 도관의 모양은 번들의 `BlockChanged` 가 관리한다: 번들이 바뀌면 다시 그리고, 다른 블록(공기 포함)이 번들 자리에 놓이면 지운다. 어느 레이어를 부수든 레이어 0 의 번들이 부서지므로 모든 도관이 떨어진다.
+- **비용**: 접속 때 클라이언트가 상태 74,498개를 읽어 로딩이 약 5초 늘어난다(측정은 스펙 문서).
 
 ## 놓는 방법
 

@@ -436,8 +436,8 @@ func TestPinLifecycle(t *testing.T) {
 			tx.SetBlock(cube.Pos{5, island.IslandY, 5}, storage.Drawer{Facing: cube.North, Item: item.NewStack(block.Stone{}, 1), Count: 3}, nil)
 		})
 		tick(s, 40)
-		if len(storage.LocalOf(s.Session).Displays) == 0 || len(conduit.LocalOf(s.Session).Visuals) == 0 {
-			t.Fatalf("displays %d, visuals %d before the call", len(storage.LocalOf(s.Session).Displays), len(conduit.LocalOf(s.Session).Visuals))
+		if len(storage.LocalOf(s.Session).Displays) == 0 {
+			t.Fatal("no displays before the call")
 		}
 		buf.Energy = 0
 		return saved{id, buf}
@@ -482,7 +482,7 @@ func TestPinLifecycle(t *testing.T) {
 			pinRun(t, lines, c.name, func() string {
 				_, reg := core.OfWorld(s.World)
 				_, mine := s.g.sessionOf(s.World)
-				out := fmt.Sprintf("stored=%d registered=%t game=%t visuals=%d displays=%d", st.count(), reg, mine, len(conduit.LocalOf(s.Session).Visuals), len(storage.LocalOf(s.Session).Displays))
+				out := fmt.Sprintf("stored=%d registered=%t game=%t plates=%d displays=%d", st.count(), reg, mine, len(conduit.LocalOf(s.Session).Plates), len(storage.LocalOf(s.Session).Displays))
 				if c.disk {
 					out += fmt.Sprintf(" cell=%d disk=%d", sv.buf.Energy, diskIn(st.reload(), sv.id))
 				}

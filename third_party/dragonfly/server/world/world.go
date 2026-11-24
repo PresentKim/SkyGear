@@ -417,8 +417,11 @@ func (tx *Tx) setBlock(pos cube.Pos, b Block, opts *SetOpts) {
 		var secondLayer Block
 
 		airRID := w.conf.Blocks.AirRuntimeID()
+		// skygear patch: a block on the second layer that is not a liquid (the
+		// look of a conduit) is left to the block that put it there
+		// (Tx.SetSecondLayer); only a liquid comes down or goes.
 		if rid == airRID {
-			if li := c.Block(x, y, z, 1); li != airRID {
+			if li := c.Block(x, y, z, 1); li != airRID && w.conf.Blocks.LiquidBlock(li) {
 				c.SetBlock(x, y, z, 0, li)
 				c.SetBlock(x, y, z, 1, airRID)
 				secondLayer = w.conf.Blocks.Air()
@@ -432,7 +435,7 @@ func (tx *Tx) setBlock(pos cube.Pos, b Block, opts *SetOpts) {
 					secondLayer = l
 				}
 			}
-		} else if li := c.Block(x, y, z, 1); li != airRID {
+		} else if li := c.Block(x, y, z, 1); li != airRID && w.conf.Blocks.LiquidBlock(li) {
 			c.SetBlock(x, y, z, 1, airRID)
 			secondLayer = w.conf.Blocks.Air()
 		}
@@ -459,6 +462,35 @@ func (tx *Tx) setBlock(pos cube.Pos, b Block, opts *SetOpts) {
 		w.redstone.invalidateAroundBlockChange(pos, oldBlock, b, RedstoneUpdateCauseBlockUpdate, w.Range())
 	}
 	tx.blockChanged(pos, oldBlock, b) // skygear patch
+}
+
+// secondLayer returns the block on the second storage layer at pos (air if
+// none). skygear patch.
+func (tx *Tx) secondLayer(pos cube.Pos) Block {
+	w := tx.World()
+	if pos.OutOfBounds(w.Range()) {
+		return w.conf.Blocks.Air()
+	}
+	c := tx.chunk(chunkPosFromBlockPos(pos))
+	return w.conf.Blocks.BlockByRuntimeIDOrAir(c.Block(uint8(pos[0]), int16(pos[1]), uint8(pos[2]), 1))
+}
+
+// setSecondLayer puts b (nil for air) on the second storage layer at pos and
+// shows it to the viewers, without block updates. skygear patch.
+func (tx *Tx) setSecondLayer(pos cube.Pos, b Block) {
+	w := tx.World()
+	if pos.OutOfBounds(w.Range()) {
+		return
+	}
+	if b == nil {
+		b = w.conf.Blocks.Air()
+	}
+	c := tx.chunk(chunkPosFromBlockPos(pos))
+	c.modified = true
+	c.SetBlock(uint8(pos[0]), int16(pos[1]), uint8(pos[2]), 1, w.conf.Blocks.BlockRuntimeID(b))
+	for _, viewer := range c.viewers {
+		viewer.ViewBlockUpdate(pos, b, 1)
+	}
 }
 
 // setBlockEntity updates block entity data without triggering block updates.

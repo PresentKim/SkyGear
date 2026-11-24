@@ -236,7 +236,7 @@ func TestLookExpandingWithTool(t *testing.T) {
 // own), the same set by name. The registry is a map by name, so the order of
 // the list is not observable.
 func TestEntityTypesAsBefore(t *testing.T) {
-	want := append(append(entity.DefaultRegistry.Types(), storage.HolderType, fairy.EntityType, conduit.VisualType, conduit.PlateType, dimension.GatePortalType, dimension.FxDemoType, dimension.GemType, dimension.PopupType, machine.RangeBoxType), dimension.MonsterTypes()...)
+	want := append(append(entity.DefaultRegistry.Types(), storage.HolderType, fairy.EntityType, conduit.PlateType, dimension.GatePortalType, dimension.FxDemoType, dimension.GemType, dimension.PopupType, machine.RangeBoxType), dimension.MonsterTypes()...)
 	got := EntityTypes()
 	if len(got) != len(want) {
 		t.Fatalf("%d entity types, want %d", len(got), len(want))

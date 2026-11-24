@@ -2,13 +2,13 @@ Autosave/disk: conduit.shares netstore.flush | dirty=false cell=150 stored=1 dis
 Autosave/empty: conduit.shares netstore.flush | dirty=false stored=1
 Autosave/onePlayer: conduit.shares netstore.flush | dirty=false cell=150 stored=1 disk=7
 Autosave/twoPlayers: conduit.shares netstore.flush | dirty=false cell=150 stored=1 disk=7
-Close/disk: conduit.close island.lost storage.displays island.lost netstore.flush | stored=1 registered=false game=false visuals=0 displays=0 cell=150 disk=7
-Close/empty: conduit.close storage.displays netstore.flush | stored=1 registered=false game=false visuals=0 displays=0
-Close/onePlayer: conduit.close island.lost storage.displays island.lost netstore.flush | stored=1 registered=false game=false visuals=0 displays=0 cell=150 disk=7
-Close/twoPlayers: conduit.close island.lost storage.displays island.lost netstore.flush | stored=1 registered=false game=false visuals=0 displays=0 cell=150 disk=7
+Close/disk: conduit.close storage.displays island.lost netstore.flush | stored=1 registered=false game=false plates=0 displays=0 cell=150 disk=7
+Close/empty: conduit.close storage.displays netstore.flush | stored=1 registered=false game=false plates=0 displays=0
+Close/onePlayer: conduit.close storage.displays island.lost netstore.flush | stored=1 registered=false game=false plates=0 displays=0 cell=150 disk=7
+Close/twoPlayers: conduit.close storage.displays island.lost netstore.flush | stored=1 registered=false game=false plates=0 displays=0 cell=150 disk=7
 ColumnLoad/bundle: conduit.load | inGrid=true
 ColumnLoad/empty: conduit.load | inGrid=true
-ColumnUnload/bundle: conduit.unload island.lost | inGrid=false
+ColumnUnload/bundle: conduit.unload | inGrid=false
 ColumnUnload/empty: conduit.unload | inGrid=true
 EntityDespawn/pickedUp: island.lost | lostItems=0
 EntityDespawn/player: island.lost | lostItems=0

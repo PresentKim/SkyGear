@@ -18,7 +18,7 @@ func init() { world.DefaultBlockRegistry.Finalize() }
 
 func refreshSession(t *testing.T) *core.Session {
 	t.Helper()
-	w := world.Config{Synchronous: true, Entities: entity.DefaultRegistry.Config().New(append(entity.DefaultRegistry.Types(), VisualType, PlateType))}.New()
+	w := world.Config{Synchronous: true, Entities: entity.DefaultRegistry.Config().New(append(entity.DefaultRegistry.Types(), PlateType))}.New()
 	t.Cleanup(func() { _ = w.Close() })
 	s := core.New(core.Config{World: w, Clock: instance.NewClock(0, 1, 0, 20*time.Minute), SaveID: 1, SaveName: "t", HostID: "h"})
 	t.Cleanup(s.Close)
@@ -49,31 +49,6 @@ func TestBundleRepairsOnNeighbourUpdate(t *testing.T) {
 		}
 		if _, ok := LocalOf(s).Plates[PlateKey{pos, FaceIndex(cube.FaceEast)}]; !ok {
 			t.Fatal("no plate on the chest side")
-		}
-	})
-}
-
-// TestOrphanVisualClosed: a visual whose bundle is gone closes within 20 ticks.
-func TestOrphanVisualClosed(t *testing.T) {
-	s := refreshSession(t)
-	pos := cube.Pos{3, 64, 3}
-	s.World.Do(func(tx *world.Tx) { tx.SetBlock(pos, Bundle{Item: 1}, nil) })
-	for range 8 {
-		s.World.AdvanceTick()
-	}
-	h, ok := LocalOf(s).Visuals[pos]
-	if !ok {
-		t.Fatal("no visual")
-	}
-	s.World.Do(func(tx *world.Tx) {
-		tx.SetBlock(pos, block.Air{}, &world.SetOpts{DisableBlockUpdates: true})
-	})
-	for range 20 {
-		s.World.AdvanceTick()
-	}
-	s.World.Do(func(tx *world.Tx) {
-		if _, alive := h.Entity(tx); alive {
-			t.Fatal("orphan visual still open")
 		}
 	})
 }

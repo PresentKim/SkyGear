@@ -44,7 +44,8 @@ const (
 )
 
 // TestOldSaveLoads: this build reads the old save as the build that wrote it
-// did. Every block is the block of the same name and properties and every
+// did. Every block is the block of the same name and properties (but a
+// conduit bundle, set again as the state of its look) and every
 // stored item the item of the same name, metadata value and count, whatever
 // numeric ids the blocks and items have in this build: a custom item's
 // runtime id follows the order the packages are initialised in, and no stored

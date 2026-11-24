@@ -42,10 +42,11 @@ func blowUp(tx *world.Tx, pos cube.Pos) {
 	block.ExplosionConfig{}.Explode(tx, world.BlockExplosionSource{Pos: pos.Side(cube.FaceUp), ExplosionSize: 4})
 }
 
-// TestBrokenBundleLosesItsDisplay: a conduit bundle a player breaks loses its
-// display and its connector plates, and so does one an explosion removes.
-// No subscriber of the break does it: the bundle's BlockChanged does.
-func TestBrokenBundleLosesItsDisplay(t *testing.T) {
+// TestBrokenBundleLosesItsPlates: a conduit bundle a player breaks loses its
+// look on the second layer and its connector plates, and so does one an
+// explosion removes. No subscriber of the break does it: the bundle's
+// BlockChanged does.
+func TestBrokenBundleLosesItsPlates(t *testing.T) {
 	chest := cube.Pos{4, island.IslandY + 2, 4}
 	for _, c := range []struct {
 		name   string
@@ -58,8 +59,11 @@ func TestBrokenBundleLosesItsDisplay(t *testing.T) {
 		withPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
 			at := chestWithBundle(tx, chest, itemnet.Input, 5, 9)
 			l := conduit.LocalOf(s.Session)
-			if _, ok := l.Visuals[at]; !ok {
-				t.Fatalf("%s: the bundle has no display", c.name)
+			b := tx.Block(at).(conduit.Bundle)
+			b.Net = 1
+			tx.SetBlock(at, b, nil)
+			if _, ok := tx.SecondLayer(at).(conduit.Bundle); !ok {
+				t.Fatalf("%s: the network conduit is not on the second layer", c.name)
 			}
 			if len(l.Plates) == 0 {
 				t.Fatalf("%s: the bundle has no connector plate", c.name)
@@ -68,8 +72,8 @@ func TestBrokenBundleLosesItsDisplay(t *testing.T) {
 			if _, still := tx.Block(at).(conduit.Bundle); still {
 				t.Fatalf("%s: the bundle is still there", c.name)
 			}
-			if _, ok := l.Visuals[at]; ok {
-				t.Errorf("%s: the bundle's display is still there", c.name)
+			if got := tx.SecondLayer(at); got != (block.Air{}) {
+				t.Errorf("%s: the second layer holds %#v", c.name, got)
 			}
 			if len(l.Plates) != 0 {
 				t.Errorf("%s: %d connector plates are still there", c.name, len(l.Plates))

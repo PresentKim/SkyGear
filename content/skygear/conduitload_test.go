@@ -42,24 +42,23 @@ func TestRestartKeepsBuffer(t *testing.T) {
 	})
 }
 
-// TestVisualsAfterReload: a bundle of a column that was loaded again has a
-// display entity.
-func TestVisualsAfterReload(t *testing.T) {
+// TestLayersAfterReload: a bundle of a column that was loaded again has its
+// fluid conduit on the second layer.
+func TestLayersAfterReload(t *testing.T) {
 	dir := t.TempDir()
 	a := cube.Pos{3, island.IslandY, 3}
 
 	s, closeAll := openPersisted(t, dir)
-	s.World.Do(func(tx *world.Tx) { tx.SetBlock(a, conduit.Bundle{Energy: 1}, nil) })
+	s.World.Do(func(tx *world.Tx) { tx.SetBlock(a, conduit.Bundle{Energy: 1, Fluid: 2}, nil) })
 	closeAll()
 
 	s, _ = openPersisted(t, dir)
 	s.World.Do(func(tx *world.Tx) {
-		h, ok := conduit.LocalOf(s.Session).Visuals[a]
-		if !ok {
-			t.Fatal("no display entity after reload")
+		if b, ok := tx.Block(a).(conduit.Bundle); !ok || b.Energy != 1 || b.Fluid != 2 {
+			t.Fatalf("block %#v after reload", tx.Block(a))
 		}
-		if _, ok := h.Entity(tx); !ok {
-			t.Error("display entity not in the world")
+		if got := tx.SecondLayer(a); got != (conduit.Bundle{Fluid: 2}) {
+			t.Errorf("second layer %#v after reload, want the fluid conduit", got)
 		}
 	})
 }

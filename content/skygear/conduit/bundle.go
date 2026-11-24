@@ -30,13 +30,14 @@ import (
 // conduit of each kind (energy, item, fluid, network), each of a tier, as in
 // EnderIO. The network conduit has one tier and carries the storage network
 // as the network cable does.
-// The block is a block entity with one state and an invisible model; its data
-// lives in its NBT and the display entity of conduitvisual.go draws it.
+// The block is a block entity; its data lives in its NBT and its states draw
+// it (bundlestate.go).
 
 var _ fluidnet.Conduit = Bundle{}
 
 func init() {
-	world.RegisterBlock(Bundle{})
+	registerBundleStates()
+	world.RegisterBlock(legacyBundle{})
 	for t := 1; t <= Tiers; t++ {
 		world.RegisterBlock(EnergyConduit{Tier: t})
 		world.RegisterBlock(ItemConduit{Tier: t})
@@ -75,12 +76,6 @@ type BufCell struct{ Energy, FluidKind, Fluid int }
 
 var bundleHash = block.NextHash()
 
-func (Bundle) EncodeBlock() (string, map[string]any) {
-	return "skygear:conduit_node", nil
-}
-
-func (Bundle) Hash() (uint64, uint64) { return bundleHash, 0 }
-
 func (b Bundle) Model() world.BlockModel {
 	return conduitModel{b.EConn | b.IConn | b.FConn | b.NConn}
 }
@@ -91,22 +86,13 @@ func (Bundle) Name() string { return i18n.T(i18n.Default, "name.ConduitBundle") 
 // item and fluid lanes (shifted 3 pixels either way, 3 pixels across) fit in
 // 3.5 to 12.5 pixels, and the network lane's core, 6 pixels down the same
 // diagonal, takes the corner from 0.5. It is what the client lets the player
-// point at and the shape of the block (conduit_node.geo.json).
+// point at and the shape of the block.
 var BundleSelection = cube.Box(0.5/16, 0.5/16, 0.5/16, 12.5/16, 12.5/16, 12.5/16)
 
 // BundleClientBox is BundleSelection as the client's block components take
 // it: their x axis is mirrored against the world's, as the block geometry's
 // is (tools/netgeo).
 var BundleClientBox = cube.Box(1-12.5/16, 0.5/16, 0.5/16, 1-0.5/16, 12.5/16, 12.5/16)
-
-func (Bundle) Properties() customblock.Properties {
-	return customblock.Properties{
-		Geometry:     "geometry.skygear_conduit_node",
-		Textures:     map[string]customblock.Material{"*": blockmodel.AlphaMaterial("skygear_conduit_node")},
-		SelectionBox: BundleClientBox,
-		CollisionBox: BundleClientBox,
-	}
-}
 
 func (b Bundle) BreakInfo() block.BreakInfo {
 	return block.BreakInfo{
@@ -310,7 +296,7 @@ func (b Bundle) connectionsFrom(sides [6]bundleSide) (e, i, f int) {
 // refresh sets the block to show the sides it connects to, and shows it.
 func (b Bundle) Refresh(pos cube.Pos, tx *world.Tx) { b.refresh(pos, tx, true) }
 
-// refresh is Refresh; without verify the display entities are not looked up
+// refresh is Refresh; without verify the plates are not looked up
 // when their remembered look is still right.
 func (b Bundle) refresh(pos cube.Pos, tx *world.Tx, verify bool) {
 	b.refreshOf(pos, tx, verify, false)
@@ -625,16 +611,13 @@ func (Bundle) LightDiffusionLevel() uint8 { return 0 }
 
 // conduitsLocal is what a running save keeps for its conduits.
 type conduitsLocal struct {
-	// visuals are the display entities of the conduit bundles by position
-	// (conduitvisual.go).
-	Visuals map[cube.Pos]*world.EntityHandle
 	// plates are the connector plate entities of the bundles (conduitplate.go).
 	Plates map[PlateKey]*world.EntityHandle
 	// plateTurn is the side of the last connector plate form each player was
 	// shown by clicking a conduit where no plate sits (nextPlateSide).
 	plateTurn map[uuid.UUID]int
-	// looks are the variant and mark the entities above were made with, so a
-	// bundle that did not change needs no Entity(tx) lookup.
+	// looks are the variant and mark the plates were made with, so a bundle
+	// that did not change needs no Entity(tx) lookup.
 	looks map[*world.EntityHandle][2]int32
 	// owners is the position each buffer cell belongs to, so that a bundle
 	// value copied to another position never shares its cell.
@@ -642,7 +625,7 @@ type conduitsLocal struct {
 }
 
 var conduitsPart = core.NewPart(func() *conduitsLocal {
-	return &conduitsLocal{Visuals: map[cube.Pos]*world.EntityHandle{}, Plates: map[PlateKey]*world.EntityHandle{}, plateTurn: map[uuid.UUID]int{}, looks: map[*world.EntityHandle][2]int32{}, owners: map[*BufCell]cube.Pos{}}
+	return &conduitsLocal{Plates: map[PlateKey]*world.EntityHandle{}, plateTurn: map[uuid.UUID]int{}, looks: map[*world.EntityHandle][2]int32{}, owners: map[*BufCell]cube.Pos{}}
 })
 
 // LocalOf is what the save of s keeps for its conduits.

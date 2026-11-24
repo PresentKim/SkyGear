@@ -111,6 +111,20 @@ func (tx *Tx) BlocksWithin(pos cube.Pos, radius int, blocks ...Block) iter.Seq[c
 	return tx.World().blocksWithin(pos, radius, blocks...)
 }
 
+// SecondLayer returns the block on the second storage layer at pos, air if
+// there is none. skygear patch.
+func (tx *Tx) SecondLayer(pos cube.Pos) Block {
+	return tx.secondLayer(pos)
+}
+
+// SetSecondLayer puts b (nil for air) on the second storage layer at pos, the
+// layer the client draws over a visible block on the first. It sends no block
+// updates. SetBlock leaves such a block (one that is not a liquid) alone: the
+// block that put it there clears it. skygear patch.
+func (tx *Tx) SetSecondLayer(pos cube.Pos, b Block) {
+	tx.setSecondLayer(pos, b)
+}
+
 // Liquid attempts to return a Liquid block at the position passed. This
 // Liquid may be in the foreground or in any other layer. If found, the Liquid
 // is returned. If not, the bool returned is false.
