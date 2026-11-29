@@ -57,8 +57,12 @@ func main() {
 	// The tooltip of a kind: its show slot's name after the count text, and
 	// its lore, wrapped.
 	d["tip"] = obj{
-		"type": "image", "texture": "textures/ui/purpleBorder", "size": []any{158, "100%c + 8px"}, "layer": 30,
+		"type": "image", "texture": "textures/ui/sg/tooltip", "size": []any{158, "100%c + 8px"}, "layer": 30,
 		"allow_clipping": false, "anchor_from": "top_left", "anchor_to": "top_left",
+		"bindings": []any{
+			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always"},
+			obj{"binding_type": "view", "source_property_name": "(not (#hover_text = ''))", "target_property_name": "#visible"},
+		},
 		"controls": []any{obj{"l": obj{
 			"type": "label", "localize": false, "color": []any{1, 1, 1}, "shadow": true, "size": []any{150, "default"},
 			"offset": []any{4, 4}, "anchor_from": "top_left", "anchor_to": "top_left", "text": "#text",
@@ -122,17 +126,17 @@ func main() {
 	// The bar above the window's top right: the info button left of the
 	// close button.
 	d["bar"] = obj{
-		"type": "image", "texture": "textures/ui/toolbar_background", "size": []any{"100%c + 14px", 25},
+		"type": "image", "texture": "textures/ui/toolbar_background", "size": []any{"100%c + 14px", 22},
 		"offset": []any{0, -22}, "anchor_from": "top_right", "anchor_to": "top_right", "layer": 3,
 		"controls": []any{obj{"row": obj{
-			"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", 22}, "offset": []any{7, 1},
+			"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", 22}, "offset": []any{7, 0},
 			"anchor_from": "top_left", "anchor_to": "top_left",
 			"controls": []any{
 				obj{"info": slots("stack_panel", "vertical", []any{18, 22}, []any{
 					obj{"b@sg_machine.bar_button": obj{"collection_index": termlayout.Info}},
 				})},
 				obj{"close": obj{"type": "panel", "size": []any{22, 22}, "controls": []any{
-					obj{"x@common.light_close_button": obj{"$close_button_offset": []any{0, 0}, "size": []any{15, 15}, "anchor_from": "center", "anchor_to": "center"}},
+					obj{"x@sg_machine.close_button": obj{"$close_button_offset": []any{0, 0}, "size": []any{15, 15}, "anchor_from": "center", "anchor_to": "center"}},
 				}}},
 			},
 		}}},
@@ -143,11 +147,11 @@ func main() {
 			"$touch": false, "$scrolling_panel_size": []any{168, 90}, "size": []any{168, 90},
 			"$scroll_view_port_size": []any{168, 90}, "$scroll_view_port_size_touch": []any{168, 90},
 			"$scroll_view_port_offset": []any{0, 0}, "$scroll_view_port_offset_touch": []any{0, 0},
-			"$scrolling_content": "sg_terminal.list", "anchor_from": "top_left", "anchor_to": "top_left",
+			"$scrolling_content": "sg_terminal.list", "anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{4, 0},
 		}},
-		obj{"inserts": with(slots("collection_panel", "", []any{1, 1}, inserts), obj{"anchor_from": "center", "anchor_to": "center"})},
+		obj{"inserts": with(slots("collection_panel", "", []any{1, 1}, inserts), obj{"anchor_from": "center", "anchor_to": "center", "offset": []any{4, 0}})},
 		obj{"buttons": obj{
-			"type": "image", "texture": "textures/ui/dialog_background_opaque", "size": []any{26, "100%c + 8px"},
+			"type": "image", "texture": "textures/ui/toolbar_background", "size": []any{26, "100%c + 8px"},
 			"anchor_from": "top_left", "anchor_to": "top_right", "offset": []any{-10, -21},
 			"controls": []any{obj{"column": with(slots("stack_panel", "vertical", []any{18, "100%c"}, buttons), obj{"offset": []any{4, 4}, "anchor_from": "top_left", "anchor_to": "top_left"})}},
 		}},
