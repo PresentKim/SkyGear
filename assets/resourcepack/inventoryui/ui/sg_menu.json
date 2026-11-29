@@ -410,19 +410,7 @@
                       "controls": [
                         {
                           "default": {
-                            "controls": [
-                              {
-                                "bg": {
-                                  "layer": 1,
-                                  "size": [
-                                    "100%",
-                                    "100%"
-                                  ],
-                                  "texture": "textures/ui/sg/plate",
-                                  "type": "image"
-                                }
-                              }
-                            ],
+                            "controls": [],
                             "size": [
                               "100%",
                               "100%"
@@ -440,7 +428,7 @@
                                     "100%",
                                     "100%"
                                   ],
-                                  "texture": "textures/ui/sg/plate_hover",
+                                  "texture": "textures/ui/sg/hover_flat",
                                   "type": "image"
                                 }
                               },
@@ -470,7 +458,7 @@
                                     "100%",
                                     "100%"
                                   ],
-                                  "texture": "textures/ui/sg/plate_pressed",
+                                  "texture": "textures/ui/sg/press_flat",
                                   "type": "image"
                                 }
                               }
@@ -518,37 +506,29 @@
       },
       {
         "i": {
-          "anchor_from": "center",
-          "anchor_to": "center",
           "collection_name": "container_items",
           "controls": [
             {
-              "i@sg_menu.bar_icon_slot": {
+              "i@sg_menu.icon_slot": {
                 "collection_index": "$icon_index",
                 "size": [
-                  9,
-                  9
+                  15,
+                  15
                 ]
               }
             }
           ],
           "layer": 3,
-          "offset": [
-            0,
-            -1
-          ],
           "orientation": "vertical",
           "size": [
-            9,
-            9
+            15,
+            15
           ],
           "type": "stack_panel"
         }
       },
       {
         "q": {
-          "anchor_from": "center",
-          "anchor_to": "center",
           "bindings": [
             {
               "binding_collection_name": "container_items",
@@ -564,16 +544,12 @@
             }
           ],
           "color": [
-            0.12549019607843137,
-            0.13333333333333333,
-            0.1568627450980392
+            0.95,
+            0.95,
+            0.97
           ],
           "layer": 3,
           "localize": false,
-          "offset": [
-            0,
-            -1
-          ],
           "text": "?",
           "type": "label"
         }
@@ -582,97 +558,6 @@
     "size": [
       15,
       22
-    ],
-    "type": "panel"
-  },
-  "bar_icon_slot": {
-    "controls": [
-      {
-        "image": {
-          "bindings": [
-            {
-              "binding_collection_name": "container_items",
-              "binding_condition": "always",
-              "binding_name": "#hover_text",
-              "binding_type": "collection"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
-              "target_property_name": "#texture"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
-              "target_property_name": "#head"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "(not ((#head - 'textures/') = #head))",
-              "target_property_name": "#visible"
-            }
-          ],
-          "color": [
-            0.12549019607843137,
-            0.13333333333333333,
-            0.1568627450980392
-          ],
-          "layer": 2,
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "texture": "#texture",
-          "type": "image"
-        }
-      },
-      {
-        "item": {
-          "bindings": [
-            {
-              "binding_collection_name": "container_items",
-              "binding_condition": "always",
-              "binding_name": "#hover_text",
-              "binding_type": "collection"
-            },
-            {
-              "binding_collection_name": "container_items",
-              "binding_condition": "always",
-              "binding_name": "#item_id_aux",
-              "binding_type": "collection"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
-              "target_property_name": "#head"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "(((#head - 'textures/') = #head) and ((#hover_text - '§z§e') = #hover_text))",
-              "target_property_name": "#visible"
-            }
-          ],
-          "layer": 2,
-          "property_bag": {
-            "#item_id_aux": 0
-          },
-          "renderer": "inventory_item_renderer",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "custom"
-        }
-      }
-    ],
-    "size": [
-      "100%",
-      "100%"
     ],
     "type": "panel"
   },
@@ -19495,7 +19380,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close",
+                                              "texture": "textures/ui/close_button_default_light",
                                               "type": "image"
                                             }
                                           }
@@ -19517,7 +19402,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_hover",
+                                              "texture": "textures/ui/close_button_hover_light",
                                               "type": "image"
                                             }
                                           }
@@ -19539,7 +19424,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_pressed",
+                                              "texture": "textures/ui/close_button_pressed_light",
                                               "type": "image"
                                             }
                                           }
@@ -27940,7 +27825,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close",
+                                              "texture": "textures/ui/close_button_default_light",
                                               "type": "image"
                                             }
                                           }
@@ -27962,7 +27847,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_hover",
+                                              "texture": "textures/ui/close_button_hover_light",
                                               "type": "image"
                                             }
                                           }
@@ -27984,7 +27869,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_pressed",
+                                              "texture": "textures/ui/close_button_pressed_light",
                                               "type": "image"
                                             }
                                           }
@@ -31667,7 +31552,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close",
+                                              "texture": "textures/ui/close_button_default_light",
                                               "type": "image"
                                             }
                                           }
@@ -31689,7 +31574,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_hover",
+                                              "texture": "textures/ui/close_button_hover_light",
                                               "type": "image"
                                             }
                                           }
@@ -31711,7 +31596,7 @@
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "texture": "textures/ui/sg/close_pressed",
+                                              "texture": "textures/ui/close_button_pressed_light",
                                               "type": "image"
                                             }
                                           }

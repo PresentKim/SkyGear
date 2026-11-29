@@ -30,7 +30,7 @@
               "close": {
                 "controls": [
                   {
-                    "x@sg_machine.close_button": {
+                    "x@common.light_close_button": {
                       "$close_button_offset": [
                         0,
                         0

@@ -677,25 +677,6 @@
   // The icon is window slot 26 of the machine (infoSlot in machine.go) drawn
   // here instead of in a slot layout, so every machine window has it in the
   // same place.
-  "close_button@common.light_close_button": {
-    "controls": [
-      {
-        "default@common.close_button_panel": {
-          "$close_button_texture": "textures/ui/sg/close"
-        }
-      },
-      {
-        "hover@common.close_button_panel": {
-          "$close_button_texture": "textures/ui/sg/close_hover"
-        }
-      },
-      {
-        "pressed@common.close_button_panel": {
-          "$close_button_texture": "textures/ui/sg/close_pressed"
-        }
-      }
-    ]
-  },
   "control_bar": {
     "type": "image",
     "texture": "textures/ui/toolbar_background",
@@ -733,7 +714,7 @@
                 "size": [ 22, 22 ],
                 "controls": [
                   {
-                    "close@sg_machine.close_button": {
+                    "close@common.light_close_button": {
                       "$close_button_offset": [ 0, 0 ],
                       "anchor_from": "center",
                       "anchor_to": "center"
@@ -1184,7 +1165,7 @@
     "layer": 3,
     "controls": [
       {
-        "close@sg_machine.close_button": {
+        "close@common.light_close_button": {
           "$close_button_offset": [ 0, 0 ],
           "size": [ 15, 15 ],
           "anchor_from": "center",

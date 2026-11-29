@@ -213,29 +213,6 @@ func steelButton(state string) canvas {
 	return button(16, 18, outline, btnFace, btnRim, btnHi, btnLip, false)
 }
 
-// closeButton is a small light plate with a dark X.
-func closeButton(state string) canvas {
-	edgeCol, face, rim, hi, sunken := outline, plateFace, plateRim, plateHi, false
-	switch state {
-	case "hover":
-		edgeCol, hi = accent, accentHi
-	case "pressed":
-		face, rim, hi, sunken = plateDown, plateFace, plateRim, true
-	}
-	c := button(15, 15, edgeCol, face, rim, hi, plateLip, sunken)
-	dy := 0
-	if sunken {
-		dy = 1
-	}
-	for i := range 5 {
-		for _, p := range [][2]int{{5 + i, 4 + i}, {9 - i, 4 + i}} {
-			c.SetNRGBA(p[0], p[1]+dy, outline)
-			c.SetNRGBA(p[0]+1, p[1]+dy, outline)
-		}
-	}
-	return c
-}
-
 // slot is the square of an item, sunk into the window: darker than the
 // window, shaded on top and left, lit on the bottom and right. ring, if set,
 // paints the ring inside the edge (a red ring marks a recipe that cannot be
@@ -547,9 +524,6 @@ func main() {
 		}
 		save("sg/button"+suffix, steelButton(state), "[ 4, 4, 4, 6 ]")
 		save("sg/plate"+suffix, plate(state), "[ 4, 4, 4, 6 ]")
-		save("sg/close"+suffix, closeButton(state), "")
-		vanilla := map[string]string{"": "default", "hover": "hover", "pressed": "pressed"}[state]
-		save("close_button_"+vanilla+"_light", closeButton(state), "")
 	}
 
 	red := invalid

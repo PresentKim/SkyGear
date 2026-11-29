@@ -423,15 +423,10 @@ func defs() obj {
 	for i := 0; i < invui.Bars; i++ {
 		barCells = append(barCells, at(fmt.Sprintf("b%d", i), "bar_cell", invui.BarIcon0+i, face(invui.BarIcon0+i, invui.BarBtn0+i)))
 	}
-	barFace := faceIcon([]any{"100%", "100%"})
-	barFace["controls"].([]any)[0].(obj)["image"].(obj)["color"] = plateInk
-	d["bar_icon_slot"] = barFace
-	barIcon := slots("vertical", []any{9, 9}, []any{ref("i", "bar_icon_slot", obj{"size": []any{9, 9}, "collection_index": "$icon_index"})})
-	onFace := obj{"anchor_from": "center", "anchor_to": "center", "offset": []any{0, -1}}
 	d["bar_cell"] = with(panel([]any{15, 22},
-		obj{"b": press(button([]any{15, 15}, plateTex, plateHover, platePress, true), "")},
-		obj{"i": with(barIcon, with(obj{"layer": 3}, onFace))},
-		obj{"q": with(obj{"type": "label", "layer": 3, "text": "?", "localize": false, "color": plateInk, "bindings": shown(has(invui.KindHelp))}, onFace)},
+		obj{"b": press(button([]any{15, 15}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+		obj{"i": with(icon(15), obj{"layer": 3})},
+		obj{"q": obj{"type": "label", "layer": 3, "text": "?", "localize": false, "color": light, "bindings": shown(has(invui.KindHelp))}},
 	), obj{"bindings": shown(filled)})
 
 	// List rows: rows, rows that cannot be pressed and toggles share one
@@ -901,7 +896,7 @@ func defs() obj {
 					"controls": []any{
 						obj{"bar": slots("horizontal", []any{"100%c", 22}, barCells)},
 						obj{"close": panel([]any{17, 22}, obj{"x": with(slots("vertical", []any{15, 15}, []any{
-							obj{"b": with(button([]any{15, 15}, "textures/ui/sg/close", "textures/ui/sg/close_hover", "textures/ui/sg/close_pressed", false), obj{"collection_index": ix(invui.SlotEsc)})},
+							obj{"b": with(button([]any{15, 15}, "textures/ui/close_button_default_light", "textures/ui/close_button_hover_light", "textures/ui/close_button_pressed_light", false), obj{"collection_index": ix(invui.SlotEsc)})},
 						}), obj{"anchor_from": "center", "anchor_to": "center"})})},
 					},
 				}, top)}},

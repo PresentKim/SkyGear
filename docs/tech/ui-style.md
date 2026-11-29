@@ -6,7 +6,7 @@
 
 **산업 테마** 하나를 쓴다: 숯빛 창, 강철 테두리, 노란 강조. 모양과 색은 운영자가 정한 스타일 시트(저장소 밖)를 기준으로 삼았다. 그림은 UI 1단위가 1픽셀인 픽셀 아트로, `tools/themetex` 가 규칙(둥근 모서리, 원, 좌우 대칭)으로 그려 `assets/resourcepack/sgui/textures/ui` 에 넣는다. 테마는 컨테이너 화면(인벤토리·제작대·화로 셋·상자류)과 우리 화면에만 입힌다.
 
-- 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것이다: `cell_image*`, `recipe_book_*`, `empty_armor_slot_*`, `flame_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 예외로 탭(`TabTop*`)과 밝은 닫기 버튼(`close_button_*_light`)도 덮는다. 바닐라 템플릿이 이 경로를 변수 없이 직접 쓰고, 같은 그림을 쓰는 다른 화면은 이 클라이언트에서 Ore UI 로 바뀌었다.
+- 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것이다: `cell_image*`, `recipe_book_*`, `empty_armor_slot_*`, `flame_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 예외로 탭(`TabTop*`)도 덮는다. 바닐라 템플릿이 이 경로를 변수 없이 직접 쓰고, 같은 그림을 쓰는 다른 화면은 이 클라이언트에서 Ore UI 로 바뀌었다.
 - 창(`sg/window`), 버튼(`sg/plate*`, `sg/button*`), 스크롤(`sg/scroll_*`), 툴팁(`sg/tooltip`) 등 나머지는 `textures/ui/sg/` 이름이다. 컨테이너 화면은 `sgui/ui/inventory_screen.json`·`furnace_screen.json`·`chest_screen.json` 이 화면 루트에 거는 변수(`$dialog_background`, `$default_button_texture`, `$scroll_box_mouse_image_control`, `$title_text_color` 등)로 쓰고, 우리 화면은 JSON 에서 직접 가리킨다. 변수는 그 화면의 자식에게만 전해지므로 ESC 메뉴·팝업·채팅 같은 다른 화면은 바닐라대로다.
 - `_global_variables.json` 으로 바닐라 변수를 바꾸지 않는다.
 - 바닐라 경로를 덮는 그림은 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다(창 테두리는 바닐라처럼 4픽셀). 메뉴 창의 배치는 `tools/invuigen`(`sg_menu.json`), 쪽 화살표·로비 버튼 등 나머지 메뉴 그림은 `tools/uitextures` 가 만든다.
@@ -85,4 +85,4 @@
 - 제목은 막대 없이 창 위 가운데에 쓴다. 쪽 화살표·도움말(?)·뒤로·닫기는 창 오른쪽 위 모서리 위에 붙은 어두운 둥근 막대(바닐라 `toolbar_background`)에 둔다. 틀은 없고 포인터가 올라오면 칸이 밝아진다.
 - 탭은 창 위 왼쪽 가장자리에 붙는다.
 - 카드(72×46)의 아이콘은 22px 이고 카드 가운데에 놓인다(이름은 아래).
-- 뒤로 버튼은 픽셀 꺾쇠 그림(`chevron_left`)이고, 호버·누름은 테두리 없는 회색 정사각형(`hover_flat`, `press_flat`)이다. 닫기 버튼은 밝은 회색 판에 어두운 X 이고, 호버하면 노란 판이 된다.
+- 뒤로 버튼은 픽셀 꺾쇠 그림(`chevron_left`)이고, 호버·누름은 테두리 없는 회색 정사각형(`hover_flat`, `press_flat`)이다. 컨트롤 막대의 버튼(쪽 화살표·도움말·뒤로·닫기)은 모두 판 없는 밝은 그림이고, 닫기는 바닐라 `close_button_*_light` 그대로다.

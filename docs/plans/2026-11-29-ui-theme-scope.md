@@ -17,8 +17,7 @@
 | `window` | 창. 16×16, 나인슬라이스 4, 보이는 테두리 3픽셀(바닐라와 같은 여백). 모서리 칸에 볼트 |
 | `hazard` | 우리 창 위 모서리에 따로 얹는 경고 줄무늬 띠 |
 | `button`, `button_hover`, `button_pressed` | 메뉴 버튼(어두운 강철, 흰 글자) |
-| `plate`, `plate_hover`, `plate_pressed` | 밝은 회색 판 버튼(어두운 글자·아이콘): 컨트롤 막대, 빠른 버튼, 바닐라 밝은 버튼 자리 |
-| `close`, `close_hover`, `close_pressed` | 닫기(15×15) |
+| `plate`, `plate_hover`, `plate_pressed` | 밝은 회색 판 버튼(어두운 글자·아이콘): 빠른 버튼, 도관 설정의 `+`, 컨테이너 화면의 밝은 버튼 자리. 컨트롤 막대는 판 없는 그림이다 |
 | `tab_back`, `tab_back_hover`, `tab_front`, `tab_front_hover` | 위 탭. 앞 탭은 아래 4줄이 창 바탕색으로 창과 이어진다 |
 | `toggle_on`, `toggle_off` (+`_hover`) | 토글 30×16 |
 | `scroll_thumb`, `scroll_track` | 스크롤 |
@@ -38,5 +37,5 @@
 
 1. 테마 그림과 범위(`tools/themetex`, `sgui/ui`): 위 이름으로 그림을 다시 그리고, 공용 경로 덮어쓰기와 전역 변수를 지우고, 컨테이너 화면 루트에 변수를 건다.
 2. 창고·기계·터미널(`tools/termuigen`, `skygear/ui/sg_machine.json`, `inventoryui/ui/sg_quick.json`, `slotdeco`): 그림 이름 바꾸기, 터미널 왼쪽 패널·컨트롤 막대·빈 툴팁·열 맞춤, 게이지 호버 끄기, 경고 배지 위치, 빠른 버튼.
-3. 서버 메뉴(`tools/invuigen`, `common/ui`, `content/skygear/conduit`, 흡수기, 서랍): 그림 이름 바꾸기, 도관 설정을 Ore UI 때의 3×2 카드로 되돌리기, 흡수기 배치, 서랍 빈 칸 그림, 컨트롤 막대 버튼 판 통일, 카드 글자 넘침, 제목 여백.
+3. 서버 메뉴(`tools/invuigen`, `common/ui`, `content/skygear/conduit`, 흡수기, 서랍): 그림 이름 바꾸기, 도관 설정을 Ore UI 때의 3×2 카드로 되돌리기, 흡수기 배치, 서랍 빈 칸 그림, 카드 글자 넘침, 제목 여백.
 4. 게임에서 실측하고 문서([ui-style.md](../tech/ui-style.md), [vanilla-ui.md](../tech/vanilla-ui.md), [json-ui.md](../tech/json-ui.md))를 고친다.

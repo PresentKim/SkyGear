@@ -136,7 +136,7 @@ func main() {
 					obj{"b@sg_machine.bar_button": obj{"collection_index": termlayout.Info}},
 				})},
 				obj{"close": obj{"type": "panel", "size": []any{22, 22}, "controls": []any{
-					obj{"x@sg_machine.close_button": obj{"$close_button_offset": []any{0, 0}, "size": []any{15, 15}, "anchor_from": "center", "anchor_to": "center"}},
+					obj{"x@common.light_close_button": obj{"$close_button_offset": []any{0, 0}, "size": []any{15, 15}, "anchor_from": "center", "anchor_to": "center"}},
 				}}},
 			},
 		}}},
