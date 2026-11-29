@@ -204,19 +204,21 @@ func sievePage(v sieveData) *menuPage {
 func sidesPage(v sidesData) *menuPage {
 	pg := newMenuPage(invui.KeySides)
 	pg.chrome(v.Chrome)
-	pg.mark(invui.SideGuide, ink(v.Guide), "")
+	if v.Center != "" {
+		pg.icon(invui.RowIcon0+invui.SideCenter, v.Center, invui.KindStatic)
+	}
 	for c, card := range v.Cards {
 		if c >= invui.SideCards {
 			break
 		}
 		head := invui.RowIcon0 + c*invui.SideCardRows
-		name, kind := card.Name, ""
+		kind := ""
 		if card.Focus {
-			name, kind = "§l"+name, invui.KindChosen
+			kind = invui.KindChosen
 		}
-		pg.mark(invui.SideName0+c, ink(name), kind)
+		pg.mark(invui.SideName0+c, ink(card.Name), kind)
 		if card.None != "" {
-			pg.mark(invui.SideNone0+c, "§7"+ink(card.None), "")
+			pg.mark(invui.SideNone0+c, ink(card.None), "")
 		}
 		if card.Icon != "" {
 			pg.icon(head, card.Icon, invui.KindStatic)
@@ -229,7 +231,6 @@ func sidesPage(v sidesData) *menuPage {
 			row := c*invui.SideCardRows + 1 + 2*p
 			pg.mark(invui.SideLabel0+c*invui.SidePorts+p, ink(port.Label), "")
 			if port.Swatch != nil {
-				pg.mark(invui.SideChoice0+c*invui.SidePorts+p, "§7"+ink(port.Swatch.Tip), "")
 				pg.icon(invui.RowIcon0+row, swatchIcon(port.Swatch.Colour, port.Swatch.Icon), invui.KindRow)
 				pg.button(invui.RowBtn0+row, port.Label+": "+port.Swatch.Tip, invui.KindRow, port.Swatch.ID)
 			}
@@ -242,6 +243,7 @@ func sidesPage(v sidesData) *menuPage {
 		}
 	}
 	if v.Picker != nil {
+		pg.mark(invui.SidePick0+v.Picker.Card, "", invui.KindStatic)
 		for k, ch := range v.Picker.Choices {
 			if k >= invui.SidePalette {
 				break

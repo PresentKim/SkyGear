@@ -1056,22 +1056,45 @@ func defs() obj {
 	return d
 }
 
-// sidesDefs adds the sides screen (invui.KeySides): a card for each side,
-// three to a row, each with its block, its name and a column per port (the
-// label, a swatch with the plus button on its corner and the choice's name),
-// the guide strip under the cards and, while a port is open, its choices in
-// a row over the strip.
+// sidesDefs adds the sides screen (invui.KeySides) as the Ore UI page drew it
+// (oui-mc.css .mc-sides at 882d1a9d, 1rem is 5 GUI pixels): the block in the
+// middle joined by lines to a card for each side, west, up and east on the
+// top row and north, down and south on the bottom one. A card has the side's
+// arrow and name, the neighbouring block and a box per port with its label,
+// the square of its choice and a plus button in its corner, or a grey box
+// when the side has no ports. The choices of an open port show in a panel
+// under its card, or over it for a card on the bottom row.
 func sidesDefs(d obj) {
 	prev := layout
 	layout = invui.KeySides
 	defer func() { layout = prev }()
 
 	const (
-		cardW, cardH, gapX, gapY = 100, 62, 5, 2
-		stripY, stripH           = 2*cardH + gapY + 3, 17
-		swatch, plus, choice     = 22, 12, 15
-		columnW, columnX         = 44, 6
-		swatchY                  = 27
+		viewW, viewH   = invui.SideViewW, invui.SideViewH
+		cardW, cardH   = invui.SideCardW, invui.SideCardH
+		gap, inset     = invui.SideCardGap, 3
+		blockSize      = 18
+		portW, portH   = 34, 36
+		portX, portY   = inset + blockSize + 2, 15
+		portGap        = 2
+		swatch, plus   = 18, 10
+		choice, perRow = 12, 6
+		pickPad        = 3
+		pickW          = perRow*choice + 2*pickPad
+		center         = invui.SideCenterSize
+	)
+	var (
+		sideInk    = rgb(0x31, 0x32, 0x33)
+		cardFill   = rgb(0xd6, 0xd6, 0xd6)
+		cardEdge   = rgb(0x8b, 0x8b, 0x8b)
+		focusFill  = rgb(0xe4, 0xe4, 0xe4)
+		portFill   = rgb(0xec, 0xec, 0xec)
+		portEdge   = rgb(0xa8, 0xa8, 0xa8)
+		swatchEdge = rgb(0x3a, 0x3a, 0x3a)
+		noneFill   = rgb(0xbd, 0xbd, 0xbd)
+		noneEdge   = rgb(0xa0, 0xa0, 0xa0)
+		noneInk    = rgb(0x6a, 0x6a, 0x6a)
+		choiceOn   = rgb(0x33, 0x33, 0x33)
 	)
 	topLeft := func(x, y int) obj {
 		return obj{"offset": []any{x, y}, "anchor_from": "top_left", "anchor_to": "top_left"}
@@ -1079,100 +1102,113 @@ func sidesDefs(d obj) {
 	put := func(name, def string, index, w, h, x, y int, props obj) obj {
 		return obj{name: with(slots("vertical", []any{w, h}, []any{at("e", def, index, props)}), topLeft(x, y))}
 	}
-	over := func(o obj, layer int) obj {
-		for _, v := range o {
-			v.(obj)["layer"] = layer
-		}
-		return o
-	}
 	cell := func(i int) int { return invui.Cell0 + i }
 	row := func(i int) (int, obj) { return invui.RowIcon0 + i, face(invui.RowIcon0+i, invui.RowBtn0+i) }
-	textCell := func(color []any, scale float64, w, h int, centred bool, props obj) obj {
-		l := label(color, scale, []any{w, "default"}, props)
-		if centred {
-			l["text_alignment"], l["anchor_from"], l["anchor_to"] = "center", "center", "center"
+	boxed := func(fill, edge []any, w, h, layer int) []any {
+		return []any{
+			obj{"edge": rect(edge, []any{w, h}, nil, layer)},
+			obj{"fill": rect(fill, []any{w - 2, h - 2}, []any{1, 1}, layer)},
 		}
-		return with(panel([]any{w, h}, obj{"l": l}), obj{"bindings": shown(filled)})
+	}
+	text := func(color []any, scale float64, w int, props obj) obj {
+		return label(color, scale, []any{w, "default"}, with(obj{"layer": 4}, props))
 	}
 
 	d["side_name"] = with(panel([]any{cardW, cardH},
-		obj{"chosen": image("textures/ui/sg/frame2", []any{cardW, cardH}, 5, obj{"color": rgb(0xf6, 0xb8, 0x34), "bindings": shown(has(invui.KindChosen))})},
-		obj{"l": label(light, 0.8, []any{cardW - 28, "default"}, with(obj{"layer": 3, "shadow": true, "offset": []any{26, 8}}, top))},
+		obj{"focus": with(panel([]any{cardW, cardH}, boxed(focusFill, white, cardW, cardH, 1)...), obj{"layer": 1, "bindings": shown(has(invui.KindChosen))})},
+		obj{"l": text(sideInk, 0.7, cardW-inset-9, with(obj{"offset": []any{inset + 9, 5}}, top))},
 	), obj{"bindings": shown(filled)})
-	d["side_none"] = textCell(dim, 0.8, cardW, 12, true, obj{"layer": 3})
-	d["side_label"] = textCell(light, 0.7, columnW, 8, true, obj{"layer": 3})
-	d["side_choice_name"] = textCell(dim, 0.65, columnW, 8, true, obj{"layer": 3})
-	d["side_guide"] = with(image("textures/ui/sg/panel", []any{314, stripH}, 1, obj{"controls": []any{
-		obj{"l": label(dim, 0.65, []any{300, "default"}, obj{"layer": 3, "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})},
-	}}), obj{"bindings": shown(filled)})
+	d["side_none"] = with(panel([]any{cardW - portX - inset, portH}, append(boxed(noneFill, noneEdge, cardW-portX-inset, portH, 2),
+		obj{"l": text(noneInk, 0.625, cardW-portX-inset-4, obj{"text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})},
+	)...), obj{"bindings": shown(filled)})
+	d["side_label"] = with(panel([]any{portW, 8},
+		obj{"l": text(sideInk, 0.625, portW-4, with(obj{"text_alignment": "right", "offset": []any{1, 2}}, top))},
+	), obj{"bindings": shown(filled)})
 
-	d["side_head"] = with(panel([]any{18, 18},
-		obj{"frame": image("textures/ui/cell_image", []any{18, 18}, 1, nil)},
+	d["side_head"] = with(panel([]any{blockSize, blockSize},
 		obj{"icon": with(faceIcon([]any{16, 16}), obj{"layer": 2})},
-		obj{"b": press(button([]any{18, 18}, "", "", "", true), "")},
+		obj{"b": press(button([]any{blockSize, blockSize}, "", "", "", true), "")},
+	), obj{"bindings": shown(filled)})
+	d["side_center"] = with(panel([]any{center, center},
+		obj{"icon": with(faceIcon([]any{center, center}), obj{"layer": 2})},
 	), obj{"bindings": shown(filled)})
 
+	swatchFrame := rect(swatchEdge, []any{swatch, swatch}, nil, 1)
+	swatchFrame["bindings"] = shown(has("sg/swatch/"))
 	d["side_swatch"] = with(panel([]any{swatch, swatch},
-		obj{"edge": rect(rgb(0, 0, 0), []any{swatch, swatch}, nil, 1)},
-		obj{"fill": rect(rgb(0x11, 0x11, 0x11), []any{swatch - 2, swatch - 2}, []any{1, 1}, 1)},
-		obj{"outline": rect(rgb(0, 0, 0), []any{18, 18}, []any{2, 2}, 2)},
-		obj{"icon": with(faceIcon([]any{16, 16}), obj{"layer": 3})},
-		obj{"b": press(button([]any{swatch, swatch}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+		obj{"edge": swatchFrame},
+		obj{"icon": with(faceIcon([]any{swatch - 2, swatch - 2}), obj{"layer": 2, "anchor_from": "center", "anchor_to": "center"})},
+		obj{"b": press(button([]any{swatch, swatch}, "", "textures/ui/sg/frame1", "textures/ui/sg/frame1", true), "")},
 	), obj{"bindings": shown(filled)})
 
 	d["side_plus"] = with(panel([]any{plus, plus},
-		obj{"b": press(button([]any{plus, plus}, plateTex, plateHover, platePress, false), "")},
-		obj{"on": image(platePress, []any{plus, plus}, 2, obj{"color": []any{0.5, 0.9, 0.4}, "bindings": shown(has(invui.KindChosen))})},
-		obj{"l": obj{"type": "label", "layer": 3, "text": "+", "localize": false, "color": plateInk, "anchor_from": "center", "anchor_to": "center", "offset": []any{0, -1}}},
+		obj{"b": press(button([]any{plus, plus}, "textures/ui/sg/sides_plus", "textures/ui/sg/sides_plus_on", "textures/ui/sg/sides_plus_on", false), "")},
+		obj{"on": image("textures/ui/sg/sides_plus_on", []any{plus, plus}, 2, obj{"bindings": shown(has(invui.KindChosen))})},
+		obj{"l": obj{"type": "label", "layer": 4, "text": "+", "localize": false, "color": white, "font_scale_factor": 0.75, "anchor_from": "center", "anchor_to": "center"}},
 	), obj{"bindings": shown(filled)})
 
-	ring := rect(white, []any{choice + 2, choice + 2}, nil, 1)
-	ring["bindings"] = shown(has(invui.KindChosen))
-	d["side_option"] = with(panel([]any{choice + 2, choice + 2},
-		obj{"ring": ring},
-		obj{"fill": rect(rgb(0x11, 0x11, 0x11), []any{choice, choice}, []any{1, 1}, 1)},
-		obj{"icon": with(faceIcon([]any{choice - 2, choice - 2}), obj{"layer": 3})},
-		obj{"b": press(button([]any{choice + 2, choice + 2}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+	onRing := image("textures/ui/sg/frame1", []any{choice, choice}, 3, obj{"color": choiceOn, "bindings": shown(has(invui.KindChosen))})
+	d["side_option"] = with(panel([]any{choice, choice},
+		obj{"ring": onRing},
+		obj{"edge": rect(swatchEdge, []any{choice - 2, choice - 2}, []any{1, 1}, 1)},
+		obj{"icon": with(faceIcon([]any{choice - 4, choice - 4}), obj{"layer": 2, "anchor_from": "center", "anchor_to": "center"})},
+		obj{"b": press(button([]any{choice, choice}, "", "textures/ui/sg/sides_choice_hover", "textures/ui/sg/sides_choice_hover", true), "")},
 	), obj{"bindings": shown(filled)})
 
-	options := []any{}
-	for k := 0; k < invui.SidePalette; k++ {
-		i, props := row(invui.SidePalette0 + k)
-		options = append(options, at(fmt.Sprintf("k%d", k), "side_option", i, props))
-	}
-	d["side_palette"] = with(image("textures/ui/sg/panel", []any{314, stripH}, 6, obj{"controls": []any{
-		obj{"row": with(slots("horizontal", []any{"100%c", choice + 2}, options), obj{"anchor_from": "center", "anchor_to": "center"})},
-	}}), obj{"bindings": shown(filled)})
-
-	controls := []any{}
-	for c := 0; c < invui.SideCards; c++ {
-		x, y := c%invui.SideColumns*(cardW+gapX), c/invui.SideColumns*(cardH+gapY)
-		head, headProps := row(c * invui.SideCardRows)
-		parts := []any{
-			obj{"bg": image("textures/ui/sg/panel", []any{cardW, cardH}, 1, nil)},
-			put("name", "side_name", cell(invui.SideName0+c), cardW, cardH, 0, 0, nil),
-			put("none", "side_none", cell(invui.SideNone0+c), cardW, 12, 0, 30, nil),
-			put("head", "side_head", head, 18, 18, 4, 3, headProps),
+	pickRows := []any{}
+	for r := 0; r*perRow < invui.SidePalette; r++ {
+		options := []any{}
+		for k := r * perRow; k < min((r+1)*perRow, invui.SidePalette); k++ {
+			i, props := row(invui.SidePalette0 + k)
+			options = append(options, at(fmt.Sprintf("k%d", k), "side_option", i, props))
 		}
+		def := fmt.Sprintf("side_pick_row%d", r)
+		d[def] = with(panel([]any{perRow * choice, choice}, obj{"row": slots("horizontal", []any{perRow * choice, choice}, options)}), obj{"bindings": shown(filled)})
+		first, _ := row(invui.SidePalette0 + r*perRow)
+		pickRows = append(pickRows, at(fmt.Sprintf("r%d", r), def, first, nil))
+	}
+	d["side_picker"] = image("textures/ui/sg/sides_picker", []any{pickW, fmt.Sprintf("100%%c + %dpx", 2*pickPad)}, 1, obj{
+		"bindings": shown(filled),
+		"controls": []any{obj{"rows": with(slots("vertical", []any{perRow * choice, "100%c"}, pickRows), with(obj{"offset": []any{pickPad, pickPad}, "layer": 2}, top))}},
+	})
+
+	centerIndex, _ := row(invui.SideCenter)
+	controls := []any{
+		obj{"links": with(image("textures/ui/sg/sides_links", []any{viewW, viewH}, 1, nil), top)},
+		put("center", "side_center", centerIndex, center, center, (viewW-center)/2, (viewH-center)/2, nil),
+	}
+	arrows := [invui.SideCards]string{"left", "up", "right", "up", "down", "down"}
+	for c := 0; c < invui.SideCards; c++ {
+		x, y := c%invui.SideColumns*(cardW+gap), c/invui.SideColumns*(viewH-cardH)
+		head, headProps := row(c * invui.SideCardRows)
+		parts := append(boxed(cardFill, cardEdge, cardW, cardH, 1),
+			put("name", "side_name", cell(invui.SideName0+c), cardW, cardH, 0, 0, nil),
+			obj{"arrow": with(image("textures/ui/sg/arrow_"+arrows[c], []any{7, 7}, 4, nil), topLeft(inset, 4))},
+			put("head", "side_head", head, blockSize, blockSize, inset, portY+(portH-blockSize)/2, headProps),
+			put("none", "side_none", cell(invui.SideNone0+c), cardW-portX-inset, portH, portX, portY, nil),
+		)
 		for p := 0; p < invui.SidePorts; p++ {
-			colX := columnX + p*columnW
-			port := c*invui.SidePorts + p
+			px := portX + p*(portW+portGap)
 			sw, swProps := row(c*invui.SideCardRows + 1 + 2*p)
 			pl, plProps := row(c*invui.SideCardRows + 2 + 2*p)
-			parts = append(parts,
-				put(fmt.Sprintf("label%d", p), "side_label", cell(invui.SideLabel0+port), columnW, 8, colX, swatchY-8, nil),
-				put(fmt.Sprintf("swatch%d", p), "side_swatch", sw, swatch, swatch, colX+(columnW-swatch)/2, swatchY, swProps),
-				put(fmt.Sprintf("name%d", p), "side_choice_name", cell(invui.SideChoice0+port), columnW, 8, colX, swatchY+swatch+3, nil),
-				over(put(fmt.Sprintf("plus%d", p), "side_plus", pl, plus, plus, colX+(columnW+swatch)/2-plus+4, swatchY+swatch-plus+2, plProps), 6),
-			)
+			port := with(panel([]any{portW, portH}, append(boxed(portFill, portEdge, portW, portH, 1),
+				put("label", "side_label", cell(invui.SideLabel0+c*invui.SidePorts+p), portW, 8, 0, 0, nil),
+				put("swatch", "side_swatch", sw, swatch, swatch, 3, 9, swProps),
+				put("plus", "side_plus", pl, plus, plus, portW-3-plus, portH-3-plus, plProps),
+			)...), obj{"collection_index": ix(pl), "bindings": shown(filled)})
+			parts = append(parts, obj{fmt.Sprintf("port%d", p): with(slots("vertical", []any{portW, portH}, []any{obj{"p": port}}), with(topLeft(px, portY), obj{"layer": 2}))})
 		}
-		controls = append(controls, obj{fmt.Sprintf("card%d", c): with(panel([]any{cardW, cardH}, parts...), topLeft(x, y))})
+		controls = append(controls, obj{fmt.Sprintf("card%d", c): with(panel([]any{cardW, cardH}, parts...), with(topLeft(x, y), obj{"layer": 2}))})
+
+		pickX := min(x+cardW-pickW, viewW-pickW)
+		pick := put(fmt.Sprintf("pick%d", c), "side_picker", cell(invui.SidePick0+c), pickW, 0, pickX, y+cardH+2, nil)
+		gate := pick[fmt.Sprintf("pick%d", c)].(obj)
+		gate["size"], gate["layer"] = []any{pickW, "100%c"}, 20
+		if y > 0 {
+			gate["anchor_to"], gate["offset"] = "bottom_left", []any{pickX, y - 2}
+		}
+		controls = append(controls, pick)
 	}
-	paletteIndex, _ := row(invui.SidePalette0)
-	controls = append(controls,
-		put("guide", "side_guide", cell(invui.SideGuide), 314, stripH, 0, stripY, nil),
-		put("palette", "side_palette", paletteIndex, 314, stripH, 0, stripY, nil),
-	)
 	d["sides_page"] = panel([]any{"100%", "100%"}, controls...)
 }
 

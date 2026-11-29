@@ -80,7 +80,7 @@ func Fixtures(p *player.Player) map[string]func() {
 		}
 		var b SideBoard
 		b.Focus = 1
-		b.Guide = "색 칸: 다음 색 · +: 색상표"
+		b.Center = "textures/ui/confirm"
 		names := []string{"아래", "위", "북", "남", "서", "동"}
 		for i := range b.Sides {
 			b.Sides[i] = SideView{Name: names[i]}
