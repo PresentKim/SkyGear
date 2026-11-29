@@ -158,6 +158,29 @@ const (
 // only copy of the area being set.
 var RangePreviews = [...]int{10, 16, 24, 32, 48, 64}
 
+// The slots of the sides screen (KeySides): a card for each of SideCards
+// sides, three to a row. Card c has its block icon in row c*SideCardRows and
+// for each of SidePorts ports a swatch row then a plus row after it. The rows
+// from SidePalette0 are the choices of the open port. The cells hold the
+// card's name, its "no ports" text, each port's label and the name of its
+// choice, and the guide line.
+const (
+	SideCards     = 6
+	SidePorts     = 2
+	SideCardRows  = 1 + 2*SidePorts
+	SidePalette0  = SideCards * SideCardRows
+	SidePalette   = 17
+	SideRows      = SidePalette0 + SidePalette
+	SideName0     = 0
+	SideNone0     = SideName0 + SideCards
+	SideLabel0    = SideNone0 + SideCards
+	SideChoice0   = SideLabel0 + SideCards*SidePorts
+	SideGuide     = SideChoice0 + SideCards*SidePorts
+	SideCells     = SideGuide + 1
+	SideColumns   = 3
+	SideSwatchDir = "textures/ui/sg/swatch/"
+)
+
 // PreviewY is the height of the bottom of the preview boxes.
 const PreviewY = 256
 
@@ -179,6 +202,8 @@ const (
 	// tip in the first cell.
 	KeyLoading = "ld"
 	KeyRange   = "rg"
+	// KeySides draws the six sides of a block as cards with their ports.
+	KeySides = "sd"
 	// KeyPick draws big cards to pick one of: card i is row i (its icon, and
 	// its title with the rarity's kind on the button) with its tag in cell 2i
 	// and its text in cell 2i+1. Rows from PickCards are list rows.
@@ -210,7 +235,7 @@ const (
 var ListLayouts = []string{KeyMenu, KeyCards, KeyGrid, KeyBoard, KeyPick, KeyResult}
 
 // WindowLayouts are the layouts drawn in the window with tabs and a bar.
-var WindowLayouts = append([]string{KeySplit, KeyListSplit, KeyRange}, ListLayouts...)
+var WindowLayouts = append([]string{KeySplit, KeyListSplit, KeyRange, KeySides}, ListLayouts...)
 
 // LayoutOf returns the layout of a screen's key: its first two letters, and
 // for a quest book or a radial menu the digit after them (its canvas or its

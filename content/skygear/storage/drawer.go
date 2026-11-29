@@ -560,7 +560,7 @@ func showDrawer(s *core.Session, p *player.Player, pos cube.Pos) {
 	}
 	lock := ui.Slot{Icon: "textures/ui/sg/slot_empty_lock", Text: i18n.T(i18n.Of(p), "drawer.menu.unlocked")}
 	if d.Locked {
-		lock.Icon, lock.Text = "textures/items/drawer_upgrade_lock", i18n.T(i18n.Of(p), "drawer.menu.locked")
+		lock.Icon, lock.Text = "textures/ui/sg/slot_locked",i18n.T(i18n.Of(p), "drawer.menu.locked")
 	}
 	lock.Run = act(func(_ *player.Player, tx *world.Tx, d *Drawer) { SetLocked(s, tx, pos, d, !d.Locked) })
 	utils := []ui.Slot{slot(sgitem.UpgradeVoid, d.Void, "slot_empty_void", i18n.T(i18n.Of(p), "drawer.menu.void")), lock}

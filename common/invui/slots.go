@@ -30,6 +30,7 @@ var own = map[string][]int{
 	KeySplit:     concat(pages(), rows(1+SplitActions), cells(GridCells)),
 	KeyListSplit: concat(rows(ListRows+ListActions), cells(ListRows)),
 	KeyRange:     concat(rows(RangeRow0+4), cells(RangeView+1)),
+	KeySides:     concat(rows(SideRows), cells(SideCells)),
 	KeyHome:      concat(pages(), rows(HomeOverRow0+HomeOvers), cells(HomeSideBadge0+HomeSides)),
 	KeyLoading:   concat(rows(1), cells(1)),
 	KeySlotMenu:  concat(rows(SlotMenuRows), cells(SlotMenuCells)),

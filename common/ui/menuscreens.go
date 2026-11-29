@@ -202,42 +202,68 @@ func sievePage(v sieveData) *menuPage {
 }
 
 func sidesPage(v sidesData) *menuPage {
-	pg := listPage(invui.KeyBoard, v.Chrome, v.Guide)
-	b := newBoard(pg, invui.BoardColumns)
-	for _, c := range v.Cards {
-		if c.Icon != "" {
-			b.slot(dSlot{Icon: c.Icon, Tip: c.Tip})
-		} else {
-			b.mark("", invui.KindFrame, 1)
+	pg := newMenuPage(invui.KeySides)
+	pg.chrome(v.Chrome)
+	pg.mark(invui.SideGuide, ink(v.Guide), "")
+	for c, card := range v.Cards {
+		if c >= invui.SideCards {
+			break
 		}
-		name := c.Name
-		if c.Focus {
-			name = "§l" + name
+		head := invui.RowIcon0 + c*invui.SideCardRows
+		name, kind := card.Name, ""
+		if card.Focus {
+			name, kind = "§l"+name, invui.KindChosen
 		}
-		if c.None != "" {
-			name += "§r  §7" + c.None
+		pg.mark(invui.SideName0+c, ink(name), kind)
+		if card.None != "" {
+			pg.mark(invui.SideNone0+c, "§7"+ink(card.None), "")
 		}
-		b.mark(ink(name), invui.KindText, 4)
-		open := false
-		for _, port := range c.Ports {
+		if card.Icon != "" {
+			pg.icon(head, card.Icon, invui.KindStatic)
+			pg.button(invui.RowBtn0+c*invui.SideCardRows, card.Tip, invui.KindStatic, "")
+		}
+		for p, port := range card.Ports {
+			if p >= invui.SidePorts {
+				break
+			}
+			row := c*invui.SideCardRows + 1 + 2*p
+			pg.mark(invui.SideLabel0+c*invui.SidePorts+p, ink(port.Label), "")
 			if port.Swatch != nil {
-				b.slot(dSlot{ID: port.Swatch.ID, Icon: port.Swatch.Icon, Tip: port.Label + ": " + port.Swatch.Tip})
-			} else {
-				b.mark("", invui.KindFrame, 1)
+				pg.mark(invui.SideChoice0+c*invui.SidePorts+p, "§7"+ink(port.Swatch.Tip), "")
+				pg.icon(invui.RowIcon0+row, swatchIcon(port.Swatch.Colour, port.Swatch.Icon), invui.KindRow)
+				pg.button(invui.RowBtn0+row, port.Label+": "+port.Swatch.Tip, invui.KindRow, port.Swatch.ID)
 			}
-			b.mini(dSlot{ID: port.Plus.ID, Icon: "tex:textures/ui/plus"})
-			open = open || port.Plus.On
+			plus := invui.KindRow
+			if port.Plus.On {
+				plus += invui.KindChosen
+			}
+			pg.icon(invui.RowIcon0+row+1, "", plus)
+			pg.button(invui.RowBtn0+row+1, "", plus, port.Plus.ID)
 		}
-		b.line()
-		if open && v.Picker != nil {
-			b.skip(5)
-			for _, ch := range v.Picker.Choices {
-				b.slot(dSlot{ID: ch.ID, Icon: ch.Icon, Tip: ch.Tip, Selected: ch.On})
+	}
+	if v.Picker != nil {
+		for k, ch := range v.Picker.Choices {
+			if k >= invui.SidePalette {
+				break
 			}
-			b.line()
+			kind := invui.KindRow
+			if ch.On {
+				kind += invui.KindChosen
+			}
+			pg.icon(invui.RowIcon0+invui.SidePalette0+k, swatchIcon(ch.Colour, ch.Icon), kind)
+			pg.button(invui.RowBtn0+invui.SidePalette0+k, ch.Tip, kind, ch.ID)
 		}
 	}
 	return pg
+}
+
+// swatchIcon is the icon of a choice: a flat square of its colour (the picture
+// SideSwatchDir names), or its own icon.
+func swatchIcon(colour, icon string) string {
+	if colour == "" {
+		return icon
+	}
+	return "tex:" + invui.SideSwatchDir + strings.ToLower(strings.TrimPrefix(colour, "#"))
 }
 
 func pickPage(v pickData) *menuPage {

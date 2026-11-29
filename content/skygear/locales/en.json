@@ -199,7 +199,7 @@
  "conduitplate.title": "%s side: %s",
  "conduitplate.side.up": "Top",
  "conduit.sides.title": "Item Conduit Settings",
- "conduit.sides.help": "Click a colour square: next colour · Right-click: previous colour · +: palette · §fInput§r: into the block · §fOutput§r: out of the block · Items move between the same colours",
+ "conduit.sides.help": "Click a colour square: next colour · +: palette · §fInput§r: into the block · §fOutput§r: out of the block · Items move between the same colours",
  "conduitplate.side.down": "Bottom",
  "conduitplate.side.north": "North",
  "conduitplate.side.south": "South",

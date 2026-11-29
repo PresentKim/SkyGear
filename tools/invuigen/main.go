@@ -294,7 +294,13 @@ const (
 	btnTex   = "textures/ui/sg/button"
 	btnHover = "textures/ui/sg/button_hover"
 	btnPress = "textures/ui/sg/button_pressed"
+
+	plateTex   = "textures/ui/sg/plate"
+	plateHover = "textures/ui/sg/plate_hover"
+	platePress = "textures/ui/sg/plate_pressed"
 )
+
+var plateInk = rgb(0x20, 0x22, 0x28)
 
 // icon is the icon of the slot $icon_index: a texture path named on a paper,
 // or the item in the slot.
@@ -312,7 +318,7 @@ func cellTip() obj { return tipOf(faceText()) }
 
 // tipOf is a cell tooltip of the text expression text.
 func tipOf(text string) obj {
-	return image("textures/ui/purpleBorder", []any{cellTipWidth + 8, "100%c + 8px"}, 30, obj{
+	return image("textures/ui/sg/tooltip", []any{cellTipWidth + 8, "100%c + 8px"}, 30, obj{
 		"allow_clipping": false, "anchor_from": "top_right", "anchor_to": "top_left", "offset": []any{4, 0},
 		"controls": []any{obj{"l": label(white, 1.0, []any{cellTipWidth, "default"}, obj{
 			"layer": 1, "shadow": true, "anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{4, 4},
@@ -387,6 +393,7 @@ func defs() obj {
 	d := obj{"namespace": "sg_menu"}
 	d["icon_slot"] = faceIcon([]any{"100%", "100%"})
 	d["empty"] = panel([]any{0, 0})
+	d["scroll_thumb"] = image("textures/ui/sg/scroll_thumb", []any{"100%", "100%"}, 1, nil)
 
 	textLabel := label(ink, 1.0, []any{"100% - 2px", "default"}, with(obj{"offset": []any{2, 0}, "font_scale_factor": "$text_scale"}, top))
 	d["text_slot"] = with(panel([]any{"100%", "100%c"}, obj{"l": textLabel}), obj{"$text_scale|default": 1.0, "bindings": shown(filled)})
@@ -402,11 +409,11 @@ func defs() obj {
 	}
 	d["tab_cell"] = with(panel([]any{24, 24},
 		obj{"on": with(panel([]any{24, 24},
-			obj{"bg": image("textures/ui/TabTopFront", []any{24, 26}, 10, top)},
+			obj{"bg": image("textures/ui/sg/tab_front", []any{24, 26}, 10, top)},
 			obj{"icon": tabIcon(11)},
 		), obj{"bindings": shown(has(invui.KindTabOn))})},
 		obj{"off": with(panel([]any{24, 24},
-			obj{"b": press(with(button([]any{24, 28}, "textures/ui/TabTopBack", "textures/ui/TabTopBackHover", "textures/ui/TabTopBackHover", true), top), "")},
+			obj{"b": press(with(button([]any{24, 28}, "textures/ui/sg/tab_back", "textures/ui/sg/tab_back_hover", "textures/ui/sg/tab_back_hover", true), top), "")},
 			obj{"icon": tabIcon(3)},
 		), obj{"bindings": shown(has(invui.KindTab))})},
 	), obj{"bindings": shown(filled)})
@@ -416,10 +423,15 @@ func defs() obj {
 	for i := 0; i < invui.Bars; i++ {
 		barCells = append(barCells, at(fmt.Sprintf("b%d", i), "bar_cell", invui.BarIcon0+i, face(invui.BarIcon0+i, invui.BarBtn0+i)))
 	}
+	barFace := faceIcon([]any{"100%", "100%"})
+	barFace["controls"].([]any)[0].(obj)["image"].(obj)["color"] = plateInk
+	d["bar_icon_slot"] = barFace
+	barIcon := slots("vertical", []any{9, 9}, []any{ref("i", "bar_icon_slot", obj{"size": []any{9, 9}, "collection_index": "$icon_index"})})
+	onFace := obj{"anchor_from": "center", "anchor_to": "center", "offset": []any{0, -1}}
 	d["bar_cell"] = with(panel([]any{15, 22},
-		obj{"b": press(button([]any{15, 15}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
-		obj{"i": with(icon(15), obj{"layer": 3})},
-		obj{"q": obj{"type": "label", "layer": 3, "text": "?", "localize": false, "color": light, "bindings": shown(has(invui.KindHelp))}},
+		obj{"b": press(button([]any{15, 15}, plateTex, plateHover, platePress, true), "")},
+		obj{"i": with(barIcon, with(obj{"layer": 3}, onFace))},
+		obj{"q": with(obj{"type": "label", "layer": 3, "text": "?", "localize": false, "color": plateInk, "bindings": shown(has(invui.KindHelp))}, onFace)},
 	), obj{"bindings": shown(filled)})
 
 	// List rows: rows, rows that cannot be pressed and toggles share one
@@ -433,8 +445,8 @@ func defs() obj {
 			obj{"dim": image(btnTex, []any{"100%", 30}, 2, with(obj{"alpha": 0.4, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))}, top))},
 			obj{"i": with(panel([]any{20, 20}, obj{"i": icon(20)}), obj{"layer": 3, "offset": []any{5, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 			obj{"l": faceLabel(light, 1.0, []any{"100% - 34px", "default"}, obj{"layer": 4, "shadow": true, "offset": []any{29, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
-			obj{"on": switchImage("textures/ui/toggle_on", invui.KindToggleOn)},
-			obj{"off": switchImage("textures/ui/toggle_off", invui.KindToggleOff)},
+			obj{"on": switchImage("textures/ui/sg/toggle_on", invui.KindToggleOn)},
+			obj{"off": switchImage("textures/ui/sg/toggle_off", invui.KindToggleOff)},
 		), obj{"bindings": shown(has(invui.FamRow))})},
 		obj{"heading": with(panel([]any{"100%", 10},
 			obj{"l": faceLabel(head, 0.8, []any{"100% - 2px", "default"}, obj{"offset": []any{2, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
@@ -543,8 +555,8 @@ func defs() obj {
 			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
 			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
 			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 7}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 31}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 28}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
 		obj{"heading": with(panel([]any{76, 13},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
@@ -653,6 +665,7 @@ func defs() obj {
 			"anchor_to": "top_left", "anchor_from": "top_left", "$show_background": false, "size": []any{"100%", "100%"},
 			"$scroll_size": []any{4, "100%"}, "$scrolling_pane_size": []any{"100%", "100%"}, "$scrolling_pane_offset": []any{0, 0},
 			"$scroll_bar_right_padding_size": []any{0, 0}, "$scrolling_content": "sg_menu." + content,
+			"$scroll_box_mouse_image_control": "sg_menu.scroll_thumb",
 		}
 	}
 	named := func(controls []any) []any {
@@ -727,15 +740,15 @@ func defs() obj {
 	d["detail_name"] = panel([]any{"fill", 28}, obj{"l": faceLabel(ink, 0.8, []any{"100% - 4px", "default"}, obj{"offset": []any{4, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})})
 	layout = invui.KeySplit
 	d["split_right_body"] = column("100% - 8px",
-		obj{"head": slots("horizontal", []any{"100%", 30}, []any{
+		obj{"head": slots("horizontal", []any{"100%", 28}, []any{
 			at("big", "detail_big", invui.RowBtn0, face(invui.RowIcon0, invui.RowBtn0)),
 			at("name", "detail_name", invui.RowIcon0, nil),
 		})},
 		obj{"status": slots("vertical", []any{"100%", "100%c"}, []any{at("t", "text_slot", invui.SlotInfo, obj{"$text_scale": 0.8})})},
-		gap(3),
+		gap(1),
 		obj{"actions": slots("vertical", []any{"100%", "100%c"}, actionCells(1, 1+invui.SplitActions))},
 		body(0.8),
-		gap(3),
+		gap(1),
 		obj{"rows": cellGrid(invui.SplitCells, (invui.GridCells-invui.SplitCells)/invui.RightColumns, invui.RightColumns, "cell_list")},
 	)
 	scroll("split_right_scroll", "split_right_body")
@@ -818,8 +831,11 @@ func defs() obj {
 		}
 		right = append(right, axisLine(i))
 	}
-	right = append(right, gap(4), obj{"rows": slots("vertical", []any{"100%", "100%c"}, rangeRows)})
-	d["range_right_body"] = column("100% - 8px", right...)
+	d["range_right_body"] = with(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100% - 8px", "100%c"}, "controls": []any{
+		obj{"axes": obj{"type": "stack_panel", "orientation": "vertical", "size": []any{90, "100%c"}, "controls": right}},
+		obj{"gap": panel([]any{4, 1})},
+		obj{"rows": with(slots("vertical", []any{"fill", "100%c"}, rangeRows), obj{"offset": []any{0, 13}})},
+	}}, top)
 	scroll("range_right_scroll", "range_right_body")
 	turn := "sg_range_turn"
 	views := []any{}
@@ -854,6 +870,8 @@ func defs() obj {
 		obj{"right": with(panel([]any{170, 142}, ref("s", "range_right_scroll", nil)), obj{"anchor_from": "top_right", "anchor_to": "top_right"})},
 	)
 
+	sidesDefs(d)
+
 	layout = invui.KeyHome
 	homeDefs(d)
 	layout = invui.KeyMenu
@@ -863,7 +881,7 @@ func defs() obj {
 		pages = append(pages, layoutGate(d, "list_"+l, "list_page_"+l, []any{"100%", "100%"}, l))
 	}
 	for _, p := range []struct{ layout, def string }{
-		{invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"},
+		{invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"}, {invui.KeySides, "sides_page"},
 	} {
 		pages = append(pages, layoutGate(d, strings.ReplaceAll(p.def, "_page", ""), p.def, []any{"100%", "100%"}, p.layout))
 	}
@@ -871,8 +889,8 @@ func defs() obj {
 	window := func(w, h int, pages []any) obj {
 		tabs := with(slots("horizontal", []any{"100%c", 24}, tabCells), obj{"offset": []any{8, -22}, "layer": 0})
 		return panel([]any{w, h},
-			obj{"frame": image("textures/ui/dialog_background_opaque", []any{"100%", "100%"}, 1, nil)},
-			obj{"title": with(panel([]any{w - 16, 10}, obj{"s": slots("vertical", []any{w - 16, 10}, []any{at("t", "title_slot", invui.SlotTitle, nil)})}), with(obj{"offset": []any{8, 6}, "layer": 3}, top))},
+			obj{"frame": image("textures/ui/sg/window", []any{"100%", "100%"}, 1, nil)},
+			obj{"title": with(panel([]any{w - 16, 10}, obj{"s": slots("vertical", []any{w - 16, 10}, []any{at("t", "title_slot", invui.SlotTitle, nil)})}), with(obj{"offset": []any{8, 8}, "layer": 3}, top))},
 			obj{"tabs": with(tabs, top)},
 			ref("tab_keys", "tab_keys", nil),
 			ref("arrow_keys", "arrow_keys", nil),
@@ -883,7 +901,7 @@ func defs() obj {
 					"controls": []any{
 						obj{"bar": slots("horizontal", []any{"100%c", 22}, barCells)},
 						obj{"close": panel([]any{17, 22}, obj{"x": with(slots("vertical", []any{15, 15}, []any{
-							obj{"b": with(button([]any{15, 15}, "textures/ui/close_button_default_light", "textures/ui/close_button_hover_light", "textures/ui/close_button_pressed_light", false), obj{"collection_index": ix(invui.SlotEsc)})},
+							obj{"b": with(button([]any{15, 15}, "textures/ui/sg/close", "textures/ui/sg/close_hover", "textures/ui/sg/close_pressed", false), obj{"collection_index": ix(invui.SlotEsc)})},
 						}), obj{"anchor_from": "center", "anchor_to": "center"})})},
 					},
 				}, top)}},
@@ -1006,7 +1024,7 @@ func defs() obj {
 	}}, top)})
 	// "100%c" of a panel added up its children's heights here (Windows
 	// 1.26.65.1); "100%cm" takes the tallest, the column.
-	d["slot_window"] = image("textures/ui/dialog_background_opaque", []any{176, "100%cm"}, 1, obj{"controls": parts})
+	d["slot_window"] = image("textures/ui/sg/window", []any{176, "100%cm"}, 1, obj{"controls": parts})
 	layout = invui.KeyMenu
 
 	full := []any{"100%", "100%"}
@@ -1041,6 +1059,126 @@ func defs() obj {
 		}}},
 	}
 	return d
+}
+
+// sidesDefs adds the sides screen (invui.KeySides): a card for each side,
+// three to a row, each with its block, its name and a column per port (the
+// label, a swatch with the plus button on its corner and the choice's name),
+// the guide strip under the cards and, while a port is open, its choices in
+// a row over the strip.
+func sidesDefs(d obj) {
+	prev := layout
+	layout = invui.KeySides
+	defer func() { layout = prev }()
+
+	const (
+		cardW, cardH, gapX, gapY = 100, 62, 5, 2
+		stripY, stripH           = 2*cardH + gapY + 3, 17
+		swatch, plus, choice     = 22, 12, 15
+		columnW, columnX         = 44, 6
+		swatchY                  = 27
+	)
+	topLeft := func(x, y int) obj {
+		return obj{"offset": []any{x, y}, "anchor_from": "top_left", "anchor_to": "top_left"}
+	}
+	put := func(name, def string, index, w, h, x, y int, props obj) obj {
+		return obj{name: with(slots("vertical", []any{w, h}, []any{at("e", def, index, props)}), topLeft(x, y))}
+	}
+	over := func(o obj, layer int) obj {
+		for _, v := range o {
+			v.(obj)["layer"] = layer
+		}
+		return o
+	}
+	cell := func(i int) int { return invui.Cell0 + i }
+	row := func(i int) (int, obj) { return invui.RowIcon0 + i, face(invui.RowIcon0+i, invui.RowBtn0+i) }
+	textCell := func(color []any, scale float64, w, h int, centred bool, props obj) obj {
+		l := label(color, scale, []any{w, "default"}, props)
+		if centred {
+			l["text_alignment"], l["anchor_from"], l["anchor_to"] = "center", "center", "center"
+		}
+		return with(panel([]any{w, h}, obj{"l": l}), obj{"bindings": shown(filled)})
+	}
+
+	d["side_name"] = with(panel([]any{cardW, cardH},
+		obj{"chosen": image("textures/ui/sg/frame2", []any{cardW, cardH}, 5, obj{"color": rgb(0xf6, 0xb8, 0x34), "bindings": shown(has(invui.KindChosen))})},
+		obj{"l": label(light, 0.8, []any{cardW - 28, "default"}, with(obj{"layer": 3, "shadow": true, "offset": []any{26, 8}}, top))},
+	), obj{"bindings": shown(filled)})
+	d["side_none"] = textCell(dim, 0.8, cardW, 12, true, obj{"layer": 3})
+	d["side_label"] = textCell(light, 0.7, columnW, 8, true, obj{"layer": 3})
+	d["side_choice_name"] = textCell(dim, 0.65, columnW, 8, true, obj{"layer": 3})
+	d["side_guide"] = with(image("textures/ui/sg/panel", []any{314, stripH}, 1, obj{"controls": []any{
+		obj{"l": label(dim, 0.65, []any{300, "default"}, obj{"layer": 3, "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})},
+	}}), obj{"bindings": shown(filled)})
+
+	d["side_head"] = with(panel([]any{18, 18},
+		obj{"frame": image("textures/ui/cell_image", []any{18, 18}, 1, nil)},
+		obj{"icon": with(faceIcon([]any{16, 16}), obj{"layer": 2})},
+		obj{"b": press(button([]any{18, 18}, "", "", "", true), "")},
+	), obj{"bindings": shown(filled)})
+
+	d["side_swatch"] = with(panel([]any{swatch, swatch},
+		obj{"edge": rect(rgb(0, 0, 0), []any{swatch, swatch}, nil, 1)},
+		obj{"fill": rect(rgb(0x11, 0x11, 0x11), []any{swatch - 2, swatch - 2}, []any{1, 1}, 1)},
+		obj{"outline": rect(rgb(0, 0, 0), []any{18, 18}, []any{2, 2}, 2)},
+		obj{"icon": with(faceIcon([]any{16, 16}), obj{"layer": 3})},
+		obj{"b": press(button([]any{swatch, swatch}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+	), obj{"bindings": shown(filled)})
+
+	d["side_plus"] = with(panel([]any{plus, plus},
+		obj{"b": press(button([]any{plus, plus}, plateTex, plateHover, platePress, false), "")},
+		obj{"on": image(platePress, []any{plus, plus}, 2, obj{"color": []any{0.5, 0.9, 0.4}, "bindings": shown(has(invui.KindChosen))})},
+		obj{"l": obj{"type": "label", "layer": 3, "text": "+", "localize": false, "color": plateInk, "anchor_from": "center", "anchor_to": "center", "offset": []any{0, -1}}},
+	), obj{"bindings": shown(filled)})
+
+	ring := rect(white, []any{choice + 2, choice + 2}, nil, 1)
+	ring["bindings"] = shown(has(invui.KindChosen))
+	d["side_option"] = with(panel([]any{choice + 2, choice + 2},
+		obj{"ring": ring},
+		obj{"fill": rect(rgb(0x11, 0x11, 0x11), []any{choice, choice}, []any{1, 1}, 1)},
+		obj{"icon": with(faceIcon([]any{choice - 2, choice - 2}), obj{"layer": 3})},
+		obj{"b": press(button([]any{choice + 2, choice + 2}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+	), obj{"bindings": shown(filled)})
+
+	options := []any{}
+	for k := 0; k < invui.SidePalette; k++ {
+		i, props := row(invui.SidePalette0 + k)
+		options = append(options, at(fmt.Sprintf("k%d", k), "side_option", i, props))
+	}
+	d["side_palette"] = with(image("textures/ui/sg/panel", []any{314, stripH}, 6, obj{"controls": []any{
+		obj{"row": with(slots("horizontal", []any{"100%c", choice + 2}, options), obj{"anchor_from": "center", "anchor_to": "center"})},
+	}}), obj{"bindings": shown(filled)})
+
+	controls := []any{}
+	for c := 0; c < invui.SideCards; c++ {
+		x, y := c%invui.SideColumns*(cardW+gapX), c/invui.SideColumns*(cardH+gapY)
+		head, headProps := row(c * invui.SideCardRows)
+		parts := []any{
+			obj{"bg": image("textures/ui/sg/panel", []any{cardW, cardH}, 1, nil)},
+			put("name", "side_name", cell(invui.SideName0+c), cardW, cardH, 0, 0, nil),
+			put("none", "side_none", cell(invui.SideNone0+c), cardW, 12, 0, 30, nil),
+			put("head", "side_head", head, 18, 18, 4, 3, headProps),
+		}
+		for p := 0; p < invui.SidePorts; p++ {
+			colX := columnX + p*columnW
+			port := c*invui.SidePorts + p
+			sw, swProps := row(c*invui.SideCardRows + 1 + 2*p)
+			pl, plProps := row(c*invui.SideCardRows + 2 + 2*p)
+			parts = append(parts,
+				put(fmt.Sprintf("label%d", p), "side_label", cell(invui.SideLabel0+port), columnW, 8, colX, swatchY-8, nil),
+				put(fmt.Sprintf("swatch%d", p), "side_swatch", sw, swatch, swatch, colX+(columnW-swatch)/2, swatchY, swProps),
+				put(fmt.Sprintf("name%d", p), "side_choice_name", cell(invui.SideChoice0+port), columnW, 8, colX, swatchY+swatch+3, nil),
+				over(put(fmt.Sprintf("plus%d", p), "side_plus", pl, plus, plus, colX+(columnW+swatch)/2-plus+4, swatchY+swatch-plus+2, plProps), 6),
+			)
+		}
+		controls = append(controls, obj{fmt.Sprintf("card%d", c): with(panel([]any{cardW, cardH}, parts...), topLeft(x, y))})
+	}
+	paletteIndex, _ := row(invui.SidePalette0)
+	controls = append(controls,
+		put("guide", "side_guide", cell(invui.SideGuide), 314, stripH, 0, stripY, nil),
+		put("palette", "side_palette", paletteIndex, 314, stripH, 0, stripY, nil),
+	)
+	d["sides_page"] = panel([]any{"100%", "100%"}, controls...)
 }
 
 // planeDefs adds the plane (invui.KeyPlane, oui-mc.css .mc-plane-screen, in
