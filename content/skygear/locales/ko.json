@@ -2375,6 +2375,7 @@
  "conduitplate.title": "%s 면: %s",
  "conduitplate.side.up": "위쪽",
  "conduit.sides.title": "아이템 도관 설정",
+ "conduit.sides.help": "색 칸 클릭: 다음 색 · +: 색상표 · §f입력§r: 블록에 넣음 · §f출력§r: 블록에서 꺼냄 · 같은 색끼리 이동",
  "conduitplate.side.down": "아래쪽",
  "conduitplate.side.north": "북쪽",
  "conduitplate.side.south": "남쪽",

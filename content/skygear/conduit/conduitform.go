@@ -143,7 +143,7 @@ func SideBoard(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, fo
 		return board
 	}
 	lang := i18n.Of(p)
-	board.Center = ui.ItemIcon(ItemConduit{Tier: b.Item})
+	board.Guide = i18n.T(lang, "conduit.sides.help")
 	for side, f := range Faces {
 		v := ui.SideView{Name: i18n.T(lang, "conduitplate.side."+SideName(f))}
 		if nb := tx.Block(pos.Side(f)); nb != (block.Air{}) {

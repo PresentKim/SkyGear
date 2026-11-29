@@ -31,6 +31,7 @@ func TestSidesCardOrder(t *testing.T) {
 	defer capture(func(l *oreLayout, lay any) { ls = append(ls, l); lays = append(lays, lay) })()
 	var chosen int
 	b := sidesBoard(&chosen, 0)
+	b.Guide = "guide"
 	SidesMenu(nil, "sides", b)
 	d := lastSides(t, ls[0], lays[0])
 	var got []string
@@ -38,8 +39,8 @@ func TestSidesCardOrder(t *testing.T) {
 		got = append(got, c.Name)
 	}
 	want := []string{"west", "up", "east", "north", "down", "south"}
-	if strings.Join(got, " ") != strings.Join(want, " ") {
-		t.Errorf("cards %v", got)
+	if strings.Join(got, " ") != strings.Join(want, " ") || d.Guide != "guide" {
+		t.Errorf("cards %v guide %q", got, d.Guide)
 	}
 }
 
@@ -98,7 +99,7 @@ func TestSidesPicker(t *testing.T) {
 	down := 4
 	ls[0].runs[d.Cards[down].Ports[0].Plus.ID](nil, nil)
 	d = lastSides(t, ls[1], lays[1])
-	if d.Picker == nil || d.Picker.Card != down || !d.Cards[down].Ports[0].Plus.On {
+	if d.Picker == nil || !d.Cards[down].Ports[0].Plus.On {
 		t.Fatalf("picker %+v", d.Picker)
 	}
 	if len(d.Picker.Choices) != 3 || !d.Picker.Choices[1].On {

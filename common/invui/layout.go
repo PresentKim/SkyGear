@@ -161,33 +161,24 @@ var RangePreviews = [...]int{10, 16, 24, 32, 48, 64}
 // The slots of the sides screen (KeySides): a card for each of SideCards
 // sides, three to a row. Card c has its block icon in row c*SideCardRows and
 // for each of SidePorts ports a swatch row then a plus row after it. The rows
-// from SidePalette0 are the choices of the open port and row SideCenter the
-// block itself. The cells hold the card's name, its "no ports" text, each
-// port's label, and from SidePick0 a mark on the card whose port is open.
-//
-// In GUI pixels the view is SideViewW by SideViewH: cards SideCardW by
-// SideCardH, SideCardGap apart, on a top and a bottom row, joined by lines to
-// the block in the middle.
+// from SidePalette0 are the choices of the open port. The cells hold the
+// card's name, its "no ports" text, each port's label and the name of its
+// choice, and the guide line.
 const (
 	SideCards     = 6
 	SidePorts     = 2
 	SideCardRows  = 1 + 2*SidePorts
 	SidePalette0  = SideCards * SideCardRows
 	SidePalette   = 17
-	SideCenter    = SidePalette0 + SidePalette
-	SideRows      = SideCenter + 1
+	SideRows      = SidePalette0 + SidePalette
 	SideName0     = 0
 	SideNone0     = SideName0 + SideCards
 	SideLabel0    = SideNone0 + SideCards
-	SidePick0     = SideLabel0 + SideCards*SidePorts
-	SideCells     = SidePick0 + SideCards
+	SideChoice0   = SideLabel0 + SideCards*SidePorts
+	SideGuide     = SideChoice0 + SideCards*SidePorts
+	SideCells     = SideGuide + 1
 	SideColumns   = 3
 	SideSwatchDir = "textures/ui/sg/swatch/"
-
-	SideViewW, SideViewH = 310, 144
-	SideCardW, SideCardH = 96, 56
-	SideCardGap          = 11
-	SideCenterSize       = 20
 )
 
 // PreviewY is the height of the bottom of the preview boxes.

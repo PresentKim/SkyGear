@@ -266,50 +266,6 @@ func mirror(src image.Image) image.Image {
 	return img
 }
 
-// edged is a 3×3 picture of fill in a one pixel edge, nine-sliced by 1.
-func edged(fill, edge color.NRGBA) image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, 3, 3))
-	for x := range 3 {
-		for y := range 3 {
-			img.SetNRGBA(x, y, edge)
-		}
-	}
-	img.SetNRGBA(1, 1, fill)
-	return img
-}
-
-// sidesLinks are the lines of the sides screen (invui.SideViewW by
-// SideViewH) from the block in the middle to the middle of each card, drawn
-// scale times finer than GUI pixels and one GUI pixel wide.
-func sidesLinks(scale int) image.Image {
-	w, h := invui.SideViewW*scale, invui.SideViewH*scale
-	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	cx, cy := float64(w)/2, float64(h)/2
-	var ends [][2]float64
-	for col := range 3 {
-		for _, top := range []int{0, invui.SideViewH - invui.SideCardH} {
-			x := col*(invui.SideCardW+invui.SideCardGap) + invui.SideCardW/2
-			y := top + invui.SideCardH/2
-			ends = append(ends, [2]float64{float64(x * scale), float64(y * scale)})
-		}
-	}
-	half := float64(scale) / 2
-	for x := range w {
-		for y := range h {
-			px, py := float64(x)+0.5, float64(y)+0.5
-			for _, e := range ends {
-				dx, dy := e[0]-cx, e[1]-cy
-				t := max(0, min(1, ((px-cx)*dx+(py-cy)*dy)/(dx*dx+dy*dy)))
-				if math.Hypot(px-cx-t*dx, py-cy-t*dy) <= half {
-					img.SetNRGBA(x, y, color.NRGBA{0x8b, 0x8b, 0x8b, 255})
-					break
-				}
-			}
-		}
-	}
-	return img
-}
-
 func write(name string, img image.Image) {
 	// What is there stays (the pictures may have been changed by hand);
 	// run with -f to write everything again.
@@ -377,11 +333,6 @@ func main() {
 			write("qe"+letter(sh)+letter(st), tint(questShape(name, true), c))
 		}
 	}
-	write("sides_links", sidesLinks(4))
-	write("sides_plus", solid(color.NRGBA{0x6f, 0x6f, 0x6f, 255}))
-	write("sides_plus_on", solid(color.NRGBA{0x3a, 0x3a, 0x3a, 255}))
-	write("sides_choice_hover", solid(color.NRGBA{0xd6, 0xd6, 0xd6, 255}))
-	sliced("sides_picker", edged(color.NRGBA{0xf2, 0xf2, 0xf2, 255}, color.NRGBA{0x6f, 0x6f, 0x6f, 255}), 1)
 	sliced("frame1", frame(1), 1)
 	sliced("frame2", frame(2), 2)
 	sliced("frame3", frame(3), 3)

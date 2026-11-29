@@ -34,12 +34,12 @@ type SideView struct {
 
 // SideBoard is the content of SidesMenu: its six sides by cube.Face (down,
 // up, north, south, west, east), the side drawn as chosen (Focus, -1: none)
-// and the icon of the block in the middle (Center). Refresh builds the board
-// again after a choice's Run changed it.
+// and the guide line under the cards. Refresh builds the board again after a
+// choice's Run changed it.
 type SideBoard struct {
 	Sides   [6]SideView
 	Focus   int
-	Center  string
+	Guide   string
 	Refresh func(p *player.Player, tx *world.Tx) SideBoard
 }
 
@@ -66,7 +66,7 @@ var sidesTurn int
 type sidesData struct {
 	Chrome dChrome     `json:"chrome"`
 	Cards  []dSideCard `json:"cards"`
-	Center string      `json:"center"`
+	Guide  string      `json:"guide"`
 	Picker *dPicker    `json:"picker"`
 }
 
@@ -103,9 +103,8 @@ type dPlus struct {
 	On bool   `json:"on"`
 }
 
-// dPicker is the panel of the open choices of a port, beside card Card.
+// dPicker is the panel of the open choices of a port.
 type dPicker struct {
-	Card    int           `json:"card"`
 	Choices []dPickChoice `json:"choices"`
 }
 
@@ -128,7 +127,7 @@ func updateSides(p *player.Player, title string, b SideBoard, open *sidePicker, 
 	l.prefix = "s" + strconv.Itoa(sidesTurn) + "_"
 	formScreens.Unlock()
 	chrome, _ := l.chromeOf(title, actions)
-	d := sidesData{Chrome: chrome, Center: oreIcon(b.Center), Cards: make([]dSideCard, 0, len(b.Sides))}
+	d := sidesData{Chrome: chrome, Guide: b.Guide, Cards: make([]dSideCard, 0, len(b.Sides))}
 	again := func(b SideBoard, open *sidePicker) func(p *player.Player, _ *world.Tx) {
 		return func(p *player.Player, _ *world.Tx) { updateSides(p, title, b, open, actions) }
 	}
@@ -168,7 +167,6 @@ func updateSides(p *player.Player, title string, b SideBoard, open *sidePicker, 
 			if open != nil && *open == here {
 				dp.Plus = dPlus{ID: l.id(again(b, nil)), On: true}
 				d.Picker = pickerOf(l, port, choose)
-				d.Picker.Card = len(d.Cards)
 			} else {
 				dp.Plus = dPlus{ID: l.id(again(b, &here))}
 			}
