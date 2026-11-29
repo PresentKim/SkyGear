@@ -16,7 +16,7 @@
           "anchor_from": "top_middle",
           "anchor_to": "top_middle",
           "text_alignment": "center",
-          "color": [ 0.25, 0.25, 0.25 ],
+          "color": [ 0.88, 0.89, 0.91 ],
           "text": "#text",
           "bindings": [
             { "binding_name": "#title_text" },

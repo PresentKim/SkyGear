@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"strings"
 	"sync"
 	"time"
 
@@ -18,11 +17,7 @@ import (
 // sgui pack draws (assets/resourcepack/sgui/ui/sg_form.json), routed by the
 // title prefix "sg:in:".
 
-// inkSwap is what the colour codes of text become on the grey window: light
-// colours become dark ones.
-var inkSwap = strings.NewReplacer("§f", "§0", "§7", "§8", "§8", "§7", "§e", "§1", "§6", "§4", "§a", "§2", "§b", "§3", "§c", "§4", "§d", "§5")
-
-func ink(s string) string { return inkSwap.Replace(i18n.Plain(s)) }
+func ink(s string) string { return i18n.Plain(s) }
 
 // formScreen is what a player has open: a form or the menu window, and what
 // counts the screens shown so a run that shows none is known.

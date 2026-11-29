@@ -1,7 +1,8 @@
 // Command uitextures writes the textures of the menus
-// (assets/resourcepack/sgui/textures/ui/sg: buttons, the window, page arrows, chevrons, the
-// chosen slot, the lobby's buttons and icons), which the menu window and
-// common/ui draw. Run it from the repository root: go run ./tools/uitextures writes the
+// (assets/resourcepack/sgui/textures/ui/sg: page arrows, chevrons, the chosen
+// slot, the lobby's buttons and icons), which the menu window and common/ui
+// draw; the panel and buttons come from the style sheet (tools/sheettex).
+// Run it from the repository root: go run ./tools/uitextures writes the
 // missing pictures, -f writes all.
 package main
 
@@ -20,75 +21,14 @@ import (
 
 const dir = "assets/resourcepack/sgui/textures/ui/sg"
 
-// The theme is the grey look of the game's own screens: a light grey window
-// with a white edge at the top left and a dark one at the bottom right, mid
-// grey buttons.
-var (
-	black       = color.RGBA{16, 16, 16, 255}
-	white       = color.RGBA{255, 255, 255, 255}
-	panelFill   = color.RGBA{198, 198, 198, 255}
-	panelShade  = color.RGBA{85, 85, 85, 255}
-	buttonFill  = color.RGBA{66, 66, 66, 255}
-	buttonHi    = color.RGBA{92, 92, 92, 255}
-	buttonLo    = color.RGBA{40, 40, 40, 255}
-	hoverFill   = color.RGBA{84, 84, 128, 255}
-	hoverLo     = color.RGBA{56, 56, 92, 255}
-	pressedFill = color.RGBA{48, 48, 48, 255}
-	arrowColor  = color.RGBA{245, 245, 245, 255}
-)
-
-// bevelBox draws a size×size square with a black edge, a light line inside
-// it along the top and left and a dark one along the bottom and right.
-func bevelBox(size int, fill, hi, lo color.RGBA) image.Image {
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	for x := range size {
-		for y := range size {
-			c := fill
-			switch {
-			case x == 0 || y == 0 || x == size-1 || y == size-1:
-				c = black
-			case x == 1 || y == 1:
-				c = hi
-			case x == size-2 || y == size-2:
-				c = lo
-			}
-			img.Set(x, y, c)
-		}
-	}
-	return img
-}
-
-// roundCorners makes the corners of img (a bevelBox) round the way the game's
-// windows are: three pixels cleared and the step between the edges black.
-// top and bottom choose which corners.
-func roundCorners(img image.Image, top, bottom bool) image.Image {
-	out := img.(*image.RGBA)
-	n := out.Bounds().Dx()
-	m := out.Bounds().Dy()
-	clear := color.RGBA{}
-	cut := func(x, y, sx, sy int) {
-		for _, p := range [][2]int{{0, 0}, {1, 0}, {0, 1}} {
-			out.Set(x+sx*p[0], y+sy*p[1], clear)
-		}
-		out.Set(x+sx, y+sy, black)
-	}
-	if top {
-		cut(0, 0, 1, 1)
-		cut(n-1, 0, -1, 1)
-	}
-	if bottom {
-		cut(0, m-1, 1, -1)
-		cut(n-1, m-1, -1, -1)
-	}
-	return out
-}
+var arrowColor = color.RGBA{245, 245, 245, 255}
 
 // chosenBox is a slot with a two pixel gold frame and a lighter field.
 func chosenBox(size int) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
 	for x := range size {
 		for y := range size {
-			c := color.RGBA{176, 176, 176, 255}
+			c := color.RGBA{64, 67, 76, 255}
 			switch {
 			case x == 0 || y == 0 || x == size-1 || y == size-1:
 				c = color.RGBA{214, 158, 24, 255}
@@ -359,10 +299,6 @@ func main() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		panic(err)
 	}
-	write("panel", roundCorners(bevelBox(16, panelFill, white, panelShade), true, true))
-	write("button", bevelBox(16, buttonFill, buttonHi, buttonLo))
-	write("button_hover", bevelBox(16, hoverFill, white, hoverLo))
-	write("button_pressed", bevelBox(16, pressedFill, buttonLo, buttonFill))
 	// the chosen slot of a row (the research or recipe shown): a gold frame,
 	// so it does not read as a slot under the mouse
 	write("slot_chosen", chosenBox(18))
@@ -404,8 +340,8 @@ func main() {
 		name              string
 		fill, hover, band color.RGBA
 	}{
-		{"lobby", color.RGBA{0x48, 0x49, 0x4a, 255}, color.RGBA{0x5a, 0x5b, 0x5c, 255}, color.RGBA{0x24, 0x25, 0x26, 255}},
-		{"light", color.RGBA{0xd0, 0xd1, 0xd4, 255}, color.RGBA{0xe6, 0xe8, 0xeb, 255}, color.RGBA{0x58, 0x58, 0x5a, 255}},
+		{"lobby", color.RGBA{0x48, 0x4c, 0x56, 255}, color.RGBA{0x5e, 0x63, 0x6f, 255}, color.RGBA{0x22, 0x24, 0x29, 255}},
+		{"light", color.RGBA{0x96, 0x9a, 0xa3, 255}, color.RGBA{0xf6, 0xb6, 0x24, 255}, color.RGBA{0x46, 0x48, 0x50, 255}},
 		{"play", color.RGBA{0x3c, 0x85, 0x27, 255}, color.RGBA{0x4a, 0x9b, 0x31, 255}, color.RGBA{0x1d, 0x4d, 0x13, 255}},
 		{"pick", color.RGBA{0x28, 0x29, 0x30, 255}, color.RGBA{0x34, 0x36, 0x40, 255}, color.RGBA{0x18, 0x18, 0x1c, 255}},
 	} {

@@ -26,9 +26,9 @@ type obj = map[string]any
 
 var (
 	light = []any{0.95, 0.95, 0.97}
-	ink   = []any{0.2, 0.2, 0.2}
-	head  = []any{0.3, 0.3, 0.3}
-	title = []any{0.25, 0.25, 0.25}
+	ink   = []any{0.86, 0.87, 0.9}
+	head  = []any{0.96, 0.71, 0.14}
+	title = []any{0.88, 0.89, 0.91}
 	dim   = []any{0.8, 0.8, 0.82}
 	top   = obj{"anchor_from": "top_left", "anchor_to": "top_left"}
 )
@@ -283,7 +283,7 @@ func rect(c []any, size []any, offset []any, layer int) obj {
 func rgb(r, g, b int) []any { return []any{float64(r) / 255, float64(g) / 255, float64(b) / 255} }
 
 var (
-	lobbyPanel  = rgb(0x31, 0x32, 0x33)
+	lobbyPanel  = rgb(0x2e, 0x31, 0x38)
 	lobbyHead   = rgb(0xb1, 0xb2, 0xb5)
 	lobbyDark   = rgb(0x1e, 0x1e, 0x1f)
 	white       = []any{1.0, 1.0, 1.0}
