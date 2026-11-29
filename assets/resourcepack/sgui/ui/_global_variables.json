@@ -1,9 +1,0 @@
-{
-  "$title_text_color": [ 0.88, 0.89, 0.91 ],
-  "$pocket_title_text_color": [ 0.88, 0.89, 0.91 ],
-  "$tab_checked_text_color": [ 0.96, 0.71, 0.14 ],
-  "$tab_checked_locked_text_color": [ 0.88, 0.89, 0.91 ],
-  "$tab_checked_locked_hover_text_color": [ 0.88, 0.89, 0.91 ],
-  "$light_button_hover_text_color": [ 0.12, 0.12, 0.13 ],
-  "$light_button_pressed_text_color": [ 0.9, 0.9, 0.92 ]
-}

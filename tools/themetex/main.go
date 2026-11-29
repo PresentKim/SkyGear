@@ -1,19 +1,19 @@
 // Command themetex draws the theme's UI pictures as pixel art, one pixel a UI
 // unit (docs/tech/ui-style.md): a charcoal window in a steel frame with
-// riveted corners and yellow and black hazard stripes, light grey and dark
-// steel raised buttons with a lip, round-knobbed switches and yellow marks.
+// riveted corners, a hazard stripe strip, dark steel and light grey raised
+// buttons with a lip, sunken slots, round-knobbed switches and yellow marks.
 // The shapes are drawn from rules (rounded corners, circles, mirrored corners)
-// so every edge stays even.
-// The pictures replace the game's own (textures/ui/<vanilla name>.png) and the
-// menu window's (textures/ui/sg) in assets/resourcepack/sgui. Run it from the
-// repository root: go run ./tools/themetex
+// so every edge stays even. Pictures only container screens use go to the
+// game's own paths (textures/ui/<vanilla name>.png) with the game's nine-slice
+// insets; the rest go to textures/ui/sg, which our screens and the container
+// screens' variables point at (docs/plans/2026-11-29-ui-theme-scope.md). Run
+// it from the repository root: go run ./tools/themetex
 package main
 
 import (
 	"fmt"
 	"image"
 	"image/color"
-	"math"
 	"os"
 	"path/filepath"
 
@@ -25,32 +25,31 @@ const dir = "assets/resourcepack/sgui/textures/ui"
 var (
 	clear      = color.NRGBA{}
 	outline    = color.NRGBA{10, 11, 14, 255}
+	well       = color.NRGBA{28, 30, 36, 255}
+	wellShade  = color.NRGBA{20, 22, 27, 255}
+	slotFace   = color.NRGBA{38, 41, 48, 255}
 	windowFill = color.NRGBA{47, 50, 58, 255}
-	steelHi    = color.NRGBA{121, 125, 133, 255}
-	steel      = color.NRGBA{66, 71, 82, 255}
-	steelLo    = color.NRGBA{36, 40, 48, 255}
-	steelFace  = color.NRGBA{74, 79, 90, 255}
-	steelLit   = color.NRGBA{88, 93, 105, 255}
-	steelRim   = color.NRGBA{98, 103, 114, 255}
-	recess     = color.NRGBA{30, 32, 38, 255}
-	barFill    = color.NRGBA{50, 51, 57, 255}
-	plateHi    = color.NRGBA{212, 214, 220, 255}
-	plateRim   = color.NRGBA{178, 181, 189, 255}
-	plate      = color.NRGBA{139, 142, 150, 255}
+	frameLo    = color.NRGBA{52, 56, 64, 255}
+	muted      = color.NRGBA{66, 71, 82, 255}
+	steel      = color.NRGBA{92, 97, 108, 255}
+	frameHi    = color.NRGBA{150, 155, 165, 255}
+	btnFace    = color.NRGBA{74, 79, 90, 255}
+	btnRim     = color.NRGBA{98, 103, 114, 255}
+	btnHi      = color.NRGBA{128, 133, 144, 255}
+	btnLip     = color.NRGBA{36, 40, 48, 255}
+	plateFace  = color.NRGBA{168, 171, 178, 255}
+	plateRim   = color.NRGBA{190, 193, 200, 255}
+	plateHi    = color.NRGBA{214, 216, 222, 255}
 	plateLip   = color.NRGBA{82, 87, 97, 255}
-	sunkHi     = color.NRGBA{140, 144, 152, 255}
-	sunk       = color.NRGBA{92, 97, 108, 255}
-	sunkLo     = color.NRGBA{67, 72, 80, 255}
-	knobHi     = color.NRGBA{224, 226, 230, 255}
-	knob       = color.NRGBA{168, 170, 176, 255}
-	knobLo     = color.NRGBA{88, 93, 105, 255}
+	plateDown  = color.NRGBA{139, 142, 150, 255}
 	accentHi   = color.NRGBA{253, 215, 100, 255}
 	accent     = color.NRGBA{246, 184, 52, 255}
 	accentLo   = color.NRGBA{190, 128, 30, 255}
 	hazardDark = color.NRGBA{22, 22, 24, 255}
-	red        = color.NRGBA{120, 52, 54, 255}
-	redHi      = color.NRGBA{170, 90, 90, 255}
-	redLo      = color.NRGBA{80, 34, 36, 255}
+	invalid    = color.NRGBA{170, 60, 60, 255}
+	wash       = color.NRGBA{255, 255, 255, 40}
+	white      = color.NRGBA{255, 255, 255, 255}
+	tipFill    = color.NRGBA{28, 30, 36, 240}
 )
 
 type canvas struct{ *image.NRGBA }
@@ -80,9 +79,7 @@ func rounded(x0, y0, w, h, r int) mask {
 		if x < 0 || y < 0 || x >= w || y >= h {
 			return false
 		}
-		dx := min(x, w-1-x)
-		dy := min(y, h-1-y)
-		return dx+dy >= r
+		return min(x, w-1-x)+min(y, h-1-y) >= r
 	}
 }
 
@@ -95,7 +92,6 @@ func disc(x0, y0, d int) mask {
 	}
 }
 
-// fill paints the pixels of m with col.
 func (c canvas) fill(m mask, col color.NRGBA) {
 	for y := range c.h() {
 		for x := range c.w() {
@@ -108,21 +104,7 @@ func (c canvas) fill(m mask, col color.NRGBA) {
 
 // edge reports whether (x, y) is in m and next to a pixel outside it.
 func edge(m mask, x, y int) bool {
-	if !m(x, y) {
-		return false
-	}
-	return !m(x+1, y) || !m(x-1, y) || !m(x, y+1) || !m(x, y-1)
-}
-
-// shell paints the outer ring of m with col.
-func (c canvas) shell(m mask, col color.NRGBA) {
-	for y := range c.h() {
-		for x := range c.w() {
-			if edge(m, x, y) {
-				c.SetNRGBA(x, y, col)
-			}
-		}
-	}
+	return m(x, y) && (!m(x+1, y) || !m(x-1, y) || !m(x, y+1) || !m(x, y-1))
 }
 
 // inner is m without its outer ring.
@@ -147,178 +129,100 @@ func (c canvas) lit(m mask, hi, lo color.NRGBA) {
 	}
 }
 
-// button is a raised plate w×h: an outline, a bright rim on top, a lighter
-// left side, a face, a light line along its bottom and a dark lip under it.
-// sunken draws it pressed: one pixel lower, darker and without the lip.
-func button(w, h int, face, rim, hi, lip color.NRGBA, sunken bool) canvas {
+// window is the window, 16×16 nine-sliced by 4 like the game's: a black
+// edge, a lit steel ring, an inner black line and the charcoal inside, so
+// content laid out for the game's window keeps its place. Each corner holds
+// a rivet.
+func window() canvas {
+	c := newCanvas(16, 16)
+	m := rounded(0, 0, 16, 16, 1)
+	c.fill(m, outline)
+	ring := inner(m)
+	c.fill(ring, steel)
+	c.lit(ring, frameHi, frameLo)
+	c.fill(inner(inner(ring)), outline)
+	c.rect(4, 4, 12, 12, windowFill)
+	for _, x := range []int{1, 13} {
+		for _, y := range []int{1, 13} {
+			c.SetNRGBA(x, y, frameHi)
+			c.SetNRGBA(x+1, y, steel)
+			c.SetNRGBA(x, y+1, steel)
+			c.SetNRGBA(x+1, y+1, outline)
+		}
+	}
+	return c
+}
+
+// hazard is a strip of yellow and black hazard stripes, 24×5, slanted at 45
+// degrees with a black edge above and below; our windows lay it on their top
+// corners.
+func hazard() canvas {
+	c := newCanvas(24, 5)
+	c.rect(0, 0, 24, 5, outline)
+	for y := 1; y < 4; y++ {
+		for x := 1; x < 23; x++ {
+			col := hazardDark
+			if (x+y)%4 < 2 {
+				col = accent
+			}
+			c.SetNRGBA(x, y, col)
+		}
+	}
+	return c
+}
+
+// button is a raised plate w×h: an outline, a bright line on top, lit sides,
+// a face, a light line along its bottom and a dark lip under it. sunken
+// draws it pressed: two pixels lower and without the lip.
+func button(w, h int, edgeCol, face, rim, hi, lip color.NRGBA, sunken bool) canvas {
 	c := newCanvas(w, h)
 	top := 0
 	if sunken {
 		top = 2
 	}
 	body := rounded(0, top, w, h-top, 2)
-	c.fill(body, outline)
+	c.fill(body, edgeCol)
 	in := inner(body)
 	c.fill(in, face)
 	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, hi)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x-1, y) && in(x, y-1) }, rim)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x+1, y) && in(x, y-1) }, rim)
+	c.fill(func(x, y int) bool { return in(x, y) && (!in(x-1, y) || !in(x+1, y)) && in(x, y-1) }, rim)
 	if !sunken {
-		lipTop := h - 4
-		c.fill(func(x, y int) bool { return in(x, y) && y >= lipTop }, lip)
-		c.fill(func(x, y int) bool { return in(x, y) && y == lipTop-1 }, rim)
+		c.fill(func(x, y int) bool { return in(x, y) && y >= h-4 }, lip)
+		c.fill(func(x, y int) bool { return in(x, y) && y == h-5 }, rim)
 	}
 	return c
 }
 
-// slot is a sunken plate, the square of an item.
-func slot(face, hi, lo color.NRGBA) canvas {
-	c := newCanvas(18, 18)
-	m := rounded(0, 0, 18, 18, 1)
-	c.fill(m, outline)
-	in := inner(m)
-	c.fill(in, face)
-	c.lit(in, lo, hi)
-	return c
+func plate(state string) canvas {
+	switch state {
+	case "hover":
+		return button(16, 18, accent, plateFace, plateRim, accentHi, plateLip, false)
+	case "pressed":
+		return button(16, 18, outline, plateDown, plateFace, plateRim, plateLip, true)
+	}
+	return button(16, 18, outline, plateFace, plateRim, plateHi, plateLip, false)
 }
 
-// bar is a dark rounded strip sunk into the window, the panels and fields.
-func bar(w, h int) canvas {
-	c := newCanvas(w, h)
-	m := rounded(0, 0, w, h, 2)
-	c.fill(m, outline)
-	in := inner(m)
-	c.fill(in, barFill)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, recess)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y+1) }, steel)
-	return c
+func steelButton(state string) canvas {
+	switch state {
+	case "hover":
+		return button(16, 18, accent, btnFace, btnRim, accentHi, btnLip, false)
+	case "pressed":
+		return button(16, 18, outline, btnLip, btnFace, btnRim, btnLip, true)
+	}
+	return button(16, 18, outline, btnFace, btnRim, btnHi, btnLip, false)
 }
 
-// window is the window: a steel frame with a riveted plate in each corner, a
-// recessed band along the top and the bottom with yellow and black hazard
-// stripes by the corners, and the charcoal inside. It is nine-sliced by
-// windowCorner × windowEdge so the corners keep their size.
-const windowW, windowH, windowCorner, windowEdge, windowSide = 80, 32, 34, 8, 5
-
-func window() canvas {
-	c := newCanvas(windowW, windowH)
-	frame := rounded(0, 0, windowW, windowH, 2)
-	c.fill(frame, outline)
-	c.fill(inner(frame), steel)
-	c.lit(inner(frame), steelHi, steelLo)
-	c.rect(windowSide, windowEdge, windowW-windowSide, windowH-windowEdge, windowFill)
-	c.rect(windowSide-1, windowEdge, windowSide, windowH-windowEdge, outline)
-	c.rect(windowW-windowSide, windowEdge, windowW-windowSide+1, windowH-windowEdge, outline)
-	for _, top := range []bool{true, false} {
-		y0 := 2
-		if !top {
-			y0 = windowH - windowEdge + 1
-		}
-		band := windowEdge - 3
-		c.rect(windowSide+4, y0, windowW-windowSide-4, y0+band, recess)
-		c.rect(windowSide+4, y0+band-1, windowW-windowSide-4, y0+band, steelLo)
-		for _, left := range []bool{true, false} {
-			stripes(c, y0, band, left)
-			rivet(c, left, top)
-		}
-		inLine := windowEdge - 1
-		if !top {
-			inLine = windowH - windowEdge
-		}
-		c.rect(windowSide, inLine, windowW-windowSide, inLine+1, outline)
+// closeButton is a small light plate with a dark X.
+func closeButton(state string) canvas {
+	edgeCol, face, rim, hi, sunken := outline, plateFace, plateRim, plateHi, false
+	switch state {
+	case "hover":
+		edgeCol, hi = accent, accentHi
+	case "pressed":
+		face, rim, hi, sunken = plateDown, plateFace, plateRim, true
 	}
-	return c
-}
-
-// stripes paints the hazard stripes of a band: slanted yellow bars two
-// pixels wide with two dark between, from the corner plate to the end of the
-// corner slice.
-func stripes(c canvas, y0, band int, left bool) {
-	x0, x1 := windowSide+4, windowCorner-1
-	for y := y0; y < y0+band-1; y++ {
-		for x := x0; x < x1; x++ {
-			px := x
-			if !left {
-				px = windowW - 1 - x
-			}
-			col := hazardDark
-			if (x+y0+band-y)%4 < 2 {
-				col = accent
-				if y == y0 {
-					col = accentHi
-				}
-			}
-			c.SetNRGBA(px, y, col)
-		}
-	}
-}
-
-// rivet paints the corner plate: a lighter square over the frame with a
-// round bolt in it.
-func rivet(c canvas, left, top bool) {
-	at := func(x, y int, col color.NRGBA) {
-		if !left {
-			x = windowW - 1 - x
-		}
-		if !top {
-			y = windowH - 1 - y
-		}
-		c.SetNRGBA(x, y, col)
-	}
-	for y := 1; y < windowEdge; y++ {
-		for x := 1; x < windowSide+4; x++ {
-			if x+y > windowSide+windowEdge+1 {
-				continue
-			}
-			col := steel
-			switch {
-			case y == 1 || x == 1:
-				col = steelHi
-			case x+y == windowSide+windowEdge+1:
-				col = outline
-			}
-			at(x, y, col)
-		}
-	}
-	at(3, 3, steelHi)
-	at(4, 3, steelLo)
-	at(3, 4, steelLo)
-	at(4, 4, outline)
-}
-
-// toggle is a switch, 30×16: a rounded track (yellow when on) and a round
-// knob at its end.
-func toggle(on, hover bool) canvas {
-	c := newCanvas(30, 16)
-	track := rounded(2, 3, 26, 10, 2)
-	c.fill(track, outline)
-	fill, hi := recess, steelLo
-	if on {
-		fill, hi = accent, accentHi
-	}
-	in := inner(track)
-	c.fill(in, fill)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, hi)
-	kx := 0
-	if on {
-		kx = 14
-	}
-	k := disc(kx, 0, 16)
-	c.fill(k, outline)
-	face := knob
-	if hover {
-		face = knobHi
-	}
-	ki := inner(k)
-	c.fill(ki, face)
-	c.lit(ki, knobHi, knobLo)
-	c.fill(inner(inner(ki)), face)
-	return c
-}
-
-// closeButton is a small raised button with a dark X.
-func closeButton(face, rim, hi, lip color.NRGBA, sunken bool) canvas {
-	c := button(15, 15, face, rim, hi, lip, sunken)
+	c := button(15, 15, edgeCol, face, rim, hi, plateLip, sunken)
 	dy := 0
 	if sunken {
 		dy = 1
@@ -332,51 +236,141 @@ func closeButton(face, rim, hi, lip color.NRGBA, sunken bool) canvas {
 	return c
 }
 
-// brackets are the four yellow corner marks of the slot under the mouse,
-// nine-sliced by 5 so they stay in the corners.
-func brackets() canvas {
-	c := newCanvas(16, 16)
-	mark := func(x, y int) bool {
-		x, y = min(x, 15-x), min(y, 15-y)
-		return (x < 2 && y < 5) || (y < 2 && x < 5)
+// slot is the square of an item, sunk into the window: darker than the
+// window, shaded on top and left, lit on the bottom and right. ring, if set,
+// paints the ring inside the edge (a red ring marks a recipe that cannot be
+// made).
+func slot(face color.NRGBA, ring *color.NRGBA) canvas {
+	c := newCanvas(18, 18)
+	m := rounded(0, 0, 18, 18, 1)
+	c.fill(m, outline)
+	in := inner(m)
+	c.fill(in, face)
+	c.lit(in, well, steel)
+	if ring != nil {
+		c.fill(func(x, y int) bool { return edge(inner(in), x, y) }, *ring)
 	}
-	c.fill(func(x, y int) bool { return mark(x, y) }, accent)
-	c.fill(func(x, y int) bool {
-		if !mark(x, y) {
-			return false
-		}
-		x, y = min(x, 15-x), min(y, 15-y)
-		return x == 0 || y == 0
-	}, accentHi)
 	return c
 }
 
-// pill is a vertical rounded bar w×h with lit edges: the scroll thumb and its
-// track.
-func pill(w, h int, face, hi, lo color.NRGBA) canvas {
+// brackets lie over the slot under the pointer: a faint light wash and four
+// yellow corner marks, nine-sliced by 5 so the marks stay in the corners.
+func brackets() canvas {
+	c := newCanvas(16, 16)
+	c.rect(0, 0, 16, 16, wash)
+	for y := range 16 {
+		for x := range 16 {
+			dx, dy := min(x, 15-x), min(y, 15-y)
+			switch {
+			case dx == 0 && dy == 0:
+				c.SetNRGBA(x, y, accentHi)
+			case (dx == 0 && dy < 4) || (dy == 0 && dx < 4):
+				c.SetNRGBA(x, y, accent)
+			}
+		}
+	}
+	return c
+}
+
+// well is a dark strip sunk into the window: panels, fields, the control bar.
+func wellBox(edgeCol color.NRGBA) canvas {
+	c := newCanvas(12, 12)
+	m := rounded(0, 0, 12, 12, 1)
+	c.fill(m, edgeCol)
+	in := inner(m)
+	c.fill(in, well)
+	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, wellShade)
+	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y+1) }, steel)
+	return c
+}
+
+// tooltip is the frame of a tooltip: a black edge, a steel ring, a yellow
+// line on top and a dark, slightly clear inside.
+func tooltip() canvas {
+	c := newCanvas(8, 8)
+	c.rect(0, 0, 8, 8, outline)
+	c.rect(1, 1, 7, 7, steel)
+	c.rect(2, 2, 6, 6, tipFill)
+	c.rect(2, 2, 6, 3, accent)
+	return c
+}
+
+// ring is a one pixel ring of col around a clear middle, w×h.
+func ring(w, h int, col color.NRGBA) canvas {
+	c := newCanvas(w, h)
+	c.fill(func(x, y int) bool { return edge(rounded(0, 0, w, h, 0), x, y) }, col)
+	return c
+}
+
+// thumb is the scroll thumb: a yellow bar lit on the left and shaded on the
+// right.
+func thumb(w, h int) canvas {
 	c := newCanvas(w, h)
 	m := rounded(0, 0, w, h, 1)
 	c.fill(m, outline)
 	in := inner(m)
-	c.fill(in, face)
-	c.lit(in, hi, lo)
+	c.fill(in, accent)
+	c.fill(func(x, y int) bool { return in(x, y) && !in(x-1, y) }, accentHi)
+	c.fill(func(x, y int) bool { return in(x, y) && !in(x+1, y) }, accentLo)
 	return c
 }
 
-// tab draws a top tab: a rounded top, open at the bottom where it meets the
-// window; front tabs carry the window's fill and a yellow line on top.
+// track is the groove a scroll thumb runs in.
+func track(w, h int) canvas {
+	c := newCanvas(w, h)
+	m := rounded(0, 0, w, h, 1)
+	c.fill(m, outline)
+	c.fill(inner(m), well)
+	return c
+}
+
+// tab is a top tab, 12×11 nine-sliced by 4 like the game's. A back tab is
+// closed at the bottom; a front tab's lower four rows are the window's
+// colour across its whole width, so it opens into the window over the
+// window's top edge.
 func tab(fill, top color.NRGBA, front bool) canvas {
 	c := newCanvas(12, 11)
-	m := rounded(0, 0, 12, 13, 2)
+	m := rounded(0, 0, 12, 13, 1)
 	c.fill(m, outline)
 	in := inner(m)
 	c.fill(in, fill)
 	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, top)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x-1, y) && in(x, y-1) }, steelHi)
-	c.fill(func(x, y int) bool { return in(x, y) && !in(x+1, y) && in(x, y-1) }, steelLo)
-	if !front {
-		c.rect(0, 10, 12, 11, outline)
+	if front {
+		c.fill(func(x, y int) bool { return in(x, y) && y == 2 }, top)
+		c.rect(0, 7, 12, 11, windowFill)
+		return c
 	}
+	c.rect(0, 10, 12, 11, outline)
+	return c
+}
+
+// toggle is a switch, 30×16: a rounded track (yellow when on) and a round
+// knob at its end.
+func toggle(on, hover bool) canvas {
+	c := newCanvas(30, 16)
+	tr := rounded(2, 3, 26, 10, 2)
+	c.fill(tr, outline)
+	fill, hi := well, wellShade
+	if on {
+		fill, hi = accent, accentHi
+	}
+	in := inner(tr)
+	c.fill(in, fill)
+	c.fill(func(x, y int) bool { return in(x, y) && !in(x, y-1) }, hi)
+	kx := 0
+	if on {
+		kx = 14
+	}
+	k := disc(kx, 0, 16)
+	c.fill(k, outline)
+	face := plateFace
+	if hover {
+		face = plateHi
+	}
+	ki := inner(k)
+	c.fill(ki, face)
+	c.lit(ki, plateHi, plateLip)
+	c.fill(inner(inner(ki)), face)
 	return c
 }
 
@@ -396,10 +390,9 @@ func arrow(w, h int, col, hi color.NRGBA) canvas {
 		d := x - (w - 1 - head)
 		return y >= 1+d && y <= h-2-d
 	}
-	grown := func(x, y int) bool {
+	c.fill(func(x, y int) bool {
 		return shape(x, y) || shape(x+1, y) || shape(x-1, y) || shape(x, y+1) || shape(x, y-1)
-	}
-	c.fill(grown, outline)
+	}, outline)
 	c.fill(shape, col)
 	c.fill(func(x, y int) bool { return shape(x, y) && !shape(x, y-1) }, hi)
 	return c
@@ -509,20 +502,10 @@ func rows(w, h, y0 int, lines []string, body, core color.NRGBA) canvas {
 	return c
 }
 
-// mix moves every drawn pixel of c toward col by t.
-func mix(c canvas, col color.NRGBA, t float64) canvas {
-	out := newCanvas(c.w(), c.h())
-	for y := range c.h() {
-		for x := range c.w() {
-			p := c.NRGBAAt(x, y)
-			if p.A == 0 {
-				continue
-			}
-			m := func(a, b uint8) uint8 { return uint8(math.Round(float64(a)*(1-t) + float64(b)*t)) }
-			out.SetNRGBA(x, y, color.NRGBA{m(p.R, col.R), m(p.G, col.G), m(p.B, col.B), p.A})
-		}
-	}
-	return out
+func solid(col color.NRGBA) canvas {
+	c := newCanvas(1, 1)
+	c.SetNRGBA(0, 0, col)
+	return c
 }
 
 // save writes the picture name; n is its nine-slice edges ("" for a picture
@@ -541,67 +524,59 @@ func save(name string, img image.Image, n string) {
 	}
 }
 
-func solid(col color.NRGBA) canvas {
-	c := newCanvas(1, 1)
-	c.SetNRGBA(0, 0, col)
-	return c
-}
-
 func main() {
 	if err := os.MkdirAll(filepath.Join(dir, "sg"), 0o755); err != nil {
 		panic(err)
 	}
-	n := fmt.Sprintf("[ %d, %d, %d, %d ]", windowCorner, windowEdge, windowCorner, windowEdge)
-	save("dialog_background_opaque", window(), n)
-	save("dialog_background_opaque_overlap_bottom", window(), n)
 
-	save("button_borderless_light", button(16, 18, plate, plateRim, plateHi, plateLip, false), "[ 4, 4, 4, 6 ]")
-	save("button_borderless_lighthover", button(16, 18, accent, accentHi, accentHi, accentLo, false), "[ 4, 4, 4, 6 ]")
-	save("button_borderless_lightpressed", button(16, 18, sunk, sunkLo, sunkHi, sunkLo, true), "[ 4, 4, 4, 6 ]")
-	save("sg/button", button(16, 18, steelFace, steelRim, steelHi, steelLo, false), "[ 4, 4, 4, 6 ]")
-	save("sg/button_hover", button(16, 18, steelLit, accent, accentHi, steelLo, false), "[ 4, 4, 4, 6 ]")
-	save("sg/button_pressed", button(16, 18, steelLo, steel, steelRim, steelLo, true), "[ 4, 4, 4, 6 ]")
-	save("close_button_default_light", closeButton(plate, plateRim, plateHi, plateLip, false), "")
-	save("close_button_hover_light", closeButton(accent, accentHi, accentHi, accentLo, false), "")
-	save("close_button_pressed_light", closeButton(sunk, sunkLo, sunkHi, sunkLo, true), "")
+	save("sg/window", window(), "4")
+	save("dialog_background_opaque_overlap_bottom", window(), "4")
+	save("sg/hazard", hazard(), "")
+	save("sg/panel", wellBox(outline), "3")
+	save("sg/field", wellBox(outline), "3")
+	save("sg/field_hover", wellBox(accent), "3")
+	save("toolbar_background", wellBox(outline), "3")
+	save("player_preview_border", wellBox(outline), "3")
+	save("sg/tooltip", tooltip(), "3")
+	save("sg/focus", ring(5, 5, white), "1")
 
-	cell := slot(sunk, sunkHi, sunkLo)
+	for _, state := range []string{"", "hover", "pressed"} {
+		suffix := ""
+		if state != "" {
+			suffix = "_" + state
+		}
+		save("sg/button"+suffix, steelButton(state), "[ 4, 4, 4, 6 ]")
+		save("sg/plate"+suffix, plate(state), "[ 4, 4, 4, 6 ]")
+		save("sg/close"+suffix, closeButton(state), "")
+		vanilla := map[string]string{"": "default", "hover": "hover", "pressed": "pressed"}[state]
+		save("close_button_"+vanilla+"_light", closeButton(state), "")
+	}
+
+	red := invalid
 	for _, name := range []string{"cell_image", "cell_image_normal", "recipe_book_item_bg", "recipe_book_dark_button"} {
-		save(name, cell, "2")
+		save(name, slot(slotFace, nil), "2")
 	}
-	save("cell_image_invert", slot(plate, plateHi, plateLip), "2")
-	save("recipe_book_light_button", slot(plate, plateHi, plateLip), "2")
-	save("cell_image_darkgrey", slot(sunkLo, sunk, recess), "2")
-	save("recipe_book_dark_button_pressed", slot(sunkLo, sunk, recess), "2")
-	save("cell_image_red", slot(red, redHi, redLo), "2")
-	save("recipe_book_red_button", slot(red, redHi, redLo), "2")
+	save("cell_image_invert", slot(muted, nil), "2")
+	save("recipe_book_light_button", slot(muted, nil), "2")
+	save("cell_image_darkgrey", slot(well, nil), "2")
+	save("recipe_book_dark_button_pressed", slot(well, nil), "2")
+	save("cell_image_red", slot(slotFace, &red), "2")
+	save("recipe_book_red_button", slot(slotFace, &red), "2")
 	save("highlight_slot", brackets(), "5")
-	save("focus_border_white", pill(5, 5, clear, accentHi, accentHi), "1")
+	save("recipe_book_pane_bg", solid(well), "")
 
-	panel := bar(12, 12)
-	for _, name := range []string{"sg/panel", "recipe_back_panel", "player_preview_border", "toolbar_background", "edit_box_indent"} {
-		save(name, panel, "3")
-	}
-	save("edit_box_indent_hover", mix(panel, accent, 0.25), "3")
-	save("recipe_book_pane_bg", solid(barFill), "")
-
-	save("toggle_on", toggle(true, false), "")
-	save("toggle_on_hover", toggle(true, true), "")
-	save("toggle_off", toggle(false, false), "")
-	save("toggle_off_hover", toggle(false, true), "")
-
-	thumb := pill(5, 10, accent, accentHi, accentLo)
-	save("ScrollHandle", thumb, "[ 2, 3, 2, 3 ]")
-	save("ScrollBox", thumb, "[ 2, 3, 2, 3 ]")
-	save("ScrollGutterWithBG", pill(5, 10, recess, outline, steel), "[ 2, 3, 2, 3 ]")
-	save("ScrollRail", solid(recess), "")
+	scroll := thumb(6, 12)
+	save("sg/scroll_thumb", scroll, "[ 2, 3, 2, 3 ]")
+	save("ScrollBox", scroll, "[ 2, 3, 2, 3 ]")
+	save("sg/scroll_track", track(6, 8), "2")
+	save("ScrollGutterWithBG", track(6, 8), "2")
 
 	for _, t := range []struct {
 		kind, state string
 		fill, top   color.NRGBA
 	}{
-		{"Back", "", steelLo, steel},
-		{"Back", "Hover", steel, accent},
+		{"Back", "", frameLo, steel},
+		{"Back", "Hover", frameLo, accent},
 		{"Front", "", windowFill, accent},
 		{"Front", "Hover", windowFill, accentHi},
 	} {
@@ -609,15 +584,24 @@ func main() {
 		for _, side := range []string{"", "LeftMost", "RightMost"} {
 			save("TabTop"+t.kind+side+t.state, img, "4")
 		}
+		name := "sg/tab_" + map[string]string{"Back": "back", "Front": "front"}[t.kind]
+		if t.state != "" {
+			name += "_hover"
+		}
+		save(name, img, "4")
 	}
 
-	save("arrow", arrow(16, 13, steel, steelHi), "")
-	save("arrow_large", arrow(22, 15, steel, steelHi), "")
-	save("arrow_inactive", arrow(22, 15, steel, steelHi), "")
+	save("sg/toggle_on", toggle(true, false), "")
+	save("sg/toggle_on_hover", toggle(true, true), "")
+	save("sg/toggle_off", toggle(false, false), "")
+	save("sg/toggle_off_hover", toggle(false, true), "")
+
+	save("arrow_large", arrow(22, 15, steel, frameHi), "")
+	save("arrow_inactive", arrow(22, 15, steel, frameHi), "")
 	save("arrow_active", arrow(22, 15, accent, accentHi), "")
-	save("flame_empty_image", rows(13, 13, 0, flameRows, steel, steelLo), "")
+	save("flame_empty_image", rows(13, 13, 0, flameRows, steel, frameLo), "")
 	save("flame_full_image", rows(13, 13, 0, flameRows, accent, accentHi), "")
 	for name, lines := range armorIcons {
-		save("empty_armor_slot_"+name, rows(16, 16, 2, lines, steel, steel), "")
+		save("empty_armor_slot_"+name, rows(16, 16, 2, lines, muted, muted), "")
 	}
 }

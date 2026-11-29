@@ -5,7 +5,7 @@
     "type": "panel",
     "size": [ 326, 166 ],
     "controls": [
-      { "frame": { "type": "image", "layer": 1, "texture": "textures/ui/dialog_background_opaque", "size": [ "100%", "100%" ] } },
+      { "frame": { "type": "image", "layer": 1, "texture": "textures/ui/sg/window", "size": [ "100%", "100%" ] } },
       {
         "title": {
           "type": "label",

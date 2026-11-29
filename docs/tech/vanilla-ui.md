@@ -1,6 +1,6 @@
 # 바닐라 UI에서 배운 것
 
-게임 기본 화면(인벤토리·제작·화로)의 모양은 `Mojang/bedrock-samples` 의 `resource_pack/ui` 를 읽어 확인했다(`furnace_screen_pocket.json`, `inventory_screen.json`, `ui_common.json`, `ui_template_tabs.json`, `_global_variables.json`). **우리 화면도 바닐라와 같은 `textures/ui/...` 경로를 가리킨다.** 바닐라 그림을 복사하지 않고, 테마 팩(`sgui`)이 같은 경로에 직접 그린 그림을 넣어 바닐라 화면과 우리 화면을 함께 바꾼다(`tools/themetex`). 아래 표의 "모양"은 바닐라 원래 그림의 설명이다. 작은 설명은 [ui-style.md](ui-style.md)에 있다.
+게임 기본 화면(인벤토리·제작·화로)의 모양은 `Mojang/bedrock-samples` 의 `resource_pack/ui` 를 읽어 확인했다(`furnace_screen_pocket.json`, `inventory_screen.json`, `ui_common.json`, `ui_template_tabs.json`, `_global_variables.json`). 바닐라 그림은 복사하지 않는다. 테마 팩(`sgui`)은 컨테이너 화면만 쓰는 바닐라 경로에 직접 그린 그림을 넣고, 창·버튼처럼 다른 화면도 쓰는 것은 `textures/ui/sg/` 그림을 화면 루트 변수로 입힌다(`tools/themetex`, [ui-style.md](ui-style.md) 의 팔레트). 아래 표의 "모양"은 바닐라 원래 그림의 설명이다. 작은 설명은 [ui-style.md](ui-style.md)에 있다.
 
 ## 화면 조각과 그림
 
