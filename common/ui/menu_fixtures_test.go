@@ -8,6 +8,7 @@ import (
 
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/presentkim/skygear/common/internal/slottext"
+	"github.com/presentkim/skygear/common/invui"
 )
 
 // fixtureSlot is a slot of the menu window as mcbe-json-ui-tester's chest
@@ -35,9 +36,12 @@ func TestDumpMenuSlots(t *testing.T) {
 			t.Fatalf("%s: root %T", name, roots[0])
 		}
 		pg := menuPageOf(root["screen"].(string), root["data"])
-		slots := make([]fixtureSlot, len(pg.items))
+		layout := invui.LayoutOf(pg.items[invui.SlotKey].CustomName())
+		slots := make([]fixtureSlot, invui.WindowSize)
 		for i, it := range pg.items {
-			slots[i] = slotOf(it)
+			if at, ok := invui.Place(layout, i); ok {
+				slots[at] = slotOf(it)
+			}
 		}
 		data, err := json.Marshal(slots)
 		if err != nil {

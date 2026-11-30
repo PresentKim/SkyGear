@@ -23949,6 +23949,17 @@
     ],
     "controls": [
       {
+        "bg": {
+          "layer": 1,
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "textures/ui/sg/panel",
+          "type": "image"
+        }
+      },
+      {
         "l": {
           "anchor_from": "center",
           "anchor_to": "center",
@@ -23984,13 +23995,11 @@
         }
       }
     ],
-    "layer": 1,
     "size": [
       285,
       12
     ],
-    "texture": "textures/ui/sg/panel",
-    "type": "image"
+    "type": "panel"
   },
   "side_head": {
     "bindings": [
@@ -24777,42 +24786,53 @@
     ],
     "controls": [
       {
-        "rows": {
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "collection_name": "container_items",
+        "bg": {
           "controls": [
             {
-              "r0@sg_menu.side_pick_row0": {
-                "collection_index": 69
-              }
-            },
-            {
-              "r1@sg_menu.side_pick_row1": {
-                "collection_index": 83
+              "rows": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "r0@sg_menu.side_pick_row0": {
+                      "collection_index": 69
+                    }
+                  },
+                  {
+                    "r1@sg_menu.side_pick_row1": {
+                      "collection_index": 83
+                    }
+                  }
+                ],
+                "offset": [
+                  5,
+                  5
+                ],
+                "orientation": "vertical",
+                "size": [
+                  275,
+                  "100%c"
+                ],
+                "type": "stack_panel"
               }
             }
           ],
-          "offset": [
-            5,
-            5
-          ],
-          "orientation": "vertical",
+          "layer": 6,
           "size": [
-            275,
-            "100%c"
+            285,
+            "100%cm + 10px"
           ],
-          "type": "stack_panel"
+          "texture": "textures/ui/sg/panel",
+          "type": "image"
         }
       }
     ],
-    "layer": 6,
     "size": [
       285,
-      "100%c + 10px"
+      "100%cm"
     ],
-    "texture": "textures/ui/sg/panel",
-    "type": "image"
+    "type": "panel"
   },
   "side_pick_row0": {
     "bindings": [

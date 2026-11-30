@@ -1105,9 +1105,10 @@ func sidesDefs(d obj) {
 	d["side_none"] = textCell(dim, 0.85, cardW, 10, true, obj{"layer": 3})
 	d["side_label"] = textCell(light, 0.75, columnW+8, 8, true, obj{"layer": 3})
 	d["side_choice_name"] = textCell(dim, 0.7, columnW+8, 8, true, obj{"layer": 3})
-	d["side_guide"] = with(image("textures/ui/sg/panel", []any{viewW, stripH}, 1, obj{"controls": []any{
+	d["side_guide"] = with(panel([]any{viewW, stripH},
+		obj{"bg": image("textures/ui/sg/panel", []any{"100%", "100%"}, 1, nil)},
 		obj{"l": label(dim, 0.62, []any{viewW - 8, "default"}, obj{"layer": 3, "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})},
-	}}), obj{"bindings": shown(filled)})
+	), obj{"bindings": shown(filled)})
 
 	d["side_head"] = with(panel([]any{headSize, headSize},
 		obj{"frame": image("textures/ui/cell_image", []any{headSize, headSize}, 1, nil)},
@@ -1153,9 +1154,11 @@ func sidesDefs(d obj) {
 		first, _ := row(invui.SidePalette0 + r*perRow)
 		pickRows = append(pickRows, at(fmt.Sprintf("r%d", r), def, first, nil))
 	}
-	d["side_palette"] = with(image("textures/ui/sg/panel", []any{viewW, fmt.Sprintf("100%%c + %dpx", 2*pickPad)}, 6, obj{"controls": []any{
-		obj{"rows": with(slots("vertical", []any{viewW - 2*pickPad, "100%c"}, pickRows), with(obj{"offset": []any{pickPad, pickPad}}, top))},
-	}}), obj{"bindings": shown(filled)})
+	d["side_palette"] = with(panel([]any{viewW, "100%cm"},
+		obj{"bg": image("textures/ui/sg/panel", []any{viewW, fmt.Sprintf("100%%cm + %dpx", 2*pickPad)}, 6, obj{"controls": []any{
+			obj{"rows": with(slots("vertical", []any{viewW - 2*pickPad, "100%c"}, pickRows), with(obj{"offset": []any{pickPad, pickPad}}, top))},
+		}})},
+	), obj{"bindings": shown(filled)})
 
 	column := func(c, p int) obj {
 		port := c*invui.SidePorts + p
