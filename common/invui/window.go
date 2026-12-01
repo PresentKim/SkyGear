@@ -17,9 +17,14 @@ import (
 type window struct {
 	st *chestui.Storage
 
-	mu      sync.Mutex
-	open    bool
-	quiet   bool
+	mu    sync.Mutex
+	open  bool
+	quiet bool
+	drop  bool
+	// stale is set once a drop or a take to the cursor reached the open
+	// window: the client then empties #hover_text of all its slots until a
+	// new window opens.
+	stale   bool
 	layouts []string
 	// pressed are the screen's slots of the window's slots (Place).
 	pressed map[int]int
@@ -68,9 +73,11 @@ func Show(p *player.Player, items []item.Stack, press func(p *player.Player, tx 
 	if len(items) > SlotKey {
 		layout = LayoutOf(items[SlotKey].CustomName())
 	}
+	drop := inventoryFull(p)
 	w := windowOf(p)
 	w.mu.Lock()
-	open, moved := w.open, w.open && !slices.Contains(w.layouts, layout)
+	open := w.open
+	moved := open && (!slices.Contains(w.layouts, layout) || w.drop != drop || w.stale)
 	w.mu.Unlock()
 	if moved {
 		Close(p)
@@ -105,10 +112,27 @@ func Show(p *player.Player, items []item.Stack, press func(p *player.Player, tx 
 	if open {
 		return
 	}
+	w.show(p, layouts, drop)
+}
+
+// reopen opens p's window again with its slots as they are.
+func (w *window) reopen(p *player.Player) {
+	Close(p)
 	w.mu.Lock()
-	w.open, w.quiet = true, false
+	layouts := w.layouts
 	w.mu.Unlock()
-	w.st.SetTitle(Title(layouts))
+	w.show(p, layouts, inventoryFull(p))
+}
+
+func (w *window) show(p *player.Player, layouts []string, drop bool) {
+	w.mu.Lock()
+	w.open, w.quiet, w.drop, w.stale = true, false, drop, false
+	w.mu.Unlock()
+	title := Title(layouts)
+	if drop {
+		title += DropMark
+	}
+	w.st.SetTitle(title)
 	w.st.Open(p, func(p *player.Player, tx *world.Tx) {
 		w.mu.Lock()
 		w.open = false
@@ -151,6 +175,15 @@ func Open(p *player.Player) bool {
 	return w.open
 }
 
+func inventoryFull(p *player.Player) bool {
+	for _, it := range p.Inventory().Slots() {
+		if it.Empty() {
+			return false
+		}
+	}
+	return true
+}
+
 func same(a, b item.Stack) bool {
 	if a.Empty() || b.Empty() {
 		return a.Empty() == b.Empty()
@@ -159,26 +192,40 @@ func same(a, b item.Stack) bool {
 }
 
 // handler keeps every item in place: taking a slot's item (the quick move a
-// slot button sends) or dropping it is a press of the slot.
+// slot button sends) or dropping it is a press of the slot. A window a drop
+// reached, or any press of a window opened with DropMark, opens again unless
+// the press opened a new one.
 type handler struct{ w *window }
 
-func (h handler) HandleTake(ctx *inventory.Context, slot int, _ item.Stack) { h.press(ctx, slot) }
-func (h handler) HandleDrop(ctx *inventory.Context, slot int, _ item.Stack) { h.press(ctx, slot) }
-func (h handler) HandlePlace(ctx *inventory.Context, _ int, _ item.Stack)   { ctx.Cancel() }
+func (h handler) HandleTake(ctx *inventory.Context, slot int, _ item.Stack) {
+	h.press(ctx, slot, false)
+}
+func (h handler) HandleDrop(ctx *inventory.Context, slot int, _ item.Stack) {
+	h.press(ctx, slot, true)
+}
+func (h handler) HandlePlace(ctx *inventory.Context, _ int, _ item.Stack) { ctx.Cancel() }
 
-func (h handler) press(ctx *inventory.Context, slot int) {
+func (h handler) press(ctx *inventory.Context, slot int, drop bool) {
 	ctx.Cancel()
 	p, ok := ctx.Val().(*player.Player)
 	if !ok {
 		return
 	}
 	p.H().Do(func(tx *world.Tx, e world.Entity) {
+		p := e.(*player.Player)
 		h.w.mu.Lock()
+		h.w.stale = h.w.stale || drop || h.w.drop
 		press := h.w.press
 		v, ok := h.w.pressed[slot]
 		h.w.mu.Unlock()
 		if press != nil && ok {
-			press(e.(*player.Player), tx, v)
+			press(p, tx, v)
+		}
+		h.w.mu.Lock()
+		again := h.w.open && h.w.stale
+		h.w.mu.Unlock()
+		if again {
+			h.w.reopen(p)
 		}
 	})
 }
