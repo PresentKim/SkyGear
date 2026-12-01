@@ -231,8 +231,9 @@ func image(texture string, size []any, layer int, props obj) obj {
 // quick move), which the server cancels and answers: the press that reaches
 // the server on touch screens too (entity-inventory-ui 2.5). A quick move
 // sends nothing while that inventory is full, so a window opened then
-// (invui.DropMark) presses by swapping the item with hotbar slot 1 on a click
-// (button.slot_1) and by dropping it on a key (button.drop_one). After a drop
+// (invui.DropMark) presses by swapping the item with hotbar slot 1 on a mouse
+// click (button.slot_1) and by dropping it (button.drop_one) on a key or a
+// touch, where the swap sends nothing. After a drop
 // the client empties #hover_text of the whole window, so the server opens it
 // again (docs/tech/json-ui.md). Its states draw only backgrounds and the
 // tooltip; what it shows sits over it.
@@ -1055,7 +1056,10 @@ func defs() obj {
 			"controls": []any{
 				obj{"entity_ui_hide_vanilla": obj{"type": "panel", "size": []any{0, 0}, "property_bag": obj{"#entity_ui_vanilla_visible": false}}},
 				ref("move", "cover", obj{"$sg_select": "button.container_auto_place", "$sg_press": "button.container_auto_place", "ignored": "(not " + byDrop + ")"}),
-				ref("drop", "cover", obj{"$sg_select": "button.slot_1", "$sg_press": "button.drop_one", "ignored": byDrop}),
+				obj{"drop": with(panel(full,
+					ref("mouse", "cover", obj{"$sg_select": "button.slot_1", "$sg_press": "button.drop_one", "ignored": "$touch"}),
+					ref("touch", "cover", obj{"$sg_select": "button.drop_one", "$sg_press": "button.drop_one", "ignored": "(not $touch)"}),
+				), obj{"ignored": byDrop})},
 			},
 		}}},
 	}

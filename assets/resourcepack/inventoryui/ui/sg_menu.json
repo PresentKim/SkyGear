@@ -13906,10 +13906,29 @@
               }
             },
             {
-              "drop@sg_menu.cover": {
-                "$sg_press": "button.drop_one",
-                "$sg_select": "button.slot_1",
-                "ignored": "(($sg_title - '|drop|') = $sg_title)"
+              "drop": {
+                "controls": [
+                  {
+                    "mouse@sg_menu.cover": {
+                      "$sg_press": "button.drop_one",
+                      "$sg_select": "button.slot_1",
+                      "ignored": "$touch"
+                    }
+                  },
+                  {
+                    "touch@sg_menu.cover": {
+                      "$sg_press": "button.drop_one",
+                      "$sg_select": "button.drop_one",
+                      "ignored": "(not $touch)"
+                    }
+                  }
+                ],
+                "ignored": "(($sg_title - '|drop|') = $sg_title)",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "type": "panel"
               }
             }
           ],
