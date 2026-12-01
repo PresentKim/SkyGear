@@ -229,20 +229,14 @@ func image(texture string, size []any, layer int, props obj) obj {
 
 // button is a slot pressed by moving its item to the player's inventory (a
 // quick move), which the server cancels and answers: the press that reaches
-// the server on touch screens too (entity-inventory-ui 2.5). A quick move
-// sends nothing while that inventory is full, so a window opened then
-// (invui.DropMark) presses by swapping the item with hotbar slot 1 on a click
-// or a tap (button.slot_1) and by dropping it (button.drop_one) on a key. A
-// tap has no hover to swap from, so on touch screens the press first makes
-// the slot the hovered one, which stops mouse clicks. After a drop
-// the client empties #hover_text of the whole window, so the server opens it
-// again (docs/tech/json-ui.md). Its states draw only backgrounds and the
-// tooltip; what it shows sits over it.
+// the server on touch screens too (entity-inventory-ui 2.5). After a drop
+// (button.drop_one) the client drew no change of the window until its next
+// input, so drops are not used (measured on Windows 1.26.65.1). Its states
+// draw only backgrounds and the tooltip; what it shows sits over it.
 func button(size any, def, hover, pressed string, tip bool) obj {
-	mappings := []any{
-		obj{"from_button_id": "button.menu_select", "to_button_id": "button.container_slot_hovered", "mapping_type": "pressed", "consume_event": false, "ignored": "(not $sg_tap)"},
-		obj{"from_button_id": "button.menu_select", "to_button_id": "$sg_select", "mapping_type": "pressed", "consume_event": false},
-		obj{"from_button_id": "button.menu_ok", "to_button_id": "$sg_press", "mapping_type": "pressed", "consume_event": false},
+	mappings := []any{}
+	for _, from := range []string{"button.menu_select", "button.menu_ok"} {
+		mappings = append(mappings, obj{"from_button_id": from, "to_button_id": "button.container_auto_place", "mapping_type": "pressed", "consume_event": false})
 	}
 	mappings = append(mappings, obj{"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"})
 	state := func(texture string, withTip bool) obj {
@@ -256,7 +250,7 @@ func button(size any, def, hover, pressed string, tip bool) obj {
 		return panel([]any{"100%", "100%"}, c...)
 	}
 	return obj{
-		"type": "button", "size": size, "layer": 1, "focus_enabled": "$sg_focus", "focus_magnet_enabled": false,
+		"type": "button", "size": size, "layer": 1, "focus_enabled": false, "focus_magnet_enabled": false,
 		"default_control": "default", "hover_control": "hover", "pressed_control": "pressed",
 		"sound_name": "random.click", "sound_volume": 1.0, "sound_pitch": 1.0,
 		"button_mappings": mappings,
@@ -917,7 +911,7 @@ func defs() obj {
 		return obj{
 			"type": "button", "size": []any{1, 1}, "layer": 0, "collection_index": "$press_index",
 			"default_control": "", "hover_control": "", "pressed_control": "",
-			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": "$sg_press", "mapping_type": "global"}},
+			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": "button.container_auto_place", "mapping_type": "global"}},
 			"bindings":        []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 		}
 	}
@@ -975,7 +969,7 @@ func defs() obj {
 		"type": "button", "size": []any{1, 1}, "layer": 0,
 		"default_control": "", "hover_control": "", "pressed_control": "",
 		"button_mappings": []any{
-			obj{"from_button_id": "button.menu_cancel", "to_button_id": "$sg_press", "mapping_type": "global"},
+			obj{"from_button_id": "button.menu_cancel", "to_button_id": "button.container_auto_place", "mapping_type": "global"},
 		},
 		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 	}
@@ -1029,26 +1023,6 @@ func defs() obj {
 	layout = invui.KeyMenu
 
 	full := []any{"100%", "100%"}
-	d["cover"] = obj{
-		"type": "input_panel", "modal": true, "size": []any{"100%", "100%"}, "layer": 1,
-		"button_mappings": []any{
-			obj{"from_button_id": "button.menu_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global"},
-			obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global"},
-		},
-		"controls": []any{
-			obj{"esc": slots("vertical", []any{1, 1}, []any{at("b", "esc_button", invui.SlotEsc, nil)})},
-			obj{"sync": obj{"type": "grid", "size": []any{0, 0}, "maximum_grid_items": 27, "collection_name": "container_items", "grid_item_template": "sg_menu.empty"}},
-			layoutGate(d, "quest", "quest_window", full, numbered(invui.KeyQuest, 0, len(invui.QuestGrids)-1)...),
-			layoutGate(d, "window", "window", full, invui.WindowLayouts...),
-			layoutGate(d, "home", "home_page", full, invui.KeyHome),
-			obj{"lobby": slots("vertical", full, []any{at("g", "lobby_gate", invui.SlotKey, nil)})},
-			layoutGate(d, "loading", "loading_page", full, invui.KeyLoading),
-			layoutGate(d, "radial", "radial_page", full, numbered(invui.KeyRadial, 1, invui.RadialItems)...),
-			layoutGate(d, "plane", "plane_page", full, invui.KeyPlane),
-			layoutGate(d, "slotmenu", "slot_window", full, invui.KeySlotMenu),
-		},
-	}
-	byDrop := "(($sg_title - '" + invui.DropMark + "') = $sg_title)"
 	d["overlay"] = obj{
 		"type": "panel", "size": []any{"100%", "100%"}, "layer": 1,
 		"$sg_title": "$container_title",
@@ -1057,11 +1031,25 @@ func defs() obj {
 			"ignored": "(($sg_title - '" + invui.Marker + "') = $sg_title)",
 			"controls": []any{
 				obj{"entity_ui_hide_vanilla": obj{"type": "panel", "size": []any{0, 0}, "property_bag": obj{"#entity_ui_vanilla_visible": false}}},
-				ref("move", "cover", obj{"$sg_select": "button.container_auto_place", "$sg_press": "button.container_auto_place", "$sg_focus": false, "$sg_tap": false, "ignored": "(not " + byDrop + ")"}),
-				obj{"drop": with(panel(full,
-					ref("mouse", "cover", obj{"$sg_select": "button.slot_1", "$sg_press": "button.drop_one", "$sg_focus": false, "$sg_tap": false, "ignored": "$touch"}),
-					ref("touch", "cover", obj{"$sg_select": "button.slot_1", "$sg_press": "button.drop_one", "$sg_focus": true, "$sg_tap": true, "ignored": "(not $touch)"}),
-				), obj{"ignored": byDrop})},
+				obj{"cover": obj{
+					"type": "input_panel", "modal": true, "size": []any{"100%", "100%"}, "layer": 1,
+					"button_mappings": []any{
+						obj{"from_button_id": "button.menu_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global"},
+						obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global"},
+					},
+					"controls": []any{
+						obj{"esc": slots("vertical", []any{1, 1}, []any{at("b", "esc_button", invui.SlotEsc, nil)})},
+						obj{"sync": obj{"type": "grid", "size": []any{0, 0}, "maximum_grid_items": 27, "collection_name": "container_items", "grid_item_template": "sg_menu.empty"}},
+						layoutGate(d, "quest", "quest_window", full, numbered(invui.KeyQuest, 0, len(invui.QuestGrids)-1)...),
+						layoutGate(d, "window", "window", full, invui.WindowLayouts...),
+						layoutGate(d, "home", "home_page", full, invui.KeyHome),
+						obj{"lobby": slots("vertical", full, []any{at("g", "lobby_gate", invui.SlotKey, nil)})},
+						layoutGate(d, "loading", "loading_page", full, invui.KeyLoading),
+						layoutGate(d, "radial", "radial_page", full, numbered(invui.KeyRadial, 1, invui.RadialItems)...),
+						layoutGate(d, "plane", "plane_page", full, invui.KeyPlane),
+						layoutGate(d, "slotmenu", "slot_window", full, invui.KeySlotMenu),
+					},
+				}},
 			},
 		}}},
 	}

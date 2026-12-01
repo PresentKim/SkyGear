@@ -36,21 +36,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -127,7 +120,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -260,7 +253,7 @@
             {
               "from_button_id": "button.menu_up",
               "mapping_type": "global",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             }
           ],
           "collection_index": 35,
@@ -287,7 +280,7 @@
             {
               "from_button_id": "button.menu_down",
               "mapping_type": "global",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             }
           ],
           "collection_index": 36,
@@ -314,7 +307,7 @@
             {
               "from_button_id": "button.menu_left",
               "mapping_type": "global",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             }
           ],
           "collection_index": 37,
@@ -341,7 +334,7 @@
             {
               "from_button_id": "button.menu_right",
               "mapping_type": "global",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             }
           ],
           "collection_index": 38,
@@ -399,21 +392,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -486,7 +472,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -657,21 +643,14 @@
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_select",
-                                "ignored": "(not $sg_tap)",
                                 "mapping_type": "pressed",
-                                "to_button_id": "button.container_slot_hovered"
-                              },
-                              {
-                                "consume_event": false,
-                                "from_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "to_button_id": "$sg_select"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_ok",
                                 "mapping_type": "pressed",
-                                "to_button_id": "$sg_press"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "mapping_type": "pressed",
@@ -748,7 +727,7 @@
                               }
                             ],
                             "default_control": "default",
-                            "focus_enabled": "$sg_focus",
+                            "focus_enabled": false,
                             "focus_magnet_enabled": false,
                             "hover_control": "hover",
                             "pressed_control": "pressed",
@@ -1272,21 +1251,14 @@
       {
         "consume_event": false,
         "from_button_id": "button.menu_select",
-        "ignored": "(not $sg_tap)",
         "mapping_type": "pressed",
-        "to_button_id": "button.container_slot_hovered"
-      },
-      {
-        "consume_event": false,
-        "from_button_id": "button.menu_select",
-        "mapping_type": "pressed",
-        "to_button_id": "$sg_select"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "consume_event": false,
         "from_button_id": "button.menu_ok",
         "mapping_type": "pressed",
-        "to_button_id": "$sg_press"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "mapping_type": "pressed",
@@ -1398,7 +1370,7 @@
       }
     ],
     "default_control": "default",
-    "focus_enabled": "$sg_focus",
+    "focus_enabled": false,
     "focus_magnet_enabled": false,
     "hover_control": "hover",
     "layer": 1,
@@ -4301,210 +4273,6 @@
     ],
     "type": "panel"
   },
-  "cover": {
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_cancel",
-        "mapping_type": "global",
-        "to_button_id": "button.menu_exit"
-      },
-      {
-        "from_button_id": "button.menu_inventory_cancel",
-        "mapping_type": "global",
-        "to_button_id": "button.menu_exit"
-      }
-    ],
-    "controls": [
-      {
-        "esc": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "b@sg_menu.esc_button": {
-                "collection_index": 34
-              }
-            }
-          ],
-          "orientation": "vertical",
-          "size": [
-            1,
-            1
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "sync": {
-          "collection_name": "container_items",
-          "grid_item_template": "sg_menu.empty",
-          "maximum_grid_items": 27,
-          "size": [
-            0,
-            0
-          ],
-          "type": "grid"
-        }
-      },
-      {
-        "quest": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.quest_window_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|qk0|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "window": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.window_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|sp|' - '|ls|' - '|rg|' - '|sd|' - '|mn|' - '|cd|' - '|gd|' - '|bd|' - '|pk|' - '|rs|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "home": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.home_page_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|hm|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "lobby": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.lobby_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "loading": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.loading_page_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|ld|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "radial": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.radial_page_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|rd1|' - '|rd2|' - '|rd3|' - '|rd4|' - '|rd5|' - '|rd6|' - '|rd7|' - '|rd8|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "plane": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.plane_page_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|pl|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "slotmenu": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "g@sg_menu.slot_window_gate": {
-                "collection_index": 0
-              }
-            }
-          ],
-          "ignored": "(($sg_title - '|sm|') = $sg_title)",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "type": "stack_panel"
-        }
-      }
-    ],
-    "layer": 1,
-    "modal": true,
-    "size": [
-      "100%",
-      "100%"
-    ],
-    "type": "input_panel"
-  },
   "detail_big": {
     "controls": [
       {
@@ -4614,7 +4382,7 @@
       {
         "from_button_id": "button.menu_cancel",
         "mapping_type": "global",
-        "to_button_id": "$sg_press"
+        "to_button_id": "button.container_auto_place"
       }
     ],
     "default_control": "",
@@ -4709,21 +4477,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -4788,7 +4549,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -6624,21 +6385,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -6723,7 +6477,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -7611,21 +7365,14 @@
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_select",
-                                "ignored": "(not $sg_tap)",
                                 "mapping_type": "pressed",
-                                "to_button_id": "button.container_slot_hovered"
-                              },
-                              {
-                                "consume_event": false,
-                                "from_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "to_button_id": "$sg_select"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_ok",
                                 "mapping_type": "pressed",
-                                "to_button_id": "$sg_press"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "mapping_type": "pressed",
@@ -7702,7 +7449,7 @@
                               }
                             ],
                             "default_control": "default",
-                            "focus_enabled": "$sg_focus",
+                            "focus_enabled": false,
                             "focus_magnet_enabled": false,
                             "hover_control": "hover",
                             "pressed_control": "pressed",
@@ -7812,21 +7559,14 @@
             {
               "consume_event": false,
               "from_button_id": "button.menu_select",
-              "ignored": "(not $sg_tap)",
               "mapping_type": "pressed",
-              "to_button_id": "button.container_slot_hovered"
-            },
-            {
-              "consume_event": false,
-              "from_button_id": "button.menu_select",
-              "mapping_type": "pressed",
-              "to_button_id": "$sg_select"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "consume_event": false,
               "from_button_id": "button.menu_ok",
               "mapping_type": "pressed",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "mapping_type": "pressed",
@@ -7902,7 +7642,7 @@
             }
           ],
           "default_control": "default",
-          "focus_enabled": "$sg_focus",
+          "focus_enabled": false,
           "focus_magnet_enabled": false,
           "hover_control": "hover",
           "layer": 1,
@@ -8126,21 +7866,14 @@
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_select",
-                                "ignored": "(not $sg_tap)",
                                 "mapping_type": "pressed",
-                                "to_button_id": "button.container_slot_hovered"
-                              },
-                              {
-                                "consume_event": false,
-                                "from_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "to_button_id": "$sg_select"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_ok",
                                 "mapping_type": "pressed",
-                                "to_button_id": "$sg_press"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "mapping_type": "pressed",
@@ -8217,7 +7950,7 @@
                               }
                             ],
                             "default_control": "default",
-                            "focus_enabled": "$sg_focus",
+                            "focus_enabled": false,
                             "focus_magnet_enabled": false,
                             "hover_control": "hover",
                             "pressed_control": "pressed",
@@ -9327,21 +9060,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -9418,7 +9144,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -9585,21 +9311,14 @@
             {
               "consume_event": false,
               "from_button_id": "button.menu_select",
-              "ignored": "(not $sg_tap)",
               "mapping_type": "pressed",
-              "to_button_id": "button.container_slot_hovered"
-            },
-            {
-              "consume_event": false,
-              "from_button_id": "button.menu_select",
-              "mapping_type": "pressed",
-              "to_button_id": "$sg_select"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "consume_event": false,
               "from_button_id": "button.menu_ok",
               "mapping_type": "pressed",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "mapping_type": "pressed",
@@ -9675,7 +9394,7 @@
             }
           ],
           "default_control": "default",
-          "focus_enabled": "$sg_focus",
+          "focus_enabled": false,
           "focus_magnet_enabled": false,
           "hover_control": "hover",
           "layer": 1,
@@ -9743,21 +9462,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -9834,7 +9546,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -10209,21 +9921,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -10300,7 +10005,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -12226,21 +11931,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -12317,7 +12015,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -13836,21 +13534,14 @@
             {
               "consume_event": false,
               "from_button_id": "button.menu_select",
-              "ignored": "(not $sg_tap)",
               "mapping_type": "pressed",
-              "to_button_id": "button.container_slot_hovered"
-            },
-            {
-              "consume_event": false,
-              "from_button_id": "button.menu_select",
-              "mapping_type": "pressed",
-              "to_button_id": "$sg_select"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "consume_event": false,
               "from_button_id": "button.menu_ok",
               "mapping_type": "pressed",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "mapping_type": "pressed",
@@ -13926,7 +13617,7 @@
             }
           ],
           "default_control": "default",
-          "focus_enabled": "$sg_focus",
+          "focus_enabled": false,
           "focus_magnet_enabled": false,
           "hover_control": "hover",
           "layer": 1,
@@ -14004,42 +13695,209 @@
               }
             },
             {
-              "move@sg_menu.cover": {
-                "$sg_focus": false,
-                "$sg_press": "button.container_auto_place",
-                "$sg_select": "button.container_auto_place",
-                "$sg_tap": false,
-                "ignored": "(not (($sg_title - '|drop|') = $sg_title))"
-              }
-            },
-            {
-              "drop": {
+              "cover": {
+                "button_mappings": [
+                  {
+                    "from_button_id": "button.menu_cancel",
+                    "mapping_type": "global",
+                    "to_button_id": "button.menu_exit"
+                  },
+                  {
+                    "from_button_id": "button.menu_inventory_cancel",
+                    "mapping_type": "global",
+                    "to_button_id": "button.menu_exit"
+                  }
+                ],
                 "controls": [
                   {
-                    "mouse@sg_menu.cover": {
-                      "$sg_focus": false,
-                      "$sg_press": "button.drop_one",
-                      "$sg_select": "button.slot_1",
-                      "$sg_tap": false,
-                      "ignored": "$touch"
+                    "esc": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "b@sg_menu.esc_button": {
+                            "collection_index": 34
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        1,
+                        1
+                      ],
+                      "type": "stack_panel"
                     }
                   },
                   {
-                    "touch@sg_menu.cover": {
-                      "$sg_focus": true,
-                      "$sg_press": "button.drop_one",
-                      "$sg_select": "button.slot_1",
-                      "$sg_tap": true,
-                      "ignored": "(not $touch)"
+                    "sync": {
+                      "collection_name": "container_items",
+                      "grid_item_template": "sg_menu.empty",
+                      "maximum_grid_items": 27,
+                      "size": [
+                        0,
+                        0
+                      ],
+                      "type": "grid"
+                    }
+                  },
+                  {
+                    "quest": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.quest_window_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|qk0|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "window": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.window_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|sp|' - '|ls|' - '|rg|' - '|sd|' - '|mn|' - '|cd|' - '|gd|' - '|bd|' - '|pk|' - '|rs|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "home": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.home_page_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|hm|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "lobby": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.lobby_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "loading": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.loading_page_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|ld|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "radial": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.radial_page_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|rd1|' - '|rd2|' - '|rd3|' - '|rd4|' - '|rd5|' - '|rd6|' - '|rd7|' - '|rd8|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "plane": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.plane_page_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|pl|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "slotmenu": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "g@sg_menu.slot_window_gate": {
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "ignored": "(($sg_title - '|sm|') = $sg_title)",
+                      "orientation": "vertical",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "type": "stack_panel"
                     }
                   }
                 ],
-                "ignored": "(($sg_title - '|drop|') = $sg_title)",
+                "layer": 1,
+                "modal": true,
                 "size": [
                   "100%",
                   "100%"
                 ],
-                "type": "panel"
+                "type": "input_panel"
               }
             }
           ],
@@ -14178,21 +14036,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -14269,7 +14120,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -14653,21 +14504,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -14744,7 +14588,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -14873,21 +14717,14 @@
       {
         "consume_event": false,
         "from_button_id": "button.menu_select",
-        "ignored": "(not $sg_tap)",
         "mapping_type": "pressed",
-        "to_button_id": "button.container_slot_hovered"
-      },
-      {
-        "consume_event": false,
-        "from_button_id": "button.menu_select",
-        "mapping_type": "pressed",
-        "to_button_id": "$sg_select"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "consume_event": false,
         "from_button_id": "button.menu_ok",
         "mapping_type": "pressed",
-        "to_button_id": "$sg_press"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "mapping_type": "pressed",
@@ -14999,7 +14836,7 @@
       }
     ],
     "default_control": "default",
-    "focus_enabled": "$sg_focus",
+    "focus_enabled": false,
     "focus_magnet_enabled": false,
     "hover_control": "hover",
     "layer": 1,
@@ -15917,7 +15754,7 @@
                   {
                     "from_button_id": "button.menu_ok",
                     "mapping_type": "global",
-                    "to_button_id": "$sg_press"
+                    "to_button_id": "button.container_auto_place"
                   }
                 ],
                 "collection_index": 48,
@@ -16030,21 +15867,14 @@
             {
               "consume_event": false,
               "from_button_id": "button.menu_select",
-              "ignored": "(not $sg_tap)",
               "mapping_type": "pressed",
-              "to_button_id": "button.container_slot_hovered"
-            },
-            {
-              "consume_event": false,
-              "from_button_id": "button.menu_select",
-              "mapping_type": "pressed",
-              "to_button_id": "$sg_select"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "consume_event": false,
               "from_button_id": "button.menu_ok",
               "mapping_type": "pressed",
-              "to_button_id": "$sg_press"
+              "to_button_id": "button.container_auto_place"
             },
             {
               "mapping_type": "pressed",
@@ -16120,7 +15950,7 @@
             }
           ],
           "default_control": "default",
-          "focus_enabled": "$sg_focus",
+          "focus_enabled": false,
           "focus_magnet_enabled": false,
           "hover_control": "hover",
           "layer": 1,
@@ -16190,21 +16020,14 @@
       {
         "consume_event": false,
         "from_button_id": "button.menu_select",
-        "ignored": "(not $sg_tap)",
         "mapping_type": "pressed",
-        "to_button_id": "button.container_slot_hovered"
-      },
-      {
-        "consume_event": false,
-        "from_button_id": "button.menu_select",
-        "mapping_type": "pressed",
-        "to_button_id": "$sg_select"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "consume_event": false,
         "from_button_id": "button.menu_ok",
         "mapping_type": "pressed",
-        "to_button_id": "$sg_press"
+        "to_button_id": "button.container_auto_place"
       },
       {
         "mapping_type": "pressed",
@@ -16316,7 +16139,7 @@
       }
     ],
     "default_control": "default",
-    "focus_enabled": "$sg_focus",
+    "focus_enabled": false,
     "focus_magnet_enabled": false,
     "hover_control": "hover",
     "layer": 1,
@@ -17151,21 +16974,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -17242,7 +17058,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -19538,21 +19354,14 @@
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_select",
-                                      "ignored": "(not $sg_tap)",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "button.container_slot_hovered"
-                                    },
-                                    {
-                                      "consume_event": false,
-                                      "from_button_id": "button.menu_select",
-                                      "mapping_type": "pressed",
-                                      "to_button_id": "$sg_select"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_ok",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "$sg_press"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "mapping_type": "pressed",
@@ -19629,7 +19438,7 @@
                                     }
                                   ],
                                   "default_control": "default",
-                                  "focus_enabled": "$sg_focus",
+                                  "focus_enabled": false,
                                   "focus_magnet_enabled": false,
                                   "hover_control": "hover",
                                   "layer": 1,
@@ -19788,21 +19597,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -19875,7 +19677,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -19985,21 +19787,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -20064,7 +19859,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -21971,21 +21766,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -22062,7 +21850,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -22400,21 +22188,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -22491,7 +22272,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -23674,21 +23455,14 @@
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_select",
-                                "ignored": "(not $sg_tap)",
                                 "mapping_type": "pressed",
-                                "to_button_id": "button.container_slot_hovered"
-                              },
-                              {
-                                "consume_event": false,
-                                "from_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "to_button_id": "$sg_select"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_ok",
                                 "mapping_type": "pressed",
-                                "to_button_id": "$sg_press"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "mapping_type": "pressed",
@@ -23765,7 +23539,7 @@
                               }
                             ],
                             "default_control": "default",
-                            "focus_enabled": "$sg_focus",
+                            "focus_enabled": false,
                             "focus_magnet_enabled": false,
                             "hover_control": "hover",
                             "pressed_control": "pressed",
@@ -24364,21 +24138,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -24428,7 +24195,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -24883,21 +24650,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -24970,7 +24730,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -25304,21 +25064,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -25395,7 +25148,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -25638,21 +25391,14 @@
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_select",
-                          "ignored": "(not $sg_tap)",
                           "mapping_type": "pressed",
-                          "to_button_id": "button.container_slot_hovered"
-                        },
-                        {
-                          "consume_event": false,
-                          "from_button_id": "button.menu_select",
-                          "mapping_type": "pressed",
-                          "to_button_id": "$sg_select"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "consume_event": false,
                           "from_button_id": "button.menu_ok",
                           "mapping_type": "pressed",
-                          "to_button_id": "$sg_press"
+                          "to_button_id": "button.container_auto_place"
                         },
                         {
                           "mapping_type": "pressed",
@@ -25725,7 +25471,7 @@
                         }
                       ],
                       "default_control": "default",
-                      "focus_enabled": "$sg_focus",
+                      "focus_enabled": false,
                       "focus_magnet_enabled": false,
                       "hover_control": "hover",
                       "pressed_control": "pressed",
@@ -28573,21 +28319,14 @@
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_select",
-                                      "ignored": "(not $sg_tap)",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "button.container_slot_hovered"
-                                    },
-                                    {
-                                      "consume_event": false,
-                                      "from_button_id": "button.menu_select",
-                                      "mapping_type": "pressed",
-                                      "to_button_id": "$sg_select"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_ok",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "$sg_press"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "mapping_type": "pressed",
@@ -28664,7 +28403,7 @@
                                     }
                                   ],
                                   "default_control": "default",
-                                  "focus_enabled": "$sg_focus",
+                                  "focus_enabled": false,
                                   "focus_magnet_enabled": false,
                                   "hover_control": "hover",
                                   "layer": 1,
@@ -29564,21 +29303,14 @@
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_select",
-                                "ignored": "(not $sg_tap)",
                                 "mapping_type": "pressed",
-                                "to_button_id": "button.container_slot_hovered"
-                              },
-                              {
-                                "consume_event": false,
-                                "from_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "to_button_id": "$sg_select"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "consume_event": false,
                                 "from_button_id": "button.menu_ok",
                                 "mapping_type": "pressed",
-                                "to_button_id": "$sg_press"
+                                "to_button_id": "button.container_auto_place"
                               },
                               {
                                 "mapping_type": "pressed",
@@ -29663,7 +29395,7 @@
                               }
                             ],
                             "default_control": "default",
-                            "focus_enabled": "$sg_focus",
+                            "focus_enabled": false,
                             "focus_magnet_enabled": false,
                             "hover_control": "hover",
                             "pressed_control": "pressed",
@@ -29778,7 +29510,7 @@
                   {
                     "from_button_id": "button.menu_tab_left",
                     "mapping_type": "global",
-                    "to_button_id": "$sg_press"
+                    "to_button_id": "button.container_auto_place"
                   }
                 ],
                 "collection_index": "$press_index",
@@ -29841,7 +29573,7 @@
                   {
                     "from_button_id": "button.menu_tab_right",
                     "mapping_type": "global",
-                    "to_button_id": "$sg_press"
+                    "to_button_id": "button.container_auto_place"
                   }
                 ],
                 "collection_index": "$press_index",
@@ -30035,7 +29767,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -30187,7 +29919,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -30334,7 +30066,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -30486,7 +30218,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -30633,7 +30365,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -30785,7 +30517,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -30932,7 +30664,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -31084,7 +30816,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -31231,7 +30963,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -31383,7 +31115,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -31530,7 +31262,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_right",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -31682,7 +31414,7 @@
                                                             {
                                                               "from_button_id": "button.menu_tab_left",
                                                               "mapping_type": "global",
-                                                              "to_button_id": "$sg_press"
+                                                              "to_button_id": "button.container_auto_place"
                                                             }
                                                           ],
                                                           "collection_index": "$press_index",
@@ -31807,7 +31539,7 @@
                                     {
                                       "from_button_id": "button.menu_tab_right",
                                       "mapping_type": "global",
-                                      "to_button_id": "$sg_press"
+                                      "to_button_id": "button.container_auto_place"
                                     }
                                   ],
                                   "collection_index": "$press_index",
@@ -31920,7 +31652,7 @@
                                                 {
                                                   "from_button_id": "button.menu_tab_left",
                                                   "mapping_type": "global",
-                                                  "to_button_id": "$sg_press"
+                                                  "to_button_id": "button.container_auto_place"
                                                 }
                                               ],
                                               "collection_index": "$press_index",
@@ -32314,21 +32046,14 @@
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_select",
-                                      "ignored": "(not $sg_tap)",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "button.container_slot_hovered"
-                                    },
-                                    {
-                                      "consume_event": false,
-                                      "from_button_id": "button.menu_select",
-                                      "mapping_type": "pressed",
-                                      "to_button_id": "$sg_select"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "consume_event": false,
                                       "from_button_id": "button.menu_ok",
                                       "mapping_type": "pressed",
-                                      "to_button_id": "$sg_press"
+                                      "to_button_id": "button.container_auto_place"
                                     },
                                     {
                                       "mapping_type": "pressed",
@@ -32405,7 +32130,7 @@
                                     }
                                   ],
                                   "default_control": "default",
-                                  "focus_enabled": "$sg_focus",
+                                  "focus_enabled": false,
                                   "focus_magnet_enabled": false,
                                   "hover_control": "hover",
                                   "layer": 1,

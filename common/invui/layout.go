@@ -281,10 +281,6 @@ func Title(layouts []string) string {
 // TitleMark is the part of a window title that names its layout.
 func TitleMark(layout string) string { return "|" + layout + "|" }
 
-// DropMark in a window title makes its buttons press by dropping their item:
-// a quick move sends nothing while the player's inventory is full.
-const DropMark = "|drop|"
-
 // Family markers say which group of kinds a slot belongs to: the pack draws
 // one shape per family and tells its kinds apart with small parts only.
 const (
