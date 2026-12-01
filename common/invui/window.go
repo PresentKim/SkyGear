@@ -21,9 +21,8 @@ type window struct {
 	open  bool
 	quiet bool
 	drop  bool
-	// stale is set once a drop or a take to the cursor reached the open
-	// window: the client then empties #hover_text of all its slots until a
-	// new window opens.
+	// stale is set once a drop reached the open window: the client then
+	// empties #hover_text of all its slots until a new window opens.
 	stale   bool
 	layouts []string
 	// pressed are the screen's slots of the window's slots (Place).
@@ -192,9 +191,9 @@ func same(a, b item.Stack) bool {
 }
 
 // handler keeps every item in place: taking a slot's item (the quick move a
-// slot button sends) or dropping it is a press of the slot. A window a drop
-// reached, or any press of a window opened with DropMark, opens again unless
-// the press opened a new one.
+// slot button sends, or a swap with the hotbar) or dropping it is a press of
+// the slot. A window a drop reached opens again unless the press opened a new
+// one.
 type handler struct{ w *window }
 
 func (h handler) HandleTake(ctx *inventory.Context, slot int, _ item.Stack) {
@@ -214,7 +213,7 @@ func (h handler) press(ctx *inventory.Context, slot int, drop bool) {
 	p.H().Do(func(tx *world.Tx, e world.Entity) {
 		p := e.(*player.Player)
 		h.w.mu.Lock()
-		h.w.stale = h.w.stale || drop || h.w.drop
+		h.w.stale = h.w.stale || drop
 		press := h.w.press
 		v, ok := h.w.pressed[slot]
 		h.w.mu.Unlock()

@@ -13908,7 +13908,7 @@
             {
               "drop@sg_menu.cover": {
                 "$sg_press": "button.drop_one",
-                "$sg_select": "button.container_take_all_place_all",
+                "$sg_select": "button.slot_1",
                 "ignored": "(($sg_title - '|drop|') = $sg_title)"
               }
             }
