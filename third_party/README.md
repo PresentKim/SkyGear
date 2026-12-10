@@ -2,8 +2,9 @@
 
 ## dragonfly
 
-`github.com/df-mc/dragonfly` 의 사본에 skygear 패치를 얹은 것이다. 기준은 master `1bf4e242`(v0.11.5 이후, 2026-10-24)에
-1.26.60 지원 PR [#1481](https://github.com/df-mc/dragonfly/pull/1481)(gophertunnel v1.63.0)을 더한 커밋 `d86aefd9ff9b6a357d6dfadab2093af811545256` 이다.
+`github.com/df-mc/dragonfly` 의 사본에 skygear 패치를 얹은 것이다. 기준은 master `0f9a3a5`(2026-12)에
+1.26.70 지원 PR [#1497](https://github.com/df-mc/dragonfly/pull/1497)의 앞 세 커밋(1.26.70 지원, 바닐라 1.26.70 복셀 모양, gophertunnel v1.64.0)을 더한 커밋 `683f214718f9d0ae9270f0851416c20806b279f6` 이다.
+같은 PR 의 네 번째 커밋(NetherNet 만 기본 전송으로 두기)은 RakNet 리스너를 빼므로 넣지 않았다.
 루트 `go.mod` 의 `replace github.com/df-mc/dragonfly => ./third_party/dragonfly` 로 쓰인다.
 자체 `go.mod` 가 있어 루트의 `go vet ./...`, `go test ./...` 대상이 아니다(`.github` 는 제거).
 
@@ -60,7 +61,7 @@ Dragonfly 의 동작 자체(블록 규칙, 패킷 처리, 세션 기능)를 바�
 
 ### 업그레이드 절차
 
-1. 새 기준 커밋(현재 `d86aefd9ff9b6a357d6dfadab2093af811545256`)을 `.github` 없이 `base` 로 받는다: `git init -q df && cd df && git fetch -q --depth 1 https://github.com/df-mc/dragonfly <전체 커밋 해시> && mkdir ../base && git archive FETCH_HEAD | tar -x -C ../base && rm -rf ../base/.github`. 릴리스 태그는 `go mod download -json github.com/df-mc/dragonfly@vX.Y.Z` 의 `Dir` 을 복사한다. 풀 리퀘스트 ref 는 움직이므로 커밋 해시로만 받는다.
+1. 새 기준 커밋(현재 `683f214718f9d0ae9270f0851416c20806b279f6`)을 `.github` 없이 `base` 로 받는다: `git init -q df && cd df && git fetch -q --depth 1 https://github.com/df-mc/dragonfly <전체 커밋 해시> && mkdir ../base && git archive FETCH_HEAD | tar -x -C ../base && rm -rf ../base/.github`. 릴리스 태그는 `go mod download -json github.com/df-mc/dragonfly@vX.Y.Z` 의 `Dir` 을 복사한다. 풀 리퀘스트 ref 는 움직이므로 커밋 해시로만 받는다.
 2. `.github` 를 지우고 `third_party/dragonfly` 를 교체한다.
 3. `cd third_party/dragonfly && patch -p1 < ../dragonfly.patch` 로 패치를 얹고, 충돌은 손으로 고친다.
 4. 루트 `go.mod` 의 `require` 버전을 맞추고 `go mod tidy`, `go vet ./...`, `go test ./...` 를 돌린다.

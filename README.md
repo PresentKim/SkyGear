@@ -95,7 +95,7 @@ assets/                         The resource packs, embedded in the binary (asse
                                 is the game's pack (textures, models, names, entities, JSON UI), the others
                                 (inventoryui, waila, slotdeco, sgui) are drawn on by common/
 tools/                          Generators for textures, models and data files used by the packs
-third_party/dragonfly/          Dragonfly (1.26.60) with this project's patches (third_party/README.md)
+third_party/dragonfly/          Dragonfly (1.26.70) with this project's patches (third_party/README.md)
 docs/                           Design (docs/design) and technical notes (docs/tech), in Korean
 ```
 

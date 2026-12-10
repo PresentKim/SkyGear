@@ -500,6 +500,9 @@ func (srv *Server) finaliseConn(ctx context.Context, conn session.Conn, l Listen
 // server.
 func (srv *Server) defaultGameData() minecraft.GameData {
 	gm, _ := world.GameModeID(srv.world.DefaultGameMode())
+	if srv.world.DefaultGameMode() == world.GameModeSpectator {
+		gm = packet.GameTypeSpectator
+	}
 	return minecraft.GameData{
 		// Entity runtime/unique ID for the player itself is always 1 in df.
 		EntityUniqueID:  1,
@@ -526,7 +529,8 @@ func (srv *Server) defaultGameData() minecraft.GameData {
 		PlayerMovementSettings: protocol.PlayerMovementSettings{
 			ServerAuthoritativeBlockBreaking: true,
 		},
-		Dimensions: srv.customDimensions,
+		Dimensions:  srv.customDimensions,
+		VoxelShapes: world.VoxelShapes(),
 	}
 }
 
