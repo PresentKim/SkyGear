@@ -1247,8 +1247,12 @@ func planeDefs(d obj, keyButton func(string) obj) {
 			"controls": []any{obj{"c": with(content, obj{"anchor_from": "center", "anchor_to": "center"})}},
 		}, props))
 	}
-	d["plane_corner"] = with(box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(invui.SlotBody)}}},
-		obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{8, 8}}), obj{"bindings": shown(filled)})
+	// The client rejects collection_index on an image, so the slot's index
+	// goes on a panel around the box.
+	d["plane_corner"] = with(panel([]any{"100%c", "100%c"},
+		obj{"b": box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(invui.SlotBody)}}},
+			obj{"anchor_from": "top_left", "anchor_to": "top_left"})},
+	), obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{8, 8}, "bindings": shown(filled)})
 
 	d["plane_action"] = with(panel([]any{40, 14},
 		obj{"b": press(button([]any{40, 14}, btnTex, btnHover, btnPress, false), "")},

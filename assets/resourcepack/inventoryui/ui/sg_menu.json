@@ -14973,51 +14973,64 @@
     ],
     "controls": [
       {
-        "c": {
-          "anchor_from": "center",
-          "anchor_to": "center",
+        "b": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
           "controls": [
             {
-              "t": {
-                "anchor_from": "left_middle",
-                "anchor_to": "left_middle",
-                "collection_name": "container_items",
+              "c": {
+                "anchor_from": "center",
+                "anchor_to": "center",
                 "controls": [
                   {
-                    "t@sg_menu.plane_text": {
-                      "collection_index": 2
+                    "t": {
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "t@sg_menu.plane_text": {
+                            "collection_index": 2
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        "100%c",
+                        "100%c"
+                      ],
+                      "type": "stack_panel"
                     }
                   }
                 ],
-                "orientation": "vertical",
+                "orientation": "horizontal",
                 "size": [
                   "100%c",
-                  "100%c"
+                  "100%cm"
                 ],
                 "type": "stack_panel"
               }
             }
           ],
-          "orientation": "horizontal",
+          "layer": 10,
           "size": [
-            "100%c",
-            "100%cm"
+            "100%c + 10px",
+            "100%cm + 6px"
           ],
-          "type": "stack_panel"
+          "texture": "textures/ui/sg/launcher_button",
+          "type": "image"
         }
       }
     ],
-    "layer": 10,
     "offset": [
       8,
       8
     ],
     "size": [
-      "100%c + 10px",
-      "100%cm + 6px"
+      "100%c",
+      "100%c"
     ],
-    "texture": "textures/ui/sg/launcher_button",
-    "type": "image"
+    "type": "panel"
   },
   "plane_page": {
     "controls": [

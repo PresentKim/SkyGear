@@ -77,7 +77,12 @@ func main() {
 		obj{"tip": obj{
 			"type": "stack_panel", "orientation": "vertical", "size": []any{158, "100%c"}, "collection_name": "container_items",
 			"layer": 30, "anchor_from": "top_right", "anchor_to": "top_left", "offset": []any{4, 0},
-			"controls": []any{obj{"t@sg_terminal.tip": obj{"collection_index": "$show_index"}}},
+			// The client rejects collection_index on an image, so the
+			// index goes on a panel around the tooltip.
+			"controls": []any{obj{"t": obj{
+				"type": "panel", "size": []any{158, "100%c"}, "collection_index": "$show_index",
+				"controls": []any{obj{"i@sg_terminal.tip": obj{}}},
+			}}},
 		}},
 	}}
 

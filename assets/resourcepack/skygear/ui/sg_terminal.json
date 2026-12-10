@@ -4947,8 +4947,18 @@
           "collection_name": "container_items",
           "controls": [
             {
-              "t@sg_terminal.tip": {
-                "collection_index": "$show_index"
+              "t": {
+                "collection_index": "$show_index",
+                "controls": [
+                  {
+                    "i@sg_terminal.tip": {}
+                  }
+                ],
+                "size": [
+                  158,
+                  "100%c"
+                ],
+                "type": "panel"
               }
             }
           ],
