@@ -55,6 +55,7 @@ Dragonfly 의 동작 자체(블록 규칙, 패킷 처리, 세션 기능)를 바�
 | `server/world/world.go`(`setBlock`, `secondLayer`, `setSecondLayer`), `tx.go`, `skygear_layer_test.go` (신규) | **저장 레이어 1**: `Tx.SecondLayer`·`Tx.SetSecondLayer`(블록 갱신 없이 레이어 1 을 읽고 쓰고 뷰어에게 보냄). `SetBlock` 은 레이어 1 의 블록을 **액체일 때만** 레이어 0 으로 내리거나 지운다(업스트림은 종류를 가리지 않아, 레이어 1 에 그린 도관 모양이 번들을 갱신하면 지워지고 부수면 레이어 0 으로 내려온다). 도관이 레이어 1 을 관리한다(`content/skygear/conduit`) |
 | `server/world/skygear_bench_test.go` (신규) | 위 패치의 벤치마크(`BlockEntityTick`, `TickLoadersRange`, `DiskEncode`, `SaveColumn` 등). 수치는 [docs/tech/performance.md](../docs/tech/performance.md) |
 | `server/block/dirt.go` | 잔디·균사체 퍼짐(`spreadDirt`): 위에 꽉 찬 고체 블록(`model.Solid`)이 있으면 그 아래 잔디는 흙으로 돌아가고, 그런 곳의 흙으로는 퍼지지 않음(바닐라와 같게). 업스트림은 빛만 봐서 빛을 막지 않는 커스텀 블록 아래에서도 잔디가 남고 퍼진다 |
+| `server/item/recipe/vanilla.go` | 바닐라 양조 레시피 중 Dragonfly 에 없는 포션 종류(1.26.70 의 47·48 등)를 쓰는 것은 등록하지 않음. 업스트림은 `world.ItemByName` 이 meta 0(물병)으로 대신해 '물병 + 레드스톤 → 물병' 같은 레시피가 진짜 레시피를 서버 색인에서 덮어쓰고, 클라이언트에는 중복으로 보내져 26.70 클라이언트가 `[Recipes][error]` 를 남긴다 |
 | `server/player/player.go` | `SetRecipeFilter`, `ViewFakeChunk`, `ClearFakeChunk`. 블록 `Activate` 성공 후 주변 블록 재전송(클라이언트가 예측 설치한 유령 블록 제거), **`Activate` 뒤 손 아이템을 다시 읽어 차감**(업스트림은 `Activate` 전 값을 되써서 서랍·납품함에 넣은 아이템이 복사된다). **커스텀 블록은 부수기 시간이 지나면 서버가 직접 부순다**(`tickCustomBreak`: 실제 클라이언트는 금 가기를 끝내도 파괴 동작을 보내지 않는다). 같은 블록을 계속 캐는 동안(ContinueDestroyBlock 반복) 시작 시각은 유지 |
 
 패치한 곳에는 `skygear patch` 주석을 단다.

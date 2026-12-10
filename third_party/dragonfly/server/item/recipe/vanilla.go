@@ -178,6 +178,12 @@ func registerVanilla() {
 			// This can be expected to happen - refer to the comment above.
 			continue
 		}
+		// skygear patch: world.ItemByName falls back to meta 0 for a potion type Dragonfly does not
+		// have (1.26.70 added types 47 and 48), so such a recipe would turn into a water potion
+		// recipe, replace the real one in the index and be sent to clients as a duplicate.
+		if in, isStack := input.(item.Stack); !isStack || !potionMetaKnown(in.Item(), r.Input.Meta) || !potionMetaKnown(output.Item(), r.Output.Meta) {
+			continue
+		}
 
 		Register(Potion{recipe{
 			input:  []Item{input, reagent},
@@ -204,4 +210,10 @@ func registerVanilla() {
 
 	// Register dynamic recipes
 	RegisterDynamic(NewDecoratedPotRecipe())
+}
+
+// potionMetaKnown reports whether it encodes back to the meta the recipe data gave for it. skygear patch.
+func potionMetaKnown(it world.Item, meta int32) bool {
+	_, m := it.EncodeItem()
+	return int32(m) == meta
 }
