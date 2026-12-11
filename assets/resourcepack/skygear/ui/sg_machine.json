@@ -122,6 +122,23 @@
       { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
+  // The essence collector reads left to right: the monster it receives (the
+  // button slot 25, which picks it), the arrow and the four essence slots.
+  "collector_slots": {
+    "type": "collection_panel",
+    "collection_name": "container_items",
+    "size": [ 162, 54 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      { "s25@sg_machine.output_slot": { "collection_index": 25, "offset": [ 15, 14 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s10@sg_machine.indicator": { "collection_index": 10, "offset": [ 49, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 75, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s14@sg_machine.slot": { "collection_index": 14, "offset": [ 93, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 111, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 129, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
+    ]
+  },
   // The column left of a machine's slots: the energy gauge (slot 17,
   // machine.EnergyGaugeSlot) drawn as a battery, and under it the status slot
   // (slot 8, machine.StatusSlot) that holds a barrier while the machine is
@@ -270,7 +287,7 @@
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "controls": [
-                  { "s25@sg_machine.bar_button": { "collection_index": 25 } },
+                  { "s25@sg_machine.bar_button": { "collection_index": 25, "ignored": "$sg_machine_slot_button" } },
                   { "s26@sg_machine.bar_button": { "collection_index": 26 } }
                 ]
               }
@@ -324,6 +341,7 @@
     "$sg_machine_root_size|default": [ 176, 166 ],
     "$sg_machine_top_size|default": [ "100%", 78 ],
     "$sg_machine_bar|default": "sg_machine.control_bar",
+    "$sg_machine_slot_button|default": false,
     "controls": [
       {
         "container_gamepad_helpers@common.container_gamepad_helpers": {}
@@ -404,6 +422,10 @@
   },
   "miner_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_machine.miner_slots"
+  },
+  "collector_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_machine.collector_slots",
+    "$sg_machine_slot_button": true
   },
   "lab_slots": {
     "type": "collection_panel",

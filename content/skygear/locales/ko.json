@@ -2700,7 +2700,7 @@
  "dimension.collector.body": "§7이 수집기가 받을 몬스터를 고릅니다. 같은 몬스터의 수집기가 여럿이면 차례로 나눠 받습니다.",
  "dimension.collector.none": "§7아직 클리어한 몬스터가 없습니다. 이차원에서 몬스터를 클리어하면 고를 수 있습니다.",
  "dimension.collector.row": "%s · 분당 %.1f개",
- "dimension.collector.mobs": "몬스터",
+ "dimension.collector.mobs": "받을 몬스터 고르기",
  "dimension.elite": "§c%s 엘리트",
  "dimension.result.best": "§e새 최단 기록!",
  "dimension.result.dust": "§b요정의 날개가루 §f×%d",

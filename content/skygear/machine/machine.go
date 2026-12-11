@@ -355,8 +355,7 @@ var Kinds = map[string]*Def{
 		helpKeys: []string{"machine.tinker.help.1", "machine.tinker.help.2"},
 	},
 	KindCollector: {
-		// The harvester's window: four output slots, no energy.
-		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§3", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10, NoDisplay: true,
+		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§c", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10, NoDisplay: true,
 		helpKeys: []string{"machine.collector.help.1", "machine.collector.help.2"},
 	},
 	KindRelicTable: {
