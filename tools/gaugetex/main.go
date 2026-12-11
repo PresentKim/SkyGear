@@ -1,18 +1,23 @@
-// Command collectgauge draws the gauge of the essence collector's window
-// (machine.CollectGauge): a glass arrow, outlined like the Ore UI windows,
-// that fills with the collector's purple essence from the monster's side
-// over the collector's hand-out cycle while sparks of essence drift towards
-// the tip; the frame after a hand-out lights the arrow's head, and a collector
-// with no monster shows the empty grey glass. One picture per step:
-// textures/items/collect_<step>.png and collect_off.png.
+// Command gaugetex draws the progress gauges of the machine windows as glass
+// shapes outlined like the Ore UI windows (a #1E1E1F outline, a dark glass
+// inside with a lit top line), one picture per step in textures/items.
+// progress_<0..10> is the arrow of machines that turn an input into an output
+// (machine.ProgressArrow), filled with white from the input side.
+// cycle_<0..10> is the ring of machines that work in a cycle without an input
+// (machine.CycleGauge), filled clockwise from the top. collect_<step> and
+// collect_off are the essence collector's arrow (machine.CollectGauge), which
+// fills with the collector's purple essence over its hand-out cycle while
+// sparks drift towards the tip, lights its head the step after a hand-out and
+// is empty grey glass while the collector has no monster.
 //
-//	go run ./tools/collectgauge [assets/resourcepack/skygear]
+//	go run ./tools/gaugetex [assets/resourcepack/skygear]
 package main
 
 import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"os"
 	"path/filepath"
 
@@ -36,7 +41,76 @@ var (
 	offGlass  = hex(0x3A3B3C)
 	offLit    = hex(0x505152)
 	offBorder = hex(0x1E1E1F)
+
+	// The white of the arrows and rings, dark to bright.
+	whiteDeep   = hex(0x8E9192)
+	whiteBody   = hex(0xC9CBCC)
+	whiteUpper  = hex(0xF2F3F3)
+	whiteBright = hex(0xFFFFFF)
 )
+
+// glassShape draws the shape in (outline, then a lit top and left line and
+// the glass) and fills its inside where full is set, shaded from a lit top
+// and left to a dark bottom and right.
+func glassShape(in func(x, y int) bool, full func(x, y int) bool) *image.NRGBA {
+	img := image.NewNRGBA(image.Rect(0, 0, 16, 16))
+	at := func(x, y int) bool { return x >= 0 && x < 16 && y >= 0 && y < 16 && in(x, y) }
+	for y := 0; y < 16; y++ {
+		for x := 0; x < 16; x++ {
+			switch {
+			case !at(x, y):
+			case !at(x-1, y) || !at(x+1, y) || !at(x, y-1) || !at(x, y+1):
+				img.SetNRGBA(x, y, outline)
+			case full(x, y):
+				c := whiteBody
+				if !at(x, y-2) || !at(x-2, y) {
+					c = whiteUpper
+				}
+				if !at(x, y+2) || !at(x+2, y) {
+					c = whiteDeep
+				}
+				img.SetNRGBA(x, y, c)
+			case !at(x, y-2):
+				img.SetNRGBA(x, y, offLit)
+			default:
+				img.SetNRGBA(x, y, offGlass)
+			}
+		}
+	}
+	return img
+}
+
+// arrow is step tenths of the progress arrow: the collector's arrow filled
+// with white column by column, its front a bright edge.
+func arrow(step int) *image.NRGBA {
+	fill := float64(lastCol-firstCol+1) * float64(step) / 10
+	full := int(fill)
+	img := glassShape(inArrow, func(x, _ int) bool { return x < firstCol+full })
+	if front := firstCol + full; front <= lastCol && fill-float64(full) >= 0.34 {
+		top, bottom := span(front)
+		for y := top; y <= bottom; y++ {
+			img.SetNRGBA(front, y, whiteBright)
+		}
+	}
+	return img
+}
+
+// inRing is a ring a little over four pixels wide round the middle.
+func inRing(x, y int) bool {
+	d := math.Hypot(float64(x)-7.5, float64(y)-7.5)
+	return d >= 2.9 && d <= 7.6
+}
+
+// ring is step tenths of the cycle ring, filled clockwise from the top.
+func ring(step int) *image.NRGBA {
+	return glassShape(inRing, func(x, y int) bool {
+		a := math.Atan2(float64(x)-7.5, 7.5-float64(y)) * 180 / math.Pi
+		if a < 0 {
+			a += 360
+		}
+		return a < float64(step)*36
+	})
+}
 
 // inArrow is the arrow's shape: a shaft six pixels high and a head that
 // narrows to a two pixel tip, the size of the other machines' arrows.
@@ -179,6 +253,10 @@ func main() {
 		pack = os.Args[1]
 	}
 	dir := filepath.Join(pack, "textures", "items")
+	for step := range machine.ProgressSteps {
+		imgio.Save(filepath.Join(dir, fmt.Sprintf("progress_%d.png", step)), arrow(step))
+		imgio.Save(filepath.Join(dir, fmt.Sprintf("cycle_%d.png", step)), ring(step))
+	}
 	for step := range machine.CollectSteps {
 		imgio.Save(filepath.Join(dir, fmt.Sprintf("collect_%d.png", step)), frame(step))
 	}
