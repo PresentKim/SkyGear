@@ -12,6 +12,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/presentkim/skygear/common/chestui"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/island"
 	"github.com/presentkim/skygear/content/skygear/machine"
@@ -20,11 +21,33 @@ import (
 )
 
 // pinScreens runs call and returns "screens=" with the functions that asked
-// the UI for a screen while it ran (the innermost one outside common/ui, as
-// TestPinUse names them), or "screens=-".
+// for a screen while it ran, or "screens=-". A UI screen is named by the
+// innermost function outside common/ui (as TestPinUse names them), a chest
+// window opened outside common/ui by the innermost function outside common/
+// that is not an OpenWindow helper.
 func pinScreens(call func()) string {
 	var shown []string
-	saved := ui.InLobby
+	// chestWindow names the function that opened a chest window, or "" when
+	// a UI screen opened it (InLobby below names those).
+	chestWindow := func() string {
+		pcs := make([]uintptr, 32)
+		n := runtime.Callers(3, pcs)
+		frames := runtime.CallersFrames(pcs[:n])
+		name := ""
+		for {
+			f, more := frames.Next()
+			if strings.Contains(f.Function, "/common/ui.") {
+				return ""
+			}
+			if name == "" && !strings.Contains(f.Function, "/skygear/common/") && !strings.HasSuffix(f.Function, ".OpenWindow") {
+				name = f.Function[strings.LastIndex(f.Function, "/skygear/")+len("/skygear/"):]
+			}
+			if !more {
+				return name
+			}
+		}
+	}
+	savedLobby, savedOpening := ui.InLobby, chestui.Opening
 	ui.InLobby = func(*player.Player) bool {
 		pcs := make([]uintptr, 32)
 		n := runtime.Callers(2, pcs)
@@ -46,7 +69,12 @@ func pinScreens(call func()) string {
 		}
 		return false
 	}
-	defer func() { ui.InLobby = saved }()
+	chestui.Opening = func(*player.Player) {
+		if name := chestWindow(); name != "" {
+			shown = append(shown, name)
+		}
+	}
+	defer func() { ui.InLobby, chestui.Opening = savedLobby, savedOpening }()
 	call()
 	if len(shown) == 0 {
 		return "screens=-"
