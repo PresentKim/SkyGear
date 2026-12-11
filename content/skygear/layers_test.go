@@ -34,7 +34,7 @@ import (
 var layers = []string{
 	// data
 	"locales", "naming", "textfmt", "formicon", "blockmodel", "netshape", "sgitem", "sievetable", "wintext", "machinerecipe",
-	"advancement", "hopper", "migrate", "wire",
+	"advancement", "hopper", "migrate", "wire", "netstore/termlayout",
 	// core
 	"core", "network", "achievement", "preview", "look", "autofill", "decor",
 	// progress
