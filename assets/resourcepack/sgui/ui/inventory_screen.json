@@ -1,0 +1,23 @@
+// Variables set on a screen reach the shared controls inside it (window,
+// light buttons, scroll bar, titles), so the theme stays in these screens and
+// the game's other screens keep their own look.
+{
+  "inventory_screen": {
+    "$dialog_background": "sg_theme.window",
+    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$default_button_texture": "textures/ui/sg/plate",
+    "$hover_button_texture": "textures/ui/sg/plate_hover",
+    "$pressed_button_texture": "textures/ui/sg/plate_pressed",
+    "$scroll_box_mouse_image_control": "sg_theme.scroll_thumb",
+    "$scroll_track_image_control": "sg_theme.scroll_track"
+  },
+  "crafting_screen": {
+    "$dialog_background": "sg_theme.window",
+    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$default_button_texture": "textures/ui/sg/plate",
+    "$hover_button_texture": "textures/ui/sg/plate_hover",
+    "$pressed_button_texture": "textures/ui/sg/plate_pressed",
+    "$scroll_box_mouse_image_control": "sg_theme.scroll_thumb",
+    "$scroll_track_image_control": "sg_theme.scroll_track"
+  }
+}

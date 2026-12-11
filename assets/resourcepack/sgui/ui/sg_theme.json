@@ -1,0 +1,7 @@
+{
+  "namespace": "sg_theme",
+
+  "window": { "type": "image", "texture": "textures/ui/sg/window" },
+  "scroll_thumb": { "type": "image", "texture": "textures/ui/sg/scroll_thumb", "size": [ 5, "100%" ], "layer": 4 },
+  "scroll_track": { "type": "image", "texture": "textures/ui/sg/scroll_track", "size": [ 5, "100%" ], "layer": 3 }
+}

@@ -201,7 +201,6 @@ func syncPlates(s *core.Session, tx *world.Tx, pos cube.Pos, b Bundle, plugs plu
 		if !need {
 			continue
 		}
-		// The plate stands at the foot of the block like the display entity.
 		h := world.EntitySpawnOpts{Position: mgl64.Vec3{float64(pos[0]) + 0.5, float64(pos[1]), float64(pos[2]) + 0.5}}.
 			New(PlateType, plateConfig{key: key, variant: variant, mark: mark})
 		LocalOf(s).Plates[key] = h

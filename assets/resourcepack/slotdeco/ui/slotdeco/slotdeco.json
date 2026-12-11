@@ -4,25 +4,21 @@
 // hand.
 {
   "namespace": "sg_slot",
-  "deco": {
-    "type": "panel",
-    "size": [
-      "100%",
-      "100%"
-    ],
-    "controls": [
-      {
-        "front@sg_slot.front": {}
-      }
-    ]
-  },
   "front": {
     "type": "image",
     "layer": 9,
-    "size": [
+    "$sg_front_size|default": [
       "100%",
       "100%"
     ],
+    "$sg_front_offset|default": [
+      0,
+      0
+    ],
+    "size": "$sg_front_size",
+    "offset": "$sg_front_offset",
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
     "texture": "#texture",
     "bindings": [
       {

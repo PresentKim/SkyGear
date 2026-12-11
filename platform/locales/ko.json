@@ -207,10 +207,6 @@
  "platform.cosmetics.tab.colors": "이름 색",
  "platform.cosmetics.tab.achievements": "업적",
  "platform.confirm.cancel": "취소",
- "platform.classicUI.title": "클래식 UI 권장",
- "platform.classicUI.body": "원활한 플레이를 위해 클래식 UI를 권장합니다.\n동의하시면 클래식 UI로 설정합니다.\n\n§c주의) 서버를 나가도 해제되는 설정이 아닙니다.",
- "platform.classicUI.agree": "동의",
- "platform.classicUI.refuse": "거부",
  "platform.friends.load": "친구 목록 불러오기",
  "platform.friends.title": "친구",
  "platform.friends.tab.friends": "친구",
@@ -277,8 +273,5 @@
  "setting.group.achievement": "업적",
  "setting.achievement.toast": "업적 달성 화면 알림",
  "setting.achievement.chat": "업적 달성 채팅 메시지",
- "setting.achievement.sound": "업적 달성 소리",
- "platform.uidebug.command": "메뉴 화면(Ore UI)의 디버그 정보를 켜고 끕니다",
- "platform.uidebug.on": "§e메뉴 화면 디버그 정보를 켰습니다. 메뉴를 열면 화면 위에 보입니다.",
- "platform.uidebug.off": "§7메뉴 화면 디버그 정보를 껐습니다."
+ "setting.achievement.sound": "업적 달성 소리"
 }

@@ -680,7 +680,7 @@
   "control_bar": {
     "type": "image",
     "texture": "textures/ui/toolbar_background",
-    "size": [ "100%c + 18px", 25 ],
+    "size": [ "100%c + 18px", 22 ],
     "offset": [ 0, -22 ],
     "anchor_from": "top_right",
     "anchor_to": "top_right",
@@ -703,6 +703,7 @@
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "controls": [
+                  { "s25@sg_machine.bar_button": { "collection_index": 25 } },
                   { "s26@sg_machine.bar_button": { "collection_index": 26 } }
                 ]
               }
@@ -727,26 +728,27 @@
       }
     ]
   },
-  // A window button slot of the control bar. A machine with no output or no
-  // input leaves the take or put slot empty (machine.go); the empty slot is
-  // hidden so the stack folds it and the buttons stay next to the info icon.
+  // The info icon slot of the control bar (slot 26, always filled by
+  // machine.go). It is hidden while the slot is empty. The slot's value is
+  // read as #item_id_aux (as in inventoryui's sg_quick_match.json), not
+  // #hover_text, which clears while the slot is clicked and made the icon blink.
   "bar_button": {
     "type": "panel",
     "size": [ 18, 18 ],
     "bindings": [
       {
-        "binding_name": "#hover_text",
+        "binding_name": "#item_id_aux",
         "binding_type": "collection",
         "binding_collection_name": "container_items"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not (#hover_text = ''))",
+        "source_property_name": "(#item_id_aux > 0)",
         "target_property_name": "#visible"
       }
     ],
     "controls": [
-      { "slot@sg_machine.indicator": { "size": [ 18, 18 ] } }
+      { "slot@sg_machine.indicator": { "size": [ 18, 18 ], "$sg_front_size": [ 12, 12 ], "$sg_front_offset": [ 1, 1 ] } }
     ]
   },
   "machine_panel": {
@@ -754,6 +756,7 @@
     "$sg_machine_outputs|default": "(#collection_index = 13) or (#collection_index = 14) or (#collection_index = 15) or (#collection_index = 16)",
     "$sg_machine_root_size|default": [ 176, 130 ],
     "$sg_machine_top_size|default": [ "100%", 42 ],
+    "$sg_machine_bar|default": "sg_machine.control_bar",
     "controls": [
       {
         "container_gamepad_helpers@common.container_gamepad_helpers": {}
@@ -801,7 +804,7 @@
                 ]
               }
             },
-            { "chrome@sg_machine.control_bar": {} },
+            { "chrome@$sg_machine_bar": {} },
             // The take all and put all bar of the inventoryui pack: take all moves
             // only the output slots ($sg_machine_outputs, by layout), put all also
             // the hotbar; the server puts what lands outside the inputs into them.
@@ -1032,6 +1035,145 @@
     "$sg_machine_slots": "sg_machine.miner1_slots",
     "$sg_machine_outputs": "(#collection_index = 13)"
   },
+  // The storage network terminal (content/skygear/netstore/terminalui.go,
+  // slots in netstore/termlayout): its slots are ui/sg_terminal.json
+  // (tools/termuigen). A kind's picture is named with its count text
+  // (common/invui CountMark): a run of format codes the tooltip hides, cut
+  // off here by its length in bytes and drawn at the slot's bottom right, as
+  // a count over 64 does not fit the stack. Taking out the format signs from
+  // a text that reads as a number gives an empty text, so the reset code's
+  // letter stays in front and the clip box cuts it off with the blanks.
+  "terminal_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_terminal.slots",
+    "$sg_machine_outputs": "(#collection_index = -1)",
+    "$sg_machine_root_size": [ 184, 208 ],
+    "$sg_machine_top_size": [ "100%", 120 ],
+    "$sg_machine_bar": "sg_terminal.bar"
+  },
+  // A button slot of the terminal, hidden while empty so it takes no room
+  // in the button column (the page arrows on a single page). It reads the slot as
+  // #item_id_aux, which stays while the slot is pressed (bar_button).
+  "net_button@sg_machine.net_slot": {
+    "bindings": [
+      { "binding_name": "#item_id_aux", "binding_type": "collection", "binding_collection_name": "container_items" },
+      { "binding_type": "view", "source_property_name": "(#item_id_aux > 0)", "target_property_name": "#visible" }
+    ]
+  },
+  "net_slot": {
+    "type": "panel",
+    "size": [ 18, 18 ],
+    "controls": [
+      { "slot@sg_machine.slot": {} }
+    ]
+  },
+  "net_count": {
+    "type": "panel",
+    "size": [ 20, 10 ],
+    "layer": 20,
+    "clips_children": true,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [ 0, 1 ],
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "('%.12s' * (#hover_text - '§o' - '§f'))", "target_property_name": "#count_head" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "(#count_head = '§ § § § ')", "target_property_name": "#visible" }
+    ],
+    "controls": [ { "l@sg_machine.net_count_label": {} } ]
+  },
+  "net_count_long": {
+    "type": "panel",
+    "size": [ 19, 10 ],
+    "layer": 20,
+    "clips_children": true,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [ 0, 1 ],
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "('%.12s' * (#hover_text - '§o' - '§f'))", "target_property_name": "#count_head" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "((not (#count_head = '§ § § § ')) and (not (#hover_text = '')))", "target_property_name": "#visible" }
+    ],
+    "controls": [ { "l@sg_machine.net_count_label": { "$net_count_scale": 0.62 } } ]
+  },
+  "net_count_label": {
+    "$net_count_scale|default": 0.86,
+    "type": "label",
+    "localize": false,
+    "color": [ 1, 1, 1 ],
+    "shadow": true,
+    "font_scale_factor": "$net_count_scale",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "text": "#text",
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "(('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§')", "target_property_name": "#text" }
+    ]
+  },
+  // The crafting window of a terminal (terminalgrid.go), laid out like the
+  // crafting table: the 3x3 grid, an arrow and the result, the buttons in a
+  // column on the right and the way back to the terminal on the left.
+  "craftgrid_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_machine.craftgrid_slots",
+    "$sg_machine_outputs": "(#collection_index = -1)",
+    "$sg_machine_root_size": [ 176, 166 ],
+    "$sg_machine_top_size": [ "100%", 78 ],
+    "$sg_machine_bar": "sg_machine.close_bar"
+  },
+  "craftgrid_slots": {
+    "type": "collection_panel",
+    "collection_name": "container_items",
+    "size": [ 162, 54 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      { "s0@sg_machine.slot": { "collection_index": 0, "offset": [ 26, 4 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s1@sg_machine.slot": { "collection_index": 1, "offset": [ 44, 4 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s2@sg_machine.slot": { "collection_index": 2, "offset": [ 62, 4 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s9@sg_machine.slot": { "collection_index": 9, "offset": [ 26, 22 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s10@sg_machine.slot": { "collection_index": 10, "offset": [ 44, 22 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s11@sg_machine.slot": { "collection_index": 11, "offset": [ 62, 22 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s18@sg_machine.slot": { "collection_index": 18, "offset": [ 26, 40 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s19@sg_machine.slot": { "collection_index": 19, "offset": [ 44, 40 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s20@sg_machine.slot": { "collection_index": 20, "offset": [ 62, 40 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      {
+        "arrow": {
+          "type": "image",
+          "texture": "textures/ui/arrow_large",
+          "size": [ 22, 15 ],
+          "offset": [ 86, 24 ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left"
+        }
+      },
+      { "s13@sg_machine.output_slot": { "collection_index": 13, "offset": [ 114, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s26@sg_machine.button_slot": { "collection_index": 26, "offset": [ 0, 22 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.button_slot": { "collection_index": 15, "offset": [ 144, 4 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.button_slot": { "collection_index": 16, "offset": [ 144, 22 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s17@sg_machine.button_slot": { "collection_index": 17, "offset": [ 144, 40 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
+    ]
+  },
+  // The bar above the window with the close button alone.
+  "close_bar": {
+    "type": "image",
+    "texture": "textures/ui/toolbar_background",
+    "size": [ 36, 22 ],
+    "offset": [ 0, -22 ],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "layer": 3,
+    "controls": [
+      {
+        "close@common.light_close_button": {
+          "$close_button_offset": [ 0, 0 ],
+          "size": [ 15, 15 ],
+          "anchor_from": "center",
+          "anchor_to": "center"
+        }
+      }
+    ]
+  },
   "output_slot@chest.chest_grid_item": {
     "size": [26, 26],
     "$cell_image_size": [26, 26],
@@ -1046,7 +1188,28 @@
     ]
   },
   "indicator@chest.chest_grid_item": {
-    "$background_images": "sg_machine.no_bg"
+    "$background_images": "sg_machine.no_bg",
+    "$highlight_control": "sg_machine.hover_text_only"
+  },
+  "button_slot@sg_machine.indicator": {
+    "$highlight_control": "common.highlight_slot_panel"
+  },
+  "hover_text_only": {
+    "type": "panel",
+    "controls": [
+      {
+        "hover_text@common.hover_text": {
+          "layer": 29,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_type": "collection",
+              "binding_collection_name": "$item_collection_name"
+            }
+          ]
+        }
+      }
+    ]
   },
   "slot_bg": {
     "type": "image",
@@ -1065,6 +1228,6 @@
   },
   "dark_bg": {
     "type": "image",
-    "texture": "textures/ui/dialog_background_opaque"
+    "texture": "textures/ui/sg/window"
   }
 }

@@ -35,6 +35,10 @@ const (
 	// transitionWindow is how soon after a window closed a new one is
 	// treated as a switch of screens.
 	transitionWindow = time.Second
+	// transitionDelay is how long after a window closed the client accepts
+	// a new one: it answers the close but still drops a window opened sooner
+	// (Windows 1.26.65, switching between two chest windows).
+	transitionDelay = 500 * time.Millisecond
 	// openRetries limits the ContainerOpen resends (one per tick).
 	openRetries = 20
 	// selfRuntimeID is the runtime ID Dragonfly gives a player's own entity.
@@ -85,6 +89,16 @@ type window struct {
 	state    windowState
 	windowID byte
 	stop     chan struct{}
+	openedAt time.Time
+}
+
+// settled reports whether w has been open long enough that a window 255
+// close from the client is about w: the client also sends one when it opens
+// a window while closing another screen (the chat that ran a command).
+func (w *window) settled() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.state == open && time.Since(w.openedAt) > time.Second
 }
 
 // client is the window state of one connection.
@@ -159,7 +173,14 @@ func openWindow(p *player.Player, inv *inventory.Inventory, title string, onClos
 	// for a NetworkStackLatency round trip first, like InvMenu does.
 	if since := time.Since(time.Unix(0, cl.lastClose.Load())); since < transitionWindow {
 		debug("switching windows: waiting for the client", "since", since)
-		sghook.AfterClientSync(p, spawn)
+		sghook.AfterClientSync(p, func(p *player.Player, tx *world.Tx) {
+			wait := transitionDelay - time.Since(time.Unix(0, cl.lastClose.Load()))
+			if wait <= 0 {
+				spawn(p, tx)
+				return
+			}
+			p.H().DoAfter(wait, func(tx *world.Tx, e world.Entity) { spawn(e.(*player.Player), tx) })
+		})
 		return
 	}
 	spawn(p, p.Tx())
@@ -283,10 +304,22 @@ func (w *window) ack() {
 		return
 	}
 	w.state = open
+	w.openedAt = time.Now()
 	w.mu.Unlock()
 	if w.cl.win.Load() == w && Options.Retry {
 		sghook.SendInventory(w.cl.s, w.inv, w.windowID)
 	}
+}
+
+// reopen sends the window again, for a client that ignored it while it was
+// closing another screen.
+func (w *window) reopen() {
+	if w.cl.win.Load() != w || w.current() != open {
+		return
+	}
+	debug("reopened", "actor", w.runtimeID, "window", w.windowID)
+	sghook.WritePacket(w.cl.s, w.openPacket())
+	sghook.SendInventory(w.cl.s, w.inv, w.windowID)
 }
 
 // current returns the state of the window.
@@ -335,6 +368,16 @@ func clientPacket(c *sghook.Conn, pk packet.Packet) bool {
 		}
 		debug("client close", "window", pk.WindowID, "type", pk.ContainerType, "opening", w.opening())
 		if pk.WindowID == 0xff {
+			if _, strict := strictInventories.Load(w.inv); strict {
+				w.h.Do(func(_ *world.Tx, e world.Entity) {
+					p := e.(*player.Player)
+					if w.settled() {
+						Close(p)
+						return
+					}
+					sghook.AfterClientSync(p, func(*player.Player, *world.Tx) { w.reopen() })
+				})
+			}
 			return true
 		}
 		if pk.WindowID != 0 && w.opening() {
@@ -344,6 +387,10 @@ func clientPacket(c *sghook.Conn, pk packet.Packet) bool {
 		if pk.WindowID != 0 {
 			cl.lastClose.Store(time.Now().UnixNano())
 		}
+	case *packet.ModalFormResponse:
+		// The form closes as it answers, and the client drops a window
+		// opened while it is still closing, as after a window.
+		cl.lastClose.Store(time.Now().UnixNano())
 	case *packet.PacketViolationWarning:
 		debug("violation warning", "type", pk.Type, "severity", pk.Severity, "packet", pk.PacketID, "context", pk.ViolationContext)
 		if pk.Type == -1 && pk.Severity == packet.ViolationSeverityWarning {
@@ -436,6 +483,16 @@ func encodeWithIdentifier(data []byte) ([]byte, bool) {
 // viewer shows slot changes of an inventory to a client if that inventory
 // is its open window. It may be used outside the player's transaction.
 type viewer struct{ cl *client }
+
+// viewContent sends the whole of inv if it is the viewer's window.
+func (v viewer) viewContent(inv *inventory.Inventory) {
+	if v.cl == nil {
+		return
+	}
+	if w := v.cl.win.Load(); w != nil && w.inv == inv && w.current() != waitingActor {
+		sghook.SendInventory(w.cl.s, w.inv, w.windowID)
+	}
+}
 
 func (v viewer) viewSlotChange(inv *inventory.Inventory, slot int, it item.Stack) {
 	if v.cl == nil {

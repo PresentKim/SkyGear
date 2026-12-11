@@ -1,0 +1,26 @@
+// Variables set on a screen reach the shared controls inside it (window,
+// light buttons, titles); the shulker box and barrel screens are made from
+// the small chest's.
+{
+  "small_chest_screen": {
+    "$dialog_background": "sg_theme.window",
+    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$default_button_texture": "textures/ui/sg/plate",
+    "$hover_button_texture": "textures/ui/sg/plate_hover",
+    "$pressed_button_texture": "textures/ui/sg/plate_pressed"
+  },
+  "large_chest_screen": {
+    "$dialog_background": "sg_theme.window",
+    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$default_button_texture": "textures/ui/sg/plate",
+    "$hover_button_texture": "textures/ui/sg/plate_hover",
+    "$pressed_button_texture": "textures/ui/sg/plate_pressed"
+  },
+  "ender_chest_screen": {
+    "$dialog_background": "sg_theme.window",
+    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$default_button_texture": "textures/ui/sg/plate",
+    "$hover_button_texture": "textures/ui/sg/plate_hover",
+    "$pressed_button_texture": "textures/ui/sg/plate_pressed"
+  }
+}

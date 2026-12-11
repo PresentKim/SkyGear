@@ -1,18 +1,18 @@
-// Command conduitgeo writes the conduit models of the pack: the display
-// entity geometries (one per kind, plus "conduit_plate" connectors) and the
-// item-block icons (the core, 9 pixels inside an invisible 16 pixel cube so
-// the client's scale-to-fit draws it at 9/16).
+// Command conduitgeo writes the conduit models of the pack: the connector
+// plate entity geometry ("conduit_plate"), the item-block icons (the core, 9
+// pixels inside an invisible 16 pixel cube so the client's scale-to-fit draws
+// it at 9/16) and the block geometries of the conduit bundles.
 //
 // Like EnderIO's, a conduit is a 3×3×3 core with a 2×2 arm per side, each a
-// bone the render controller toggles by variant. Each kind has its own lane,
+// bone the block's bone_visibility switches. Each kind has its own lane,
 // offset on every axis (network -6, energy -3, items 0, fluids +3 pixels), so
 // kinds never overlap from any view.
 //
-// Entity models are mirrored in z against the world (flipZ); x is not.
-// Textures are 64×64 sheets from tools/conduittex: arm strip (16×52) left,
+// Entity models are mirrored in z against the world (flipZ), block models in
+// x. Textures are 64×64 sheets from tools/conduittex: arm strip (16×52) left,
 // core face (16×16) beside it, turned strip (32×10) below.
 //
-//	go run ./tools/conduitgeo assets/resourcepack/skygear/models/entity/conduit_visual.geo.json assets/resourcepack/skygear/models/blocks/conduit_icon.geo.json
+//	go run ./tools/conduitgeo assets/resourcepack/skygear/models/entity/conduit_plate.geo.json assets/resourcepack/skygear/models/blocks/conduit_icon.geo.json assets/resourcepack/skygear/models/blocks/conduit_bundle.geo.json
 package main
 
 import (
@@ -93,41 +93,72 @@ func armFaces(axis int) map[string]any {
 	return map[string]any{"east": flat, "west": flat, "up": tall, "down": tall, "north": end, "south": end}
 }
 
-// geometry makes the model of a kind at its shift: as the display entity (with
-// all six arms as bones of their own) or, if icon, as a block (the core and the
-// arms along x only).
-func geometry(name string, shift [3]float64, icon bool) map[string]any {
-	entity := !icon
-	c := [3]float64{shift[0], 8 + shift[1], shift[2]}
-	half := coreHalf
-	if icon {
-		half = iconHalf
+func description(identifier string) map[string]any {
+	return map[string]any{
+		"identifier":            identifier,
+		"texture_width":         64,
+		"texture_height":        64,
+		"visible_bounds_width":  2,
+		"visible_bounds_height": 2,
+		"visible_bounds_offset": []float64{0, 0.5, 0},
 	}
-	core := bounds{
+}
+
+func cubeAround(c [3]float64, half float64) bounds {
+	return bounds{
 		[3]float64{c[0] - half, c[1] - half, c[2] - half},
 		[3]float64{c[0] + half, c[1] + half, c[2] + half},
 	}
-	var bones []any
-	if icon {
-		// an invisible frame: one transparent texel of the sheet on a full cube
-		clear := uv(60, 60, 1, 1)
-		bones = append(bones, map[string]any{"name": "frame", "pivot": []float64{0, 0, 0}, "cubes": []any{map[string]any{
-			"origin": []float64{-8, 0, -8}, "size": []float64{16, 16, 16},
-			"uv": map[string]any{"north": clear, "south": clear, "east": clear, "west": clear, "up": clear, "down": clear},
-		}}})
-	}
-	bones = append(bones, map[string]any{
+}
+
+// iconGeometry is the item block of a kind: its core in an invisible frame (one
+// transparent texel of the sheet on a full cube).
+func iconGeometry(name string) map[string]any {
+	clear := uv(60, 60, 1, 1)
+	frame := map[string]any{"name": "frame", "pivot": []float64{0, 0, 0}, "cubes": []any{map[string]any{
+		"origin": []float64{-8, 0, -8}, "size": []float64{16, 16, 16},
+		"uv": map[string]any{"north": clear, "south": clear, "east": clear, "west": clear, "up": clear, "down": clear},
+	}}}
+	core := map[string]any{
 		"name": "core", "pivot": []float64{0, 0, 0},
-		"cubes": []any{cube(core, coreFaces(), entity)},
-	})
+		"cubes": []any{cube(cubeAround([3]float64{0, 8, 0}, iconHalf), coreFaces(), false)},
+	}
+	return map[string]any{"description": description("geometry.skygear.conduit_icon_" + name), "bones": []any{frame, core}}
+}
+
+// blockCube is cube for the block geometry, whose x axis is mirrored against
+// the world's (tools/netgeo).
+func blockCube(b bounds, faces map[string]any) map[string]any {
+	b.min[0], b.max[0] = -b.max[0], -b.min[0]
+	return cube(b, faces, false)
+}
+
+// withMaterial names the material instance of every face of the cube.
+func withMaterial(c map[string]any, material string) map[string]any {
+	faces := c["uv"].(map[string]any)
+	for side, f := range faces {
+		g := map[string]any{"material_instance": material}
+		for k, v := range f.(map[string]any) {
+			g[k] = v
+		}
+		faces[side] = g
+	}
+	return c
+}
+
+// laneBones are the bones of a kind in its lane: <kind>_core and an arm from
+// the core to the edge of the block for each direction, <kind>_<direction>,
+// every face drawn with the material instance named after the kind.
+func laneBones(kind int) []any {
+	k := kinds[kind]
+	c := [3]float64{k.shift[0], 8 + k.shift[1], k.shift[2]}
+	core := cubeAround(c, coreHalf)
+	bone := func(name string, b bounds, faces map[string]any) map[string]any {
+		return map[string]any{"name": k.name + "_" + name, "pivot": []float64{0, 0, 0}, "cubes": []any{withMaterial(blockCube(b, faces), k.name)}}
+	}
+	out := []any{bone("core", core, coreFaces())}
 	for _, d := range directions {
-		if icon {
-			continue
-		}
-		arm := bounds{
-			[3]float64{c[0] - armHalf, c[1] - armHalf, c[2] - armHalf},
-			[3]float64{c[0] + armHalf, c[1] + armHalf, c[2] + armHalf},
-		}
+		arm := cubeAround(c, armHalf)
 		lo, hi := -8.0, 8.0
 		if d.axis == 1 {
 			lo, hi = 0, 16
@@ -137,26 +168,21 @@ func geometry(name string, shift [3]float64, icon bool) map[string]any {
 		} else {
 			arm.min[d.axis], arm.max[d.axis] = core.max[d.axis], hi
 		}
-		bones = append(bones, map[string]any{
-			"name": d.name, "pivot": []float64{0, 0, 0},
-			"cubes": []any{cube(arm, armFaces(d.axis), entity)},
-		})
+		out = append(out, bone(d.name, arm, armFaces(d.axis)))
 	}
-	identifier := "geometry.skygear.conduit_" + name
-	if icon {
-		identifier = "geometry.skygear.conduit_icon_" + name
+	return out
+}
+
+// bundleGeometries are the block geometries of the two conduit bundle blocks,
+// geometry.skygear.conduit_<a>_<b> with the bones of the kinds a and b: energy
+// and item, fluid and net (content/skygear/conduit/bundlestate.go).
+func bundleGeometries() []any {
+	var out []any
+	for _, p := range [][2]int{{0, 1}, {2, 3}} {
+		id := fmt.Sprintf("geometry.skygear.conduit_%s_%s", kinds[p[0]].name, kinds[p[1]].name)
+		out = append(out, map[string]any{"description": description(id), "bones": append(laneBones(p[0]), laneBones(p[1])...)})
 	}
-	return map[string]any{
-		"description": map[string]any{
-			"identifier":            identifier,
-			"texture_width":         64,
-			"texture_height":        64,
-			"visible_bounds_width":  2,
-			"visible_bounds_height": 2,
-			"visible_bounds_offset": []float64{0, 0.5, 0},
-		},
-		"bones": bones,
-	}
+	return out
 }
 
 // plateGeometry makes the item conduit connector, like EnderIO's: a 4×4
@@ -345,18 +371,7 @@ func arrowUV(turned, flip bool) map[string]any {
 	return map[string]any{"uv": []float64{x, y}, "uv_size": []float64{w, h}}
 }
 
-func write(path string, icon bool) {
-	var geos []any
-	for _, k := range kinds {
-		shift := k.shift
-		if icon {
-			shift = [3]float64{}
-		}
-		geos = append(geos, geometry(k.name, shift, icon))
-	}
-	if !icon {
-		geos = append(geos, plateGeometry())
-	}
+func write(path string, geos []any) {
 	data, _ := json.MarshalIndent(map[string]any{"format_version": "1.12.0", "minecraft:geometry": geos}, "", "  ")
 	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
 		panic(err)
@@ -364,10 +379,15 @@ func write(path string, icon bool) {
 }
 
 func main() {
-	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: conduitgeo entity.geo.json icon.geo.json")
+	if len(os.Args) != 4 {
+		fmt.Fprintln(os.Stderr, "usage: conduitgeo plate.geo.json icon.geo.json bundle.geo.json")
 		os.Exit(2)
 	}
-	write(os.Args[1], false)
-	write(os.Args[2], true)
+	var icons []any
+	for _, k := range kinds {
+		icons = append(icons, iconGeometry(k.name))
+	}
+	write(os.Args[1], []any{plateGeometry()})
+	write(os.Args[2], icons)
+	write(os.Args[3], bundleGeometries())
 }

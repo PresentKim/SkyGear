@@ -23,16 +23,70 @@ func TestPlaceBreakByAnyCause(t *testing.T) {
 		if network.Energy(s).Conduits() != 1 || network.Fluids(s).Conduits() != 1 || network.Items(s).Conduits() != 1 {
 			t.Fatalf("placed: %d %d %d", network.Energy(s).Conduits(), network.Fluids(s).Conduits(), network.Items(s).Conduits())
 		}
-		if _, v := LocalOf(s).Visuals[pos]; !v {
-			t.Fatal("no visual after SetBlock")
+		if got := tx.SecondLayer(pos); got != (Bundle{Fluid: 1}) {
+			t.Fatalf("layer 1 %#v after SetBlock, want the fluid conduit", got)
 		}
 		tx.SetBlock(pos, block.Air{}, nil)
 		network.Energy(s).Step(tx, 4)
 		if network.Energy(s).Conduits() != 0 || network.Fluids(s).Conduits() != 0 || network.Items(s).Conduits() != 0 {
 			t.Fatalf("broken: %d %d %d", network.Energy(s).Conduits(), network.Fluids(s).Conduits(), network.Items(s).Conduits())
 		}
-		if _, v := LocalOf(s).Visuals[pos]; v {
-			t.Fatal("visual after break")
+		if _, ok := tx.Block(pos).(block.Air); !ok {
+			t.Fatalf("layer 0 %#v after break, want air", tx.Block(pos))
+		}
+		if _, ok := tx.SecondLayer(pos).(block.Air); !ok {
+			t.Fatalf("layer 1 %#v after break, want air", tx.SecondLayer(pos))
+		}
+	})
+}
+
+// TestReplacedBundleClearsSecondLayer: a block set over a bundle takes its
+// look off layer 1, and a bundle that loses its energy and item conduits is
+// drawn on layer 0 alone.
+func TestReplacedBundleClearsSecondLayer(t *testing.T) {
+	s := refreshSession(t)
+	pos := cube.Pos{3, 64, 3}
+	s.World.Do(func(tx *world.Tx) {
+		tx.SetBlock(pos, Bundle{Item: 1, Net: 1}, nil)
+		if _, ok := tx.SecondLayer(pos).(Bundle); !ok {
+			t.Fatalf("layer 1 %#v, want the network conduit", tx.SecondLayer(pos))
+		}
+		b := tx.Block(pos).(Bundle)
+		b.Item = 0
+		tx.SetBlock(pos, b, nil)
+		if _, ok := tx.SecondLayer(pos).(block.Air); !ok {
+			t.Fatalf("layer 1 %#v with the network conduit alone, want air", tx.SecondLayer(pos))
+		}
+		b = tx.Block(pos).(Bundle)
+		b.Item = 1
+		tx.SetBlock(pos, b, nil)
+		tx.SetBlock(pos, block.Stone{}, nil)
+		if _, ok := tx.SecondLayer(pos).(block.Air); !ok {
+			t.Fatalf("layer 1 %#v under stone, want air", tx.SecondLayer(pos))
+		}
+	})
+}
+
+// TestLegacyBundleLoadsAsStates: a bundle of the one old state is set again
+// as its Bundle when its column loads, keeping its share.
+func TestLegacyBundleLoadsAsStates(t *testing.T) {
+	s := refreshSession(t)
+	pos := cube.Pos{3, 64, 3}
+	s.World.Do(func(tx *world.Tx) {
+		tx.SetBlock(pos, legacyBundle{Bundle{Item: 1, Fluid: 1, Buf: &BufCell{FluidKind: int(fluidnet.Water), Fluid: 300}}}, nil)
+		LoadColumn(s, tx, map[cube.Pos]world.Block{pos: tx.Block(pos)})
+		b, ok := tx.Block(pos).(Bundle)
+		if !ok || b.Item != 1 || b.Fluid != 1 {
+			t.Fatalf("block %#v, want the bundle", tx.Block(pos))
+		}
+		if name, _ := b.EncodeBlock(); name != bundleNames[0] {
+			t.Fatalf("name %s", name)
+		}
+		if got := tx.SecondLayer(pos); got != (Bundle{Fluid: 1}) {
+			t.Fatalf("layer 1 %#v, want the fluid conduit", got)
+		}
+		if k, a, _, _ := network.Fluids(s).Buffer(pos); k != fluidnet.Water || a != 300 {
+			t.Fatalf("fluid %v %d", k, a)
 		}
 	})
 }
@@ -121,8 +175,8 @@ func TestUnloadReloadConserves(t *testing.T) {
 		if k, a, _, _ := network.Fluids(s).Buffer(cube.Pos{4, 64, 3}); k != fluidnet.Water || a != 900 {
 			t.Fatalf("after fluid: %v %d", k, a)
 		}
-		if _, v := LocalOf(s).Visuals[cube.Pos{4, 64, 3}]; !v {
-			t.Fatal("no visual after load")
+		if _, ok := tx.SecondLayer(cube.Pos{4, 64, 3}).(Bundle); !ok {
+			t.Fatal("no fluid conduit on layer 1 after load")
 		}
 	})
 }
@@ -157,9 +211,8 @@ func TestLoadColumnDoesNotLoadNeighbour(t *testing.T) {
 	east, west := FaceIndex(cube.FaceEast), FaceIndex(cube.FaceWest)
 	s.World.Do(func(tx *world.Tx) {
 		// A plain SetBlock of a conduit would read (and load) the neighbour, so
-		// the bundle is stored empty and its kinds are set without the hook.
-		tx.SetBlock(a, Bundle{}, nil)
-		tx.SetBlockEntity(a, Bundle{Energy: 1, Buf: &BufCell{}})
+		// the bundle is stored as the old state, which has no hook.
+		tx.SetBlock(a, legacyBundle{Bundle{Energy: 1, Buf: &BufCell{}}}, nil)
 		if _, loaded := tx.BlockLoaded(b); loaded {
 			t.Fatal("neighbour column loaded before the test")
 		}
@@ -167,12 +220,11 @@ func TestLoadColumnDoesNotLoadNeighbour(t *testing.T) {
 		if _, loaded := tx.BlockLoaded(b); loaded {
 			t.Fatal("LoadColumn loaded the neighbour column")
 		}
-		if _, v := LocalOf(s).Visuals[a]; !v {
-			t.Fatal("no visual after load")
+		if _, ok := tx.Block(a).(Bundle); !ok {
+			t.Fatalf("block %#v after load, want the bundle", tx.Block(a))
 		}
 
-		tx.SetBlock(b, Bundle{}, nil)
-		tx.SetBlockEntity(b, Bundle{Energy: 1, Buf: &BufCell{}})
+		tx.SetBlock(b, legacyBundle{Bundle{Energy: 1, Buf: &BufCell{}}}, nil)
 		LoadColumn(s, tx, map[cube.Pos]world.Block{b: tx.Block(b)})
 		if got := tx.Block(b).(Bundle).EConn; got&(1<<west) == 0 {
 			t.Fatalf("new bundle EConn %b, want the west arm", got)

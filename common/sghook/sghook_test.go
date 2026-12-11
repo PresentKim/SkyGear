@@ -34,7 +34,7 @@ func TestInternals(t *testing.T) {
 		t.Fatal("server.Server has no field customBlocks []protocol.BlockEntry: Dragonfly moved the custom block entries, update EditCustomBlocks")
 	}
 	field[[]protocol.BlockEntry](&server.Server{}, "customBlocks")
-	_ = []any{player_session, session_writePacket, session_sendInv, session_nextWindowID, session_closeCurrentContainer, tx_chunk}
+	_ = []any{session_handleRuntimeID, player_session, session_writePacket, session_sendInv, session_nextWindowID, session_closeCurrentContainer, tx_chunk}
 }
 
 func TestFieldCached(t *testing.T) {
@@ -129,14 +129,16 @@ func TestCameraPresetsOnSpawn(t *testing.T) {
 	f := &fakeConn{}
 	c := conn{&Conn{Conn: f}}
 	_ = c.WritePacket(&packet.AvailableActorIdentifiers{})
-	if len(f.out) != 2 || f.out[0].ID() != packet.IDCameraPresets || f.out[1].ID() != packet.IDAvailableActorIdentifiers {
+	ids := map[uint32]bool{}
+	for _, pk := range f.out {
+		ids[pk.ID()] = true
+	}
+	if !ids[packet.IDCameraPresets] || !ids[packet.IDAvailableActorIdentifiers] || f.out[len(f.out)-1].ID() != packet.IDAvailableActorIdentifiers {
 		t.Fatalf("written %T", f.out)
 	}
 }
 
 func TestVoxelShapesOnSpawn(t *testing.T) {
-	defer func(v bool) { SendBasicVoxelShapes = v }(SendBasicVoxelShapes)
-	SendBasicVoxelShapes = true
 	f := &fakeConn{}
 	_ = conn{&Conn{Conn: f}}.WritePacket(&packet.AvailableActorIdentifiers{})
 	ids := map[uint32]bool{}

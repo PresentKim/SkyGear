@@ -44,6 +44,8 @@ type Storage struct {
 	mu       sync.Mutex
 	viewers  map[viewer]*world.EntityHandle
 	onChange func(slot int, before, after item.Stack)
+	batching int
+	batched  bool
 }
 
 // NewStorage returns an empty storage with size slots. size must be at
@@ -53,6 +55,20 @@ func NewStorage(size int, title string) *Storage {
 	s.inv = inventory.New(size, s.slotChanged)
 	return s
 }
+
+// strictInventories holds the inventories of the storages whose windows close
+// on the client's window 255 close (CloseWithClient).
+var strictInventories sync.Map
+
+// CloseWithClient makes the windows of s close when the client reports
+// closing window 255, which it does when another screen opens over the
+// window, or a form opens or closes. Use it for windows never shown with
+// forms.
+func (s *Storage) CloseWithClient() { strictInventories.Store(s.inv, true) }
+
+// Discard forgets what CloseWithClient keeps about s, once s is no longer
+// used.
+func (s *Storage) Discard() { strictInventories.Delete(s.inv) }
 
 // Inventory returns the inventory of the storage. Its Handler may be set to
 // validate moves; its SlotFunc must not be replaced (use OnChange).
@@ -117,11 +133,42 @@ func (s *Storage) CloseAll() {
 	}
 }
 
-func (s *Storage) slotChanged(slot int, before, after item.Stack) {
+// Batch runs f, which changes slots of s, and shows the viewers the result as
+// one content update instead of an update a slot: the client redraws its
+// window once for it, not once a slot.
+func (s *Storage) Batch(f func()) {
 	s.mu.Lock()
+	s.batching++
+	s.mu.Unlock()
+	f()
+	s.mu.Lock()
+	s.batching--
+	changed := s.batching == 0 && s.batched
+	if s.batching == 0 {
+		s.batched = false
+	}
+	viewers := s.viewerList()
+	s.mu.Unlock()
+	if changed {
+		for _, v := range viewers {
+			v.viewContent(s.inv)
+		}
+	}
+}
+
+func (s *Storage) viewerList() []viewer {
 	viewers := make([]viewer, 0, len(s.viewers))
 	for v := range s.viewers {
 		viewers = append(viewers, v)
+	}
+	return viewers
+}
+
+func (s *Storage) slotChanged(slot int, before, after item.Stack) {
+	s.mu.Lock()
+	viewers := s.viewerList()
+	if s.batching > 0 {
+		s.batched, viewers = true, nil
 	}
 	f := s.onChange
 	s.mu.Unlock()

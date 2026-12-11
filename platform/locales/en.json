@@ -207,10 +207,6 @@
  "platform.cosmetics.tab.colors": "Name Color",
  "platform.cosmetics.tab.achievements": "Achievements",
  "platform.confirm.cancel": "Cancel",
- "platform.classicUI.title": "Classic UI Recommended",
- "platform.classicUI.body": "The Classic UI is recommended for smooth play.\nIf you agree, your UI profile is set to Classic.\n\n§cNote: the setting stays after you leave the server.",
- "platform.classicUI.agree": "Agree",
- "platform.classicUI.refuse": "Refuse",
  "platform.friends.load": "Loading friends",
  "platform.friends.title": "Friends",
  "platform.friends.tab.friends": "Friends",
@@ -277,8 +273,5 @@
  "setting.group.achievement": "Achievements",
  "setting.achievement.toast": "Achievement on-screen notice",
  "setting.achievement.chat": "Achievement chat message",
- "setting.achievement.sound": "Achievement sound",
- "platform.uidebug.command": "Turns the debug info of the menu screens (Ore UI) on or off",
- "platform.uidebug.on": "§eMenu screen debug info on. It shows over the top of a menu.",
- "platform.uidebug.off": "§7Menu screen debug info off."
+ "setting.achievement.sound": "Achievement sound"
 }

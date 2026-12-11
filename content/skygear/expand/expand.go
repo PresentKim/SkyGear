@@ -15,6 +15,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -23,8 +24,8 @@ import (
 const (
 	// The camera looks down on the map with a narrow field of view from high
 	// up, so the map looks nearly flat.
-	expandMapFOV          = 30
-	expandMapCameraHeight = 65
+	expandMapFOV          = invui.PlaneFOV
+	expandMapCameraHeight = invui.PlaneDistance
 	// expandFloorY is the height of the map's glass (the island surface).
 	ExpandFloorY = island.IslandY - 1
 	// expandRestore is how long after a click on the map its chunk is sent

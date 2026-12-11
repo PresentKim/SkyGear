@@ -274,120 +274,76 @@ func TestCustomBlockStatesMatchTheDefinition(t *testing.T) {
 	}
 }
 
-// TestConduitVisualPack: the pieces of the conduit display entity agree: the
-// client entity names geometries and textures that exist, the render
-// controllers it names exist and show only bones its geometry has.
-func TestConduitVisualPack(t *testing.T) {
-	var ent struct {
-		Entity struct {
-			Description struct {
-				Identifier        string            `json:"identifier"`
-				Textures          map[string]string `json:"textures"`
-				Geometry          map[string]string `json:"geometry"`
-				RenderControllers []string          `json:"render_controllers"`
-			} `json:"description"`
-		} `json:"minecraft:client_entity"`
-	}
-	readPackJSON(t, "entity/conduit_visual.entity.json", &ent)
-	d := ent.Entity.Description
-	if d.Identifier != "skygear:conduit_visual" || d.Identifier != mustEncode(conduit.VisualType) {
-		t.Errorf("entity identifier %s", d.Identifier)
-	}
-	var geo struct {
-		Geometries []struct {
-			Description struct {
-				Identifier string `json:"identifier"`
-			} `json:"description"`
-			Bones []struct {
-				Name string `json:"name"`
-			} `json:"bones"`
-		} `json:"minecraft:geometry"`
-	}
-	readPackJSON(t, "models/entity/conduit_visual.geo.json", &geo)
-	bones := map[string]map[string]bool{}
+type bundleGeo struct {
+	Geometries []struct {
+		Description struct {
+			Identifier string `json:"identifier"`
+		} `json:"description"`
+		Bones []struct {
+			Name  string `json:"name"`
+			Cubes []struct {
+				Origin []float64                  `json:"origin"`
+				Size   []float64                  `json:"size"`
+				UV     map[string]map[string]any `json:"uv"`
+			} `json:"cubes"`
+		} `json:"bones"`
+	} `json:"minecraft:geometry"`
+}
+
+// TestConduitBundleMaterials: every face of the conduit bundle geometries names
+// a material instance that the block and each of its permutations map.
+func TestConduitBundleMaterials(t *testing.T) {
+	var geo bundleGeo
+	readPackJSON(t, "models/blocks/conduit_bundle.geo.json", &geo)
+	materials := map[string]map[string]bool{}
 	for _, g := range geo.Geometries {
-		bones[g.Description.Identifier] = map[string]bool{}
+		id := g.Description.Identifier
+		materials[id] = map[string]bool{}
 		for _, b := range g.Bones {
-			bones[g.Description.Identifier][b.Name] = true
-		}
-	}
-	for key, id := range d.Geometry {
-		if bones[id] == nil {
-			t.Errorf("geometry %s (%s) is not in models/entity", key, id)
-		}
-	}
-	for key, path := range d.Textures {
-		if _, err := os.Stat(filepath.Join(packDir, path+".png")); err != nil {
-			t.Errorf("texture %s: %v", key, err)
-		}
-	}
-	var rc struct {
-		Controllers map[string]struct {
-			Geometry string              `json:"geometry"`
-			Parts    []map[string]string `json:"part_visibility"`
-			Textures []string            `json:"textures"`
-		} `json:"render_controllers"`
-	}
-	readPackJSON(t, "render_controllers/conduit_visual.render_controllers.json", &rc)
-	for _, name := range d.RenderControllers {
-		c, ok := rc.Controllers[name]
-		if !ok {
-			t.Errorf("render controller %s is missing", name)
-			continue
-		}
-		ref := strings.TrimPrefix(c.Geometry, "Geometry.")
-		bs := bones[d.Geometry[ref]]
-		if bs == nil {
-			t.Errorf("%s: geometry %s is not defined", name, c.Geometry)
-		}
-		for _, part := range c.Parts {
-			for bone := range part {
-				if bone != "*" && !bs[bone] {
-					t.Errorf("%s shows bone %s, which the geometry lacks", name, bone)
+			for _, c := range b.Cubes {
+				for _, f := range c.UV {
+					materials[id][f["material_instance"].(string)] = true
 				}
 			}
 		}
-		for _, bone := range []string{"core", "down", "up", "north", "south", "west", "east"} {
-			if !bs[bone] {
-				t.Errorf("%s: geometry has no bone %s", name, bone)
+	}
+	for _, b := range []conduit.Bundle{{Energy: 1}, {Fluid: 1}} {
+		looks := []customblock.Properties{b.Properties()}
+		for _, p := range b.Permutations() {
+			looks = append(looks, p.Properties)
+		}
+		for _, l := range looks {
+			if len(materials[l.Geometry]) != 2 {
+				t.Fatalf("%s: material instances %v", l.Geometry, materials[l.Geometry])
+			}
+			for m := range materials[l.Geometry] {
+				if _, ok := l.Textures[m]; !ok {
+					t.Errorf("%s: material instance %s is not mapped", l.Geometry, m)
+				}
 			}
 		}
 	}
 }
-
-func mustEncode(t world.EntityType) string { return t.EncodeEntity() }
 
 // TestConduitLanesDifferOnEveryAxis: the cores of the kinds sit apart on all
 // three axes, so arms running along any axis are side by side seen from both
 // directions across it (a kind that differs on one axis only hides behind the
 // other from one side).
 func TestConduitLanesDifferOnEveryAxis(t *testing.T) {
-	var geo struct {
-		Geometries []struct {
-			Description struct {
-				Identifier string `json:"identifier"`
-			} `json:"description"`
-			Bones []struct {
-				Name  string `json:"name"`
-				Cubes []struct {
-					Origin []float64 `json:"origin"`
-				} `json:"cubes"`
-			} `json:"bones"`
-		} `json:"minecraft:geometry"`
-	}
-	readPackJSON(t, "models/entity/conduit_visual.geo.json", &geo)
+	var geo bundleGeo
+	readPackJSON(t, "models/blocks/conduit_bundle.geo.json", &geo)
 	cores := map[string][]float64{}
 	for _, g := range geo.Geometries {
 		for _, b := range g.Bones {
-			if b.Name == "core" {
-				cores[g.Description.Identifier] = b.Cubes[0].Origin
+			if kind, ok := strings.CutSuffix(b.Name, "_core"); ok {
+				cores[kind] = b.Cubes[0].Origin
 			}
 		}
 	}
 	names := []string{"energy", "item", "fluid", "net"}
 	for x := range names {
 		for y := x + 1; y < len(names); y++ {
-			a, b := cores["geometry.skygear.conduit_"+names[x]], cores["geometry.skygear.conduit_"+names[y]]
+			a, b := cores[names[x]], cores[names[y]]
 			if a == nil || b == nil {
 				t.Fatalf("cores %v", cores)
 			}
@@ -434,7 +390,7 @@ func TestConduitPlatePack(t *testing.T) {
 			} `json:"bones"`
 		} `json:"minecraft:geometry"`
 	}
-	readPackJSON(t, "models/entity/conduit_visual.geo.json", &geo)
+	readPackJSON(t, "models/entity/conduit_plate.geo.json", &geo)
 	bones := map[string]bool{}
 	for _, g := range geo.Geometries {
 		if g.Description.Identifier == d.Geometry["default"] {
@@ -452,7 +408,7 @@ func TestConduitPlatePack(t *testing.T) {
 			Textures []string            `json:"textures"`
 		} `json:"render_controllers"`
 	}
-	readPackJSON(t, "render_controllers/conduit_visual.render_controllers.json", &rc)
+	readPackJSON(t, "render_controllers/conduit_plate.render_controllers.json", &rc)
 	shown := map[string]bool{}
 	for _, name := range d.RenderControllers {
 		c, ok := rc.Controllers[name]

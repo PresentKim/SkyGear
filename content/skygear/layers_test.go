@@ -41,7 +41,7 @@ var layers = []string{
 	"progress", "island", "climate",
 	// features
 	"machine", "tinker", "conduit", "storage", "farm", "fairy", "dimension", "handwork", "expand", "copier", "wand",
-	"netstore", "elevator",
+	"netstore", "elevator", "locator", "intro",
 	// content lists
 	"catalog",
 	// screens
@@ -102,7 +102,7 @@ var siblings = map[string][]string{
 // featureLayer is the "features" group of layers.
 var featureLayer = []string{
 	"machine", "tinker", "conduit", "storage", "farm", "fairy", "dimension", "handwork", "expand", "copier", "wand",
-	"netstore", "elevator",
+	"netstore", "elevator", "locator", "intro",
 }
 
 // TestFeatureSiblings: a package of the feature layer imports a sibling only
@@ -236,7 +236,7 @@ func TestLookExpandingWithTool(t *testing.T) {
 // own), the same set by name. The registry is a map by name, so the order of
 // the list is not observable.
 func TestEntityTypesAsBefore(t *testing.T) {
-	want := append(append(entity.DefaultRegistry.Types(), storage.HolderType, fairy.EntityType, conduit.VisualType, conduit.PlateType, dimension.GatePortalType, dimension.FxDemoType, dimension.GemType, dimension.PopupType, machine.RangeBoxType), dimension.MonsterTypes()...)
+	want := append(append(entity.DefaultRegistry.Types(), storage.HolderType, fairy.EntityType, conduit.PlateType, dimension.GatePortalType, dimension.FxDemoType, dimension.GemType, dimension.PopupType, machine.RangeBoxType), dimension.MonsterTypes()...)
 	got := EntityTypes()
 	if len(got) != len(want) {
 		t.Fatalf("%d entity types, want %d", len(got), len(want))
@@ -268,7 +268,7 @@ func TestFeatureNames(t *testing.T) {
 	for _, f := range Features {
 		names = append(names, f.Name)
 	}
-	want := []string{"core", "achievement", "progress", "island", "climate", "network", "tinker", "autofill", "machine", "conduit", "storage", "farm", "fairy", "dimension", "handwork", "expand", "copier", "wand", "netstore", "elevator", "look", "screens", "items"}
+	want := []string{"core", "achievement", "progress", "island", "climate", "locator", "intro", "network", "tinker", "autofill", "machine", "conduit", "storage", "farm", "fairy", "dimension", "handwork", "expand", "copier", "wand", "netstore", "elevator", "look", "screens", "items"}
 	if !slices.Equal(names, want) {
 		t.Errorf("features %v, want %v", names, want)
 	}

@@ -144,50 +144,6 @@ func TestConduitsOnlyJoinEnergyBlocks(t *testing.T) {
 	})
 }
 
-// TestConduitLookCodes: the look of a bundle in the two numbers of the display
-// entity is told apart by every kind, tier and set of sides, and fits the
-// client's float32 molang exactly.
-func TestConduitLookCodes(t *testing.T) {
-	seen := map[[2]int32]bool{}
-	for e := 0; e <= conduit.Tiers; e++ {
-		for i := 0; i <= conduit.Tiers; i++ {
-			for ec := range 64 {
-				for ic := range 64 {
-					b := conduit.Bundle{Energy: e, Item: i}
-					if e > 0 {
-						b.EConn = ec
-					}
-					if i > 0 {
-						b.IConn = ic
-					}
-					v, m := conduit.Look(b)
-					if v < 0 || v >= conduit.Codes*conduit.Codes || m != 0 {
-						t.Fatalf("look %d %d out of range", v, m)
-					}
-					// the render controller's way of taking it apart
-					ecode, icode := v%conduit.Codes, v/conduit.Codes
-					if (ecode > 0) != (e > 0) || (icode > 0) != (i > 0) {
-						t.Fatalf("presence lost in %d for %d %d", v, e, i)
-					}
-					if e > 0 && ((ecode-1)/64+1 != int32(e) || int((ecode-1)%64) != b.EConn) {
-						t.Fatalf("energy code %d for tier %d sides %d", ecode, e, b.EConn)
-					}
-					if i > 0 && ((icode-1)/64+1 != int32(i) || int((icode-1)%64) != b.IConn) {
-						t.Fatalf("item code %d for tier %d sides %d", icode, i, b.IConn)
-					}
-					if float32(v) != float32(int32(float32(v))) || float32(v)/193 < 0 {
-						t.Fatal("not exact in float32")
-					}
-					seen[[2]int32{v, m}] = true
-				}
-			}
-		}
-	}
-	if len(seen) == 0 {
-		t.Fatal("nothing")
-	}
-}
-
 // TestItemConduitMovesItems: a chest gives over a conduit into another chest
 // (tier 1: 32 items a second), and the modes survive the arms being
 // refreshed.
@@ -274,24 +230,20 @@ func TestConduitsShareABundle(t *testing.T) {
 	})
 }
 
-// TestConduitVisualFollowsTheBundle: a placed conduit gets a display entity
-// that carries its look; putting another conduit into the bundle or
-// connecting it changes the look; the entity goes with the bundle.
-func TestConduitVisualFollowsTheBundle(t *testing.T) {
+// TestConduitStateFollowsTheBundle: a placed conduit's block state carries its
+// look; putting another conduit into the bundle or connecting it changes it.
+func TestConduitStateFollowsTheBundle(t *testing.T) {
 	s := coretest.Session(t)
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	pos := machinetest.Pos.Add(cube.Pos{1, 0, 0})
-	look := func(tx *world.Tx) (int32, bool) {
-		handle, ok := conduit.LocalOf(s.Session).Visuals[pos]
+	look := func(tx *world.Tx) (int, bool) {
+		b, ok := tx.Block(pos).(conduit.Bundle)
 		if !ok {
 			return 0, false
 		}
-		e, ok := handle.Entity(tx)
-		if !ok {
-			return 0, false
-		}
-		return e.(*conduit.Visual).Variant(), true
+		_, props := b.EncodeBlock()
+		return int(props["skygear:shape"].(int32)), true
 	}
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
 		use := func(it world.Item, at cube.Pos, face cube.Face) {
@@ -300,11 +252,11 @@ func TestConduitVisualFollowsTheBundle(t *testing.T) {
 			it.(item.UsableOnBlock).UseOnBlock(at, face, mgl64.Vec3{}, tx, p, ctx)
 		}
 		use(conduit.EnergyConduit{Tier: 2}, pos.Side(cube.FaceWest), cube.FaceEast)
-		if v, ok := look(tx); !ok || v != conduit.Code(2, 0) {
-			t.Fatalf("look %d (%v) after placing an energy conduit, want %d", v, ok, conduit.Code(2, 0))
+		if v, ok := look(tx); !ok || v != conduit.Code(2, 0)*conduit.Codes {
+			t.Fatalf("look %d (%v) after placing an energy conduit, want %d", v, ok, conduit.Code(2, 0)*conduit.Codes)
 		}
 		use(conduit.ItemConduit{Tier: 1}, pos, cube.FaceUp)
-		if v, ok := look(tx); !ok || v != conduit.Code(2, 0)+conduit.Codes*conduit.Code(1, 0) {
+		if v, ok := look(tx); !ok || v != conduit.Code(2, 0)*conduit.Codes+conduit.Code(1, 0) {
 			t.Fatalf("look %d (%v) after adding an item conduit", v, ok)
 		}
 		// A chest beside it: the item conduit reaches for it, the energy one does not.
@@ -322,12 +274,8 @@ func TestConduitVisualFollowsTheBundle(t *testing.T) {
 		if b.EConn != 0 || b.IConn != 1<<5 {
 			t.Fatalf("connections energy %b item %b, want only the item conduit towards the chest", b.EConn, b.IConn)
 		}
-		if v, _ := look(tx); v != conduit.Code(2, 0)+conduit.Codes*conduit.Code(1, 1<<5) {
+		if v, _ := look(tx); v != conduit.Code(2, 0)*conduit.Codes+conduit.Code(1, 1<<5) {
 			t.Errorf("look %d after the chest came", v)
-		}
-		conduit.RemoveVisual(s.Session, tx, pos)
-		if _, ok := look(tx); ok {
-			t.Error("the entity stayed after the bundle was removed")
 		}
 	})
 }

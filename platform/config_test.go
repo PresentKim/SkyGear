@@ -2,6 +2,8 @@ package platform
 
 import (
 	"log/slog"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -34,5 +36,22 @@ func TestStateFlushIntervalDefault(t *testing.T) {
 	m := instance.NewManager(slog.Default(), nil, instance.Config{}, instance.Lobby{}, nil)
 	if got := m.StateFlushInterval(); got != 10*time.Second {
 		t.Fatalf("StateFlushInterval = %v, want 10s", got)
+	}
+}
+
+// TestLoadConfigIgnoresRetiredTables: a platform.toml written when it had an
+// [Experimental] table still loads, and the other keys in it are kept.
+func TestLoadConfigIgnoresRetiredTables(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "platform.toml")
+	old := "[Instance]\n  LoadRadius = 7\n\n[Experimental]\n  VoxelShapes = true\n  BlockActions = true\n  LocatorBar = true\n  CameraSpline = true\n  RecipeUnlock = \"book\"\n"
+	if err := os.WriteFile(path, []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadConfig(path)
+	if err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if c.Instance.LoadRadius != 7 {
+		t.Fatalf("LoadRadius = %d, want 7", c.Instance.LoadRadius)
 	}
 }

@@ -1711,7 +1711,7 @@ block/5,102,12: skygear:magic_plant{skygear:plant="flower_white_0"}
 block/5,102,13: skygear:magic_plant{skygear:plant="ore_copper_0"}
 block/5,102,14: skygear:magic_sieve{skygear:look="000"}
 block/5,102,15: skygear:magic_sieve{skygear:look="000"}
-block/5,102,2: skygear:conduit_node{}
+block/5,102,2: skygear:conduit_fluid_network{skygear:shape=0}
 block/5,102,3: skygear:crusher{skygear:tier="0"}
 block/5,102,4: skygear:electric_furnace{skygear:tier="0"}
 block/5,102,5: skygear:elevator_orange{}

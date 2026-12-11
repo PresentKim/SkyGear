@@ -43,17 +43,16 @@ func LoadingScreen(p *player.Player, ld Loading) {
 // CloseLoading closes p's loading screen, if it still shows one, once it has
 // been up for minLoading.
 func CloseLoading(p *player.Player) {
-	if oreShown != nil {
+	if screenShown != nil {
 		return
 	}
 	id := p.UUID()
-	oreScreens.Lock()
-	st := oreScreens.m[id]
 	var wait time.Duration
-	if st != nil && st.form != nil && !st.loading.IsZero() {
-		wait = minLoading - time.Since(st.loading)
+	formScreens.Lock()
+	if fs := formScreens.m[id]; fs.showing() && !fs.loading.IsZero() {
+		wait = minLoading - time.Since(fs.loading)
 	}
-	oreScreens.Unlock()
+	formScreens.Unlock()
 	if wait > 0 {
 		time.AfterFunc(wait, func() { closeLoading(id) })
 		return
@@ -63,13 +62,20 @@ func CloseLoading(p *player.Player) {
 
 // closeLoading closes the screen of the player id if it is a loading screen.
 func closeLoading(id uuid.UUID) {
-	oreScreens.Lock()
-	defer oreScreens.Unlock()
-	st := oreScreens.m[id]
-	if st == nil || st.form == nil || st.loading.IsZero() {
-		return
+	formScreens.Lock()
+	fs := formScreens.m[id]
+	menu := false
+	if fs.showing() && !fs.loading.IsZero() {
+		fs.gen++
+		if fs.form != nil {
+			_ = fs.form.Close()
+			fs.form = nil
+		}
+		menu, fs.menu = fs.menu, false
+		fs.loading = time.Time{}
 	}
-	_ = st.form.Close()
-	st.form = nil
-	st.loading = time.Time{}
+	formScreens.Unlock()
+	if menu {
+		closeMenuOf(id)
+	}
 }

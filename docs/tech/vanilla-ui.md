@@ -1,6 +1,6 @@
 # 바닐라 UI에서 배운 것
 
-게임 기본 화면(인벤토리·제작·화로)의 모양은 `Mojang/bedrock-samples` 의 `resource_pack/ui` 를 읽어 확인했다(`furnace_screen_pocket.json`, `inventory_screen.json`, `ui_common.json`, `ui_template_tabs.json`, `_global_variables.json`). **그림은 클라이언트에 이미 있으므로 우리 팩은 `textures/ui/...` 경로로 가리키기만 한다**(파일을 복사하지 않는다). 작은 설명은 [ui-style.md](ui-style.md)에 있다.
+게임 기본 화면(인벤토리·제작·화로)의 모양은 `Mojang/bedrock-samples` 의 `resource_pack/ui` 를 읽어 확인했다(`furnace_screen_pocket.json`, `inventory_screen.json`, `ui_common.json`, `ui_template_tabs.json`, `_global_variables.json`). 바닐라 그림은 복사하지 않는다. 테마 팩(`sgui`)은 컨테이너 화면만 쓰는 바닐라 경로에 직접 그린 그림을 넣고, 창·버튼처럼 다른 화면도 쓰는 것은 `textures/ui/sg/` 그림을 화면 루트 변수로 입힌다(`tools/themetex`, [ui-style.md](ui-style.md) 의 팔레트). 아래 표의 "모양"은 바닐라 원래 그림의 설명이다. 작은 설명은 [ui-style.md](ui-style.md)에 있다.
 
 ## 화면 조각과 그림
 
@@ -33,4 +33,4 @@
 
 ## 우리 화면에 적용한 것
 
-메뉴 화면의 창(`oui-mc.css` `.mc-window`)·기계 창 배경(`sg_machine.dark_bg`)은 `dialog_background_opaque`, 컨트롤 막대는 `toolbar_background`, 닫기는 `light_close_button`, 도움말은 `how_to_play_button_*_light`, 위 탭은 `TabTopBack`/`TabTopFront`, 아이템 칸은 `cell_image` 다. 안쪽 판(연구 분할의 왼쪽·오른쪽 등)은 우리 그림 `textures/ui/sg/panel`(회색 판)이다.
+메뉴 창·기계 창 배경(`sg_machine.dark_bg`)은 `dialog_background_opaque`, 컨트롤 막대는 `toolbar_background`, 닫기는 `light_close_button`, 도움말은 `how_to_play_button_*_light`, 위 탭은 `TabTopBack`/`TabTopFront`, 아이템 칸은 `cell_image` 다. 안쪽 판(연구 분할의 왼쪽·오른쪽 등)은 우리 그림 `textures/ui/sg/panel`(가라앉은 어두운 막대)이다.
