@@ -3,7 +3,6 @@ package netstore
 import (
 	"strings"
 
-	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -90,9 +89,9 @@ func (w *gridWindow) fill(p *player.Player, tx *world.Tx) {
 		_ = inv.SetItem(gridResult, cr.Out.WithLore(i18n.T(lang, "netstore.terminal.craftOnce")).WithValue(termShown, true))
 		_ = inv.SetItem(gridStack, termButton(cr.Out.Item(), i18n.T(lang, "netstore.terminal.craftStack")))
 	}
-	_ = inv.SetItem(gridBook, termButton(item.Book{}, i18n.T(lang, "netstore.terminal.book")))
-	_ = inv.SetItem(gridClear, termButton(block.Hopper{}, i18n.T(lang, "netstore.terminal.clear")))
-	_ = inv.SetItem(gridBack, termButton(machine.Machine{Kind: machine.KindNetTerminal}, i18n.T(lang, "netstore.terminal.back")))
+	_ = inv.SetItem(gridBook, termButton(machine.Button{Icon: "book"}, i18n.T(lang, "netstore.terminal.book")))
+	_ = inv.SetItem(gridClear, termButton(machine.Button{Icon: "put_all"}, i18n.T(lang, "netstore.terminal.clear")))
+	_ = inv.SetItem(gridBack, termButton(machine.Button{Icon: "back"}, i18n.T(lang, "netstore.terminal.back")))
 }
 
 // press runs what pressing slot does and writes the window again.
@@ -207,7 +206,7 @@ func showBook(s *core.Session, p *player.Player, pos cube.Pos, query string) {
 	open := openTab(s, p)
 	var opts []ui.Option
 	for i, t := range bookTabs {
-		icon := "textures/ui/magnifyingGlass"
+		icon := "textures/ui/sg/icon_search"
 		if t.icon != nil {
 			icon = ui.ItemIcon(t.icon)
 		}
@@ -225,7 +224,7 @@ func showBook(s *core.Session, p *player.Player, pos cube.Pos, query string) {
 		if q := bookQuery.Of(s)[p.H()]; q != "" {
 			label += "§r  §e" + q
 		}
-		opts = append(opts, ui.Option{Label: label, Icon: "textures/ui/magnifyingGlass", Run: func(p *player.Player, _ *world.Tx) {
+		opts = append(opts, ui.Option{Label: label, Icon: "textures/ui/sg/icon_search", Run: func(p *player.Player, _ *world.Tx) {
 			ui.Input(p, i18n.T(lang, "netstore.terminal.book"), i18n.T(lang, "storage.search.label"), bookQuery.Of(s)[p.H()],
 				func(p *player.Player, tx *world.Tx, q string) {
 					bookQuery.Of(s)[p.H()] = q

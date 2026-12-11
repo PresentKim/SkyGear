@@ -66,7 +66,7 @@ func confirmLobby(s *core.Session, p *player.Player) {
 	lang := i18n.Of(p)
 	ui.Menu(p, i18n.T(lang, "menu.lobbyConfirm.title"), i18n.T(lang, "menu.lobbyConfirm.body"),
 		s.Opt(i18n.T(lang, "menu.lobbyConfirm.yes"), formicon.Lobby, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/lobby") }),
-		s.Opt(i18n.T(lang, "menu.lobbyConfirm.no"), "textures/ui/cancel", func(p *player.Player, _ *world.Tx) { ShowMenu(s, p) }),
+		s.Opt(i18n.T(lang, "menu.lobbyConfirm.no"), "textures/ui/sg/icon_decline", func(p *player.Player, _ *world.Tx) { ShowMenu(s, p) }),
 	)
 }
 

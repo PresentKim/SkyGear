@@ -12,12 +12,12 @@ import (
 
 const (
 	Mission  = "textures/items/book_normal"
-	Done     = "textures/ui/check"
+	Done     = "textures/ui/sg/icon_accept"
 	Island   = "textures/blocks/grass_side_carried"
 	Lost     = "textures/ui/sg/menu_lost"
 	Lobby    = "textures/items/compass_item"
-	Back     = "textures/items/arrow"
-	Locked   = "textures/blocks/barrier"
+	Back     = "textures/ui/sg/icon_back"
+	Locked   = "textures/ui/sg/icon_locked"
 	Title    = "textures/ui/sg/menu_title"
 	Friends  = "textures/ui/sg/menu_friends"
 	Settings = "textures/ui/sg/menu_settings"

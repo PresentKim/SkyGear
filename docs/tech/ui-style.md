@@ -4,12 +4,12 @@
 
 ## 팔레트
 
-**Ore UI 테마** 하나를 쓴다. 모양과 색은 Figma 커뮤니티 파일 "Minecraft - Ore UI Style"(Playground 페이지의 버튼·체크박스·라디오·스위치·카드·팝업)을 기준으로 삼았다. Figma 4픽셀이 UI 1단위다: 외곽선·하이라이트·테두리는 1픽셀, 버튼 아래 그림자는 2픽셀, 모서리는 각지다. 그림은 UI 1단위가 1픽셀인 픽셀 아트로, `tools/themetex`(창·버튼·칸·스위치·탭·스크롤)와 `tools/uitextures`(고른 칸·로비 버튼·퀘스트 그림)가 규칙으로 그려 `assets/resourcepack/sgui/textures/ui` 에 넣는다. 테마는 컨테이너 화면(인벤토리·제작대·화로 셋·상자류)과 우리 화면에만 입힌다.
+**Ore UI 테마** 하나를 쓴다. 모양과 색은 Figma 커뮤니티 파일 "Minecraft - Ore UI Style"(Playground 페이지의 버튼·체크박스·라디오·스위치·카드·팝업)을 기준으로 삼았다. Figma 4픽셀이 UI 1단위다: 외곽선·하이라이트·테두리는 1픽셀, 버튼 아래 그림자는 2픽셀, 모서리는 각지다. 그림은 UI 1단위가 1픽셀인 픽셀 아트로, `tools/themetex`(창·버튼·칸·스위치·탭·스크롤)와 `tools/uitextures`(고른 칸·로비 버튼·퀘스트 그림), `tools/icontex`(작은 버튼 아이콘, 아래 "버튼 아이콘")가 규칙으로 그려 `assets/resourcepack/sgui/textures/ui` 에 넣는다. 테마는 컨테이너 화면(인벤토리·제작대·화로 셋·상자류)과 우리 화면에만 입힌다.
 
 - 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것이다: `cell_image*`, `recipe_book_*`, `empty_armor_slot_*`, `flame_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 예외로 탭(`TabTop*`)도 덮는다. 바닐라 템플릿이 이 경로를 변수 없이 직접 쓰고, 같은 그림을 쓰는 다른 화면은 이 클라이언트에서 Ore UI 로 바뀌었다.
 - 창(`sg/window`), 버튼(`sg/plate*`, `sg/button*`), 스크롤(`sg/scroll_*`), 툴팁(`sg/tooltip`) 등 나머지는 `textures/ui/sg/` 이름이다. 컨테이너 화면은 `sgui/ui/inventory_screen.json`·`furnace_screen.json`·`chest_screen.json` 이 화면 루트에 거는 변수(`$dialog_background`, `$default_button_texture`, `$scroll_box_mouse_image_control`, `$title_text_color` 등)로 쓰고, 우리 화면은 JSON 에서 직접 가리킨다. 변수는 그 화면의 자식에게만 전해지므로 ESC 메뉴·팝업·채팅 같은 다른 화면은 바닐라대로다.
 - `_global_variables.json` 으로 바닐라 변수를 바꾸지 않는다.
-- 바닐라 경로를 덮는 그림은 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다(창 테두리는 바닐라처럼 4픽셀). 메뉴 창의 배치는 `tools/invuigen`(`sg_menu.json`), 쪽 화살표·로비 버튼 등 나머지 메뉴 그림은 `tools/uitextures` 가 만든다.
+- 바닐라 경로를 덮는 그림은 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다(창 테두리는 바닐라처럼 4픽셀). 메뉴 창의 배치는 `tools/invuigen`(`sg_menu.json`), 로비 버튼 등 나머지 메뉴 그림은 `tools/uitextures`, 쪽 화살표·꺾쇠 등 작은 아이콘은 `tools/icontex` 가 만든다.
 
 | 쓰임 | 모양 | 값 |
 |---|---|---|
@@ -62,7 +62,11 @@ Figma 의 Tooltip 은 파란 바탕(`#2E6BE5`)이지만 아이템 툴팁은 등�
 
 ## 버튼 아이콘
 
-버튼 아이콘은 그 버튼이 하는 일을 그림만 보고 알 수 있어야 한다. 바닐라 그림(아이템·블록·`textures/ui`)이 그 뜻을 말하면 그대로 쓰고(세이브=잔디, 삭제=방벽, 이름 변경=이름표), 말하지 못하면 팩에 아이콘을 둔다: `skygear` 팩 `textures/ui/sg/icon_*.png`(16×16 RGBA, deep-pixels 로 그려 배경을 투명하게). 팩 아이콘은 입장(문으로 들어가는 화살표), 친구 추가, 수락(초록 체크), 거절(빨간 X), 받은 요청(봉투), 초대(초대장), 초대 코드(열쇠), 참여자(두 사람), 추방(문 밖 화살표)이다. 로비의 흰 선 아이콘(`icon_cube`·`icon_people`·`icon_person`·`icon_crown`·`icon_help`)은 `assets/resourcepack/sgui` 에 있다.
+버튼 아이콘은 그 버튼이 하는 일을 그림만 보고 알 수 있어야 하고, 한 화면의 아이콘은 같은 그림체여야 한다. 게임 기본 그림이 사물 그 자체를 보여 주면 그대로 쓰고(세이브=잔디, 이름 변경=이름표, 인벤토리 보기=상자, 안내=책), 동작이나 상태를 뜻하는 아이콘은 `go run ./tools/icontex` 가 그리는 팩 아이콘을 쓴다. 그림체는 세 가지다.
+
+- **굵은 아이콘**(폼 버튼·카드·탭, 슬롯 잠금, 기계 정지): 16×16 RGBA, 모양을 가운데 14×14에 두고 둘레에 `#1E1E1F` 1픽셀 외곽선을 두른다. 칠은 왼쪽 위에서 빛을 받은 세 단계(밝은 위·왼쪽 가장자리, 가운데, 어두운 아래·오른쪽 가장자리)다. 색은 뜻이 있을 때만 쓴다: 초록은 수락·입장, 빨강은 거절·나가기·막힘, 금색은 잠금·열쇠, 나머지는 흰색·회색이다. `skygear` 팩 `textures/ui/sg` 에 입장(`icon_enter`, 돌 문에 초록 화살표), 나가기(`icon_exit`, 같은 돌 문에 빨간 아래 화살표), 뒤로(`icon_back`), 삭제(`icon_delete`), 차단(`icon_blocked`), 잠김(`icon_locked`), 친구 추가, 받은 요청(봉투), 초대(초대장), 초대 코드(열쇠), 참여자(두 사람), 추방이 있고, `common/ui` 가 자기 버튼에 쓰는 수락(`icon_accept`)·거절(`icon_decline`)·검색(`icon_search`)과 로비 아이콘(`icon_cube`·`icon_people`·`icon_person`·`icon_crown`·`icon_help`), 잠긴 퀘스트(`quest_locked`)는 `sgui` 팩에 있다. 메뉴 아이콘(`menu_*`)은 손으로 그린 그림 그대로다.
+- **얇은 아이콘**(컨트롤 막대, 쪽 넘기기, 기계·단말·필터 창의 버튼): 게임 글꼴처럼 1픽셀 흰 선에 색의 4분의 1 밝기 그림자를 오른쪽 아래로 1픽셀 둔다. 메뉴의 `chevron_*`·`arrow_*`(`sgui`)와, 창 칸에 놓이는 버튼 아이템 `skygear:machine_info` 와 `skygear:btn_*`(`machine.Button`: 쪽 넘기기·검색·정렬·제작 칸·제작 작업·레시피 책·있는 것만 꺼내기·모두 넣기·돌아가기·우선순위 위아래, 허용은 초록·거부는 빨강)가 이 그림체다. 기계가 멈춘 칸의 `btn_stopped` 만 굵은 차단 아이콘이다.
+- **빠른 버튼 아이콘**(창고 창 오른쪽의 모두 꺼내기·모두 넣기·있는 것만 넣기, `sgui` 의 `quick_*`): 12×12 흰 선, 그림자 없음. 버튼이 어둡게 칠한다.
 
 ## 고른 칸
 
@@ -89,4 +93,4 @@ Figma 의 Tooltip 은 파란 바탕(`#2E6BE5`)이지만 아이템 툴팁은 등�
 - 제목은 머리 띠 가운데에 쓴다(컨테이너 화면은 바닐라 자리). 쪽 화살표·도움말(?)·뒤로·닫기는 창 오른쪽 위 모서리 위에 붙은 어두운 막대(바닐라 `toolbar_background`)에 둔다. 틀은 없고 포인터가 올라오면 칸이 밝아진다.
 - 탭은 창 위 왼쪽 가장자리에 붙는다.
 - 카드(72×46)의 아이콘은 22px 이고 카드 가운데에 놓인다(이름은 아래).
-- 뒤로 버튼은 픽셀 꺾쇠 그림(`chevron_left`)이고, 호버·누름은 테두리 없는 회색 정사각형(`hover_flat`, `press_flat`)이다. 컨트롤 막대의 버튼(쪽 화살표·도움말·뒤로·닫기)은 모두 판 없는 밝은 그림이고, 닫기는 바닐라 `close_button_*_light` 그대로다.
+- 뒤로 버튼은 얇은 꺾쇠 그림(`chevron_left`)이고, 호버·누름은 테두리 없는 회색 정사각형(`hover_flat`, `press_flat`)이다. 컨트롤 막대의 버튼(쪽 화살표·도움말·뒤로·닫기)은 모두 판 없는 밝은 그림이고, 닫기는 바닐라 `close_button_*_light` 그대로다.

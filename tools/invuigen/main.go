@@ -734,7 +734,7 @@ func defs() obj {
 		return panel([]any{18, 18},
 			obj{"b": shownButton(button([]any{18, 18}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 			obj{"off": image(btnTex, []any{18, 18}, 1, obj{"alpha": 0.4, "bindings": shown(has(invui.KindStatic))})},
-			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{12, 12}, 3, nil)},
+			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{16, 16}, 3, nil)},
 		)
 	}
 	d["prev_cell"] = pager("left")
@@ -804,7 +804,7 @@ func defs() obj {
 		return with(panel([]any{18, 18},
 			obj{"b": press(button([]any{18, 18}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 			obj{"off": image(btnTex, []any{18, 18}, 1, obj{"alpha": 0.4, "bindings": shown(has(invui.KindStatic))})},
-			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{12, 12}, 3, nil)},
+			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{16, 16}, 3, nil)},
 		), obj{"bindings": shown(filled)})
 	}
 	d["range_minus"] = facePager("left")
@@ -1524,7 +1524,7 @@ func homeDefs(d obj) {
 	arrow := func(dir string) obj {
 		return panel([]any{14, 14},
 			obj{"b": shownButton(flatButton([]any{14, 14}, "lobby", false), has(invui.KindRow))},
-			obj{"a": image("textures/ui/sg/chevron_"+dir, []any{8, 8}, 3, obj{"bindings": shown(filled)})},
+			obj{"a": image("textures/ui/sg/lobby_"+dir, []any{8, 8}, 3, obj{"bindings": shown(filled)})},
 		)
 	}
 	d["home_prev"] = arrow("left")

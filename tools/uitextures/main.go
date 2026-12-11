@@ -1,8 +1,9 @@
 // Command uitextures writes the textures of the menus
-// (assets/resourcepack/sgui/textures/ui/sg: page arrows, chevrons, the chosen
-// slot, the lobby's buttons and icons) in the Ore UI colours, which the menu
-// window and common/ui draw; the window, panel and buttons come from
-// tools/themetex.
+// (assets/resourcepack/sgui/textures/ui/sg: the chosen slot, the quest
+// canvas, frames and the lobby's buttons) in the Ore UI colours, which the
+// menu window and common/ui draw; the window, panel and buttons come from
+// tools/themetex, the small icons (arrows, chevrons, the lobby's icons) from
+// tools/icontex.
 // Run it from the repository root: go run ./tools/uitextures writes the
 // missing pictures, -f writes all.
 package main
@@ -123,37 +124,6 @@ func flatFace(face, edge, shadow color.RGBA, pressed bool) image.Image {
 	return img
 }
 
-// arrow draws a 16×16 arrow pointing right, rotated by quarter turns.
-func arrow(turns int) image.Image {
-	img := image.NewRGBA(image.Rect(0, 0, 16, 16))
-	set := func(x, y int) {
-		for range turns { // rotate 90° clockwise per turn
-			x, y = 15-y, x
-		}
-		img.Set(x, y, arrowColor)
-	}
-	for x := 2; x <= 9; x++ { // shaft
-		for y := 6; y <= 9; y++ {
-			set(x, y)
-		}
-	}
-	for i := 0; i <= 5; i++ { // head
-		for y := 2 + i; y <= 13-i; y++ {
-			set(9+i, y)
-		}
-	}
-	return img
-}
-
-// chevron draws the "<" of the back button in pixels, one pixel thick.
-func chevron() image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, 15, 15))
-	for i, x := range []int{8, 7, 6, 7, 8} {
-		img.SetNRGBA(x, 5+i, color.NRGBA{255, 255, 255, 255})
-	}
-	return img
-}
-
 // flat is a plain square, the highlight behind the small buttons of the control bar.
 func flat(v uint8) image.Image {
 	img := image.NewNRGBA(image.Rect(0, 0, 4, 4))
@@ -245,49 +215,6 @@ func questShape(shape string, edge bool) image.Image {
 	return img
 }
 
-// noEntry is the red ring with a slash a locked quest wears over its icon.
-func noEntry() image.Image {
-	const size = 16
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	c := float64(size-1) / 2
-	for x := range size {
-		for y := range size {
-			dx, dy := float64(x)-c, float64(y)-c
-			d := math.Hypot(dx, dy)
-			slash := math.Abs(dx+dy)/math.Sqrt2 <= 1.1 && d <= 6.5
-			if (d <= 7.5 && d >= 5.6) || slash {
-				img.SetNRGBA(x, y, color.NRGBA{214, 40, 40, 255})
-			}
-		}
-	}
-	return img
-}
-
-// glyph draws a 16×16 white icon from rows of '#'.
-func glyph(rows ...string) image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, 16, 16))
-	for y, row := range rows {
-		for x, c := range row {
-			if c == '#' {
-				img.SetNRGBA(x, y, color.NRGBA{255, 255, 255, 255})
-			}
-		}
-	}
-	return img
-}
-
-// mirror flips an icon left to right.
-func mirror(src image.Image) image.Image {
-	b := src.Bounds()
-	img := image.NewNRGBA(b)
-	for x := range b.Dx() {
-		for y := range b.Dy() {
-			img.Set(b.Dx()-1-x, y, src.At(x, y))
-		}
-	}
-	return img
-}
-
 func write(name string, img image.Image) {
 	// What is there stays (the pictures may have been changed by hand);
 	// run with -f to write everything again.
@@ -324,20 +251,13 @@ func main() {
 	// the chosen slot of a row (the research or recipe shown): a gold frame,
 	// so it does not read as a slot under the mouse
 	write("slot_chosen", chosenBox(18))
-	write("chevron_left", chevron())
 	write("hover_flat", flat(0x58))
 	write("press_flat", flat(0x2b))
-	write("arrow_right", arrow(0))
-	write("arrow_down", arrow(1))
-	write("arrow_left", arrow(2))
-	write("arrow_up", arrow(3))
-	write("chevron_right", mirror(chevron()))
 	write("radial_disc", disc(320, 72))
 	for _, s := range []string{"square", "diamond", "circle"} {
 		write("quest_"+s, questShape(s, false))
 		write("quest_"+s+"_edge", questShape(s, true))
 	}
-	write("quest_locked", noEntry())
 	// A quest canvas cell names its pictures from its code (invui.QuestCode):
 	// ql<flag><state> a line piece, qf<shape> a quest's fill, qe<shape><state>
 	// its edge. States are open, done and locked; shapes square, diamond and
@@ -378,81 +298,4 @@ func main() {
 	// the lobby screens' buttons and windows: the Ore UI menu overlay with
 	// the card outline
 	sliced("launcher_button", launcherBox(color.NRGBA{0x31, 0x32, 0x33, 230}, color.NRGBA{0x6d, 0x6d, 0x6e, 255}, 1), 4)
-	write("icon_cube", glyph(
-		".......##.......",
-		".....##..##.....",
-		"...##......##...",
-		".##..........##.",
-		".#.##......##.#.",
-		".#...##..##...#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".##....##....##.",
-		"...##..##..##...",
-		".....##..##.....",
-		".......##.......",
-	))
-	write("icon_people", glyph(
-		"................",
-		"................",
-		"...####.........",
-		"..#....#..###...",
-		"..#....#.#...#..",
-		"..#....#.#...#..",
-		"...####...###...",
-		"................",
-		".########.####..",
-		"#........#....#.",
-		"#........#....#.",
-		"#........#....#.",
-		"##########....#.",
-		".........######.",
-	))
-	write("icon_person", glyph(
-		"................",
-		"......####......",
-		".....#....#.....",
-		".....#....#.....",
-		".....#....#.....",
-		"......####......",
-		"................",
-		"....########....",
-		"...#........#...",
-		"..#..........#..",
-		"..#..........#..",
-		"..############..",
-	))
-	write("icon_crown", glyph(
-		"................",
-		"................",
-		"..#....##....#..",
-		"..##..#..#..##..",
-		"..#.#.#..#.#.#..",
-		"..#..#....#..#..",
-		"..#..........#..",
-		"..#..........#..",
-		"..#..........#..",
-		"..############..",
-		"................",
-		"..############..",
-	))
-	write("icon_help", glyph(
-		"................",
-		".....######.....",
-		"...##......##...",
-		"..#....##....#..",
-		"..#...#..#...#..",
-		".#.......#....#.",
-		".#......#.....#.",
-		".#.....#......#.",
-		".#.....#......#.",
-		".#............#.",
-		"..#....#.....#..",
-		"..#..........#..",
-		"...##......##...",
-		".....######.....",
-	))
 }

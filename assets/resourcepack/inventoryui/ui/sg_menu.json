@@ -7706,7 +7706,7 @@
             8,
             8
           ],
-          "texture": "textures/ui/sg/chevron_right",
+          "texture": "textures/ui/sg/lobby_right",
           "type": "image"
         }
       }
@@ -9458,7 +9458,7 @@
             8,
             8
           ],
-          "texture": "textures/ui/sg/chevron_left",
+          "texture": "textures/ui/sg/lobby_left",
           "type": "image"
         }
       }
@@ -13706,8 +13706,8 @@
         "a": {
           "layer": 3,
           "size": [
-            12,
-            12
+            16,
+            16
           ],
           "texture": "textures/ui/sg/arrow_right",
           "type": "image"
@@ -16052,8 +16052,8 @@
         "a": {
           "layer": 3,
           "size": [
-            12,
-            12
+            16,
+            16
           ],
           "texture": "textures/ui/sg/arrow_left",
           "type": "image"
@@ -21969,8 +21969,8 @@
         "a": {
           "layer": 3,
           "size": [
-            12,
-            12
+            16,
+            16
           ],
           "texture": "textures/ui/sg/arrow_left",
           "type": "image"
@@ -22391,8 +22391,8 @@
         "a": {
           "layer": 3,
           "size": [
-            12,
-            12
+            16,
+            16
           ],
           "texture": "textures/ui/sg/arrow_right",
           "type": "image"

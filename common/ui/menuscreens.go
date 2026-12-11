@@ -396,7 +396,7 @@ func radialPage(v radialData) *menuPage {
 	}
 	back, icon := v.Back, "textures/ui/sg/chevron_left"
 	if back == "close" {
-		back, icon = closeID, "textures/ui/cancel"
+		back, icon = closeID, "textures/ui/sg/icon_decline"
 	}
 	pg.icon(invui.RowIcon0+invui.RadialItems, oreIcon(icon), invui.KindRow)
 	pg.button(invui.RowBtn0+invui.RadialItems, v.BackTip, invui.KindRow, back)

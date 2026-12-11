@@ -12,7 +12,7 @@ HUD·입력 폼처럼 게임과 상관없는 것은 `assets/resourcepack/sgui` �
 | `assets/resourcepack/sgui/ui/server_form.json`, `sg_form.json` | 입력 폼(제목이 `sg:in:` 으로 시작하는 커스텀 폼) |
 | `assets/resourcepack/sgui/ui/scoreboards.json` | 사이드바 한 장을 HUD 부분으로 나눠 그린다(아래 "HUD") |
 | `assets/resourcepack/sgui/ui/hud_screen.json` | 터치 포켓 배치에서 하트·배고픔을 핫바 위로(아래) |
-| `assets/resourcepack/sgui/textures/ui/sg/*` | 메뉴가 쓰는 그림: 버튼·창·로비 버튼, 쪽 화살표·꺾쇠·고른 칸·로비 아이콘. 저장소 루트에서 `go run ./tools/uitextures`(전부 다시 쓰려면 `-f`)로 만든다(색은 그 파일 위쪽). 서랍 업그레이드 빈 칸(`slot_empty_*`)·메뉴 아이콘(`menu_*`)·플랫폼 아이콘은 `skygear` 팩에 있다 |
+| `assets/resourcepack/sgui/textures/ui/sg/*` | 메뉴가 쓰는 그림: 버튼·창·로비 버튼·고른 칸은 저장소 루트에서 `go run ./tools/uitextures`(전부 다시 쓰려면 `-f`)로, 쪽 화살표·꺾쇠·로비 아이콘·빠른 버튼 아이콘은 `go run ./tools/icontex` 로 만든다(그림체는 [ui-style.md](ui-style.md) "버튼 아이콘"). 서랍 업그레이드 빈 칸(`slot_empty_*`)·메뉴 아이콘(`menu_*`)·플랫폼 아이콘은 `skygear` 팩에 있다 |
 | `assets/resourcepack/skygear/ui/sg_machine.json` | 기계 창 레이아웃(`sg_machine`): 바닐라 작은 상자 화면에서 그 기계의 칸만 정해진 위치에 놓는다 |
 
 ## 메뉴 창

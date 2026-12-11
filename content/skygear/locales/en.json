@@ -743,6 +743,7 @@
  "name.ItemConduit.1": "Basic Item Conduit",
  "name.ItemConduit.2": "Enhanced Item Conduit",
  "name.ItemConduit.3": "Ender Item Conduit",
+ "name.Button": "Button",
  "name.MachineInfo": "Machine Info",
  "name.OreChunk": "Ore Chunk",
  "name.OreChunk.suffix": " Ore Chunk",

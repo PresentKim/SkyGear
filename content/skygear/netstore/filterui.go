@@ -100,14 +100,14 @@ func (w *filterWindow) fill(tx *world.Tx) {
 	}
 	if w.kind == machine.KindNetExternal {
 		info = append(info, wintext.Text{wintext.Raw("§7"), wintext.Key("netstore.io.priority", cfg.Priority)})
-		_ = inv.SetItem(prioUpSlot, button(item.Paper{}, "netstore.io.prioUp"))
-		_ = inv.SetItem(prioDownSlot, button(item.Paper{}, "netstore.io.prioDown"))
+		_ = inv.SetItem(prioUpSlot, button(machine.Button{Icon: "up"}, "netstore.io.prioUp"))
+		_ = inv.SetItem(prioDownSlot, button(machine.Button{Icon: "down"}, "netstore.io.prioDown"))
 	}
-	_ = inv.SetItem(infoSlot, wintext.With(item.NewStack(item.Book{}, 1), wintext.Text{wintext.Raw("§r"), wintext.Key("netstore.io.title")}, info...))
+	_ = inv.SetItem(infoSlot, wintext.With(item.NewStack(machine.Info{}, 1), wintext.Text{wintext.Raw("§r"), wintext.Key("netstore.io.title")}, info...))
 	if w.kind != machine.KindNetExporter {
-		mode := button(item.Dye{Colour: item.ColourRed()}, "netstore.io.deny")
+		mode := button(machine.Button{Icon: "deny"}, "netstore.io.deny")
 		if cfg.Allow {
-			mode = button(item.Dye{Colour: item.ColourLime()}, "netstore.io.allow")
+			mode = button(machine.Button{Icon: "allow"}, "netstore.io.allow")
 		}
 		_ = inv.SetItem(modeSlot, mode)
 	}

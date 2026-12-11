@@ -363,7 +363,7 @@ func SearchGrid(p *player.Player, title, label, query string, find func(p *playe
 		for _, sec := range r.Sections {
 			sections = append(sections, SlotRow{Heading: sec.Heading, Slots: sec.Slots})
 		}
-		prompt := l.buttonOf(Option{Label: label + "§7  " + query, Icon: "textures/ui/magnifyingGlass", Run: func(p *player.Player, _ *world.Tx) {
+		prompt := l.buttonOf(Option{Label: label + "§7  " + query, Icon: "textures/ui/sg/icon_search", Run: func(p *player.Player, _ *world.Tx) {
 			Input(p, title, label, query, func(p *player.Player, _ *world.Tx, v string) {
 				turn++
 				show(p, v, "r"+strconv.Itoa(turn)+"_")

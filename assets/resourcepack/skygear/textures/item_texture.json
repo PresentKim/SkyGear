@@ -232,6 +232,51 @@
     "skygear:machine_info": {
       "textures": "textures/items/machine_info"
     },
+    "skygear:btn_page_left": {
+      "textures": "textures/items/btn_page_left"
+    },
+    "skygear:btn_page_right": {
+      "textures": "textures/items/btn_page_right"
+    },
+    "skygear:btn_search": {
+      "textures": "textures/items/btn_search"
+    },
+    "skygear:btn_sort": {
+      "textures": "textures/items/btn_sort"
+    },
+    "skygear:btn_grid": {
+      "textures": "textures/items/btn_grid"
+    },
+    "skygear:btn_tasks": {
+      "textures": "textures/items/btn_tasks"
+    },
+    "skygear:btn_book": {
+      "textures": "textures/items/btn_book"
+    },
+    "skygear:btn_take_matching": {
+      "textures": "textures/items/btn_take_matching"
+    },
+    "skygear:btn_put_all": {
+      "textures": "textures/items/btn_put_all"
+    },
+    "skygear:btn_back": {
+      "textures": "textures/items/btn_back"
+    },
+    "skygear:btn_up": {
+      "textures": "textures/items/btn_up"
+    },
+    "skygear:btn_down": {
+      "textures": "textures/items/btn_down"
+    },
+    "skygear:btn_allow": {
+      "textures": "textures/items/btn_allow"
+    },
+    "skygear:btn_deny": {
+      "textures": "textures/items/btn_deny"
+    },
+    "skygear:btn_stopped": {
+      "textures": "textures/items/btn_stopped"
+    },
     "skygear:raw_tin": {
       "textures": "textures/items/raw_tin"
     },
