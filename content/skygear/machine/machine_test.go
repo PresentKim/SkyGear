@@ -393,6 +393,34 @@ func TestGaugeShapes(t *testing.T) {
 	}
 }
 
+// TestProgressWording: a machine's tooltip names its work, and a long cycle
+// that has started also gives the seconds left.
+func TestProgressWording(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	show := func(kind string, progress, x int) string {
+		st := machinetest.Place(s, machinetest.Pos.Add(cube.Pos{x, 0, 0}), kind)
+		st.Progress = progress
+		st.ShownPct = -1
+		st.ShowProgress()
+		got, _ := st.Inv().Item(st.Def.Indicator)
+		return got.CustomName()
+	}
+	if name := show(machine.KindWasher, 30, 2); strings.Contains(name, "§b") {
+		t.Errorf("the washer's tooltip %q reads as mining", name)
+	}
+	if name := show(machine.KindCrusher, 40, 4); strings.Contains(name, "§7·") {
+		t.Errorf("the crusher's short cycle gives the seconds left: %q", name)
+	}
+	// 60 of the simulator's 200 ticks: 140 ticks, 7 seconds left
+	if name := show(machine.KindSimulator, 60, 6); !strings.Contains(name, "§7·") || !strings.Contains(name, "7") {
+		t.Errorf("the simulator's tooltip %q lacks the 7 seconds left", name)
+	}
+	if name := show(machine.KindSimulator, 0, 8); strings.Contains(name, "§7·") {
+		t.Errorf("an idle simulator gives the seconds left: %q", name)
+	}
+}
+
 // TestEnergyGauge: machines with a window show a battery in the gauge slot,
 // filled in tenths, whose hover name has the energy held and the most it holds.
 func TestEnergyGauge(t *testing.T) {

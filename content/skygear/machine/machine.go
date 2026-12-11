@@ -1158,13 +1158,23 @@ func (st *State) ShowProgress() {
 		pct = (pct + 9) / 10 * 10
 	}
 	pct -= pct % 10
-	if pct == st.ShownPct {
+	secs := 0
+	if look != lookFuel {
+		secs = st.secondsLeft()
+	}
+	// the seconds left are part of what is shown
+	shown := pct*10000 + secs
+	if shown == st.ShownPct {
 		return
 	}
-	st.ShownPct = pct
+	st.ShownPct = shown
 	name := wintext.Key(key)
 	if withPct {
 		name = wintext.Key(key, pct)
+	}
+	text := wintext.Text{wintext.Raw("§r"), name}
+	if secs > 0 {
+		text = append(text, wintext.Key("machine.progress.left", secs))
 	}
 	var it item.Stack
 	switch look {
@@ -1175,7 +1185,7 @@ func (st *State) ShowProgress() {
 	default:
 		it = item.NewStack(ProgressArrow{Step: pct / 10}, 1)
 	}
-	_ = st.Inv().SetItem(st.Def.Indicator, wintext.With(it, wintext.Text{wintext.Raw("§r"), name}))
+	_ = st.Inv().SetItem(st.Def.Indicator, wintext.With(it, text))
 }
 
 // progressPct is the machine's progress in percent.
@@ -1202,13 +1212,45 @@ func (st *State) progressLook() (look gaugeLook, key string, withPct bool) {
 	}
 	switch st.Def.ID {
 	case idMiner, idVacuum:
-		return lookRing, "machine.progress.mining", true
-	case idAutoSieve, idMagicSieve, idSimulator, idWasher, idFeller, idCrafter, idLab:
-		return lookArrow, "machine.progress.mining", true
+		look = lookRing
 	case idGenerator:
 		return lookFuel, "machine.progress.fuel", true
 	}
-	return lookArrow, "machine.progress.percent", true
+	if key, ok := progressKeys[st.Def.ID]; ok {
+		return look, key, true
+	}
+	return look, "machine.progress.percent", true
+}
+
+// progressKeys are the tooltip keys of the machines that name their work.
+var progressKeys = map[ID]string{
+	idCrusher:    "machine.progress.crush",
+	idFurnace:    "machine.progress.smelt",
+	idAlloy:      "machine.progress.alloy",
+	idAutoSieve:  "machine.progress.sift",
+	idMagicSieve: "machine.progress.sift",
+	idWasher:     "machine.progress.wash",
+	idSimulator:  "machine.progress.simulate",
+	idFeller:     "machine.progress.fell",
+	idCrafter:    "machine.progress.craft",
+	idLab:        "machine.progress.extract",
+	idMiner:      "machine.progress.mining",
+	idVacuum:     "machine.progress.vacuum",
+}
+
+// longCycle is the ticks from which a cycle's tooltip also gives the seconds
+// left (10 seconds).
+const longCycle = 200
+
+// secondsLeft is the seconds left of a long cycle that has started (0: a short
+// cycle or one not started).
+func (st *State) secondsLeft() int {
+	reps := max(1, st.Reps())
+	n := st.CycleLen()
+	if st.Progress <= 0 || n/reps < longCycle {
+		return 0
+	}
+	return (max(0, n-st.Progress) + reps*20 - 1) / (reps * 20)
 }
 
 // EnergyGaugeSlot is the window slot of the energy gauge, in the column right
