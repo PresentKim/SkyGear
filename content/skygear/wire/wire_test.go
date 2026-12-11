@@ -128,6 +128,19 @@ func TestWire(t *testing.T) {
 		t.Logf("recipes: %d entries pinned; recipe registry %d, dynamic %d", len(entries), len(recipe.Recipes()), len(recipe.DynamicRecipes()))
 		hooktest.Golden(t, "testdata/recipes.golden", entries)
 	})
+	// The 26.70 client skips a brewing recipe whose input and reagent another
+	// recipe already has, and logs a content log error for it.
+	t.Run("potion recipes unique", func(t *testing.T) {
+		type in struct{ potion, potionMeta, reagent, reagentMeta int32 }
+		seen := make(map[in]int, len(cd.PotionRecipes))
+		for i, r := range cd.PotionRecipes {
+			k := in{r.InputPotionID, r.InputPotionMetadata, r.ReagentItemID, r.ReagentItemMetadata}
+			if j, dup := seen[k]; dup {
+				t.Errorf("potion recipe %d has the input and reagent of potion recipe %d: %+v", i, j, r)
+			}
+			seen[k] = i
+		}
+	})
 	t.Run("creative", func(t *testing.T) {
 		entries := creativeEntries(t, hooktest.Canon, cc)
 		if len(cc.Groups) != len(creative.Groups()) || len(cc.Items) != len(creative.Items()) {

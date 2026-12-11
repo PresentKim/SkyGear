@@ -25,6 +25,12 @@
     "$quick_put_hotbar|default": false,
     "controls": [
       {
+        // Named so the put matching moves can read it (sg_quick_match.json).
+        // It comes before them: placed after, the 26.70 client logs that
+        // their source_control_name 'sg_quick_ids' cannot be resolved.
+        "sg_quick_ids@sg_quick_match.container_ids": {}
+      },
+      {
         "take@sg_quick.take_button": {}
       },
       {
@@ -42,10 +48,6 @@
           "$quick_icon": "textures/ui/store_filter_icon",
           "$quick_tip": "sgquick.putMatching"
         }
-      },
-      {
-        // Named so the put matching moves can read it (sg_quick_match.json).
-        "sg_quick_ids@sg_quick_match.container_ids": {}
       }
     ]
   },

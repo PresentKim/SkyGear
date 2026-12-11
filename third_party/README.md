@@ -2,8 +2,9 @@
 
 ## dragonfly
 
-`github.com/df-mc/dragonfly` 의 사본에 skygear 패치를 얹은 것이다. 기준은 master `1bf4e242`(v0.11.5 이후, 2026-10-24)에
-1.26.60 지원 PR [#1481](https://github.com/df-mc/dragonfly/pull/1481)(gophertunnel v1.63.0)을 더한 커밋 `d86aefd9ff9b6a357d6dfadab2093af811545256` 이다.
+`github.com/df-mc/dragonfly` 의 사본에 skygear 패치를 얹은 것이다. 기준은 master `0f9a3a5`(2026-12)에
+1.26.70 지원 PR [#1497](https://github.com/df-mc/dragonfly/pull/1497)의 네 커밋(1.26.70 지원, 바닐라 1.26.70 복셀 모양, gophertunnel v1.64.0, NetherNet 만 기본 전송으로 두기)을 더한 커밋 `f4b37a8697556c186ab7c4370df9d48257eef4cf` 이다.
+RakNet 리스너는 없고, 플레이어는 `Network.Address` 의 NetherNet 시그널링으로 들어온다(`Network.Transport`, `Network.NetherNet.Address` 항목은 없어졌다).
 루트 `go.mod` 의 `replace github.com/df-mc/dragonfly => ./third_party/dragonfly` 로 쓰인다.
 자체 `go.mod` 가 있어 루트의 `go vet ./...`, `go test ./...` 대상이 아니다(`.github` 는 제거).
 
@@ -54,13 +55,14 @@ Dragonfly 의 동작 자체(블록 규칙, 패킷 처리, 세션 기능)를 바�
 | `server/world/world.go`(`setBlock`, `secondLayer`, `setSecondLayer`), `tx.go`, `skygear_layer_test.go` (신규) | **저장 레이어 1**: `Tx.SecondLayer`·`Tx.SetSecondLayer`(블록 갱신 없이 레이어 1 을 읽고 쓰고 뷰어에게 보냄). `SetBlock` 은 레이어 1 의 블록을 **액체일 때만** 레이어 0 으로 내리거나 지운다(업스트림은 종류를 가리지 않아, 레이어 1 에 그린 도관 모양이 번들을 갱신하면 지워지고 부수면 레이어 0 으로 내려온다). 도관이 레이어 1 을 관리한다(`content/skygear/conduit`) |
 | `server/world/skygear_bench_test.go` (신규) | 위 패치의 벤치마크(`BlockEntityTick`, `TickLoadersRange`, `DiskEncode`, `SaveColumn` 등). 수치는 [docs/tech/performance.md](../docs/tech/performance.md) |
 | `server/block/dirt.go` | 잔디·균사체 퍼짐(`spreadDirt`): 위에 꽉 찬 고체 블록(`model.Solid`)이 있으면 그 아래 잔디는 흙으로 돌아가고, 그런 곳의 흙으로는 퍼지지 않음(바닐라와 같게). 업스트림은 빛만 봐서 빛을 막지 않는 커스텀 블록 아래에서도 잔디가 남고 퍼진다 |
+| `server/item/recipe/vanilla.go` | 바닐라 양조 레시피 중 Dragonfly 에 없는 포션 종류(1.26.70 의 47·48 등)를 쓰는 것은 등록하지 않음. 업스트림은 `world.ItemByName` 이 meta 0(물병)으로 대신해 '물병 + 레드스톤 → 물병' 같은 레시피가 진짜 레시피를 서버 색인에서 덮어쓰고, 클라이언트에는 중복으로 보내져 26.70 클라이언트가 `[Recipes][error]` 를 남긴다 |
 | `server/player/player.go` | `SetRecipeFilter`, `ViewFakeChunk`, `ClearFakeChunk`. 블록 `Activate` 성공 후 주변 블록 재전송(클라이언트가 예측 설치한 유령 블록 제거), **`Activate` 뒤 손 아이템을 다시 읽어 차감**(업스트림은 `Activate` 전 값을 되써서 서랍·납품함에 넣은 아이템이 복사된다). **커스텀 블록은 부수기 시간이 지나면 서버가 직접 부순다**(`tickCustomBreak`: 실제 클라이언트는 금 가기를 끝내도 파괴 동작을 보내지 않는다). 같은 블록을 계속 캐는 동안(ContinueDestroyBlock 반복) 시작 시각은 유지 |
 
 패치한 곳에는 `skygear patch` 주석을 단다.
 
 ### 업그레이드 절차
 
-1. 새 기준 커밋(현재 `d86aefd9ff9b6a357d6dfadab2093af811545256`)을 `.github` 없이 `base` 로 받는다: `git init -q df && cd df && git fetch -q --depth 1 https://github.com/df-mc/dragonfly <전체 커밋 해시> && mkdir ../base && git archive FETCH_HEAD | tar -x -C ../base && rm -rf ../base/.github`. 릴리스 태그는 `go mod download -json github.com/df-mc/dragonfly@vX.Y.Z` 의 `Dir` 을 복사한다. 풀 리퀘스트 ref 는 움직이므로 커밋 해시로만 받는다.
+1. 새 기준 커밋(현재 `f4b37a8697556c186ab7c4370df9d48257eef4cf`)을 `.github` 없이 `base` 로 받는다: `git init -q df && cd df && git fetch -q --depth 1 https://github.com/df-mc/dragonfly <전체 커밋 해시> && mkdir ../base && git archive FETCH_HEAD | tar -x -C ../base && rm -rf ../base/.github`. 릴리스 태그는 `go mod download -json github.com/df-mc/dragonfly@vX.Y.Z` 의 `Dir` 을 복사한다. 풀 리퀘스트 ref 는 움직이므로 커밋 해시로만 받는다.
 2. `.github` 를 지우고 `third_party/dragonfly` 를 교체한다.
 3. `cd third_party/dragonfly && patch -p1 < ../dragonfly.patch` 로 패치를 얹고, 충돌은 손으로 고친다.
 4. 루트 `go.mod` 의 `require` 버전을 맞추고 `go mod tidy`, `go vet ./...`, `go test ./...` 를 돌린다.

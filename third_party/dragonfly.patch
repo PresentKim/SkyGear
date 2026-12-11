@@ -1,6 +1,6 @@
 diff -ruN a/server/block/barrel.go b/server/block/barrel.go
---- a/server/block/barrel.go	2026-11-24 18:21:21.628271500 +0900
-+++ b/server/block/barrel.go	2026-11-24 18:21:23.630616300 +0900
+--- a/server/block/barrel.go	2026-12-10 23:13:31.511966432 +0000
++++ b/server/block/barrel.go	2026-12-10 23:13:31.847918863 +0000
 @@ -53,7 +53,8 @@
  func (Barrel) ContainerSize() int { return 27 }
  
@@ -12,8 +12,8 @@ diff -ruN a/server/block/barrel.go b/server/block/barrel.go
  }
  
 diff -ruN a/server/block/beetroot_seeds.go b/server/block/beetroot_seeds.go
---- a/server/block/beetroot_seeds.go	2026-11-24 18:21:20.805791800 +0900
-+++ b/server/block/beetroot_seeds.go	2026-11-24 18:21:23.403078100 +0900
+--- a/server/block/beetroot_seeds.go	2026-12-10 23:13:31.512370967 +0000
++++ b/server/block/beetroot_seeds.go	2026-12-10 23:13:31.842559066 +0000
 @@ -50,7 +50,8 @@
  
  // BreakInfo ...
@@ -35,8 +35,8 @@ diff -ruN a/server/block/beetroot_seeds.go b/server/block/beetroot_seeds.go
  		breakBlock(b, pos, tx)
  	} else if b.Growth < 7 && r.IntN(3) > 0 && r.Float64() <= b.CalculateGrowthChance(pos, tx) {
 diff -ruN a/server/block/blast_furnace.go b/server/block/blast_furnace.go
---- a/server/block/blast_furnace.go	2026-11-24 18:21:22.289032000 +0900
-+++ b/server/block/blast_furnace.go	2026-11-24 18:21:23.631617000 +0900
+--- a/server/block/blast_furnace.go	2026-12-10 23:13:31.512577643 +0000
++++ b/server/block/blast_furnace.go	2026-12-10 23:13:31.842622172 +0000
 @@ -45,6 +45,10 @@
  	}); b.Lit != lit {
  		b.Lit = lit
@@ -49,8 +49,8 @@ diff -ruN a/server/block/blast_furnace.go b/server/block/blast_furnace.go
  }
  
 diff -ruN a/server/block/carrot.go b/server/block/carrot.go
---- a/server/block/carrot.go	2026-11-24 18:21:19.990601100 +0900
-+++ b/server/block/carrot.go	2026-11-24 18:21:23.424045100 +0900
+--- a/server/block/carrot.go	2026-12-10 23:13:31.513673162 +0000
++++ b/server/block/carrot.go	2026-12-10 23:13:31.842655443 +0000
 @@ -65,12 +65,14 @@
  // BreakInfo ...
  func (c Carrot) BreakInfo() BreakInfo {
@@ -79,8 +79,8 @@ diff -ruN a/server/block/carrot.go b/server/block/carrot.go
  		breakBlock(c, pos, tx)
  	} else if c.Growth < 7 && r.Float64() <= c.CalculateGrowthChance(pos, tx) {
 diff -ruN a/server/block/chest.go b/server/block/chest.go
---- a/server/block/chest.go	2026-11-24 18:21:19.557836600 +0900
-+++ b/server/block/chest.go	2026-11-24 18:21:23.632615600 +0900
+--- a/server/block/chest.go	2026-12-10 23:13:31.513735147 +0000
++++ b/server/block/chest.go	2026-12-10 23:13:31.842880721 +0000
 @@ -66,6 +66,12 @@
  // whether the chest is single or double.
  func (c Chest) Inventory(tx *world.Tx, pos cube.Pos) *inventory.Inventory {
@@ -95,8 +95,8 @@ diff -ruN a/server/block/chest.go b/server/block/chest.go
  }
  
 diff -ruN a/server/block/composter.go b/server/block/composter.go
---- a/server/block/composter.go	2026-11-24 18:21:20.052066200 +0900
-+++ b/server/block/composter.go	2026-11-24 18:21:23.432218300 +0900
+--- a/server/block/composter.go	2026-12-10 23:13:31.514309007 +0000
++++ b/server/block/composter.go	2026-12-10 23:13:31.842895102 +0000
 @@ -11,6 +11,11 @@
  	"time"
  )
@@ -138,8 +138,8 @@ diff -ruN a/server/block/composter.go b/server/block/composter.go
  		if c.Level == 8 {
  			c.Level = 0
 diff -ruN a/server/block/crop.go b/server/block/crop.go
---- a/server/block/crop.go	2026-11-24 18:21:22.790491800 +0900
-+++ b/server/block/crop.go	2026-11-24 18:21:23.451568900 +0900
+--- a/server/block/crop.go	2026-12-10 23:13:31.515580875 +0000
++++ b/server/block/crop.go	2026-12-10 23:13:31.842978789 +0000
 @@ -5,6 +5,11 @@
  	"github.com/df-mc/dragonfly/server/world"
  )
@@ -153,8 +153,8 @@ diff -ruN a/server/block/crop.go b/server/block/crop.go
  type Crop interface {
  	// GrowthStage returns the crop's current stage of growth. The max value is 7.
 diff -ruN a/server/block/dirt.go b/server/block/dirt.go
---- a/server/block/dirt.go	2026-11-24 18:21:21.617207200 +0900
-+++ b/server/block/dirt.go	2026-11-24 18:21:23.459577800 +0900
+--- a/server/block/dirt.go	2026-12-10 23:13:31.517386918 +0000
++++ b/server/block/dirt.go	2026-12-10 23:13:31.843184469 +0000
 @@ -4,6 +4,7 @@
  	"math/rand/v2"
  
@@ -197,8 +197,8 @@ diff -ruN a/server/block/dirt.go b/server/block/dirt.go
  func supportsVegetation(vegetation, block world.Block) bool {
  	soil, ok := block.(Soil)
 diff -ruN a/server/block/furnace.go b/server/block/furnace.go
---- a/server/block/furnace.go	2026-11-24 18:21:20.960177800 +0900
-+++ b/server/block/furnace.go	2026-11-24 18:21:23.633617200 +0900
+--- a/server/block/furnace.go	2026-12-10 23:13:31.519663303 +0000
++++ b/server/block/furnace.go	2026-12-10 23:13:31.843563461 +0000
 @@ -44,6 +44,10 @@
  	}); f.Lit != lit {
  		f.Lit = lit
@@ -211,8 +211,8 @@ diff -ruN a/server/block/furnace.go b/server/block/furnace.go
  }
  
 diff -ruN a/server/block/hopper.go b/server/block/hopper.go
---- a/server/block/hopper.go	2026-11-24 18:21:19.719836300 +0900
-+++ b/server/block/hopper.go	2026-11-24 18:21:23.634619300 +0900
+--- a/server/block/hopper.go	2026-12-10 23:13:31.520619571 +0000
++++ b/server/block/hopper.go	2026-12-10 23:13:31.843971268 +0000
 @@ -13,6 +13,11 @@
  	"sync"
  )
@@ -251,8 +251,8 @@ diff -ruN a/server/block/hopper.go b/server/block/hopper.go
  			h.TransferCooldown = 8
  			tx.SetBlock(pos, h, nil)
 diff -ruN a/server/block/leaves.go b/server/block/leaves.go
---- a/server/block/leaves.go	2026-11-24 18:21:21.561731100 +0900
-+++ b/server/block/leaves.go	2026-11-24 18:21:23.637619100 +0900
+--- a/server/block/leaves.go	2026-12-10 23:13:31.521801860 +0000
++++ b/server/block/leaves.go	2026-12-10 23:13:31.844363354 +0000
 @@ -2,6 +2,7 @@
  
  import (
@@ -414,8 +414,8 @@ diff -ruN a/server/block/leaves.go b/server/block/leaves.go
  		}
  		if wood, ok := l.Type.Wood(); ok && (wood == OakWood() || wood == DarkOakWood()) {
 diff -ruN a/server/block/melon_seeds.go b/server/block/melon_seeds.go
---- a/server/block/melon_seeds.go	2026-11-24 18:21:20.285217200 +0900
-+++ b/server/block/melon_seeds.go	2026-11-24 18:21:23.524240500 +0900
+--- a/server/block/melon_seeds.go	2026-12-10 23:13:31.522668026 +0000
++++ b/server/block/melon_seeds.go	2026-12-10 23:13:31.844876422 +0000
 @@ -37,6 +37,9 @@
  
  // RandomTick ...
@@ -427,8 +427,8 @@ diff -ruN a/server/block/melon_seeds.go b/server/block/melon_seeds.go
  		if m.Growth < 7 {
  			m.Growth++
 diff -ruN a/server/block/potato.go b/server/block/potato.go
---- a/server/block/potato.go	2026-11-24 18:21:22.081399200 +0900
-+++ b/server/block/potato.go	2026-11-24 18:21:23.554297300 +0900
+--- a/server/block/potato.go	2026-12-10 23:13:31.527640990 +0000
++++ b/server/block/potato.go	2026-12-10 23:13:31.845020654 +0000
 @@ -70,15 +70,16 @@
  // BreakInfo ...
  func (p Potato) BreakInfo() BreakInfo {
@@ -460,8 +460,8 @@ diff -ruN a/server/block/potato.go b/server/block/potato.go
  		breakBlock(p, pos, tx)
  	} else if p.Growth < 7 && r.Float64() <= p.CalculateGrowthChance(pos, tx) {
 diff -ruN a/server/block/pumpkin_seeds.go b/server/block/pumpkin_seeds.go
---- a/server/block/pumpkin_seeds.go	2026-11-24 18:21:21.506986800 +0900
-+++ b/server/block/pumpkin_seeds.go	2026-11-24 18:21:23.556297100 +0900
+--- a/server/block/pumpkin_seeds.go	2026-12-10 23:13:31.527913805 +0000
++++ b/server/block/pumpkin_seeds.go	2026-12-10 23:13:31.846631592 +0000
 @@ -37,6 +37,9 @@
  
  // RandomTick ...
@@ -473,8 +473,8 @@ diff -ruN a/server/block/pumpkin_seeds.go b/server/block/pumpkin_seeds.go
  		if p.Growth < 7 {
  			p.Growth++
 diff -ruN a/server/block/smelter.go b/server/block/smelter.go
---- a/server/block/smelter.go	2026-11-24 18:21:22.036344000 +0900
-+++ b/server/block/smelter.go	2026-11-24 18:21:23.635620400 +0900
+--- a/server/block/smelter.go	2026-12-10 23:13:31.530558966 +0000
++++ b/server/block/smelter.go	2026-12-10 23:13:31.846675951 +0000
 @@ -136,7 +136,8 @@
  }
  
@@ -486,8 +486,8 @@ diff -ruN a/server/block/smelter.go b/server/block/smelter.go
  }
  
 diff -ruN a/server/block/smoker.go b/server/block/smoker.go
---- a/server/block/smoker.go	2026-11-24 18:21:22.376213700 +0900
-+++ b/server/block/smoker.go	2026-11-24 18:21:23.636618000 +0900
+--- a/server/block/smoker.go	2026-12-10 23:13:31.530681096 +0000
++++ b/server/block/smoker.go	2026-12-10 23:13:31.847354779 +0000
 @@ -45,6 +45,10 @@
  	}); s.Lit != lit {
  		s.Lit = lit
@@ -500,8 +500,8 @@ diff -ruN a/server/block/smoker.go b/server/block/smoker.go
  }
  
 diff -ruN a/server/block/wheat_seeds.go b/server/block/wheat_seeds.go
---- a/server/block/wheat_seeds.go	2026-11-24 18:21:22.184456400 +0900
-+++ b/server/block/wheat_seeds.go	2026-11-24 18:21:23.622074100 +0900
+--- a/server/block/wheat_seeds.go	2026-12-10 23:13:31.785410299 +0000
++++ b/server/block/wheat_seeds.go	2026-12-10 23:13:31.847378981 +0000
 @@ -47,7 +47,8 @@
  
  // BreakInfo ...
@@ -523,9 +523,9 @@ diff -ruN a/server/block/wheat_seeds.go b/server/block/wheat_seeds.go
  		breakBlock(s, pos, tx)
  	} else if s.Growth < 7 && r.Float64() <= s.CalculateGrowthChance(pos, tx) {
 diff -ruN a/server/conf.go b/server/conf.go
---- a/server/conf.go	2026-11-24 18:21:16.627902000 +0900
-+++ b/server/conf.go	2026-11-24 18:21:24.265426100 +0900
-@@ -247,6 +247,13 @@
+--- a/server/conf.go	2026-12-10 23:13:31.786811249 +0000
++++ b/server/conf.go	2026-12-10 23:13:31.847934319 +0000
+@@ -241,6 +241,13 @@
  			// connections use. A single port is shared by all connections. If
  			// empty, the operating system picks the ports.
  			UDPPorts string
@@ -540,8 +540,8 @@ diff -ruN a/server/conf.go b/server/conf.go
  	}
  	Server struct {
 diff -ruN a/server/item/recipe/recipe.go b/server/item/recipe/recipe.go
---- a/server/item/recipe/recipe.go	2026-11-24 18:21:15.375068400 +0900
-+++ b/server/item/recipe/recipe.go	2026-11-24 18:21:23.788481100 +0900
+--- a/server/item/recipe/recipe.go	2026-12-10 23:13:31.808089587 +0000
++++ b/server/item/recipe/recipe.go	2026-12-10 23:13:31.855490576 +0000
 @@ -145,6 +145,9 @@
  	recipe
  	// shape contains the width and height of the shaped recipe.
@@ -571,25 +571,51 @@ diff -ruN a/server/item/recipe/recipe.go b/server/item/recipe/recipe.go
  // recipe implements the Recipe interface. Structs in this package may embed it to gets its functionality
  // out of the box.
  type recipe struct {
+diff -ruN a/server/item/recipe/vanilla.go b/server/item/recipe/vanilla.go
+--- a/server/item/recipe/vanilla.go	2026-12-10 23:13:31.808309249 +0000
++++ b/server/item/recipe/vanilla.go	2026-12-10 23:13:31.856013783 +0000
+@@ -178,6 +178,12 @@
+ 			// This can be expected to happen - refer to the comment above.
+ 			continue
+ 		}
++		// skygear patch: world.ItemByName falls back to meta 0 for a potion type Dragonfly does not
++		// have (1.26.70 added types 47 and 48), so such a recipe would turn into a water potion
++		// recipe, replace the real one in the index and be sent to clients as a duplicate.
++		if in, isStack := input.(item.Stack); !isStack || !potionMetaKnown(in.Item(), r.Input.Meta) || !potionMetaKnown(output.Item(), r.Output.Meta) {
++			continue
++		}
+ 
+ 		Register(Potion{recipe{
+ 			input:  []Item{input, reagent},
+@@ -205,3 +211,9 @@
+ 	// Register dynamic recipes
+ 	RegisterDynamic(NewDecoratedPotRecipe())
+ }
++
++// potionMetaKnown reports whether it encodes back to the meta the recipe data gave for it. skygear patch.
++func potionMetaKnown(it world.Item, meta int32) bool {
++	_, m := it.EncodeItem()
++	return int32(m) == meta
++}
 diff -ruN a/server/listener.go b/server/listener.go
---- a/server/listener.go	2026-11-24 18:21:23.218524000 +0900
-+++ b/server/listener.go	2026-11-24 18:21:24.264424700 +0900
-@@ -161,7 +161,13 @@
+--- a/server/listener.go	2026-12-10 23:13:31.810530663 +0000
++++ b/server/listener.go	2026-12-10 23:13:31.847962203 +0000
+@@ -146,7 +146,13 @@
  	if err != nil {
  		return nil, fmt.Errorf("parse UDP port range: %w", err)
  	}
--	return NetherNetConfig{Address: address, Key: key, Domain: nn.Domain, UDPPorts: r}.Listener(conf)
+-	return NetherNetConfig{Address: uc.Network.Address, Key: key, Domain: nn.Domain, UDPPorts: r}.Listener(conf)
 +	var localIP net.IP
 +	if nn.LocalIP != "" {
 +		if localIP = net.ParseIP(nn.LocalIP); localIP == nil {
 +			return nil, fmt.Errorf("parse local IP: %q", nn.LocalIP)
 +		}
 +	}
-+	return NetherNetConfig{Address: address, Key: key, Domain: nn.Domain, UDPPorts: r, LocalIP: localIP, PublicIP: nn.PublicIP}.Listener(conf)
++	return NetherNetConfig{Address: uc.Network.Address, Key: key, Domain: nn.Domain, UDPPorts: r, LocalIP: localIP, PublicIP: nn.PublicIP}.Listener(conf)
  }
  
  // ListenNetwork returns a Listener accepting connections for conf over any
-@@ -203,6 +209,12 @@
+@@ -194,6 +200,12 @@
  	// UDPPorts is the UDP port range used for player connections. See PortRange
  	// for how single ports and zero bounds behave.
  	UDPPorts PortRange
@@ -602,7 +628,7 @@ diff -ruN a/server/listener.go b/server/listener.go
  }
  
  // parsePortRange parses "port" or "min-max" as a PortRange. An empty string
-@@ -282,8 +294,24 @@
+@@ -273,8 +285,24 @@
  
  	var deferred closeFuncs
  	settingEngine := webrtc.SettingEngine{}
@@ -629,8 +655,8 @@ diff -ruN a/server/listener.go b/server/listener.go
  			return nil, fmt.Errorf("allocate UDP mux: %w", err)
  		}
 diff -ruN a/server/player/player.go b/server/player/player.go
---- a/server/player/player.go	2026-11-24 18:21:13.421118700 +0900
-+++ b/server/player/player.go	2026-11-24 18:21:23.989650500 +0900
+--- a/server/player/player.go	2026-12-10 23:13:31.813226186 +0000
++++ b/server/player/player.go	2026-12-10 23:13:31.856467895 +0000
 @@ -21,6 +21,7 @@
  	"github.com/df-mc/dragonfly/server/item"
  	"github.com/df-mc/dragonfly/server/item/enchantment"
@@ -658,7 +684,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  
  	breakCounter uint32
  
-@@ -1776,7 +1782,14 @@
+@@ -1795,7 +1801,14 @@
  			// The block was activated: Blocks such as doors must always have precedence over the item being
  			// used.
  			if useCtx := p.useContext(); act.Activate(pos, face, p.tx, p, useCtx) {
@@ -673,7 +699,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  				p.SetHeldItems(p.subtractItem(p.damageItem(i, useCtx.Damage), useCtx.CountSub), left)
  				p.addNewItem(useCtx)
  				return
-@@ -1945,6 +1958,9 @@
+@@ -1964,6 +1977,9 @@
  // immediately and the block will not be broken. StartBreaking will stop the breaking of any block that the
  // player might be breaking before this method is called.
  func (p *Player) StartBreaking(pos cube.Pos, face cube.Face) {
@@ -683,7 +709,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  	p.AbortBreaking()
  	if _, air := p.tx.Block(pos).(block.Air); air || !p.canReach(pos.Vec3Centre()) {
  		// The block was either out of range or air, so it can't be broken by the player.
-@@ -1981,6 +1997,9 @@
+@@ -2000,6 +2016,9 @@
  	}
  
  	p.breaking, p.breakingFace = true, face
@@ -693,7 +719,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  	p.SwingArm()
  
  	if p.GameMode().CreativeInventory() {
-@@ -2033,6 +2052,28 @@
+@@ -2052,6 +2071,28 @@
  	p.BreakBlock(p.breakingPos)
  }
  
@@ -722,7 +748,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  // AbortBreaking makes the player stop breaking the block it is currently breaking, or returns immediately
  // if the player isn't breaking anything.
  // Unlike FinishBreaking, AbortBreaking does not stop the animation.
-@@ -2653,6 +2694,8 @@
+@@ -2680,6 +2721,8 @@
  		}
  	}
  
@@ -731,7 +757,7 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  	p.checkBlockCollisions(p.data.Vel)
  	p.onGround = p.checkOnGround(mgl64.Vec3{})
  	p.checkEntitySteppers()
-@@ -3413,6 +3456,23 @@
+@@ -3443,6 +3486,23 @@
  	}
  }
  
@@ -756,8 +782,8 @@ diff -ruN a/server/player/player.go b/server/player/player.go
  // is returned.
  func (p *Player) session() *session.Session {
 diff -ruN a/server/session/chunk.go b/server/session/chunk.go
---- a/server/session/chunk.go	2026-11-24 18:21:14.055647600 +0900
-+++ b/server/session/chunk.go	2026-11-24 18:21:24.039980900 +0900
+--- a/server/session/chunk.go	2026-12-10 23:13:31.814483541 +0000
++++ b/server/session/chunk.go	2026-12-10 23:13:31.857082483 +0000
 @@ -2,6 +2,7 @@
  
  import (
@@ -912,8 +938,8 @@ diff -ruN a/server/session/chunk.go b/server/session/chunk.go
  		}
  	}
 diff -ruN a/server/session/fake_chunk.go b/server/session/fake_chunk.go
---- a/server/session/fake_chunk.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/session/fake_chunk.go	2026-11-24 18:21:23.999164500 +0900
+--- a/server/session/fake_chunk.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/session/fake_chunk.go	2026-12-10 23:13:31.857095894 +0000
 @@ -0,0 +1,59 @@
 +package session
 +
@@ -975,8 +1001,8 @@ diff -ruN a/server/session/fake_chunk.go b/server/session/fake_chunk.go
 +	return ok
 +}
 diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting.go
---- a/server/session/handler_crafting.go	2026-11-24 18:21:13.859861300 +0900
-+++ b/server/session/handler_crafting.go	2026-11-24 18:21:24.009213600 +0900
+--- a/server/session/handler_crafting.go	2026-12-10 23:13:31.815462880 +0000
++++ b/server/session/handler_crafting.go	2026-12-10 23:13:31.857590788 +0000
 @@ -35,6 +35,21 @@
  
  	size := s.craftingSize()
@@ -1055,8 +1081,8 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
 +	return match(false) || (!r.NoMirror() && match(true))
 +}
 diff -ruN a/server/session/player.go b/server/session/player.go
---- a/server/session/player.go	2026-11-24 18:21:14.371666000 +0900
-+++ b/server/session/player.go	2026-11-24 18:21:24.044496500 +0900
+--- a/server/session/player.go	2026-12-10 23:13:31.816709898 +0000
++++ b/server/session/player.go	2026-12-10 23:13:31.857243361 +0000
 @@ -8,6 +8,8 @@
  	"math"
  	"net"
@@ -1322,7 +1348,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  }
  
  // sendArmourTrimData sends the armour trim data.
-@@ -719,10 +788,37 @@
+@@ -737,10 +806,37 @@
  				s.sendEnchantmentOptions(tx, c, pos, after)
  			}
  		}
@@ -1361,7 +1387,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // SendHeldSlot sends the currently held hotbar slot.
  func (s *Session) SendHeldSlot(slot int, c Controllable, force bool) {
  	if s.changingSlot.Load() && !force {
-@@ -1061,6 +1157,35 @@
+@@ -1079,6 +1175,35 @@
  	return items
  }
  
@@ -1397,7 +1423,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // stacksToIngredientItems converts a list of item.Stacks to recipe ingredient items used over the network.
  func stacksToIngredientItems(_ world.BlockRegistry, inputs []recipe.Item) []protocol.ItemDescriptorCount {
  	items := make([]protocol.ItemDescriptorCount, 0, len(inputs))
-@@ -1093,6 +1218,31 @@
+@@ -1111,6 +1236,31 @@
  
  // creativeContent returns all creative groups, and creative inventory items as protocol item stacks.
  func creativeContent(br world.BlockRegistry) ([]protocol.CreativeGroup, []protocol.CreativeItem) {
@@ -1430,8 +1456,8 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  	for _, group := range creative.Groups() {
  		groups = append(groups, protocol.CreativeGroup{
 diff -ruN a/server/session/recipes_cache_test.go b/server/session/recipes_cache_test.go
---- a/server/session/recipes_cache_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/session/recipes_cache_test.go	2026-11-24 18:21:24.040980800 +0900
+--- a/server/session/recipes_cache_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/session/recipes_cache_test.go	2026-12-10 23:13:31.857538249 +0000
 @@ -0,0 +1,130 @@
 +package session
 +
@@ -1564,8 +1590,8 @@ diff -ruN a/server/session/recipes_cache_test.go b/server/session/recipes_cache_
 +	}
 +}
 diff -ruN a/server/session/session.go b/server/session/session.go
---- a/server/session/session.go	2026-11-24 18:21:14.319285100 +0900
-+++ b/server/session/session.go	2026-11-24 18:21:24.041980900 +0900
+--- a/server/session/session.go	2026-12-10 23:13:31.816794518 +0000
++++ b/server/session/session.go	2026-12-10 23:13:31.857605813 +0000
 @@ -60,6 +60,10 @@
  	entities         map[uint64]*world.EntityHandle
  	hiddenEntities   map[uuid.UUID]struct{}
@@ -1613,8 +1639,8 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  	}
  	s.chunkLoader.Load(tx, toLoad)
 diff -ruN a/server/session/shaped_arrangement_test.go b/server/session/shaped_arrangement_test.go
---- a/server/session/shaped_arrangement_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/session/shaped_arrangement_test.go	2026-11-24 18:21:24.036981700 +0900
+--- a/server/session/shaped_arrangement_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/session/shaped_arrangement_test.go	2026-12-10 23:13:31.857548895 +0000
 @@ -0,0 +1,37 @@
 +package session
 +
@@ -1654,8 +1680,8 @@ diff -ruN a/server/session/shaped_arrangement_test.go b/server/session/shaped_ar
 +	}
 +}
 diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cache_test.go
---- a/server/session/subchunk_cache_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/session/subchunk_cache_test.go	2026-11-24 18:21:24.043496100 +0900
+--- a/server/session/subchunk_cache_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/session/subchunk_cache_test.go	2026-12-10 23:13:31.857622693 +0000
 @@ -0,0 +1,88 @@
 +package session
 +
@@ -1746,8 +1772,8 @@ diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cach
 +	})
 +}
 diff -ruN a/server/session/world.go b/server/session/world.go
---- a/server/session/world.go	2026-11-24 18:21:14.206275700 +0900
-+++ b/server/session/world.go	2026-11-24 18:21:24.045496200 +0900
+--- a/server/session/world.go	2026-12-10 23:13:31.817075905 +0000
++++ b/server/session/world.go	2026-12-10 23:13:31.857640476 +0000
 @@ -1003,6 +1003,16 @@
  
  // ViewBlockUpdate ...
@@ -1766,8 +1792,8 @@ diff -ruN a/server/session/world.go b/server/session/world.go
  	s.writePacket(&packet.UpdateBlock{
  		Position:          blockPos,
 diff -ruN a/server/world/block_registry.go b/server/world/block_registry.go
---- a/server/world/block_registry.go	2026-11-24 18:21:18.853205700 +0900
-+++ b/server/world/block_registry.go	2026-11-24 18:21:24.236866200 +0900
+--- a/server/world/block_registry.go	2026-12-10 23:13:31.822670234 +0000
++++ b/server/world/block_registry.go	2026-12-10 23:13:31.857706220 +0000
 @@ -8,6 +8,7 @@
  	"slices"
  	"sort"
@@ -1825,8 +1851,8 @@ diff -ruN a/server/world/block_registry.go b/server/world/block_registry.go
  }
  
 diff -ruN a/server/world/chunk/encoding.go b/server/world/chunk/encoding.go
---- a/server/world/chunk/encoding.go	2026-11-24 18:21:19.116038100 +0900
-+++ b/server/world/chunk/encoding.go	2026-11-24 18:21:24.154221100 +0900
+--- a/server/world/chunk/encoding.go	2026-12-10 23:13:31.828042404 +0000
++++ b/server/world/chunk/encoding.go	2026-12-10 23:13:31.859960424 +0000
 @@ -58,7 +58,30 @@
  	legacy *bool
  }
@@ -1859,8 +1885,8 @@ diff -ruN a/server/world/chunk/encoding.go b/server/world/chunk/encoding.go
  }
  func (bpe BlockPaletteEncoding) decode(buf *bytes.Buffer) (uint32, error) {
 diff -ruN a/server/world/chunk/palette_cache_test.go b/server/world/chunk/palette_cache_test.go
---- a/server/world/chunk/palette_cache_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/chunk/palette_cache_test.go	2026-11-24 18:21:24.155219900 +0900
+--- a/server/world/chunk/palette_cache_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/chunk/palette_cache_test.go	2026-12-10 23:13:31.860041215 +0000
 @@ -0,0 +1,62 @@
 +package chunk_test
 +
@@ -1925,8 +1951,8 @@ diff -ruN a/server/world/chunk/palette_cache_test.go b/server/world/chunk/palett
 +	}
 +}
 diff -ruN a/server/world/chunk_request.go b/server/world/chunk_request.go
---- a/server/world/chunk_request.go	2026-11-24 18:21:17.452354600 +0900
-+++ b/server/world/chunk_request.go	2026-11-24 18:21:24.251384500 +0900
+--- a/server/world/chunk_request.go	2026-12-10 23:13:31.829770646 +0000
++++ b/server/world/chunk_request.go	2026-12-10 23:13:31.862049090 +0000
 @@ -133,7 +133,7 @@
  		}
  		return
@@ -1937,8 +1963,8 @@ diff -ruN a/server/world/chunk_request.go b/server/world/chunk_request.go
  		return
  	}
 diff -ruN a/server/world/concurrent_test.go b/server/world/concurrent_test.go
---- a/server/world/concurrent_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/concurrent_test.go	2026-11-24 18:21:24.237866900 +0900
+--- a/server/world/concurrent_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/concurrent_test.go	2026-12-10 23:13:31.860274640 +0000
 @@ -0,0 +1,107 @@
 +package world_test
 +
@@ -2048,8 +2074,8 @@ diff -ruN a/server/world/concurrent_test.go b/server/world/concurrent_test.go
 +	}
 +}
 diff -ruN a/server/world/conf.go b/server/world/conf.go
---- a/server/world/conf.go	2026-11-24 18:21:17.428104900 +0900
-+++ b/server/world/conf.go	2026-11-24 18:21:24.238868100 +0900
+--- a/server/world/conf.go	2026-12-10 23:13:31.829905678 +0000
++++ b/server/world/conf.go	2026-12-10 23:13:31.862058428 +0000
 @@ -141,7 +141,10 @@
  	// Serialise Provider calls (made by both the owner and the chunk load workers)
  	// and, with a single worker, Generator calls, for implementations that aren't
@@ -2073,8 +2099,8 @@ diff -ruN a/server/world/conf.go b/server/world/conf.go
 +	Concurrent() bool
 +}
 diff -ruN a/server/world/entity.go b/server/world/entity.go
---- a/server/world/entity.go	2026-11-24 18:21:19.370132200 +0900
-+++ b/server/world/entity.go	2026-11-24 18:21:24.240865900 +0900
+--- a/server/world/entity.go	2026-12-10 23:13:31.830225069 +0000
++++ b/server/world/entity.go	2026-12-10 23:13:31.860284919 +0000
 @@ -35,6 +35,18 @@
  	EncodeNBT(data *EntityData) map[string]any
  }
@@ -2095,8 +2121,8 @@ diff -ruN a/server/world/entity.go b/server/world/entity.go
  // creation using NewEntity.
  type EntityConfig interface {
 diff -ruN a/server/world/loader.go b/server/world/loader.go
---- a/server/world/loader.go	2026-11-24 18:21:19.177489100 +0900
-+++ b/server/world/loader.go	2026-11-24 18:21:24.240865900 +0900
+--- a/server/world/loader.go	2026-12-10 23:13:31.831244502 +0000
++++ b/server/world/loader.go	2026-12-10 23:13:31.860380488 +0000
 @@ -59,6 +59,7 @@
  	l.w.viewerMu.Lock()
  	delete(l.w.viewers, l)
@@ -2122,8 +2148,8 @@ diff -ruN a/server/world/loader.go b/server/world/loader.go
  	l.closed = true
  	l.viewer = nil
 diff -ruN a/server/world/mcdb/conf.go b/server/world/mcdb/conf.go
---- a/server/world/mcdb/conf.go	2026-11-24 18:21:19.258745500 +0900
-+++ b/server/world/mcdb/conf.go	2026-11-24 18:21:24.165222400 +0900
+--- a/server/world/mcdb/conf.go	2026-12-10 23:13:31.831372165 +0000
++++ b/server/world/mcdb/conf.go	2026-12-10 23:13:31.860640541 +0000
 @@ -70,3 +70,8 @@
  	db.ldb = ldb
  	return db, nil
@@ -2134,8 +2160,8 @@ diff -ruN a/server/world/mcdb/conf.go b/server/world/mcdb/conf.go
 +// skygear patch (S7).
 +func (db *DB) Concurrent() bool { return true }
 diff -ruN a/server/world/mcdb/db.go b/server/world/mcdb/db.go
---- a/server/world/mcdb/db.go	2026-11-24 18:21:19.192020000 +0900
-+++ b/server/world/mcdb/db.go	2026-11-24 18:21:24.165222400 +0900
+--- a/server/world/mcdb/db.go	2026-12-10 23:13:31.831788358 +0000
++++ b/server/world/mcdb/db.go	2026-12-10 23:13:31.860652465 +0000
 @@ -9,8 +9,10 @@
  	"os"
  	"path/filepath"
@@ -2330,8 +2356,8 @@ diff -ruN a/server/world/mcdb/db.go b/server/world/mcdb/db.go
  
  func entityIndex(id int64) []byte {
 diff -ruN a/server/world/mcdb/skipwrite_test.go b/server/world/mcdb/skipwrite_test.go
---- a/server/world/mcdb/skipwrite_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/mcdb/skipwrite_test.go	2026-11-24 18:21:24.166221300 +0900
+--- a/server/world/mcdb/skipwrite_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/mcdb/skipwrite_test.go	2026-12-10 23:13:31.860669527 +0000
 @@ -0,0 +1,138 @@
 +package mcdb
 +
@@ -2472,8 +2498,8 @@ diff -ruN a/server/world/mcdb/skipwrite_test.go b/server/world/mcdb/skipwrite_te
 +	wg.Wait()
 +}
 diff -ruN a/server/world/save_test.go b/server/world/save_test.go
---- a/server/world/save_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/save_test.go	2026-11-24 18:21:24.243383900 +0900
+--- a/server/world/save_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/save_test.go	2026-12-10 23:13:31.862069396 +0000
 @@ -0,0 +1,127 @@
 +package world
 +
@@ -2603,8 +2629,8 @@ diff -ruN a/server/world/save_test.go b/server/world/save_test.go
 +func (saveTestBE) DecodeNBT(map[string]any) any          { return saveTestBE{} }
 +func (saveTestBE) EncodeNBT() map[string]any             { return map[string]any{"id": "Chest"} }
 diff -ruN a/server/world/skygear_bench_test.go b/server/world/skygear_bench_test.go
---- a/server/world/skygear_bench_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/skygear_bench_test.go	2026-11-24 18:21:24.244384500 +0900
+--- a/server/world/skygear_bench_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/skygear_bench_test.go	2026-12-10 23:13:31.862079402 +0000
 @@ -0,0 +1,176 @@
 +package world_test
 +
@@ -2783,8 +2809,8 @@ diff -ruN a/server/world/skygear_bench_test.go b/server/world/skygear_bench_test
 +	}
 +}
 diff -ruN a/server/world/skygear_hooks.go b/server/world/skygear_hooks.go
---- a/server/world/skygear_hooks.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/skygear_hooks.go	2026-11-24 18:21:24.252385600 +0900
+--- a/server/world/skygear_hooks.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/skygear_hooks.go	2026-12-10 23:13:31.862090708 +0000
 @@ -0,0 +1,107 @@
 +package world
 +
@@ -2894,8 +2920,8 @@ diff -ruN a/server/world/skygear_hooks.go b/server/world/skygear_hooks.go
 +	f()
 +}
 diff -ruN a/server/world/skygear_hooks_test.go b/server/world/skygear_hooks_test.go
---- a/server/world/skygear_hooks_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/skygear_hooks_test.go	2026-11-24 18:21:24.253893100 +0900
+--- a/server/world/skygear_hooks_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/skygear_hooks_test.go	2026-12-10 23:13:31.862100686 +0000
 @@ -0,0 +1,226 @@
 +package world
 +
@@ -3124,8 +3150,8 @@ diff -ruN a/server/world/skygear_hooks_test.go b/server/world/skygear_hooks_test
 +	_ = w.Close()
 +}
 diff -ruN a/server/world/skygear_layer_test.go b/server/world/skygear_layer_test.go
---- a/server/world/skygear_layer_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/skygear_layer_test.go	2026-11-24 18:21:24.258911200 +0900
+--- a/server/world/skygear_layer_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/skygear_layer_test.go	2026-12-10 23:13:31.862111956 +0000
 @@ -0,0 +1,39 @@
 +package world
 +
@@ -3167,8 +3193,8 @@ diff -ruN a/server/world/skygear_layer_test.go b/server/world/skygear_layer_test
 +	})
 +}
 diff -ruN a/server/world/skygear_modified.go b/server/world/skygear_modified.go
---- a/server/world/skygear_modified.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/skygear_modified.go	2026-11-24 18:21:24.245384800 +0900
+--- a/server/world/skygear_modified.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/skygear_modified.go	2026-12-10 23:13:31.862120246 +0000
 @@ -0,0 +1,17 @@
 +package world
 +
@@ -3188,8 +3214,8 @@ diff -ruN a/server/world/skygear_modified.go b/server/world/skygear_modified.go
 +	}
 +}
 diff -ruN a/server/world/task_test.go b/server/world/task_test.go
---- a/server/world/task_test.go	2026-11-24 18:21:17.613347800 +0900
-+++ b/server/world/task_test.go	2026-11-24 18:21:24.225297800 +0900
+--- a/server/world/task_test.go	2026-12-10 23:13:31.834825911 +0000
++++ b/server/world/task_test.go	2026-12-10 23:13:31.862129460 +0000
 @@ -392,3 +392,16 @@
  	t.Cleanup(cancel)
  	return ctx
@@ -3208,8 +3234,8 @@ diff -ruN a/server/world/task_test.go b/server/world/task_test.go
 +	}
 +}
 diff -ruN a/server/world/tick.go b/server/world/tick.go
---- a/server/world/tick.go	2026-11-24 18:21:17.545898900 +0900
-+++ b/server/world/tick.go	2026-11-24 18:21:24.246383800 +0900
+--- a/server/world/tick.go	2026-12-10 23:13:31.834880838 +0000
++++ b/server/world/tick.go	2026-12-10 23:13:31.861817924 +0000
 @@ -4,6 +4,7 @@
  	"maps"
  	"math/rand/v2"
@@ -3403,7 +3429,7 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
  }
  
  // anyWithinDistance checks if any of the ChunkPos loaded are within the distance r of the ChunkPos pos.
-@@ -381,3 +469,18 @@
+@@ -399,3 +487,18 @@
  		}
  	}
  }
@@ -3423,8 +3449,8 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
 +	return true
 +}
 diff -ruN a/server/world/tick_cache_test.go b/server/world/tick_cache_test.go
---- a/server/world/tick_cache_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/tick_cache_test.go	2026-11-24 18:21:24.248384700 +0900
+--- a/server/world/tick_cache_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/tick_cache_test.go	2026-12-10 23:13:31.861833402 +0000
 @@ -0,0 +1,136 @@
 +package world
 +
@@ -3563,8 +3589,8 @@ diff -ruN a/server/world/tick_cache_test.go b/server/world/tick_cache_test.go
 +	})
 +}
 diff -ruN a/server/world/tick_stats.go b/server/world/tick_stats.go
---- a/server/world/tick_stats.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/tick_stats.go	2026-11-24 18:21:24.226816000 +0900
+--- a/server/world/tick_stats.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/tick_stats.go	2026-12-10 23:13:31.862150514 +0000
 @@ -0,0 +1,81 @@
 +package world
 +
@@ -3648,8 +3674,8 @@ diff -ruN a/server/world/tick_stats.go b/server/world/tick_stats.go
 +	return out
 +}
 diff -ruN a/server/world/transient_test.go b/server/world/transient_test.go
---- a/server/world/transient_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/transient_test.go	2026-11-24 18:21:24.249383900 +0900
+--- a/server/world/transient_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/transient_test.go	2026-12-10 23:13:31.862160073 +0000
 @@ -0,0 +1,114 @@
 +package world
 +
@@ -3766,8 +3792,8 @@ diff -ruN a/server/world/transient_test.go b/server/world/transient_test.go
 +	})
 +}
 diff -ruN a/server/world/tx.go b/server/world/tx.go
---- a/server/world/tx.go	2026-11-24 18:21:17.627751000 +0900
-+++ b/server/world/tx.go	2026-11-24 18:21:24.257911000 +0900
+--- a/server/world/tx.go	2026-12-10 23:13:31.834941867 +0000
++++ b/server/world/tx.go	2026-12-10 23:13:31.862170726 +0000
 @@ -2,6 +2,7 @@
  
  import (
@@ -3797,7 +3823,7 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // Liquid attempts to return a Liquid block at the position passed. This
  // Liquid may be in the foreground or in any other layer. If found, the Liquid
  // is returned. If not, the bool returned is false.
-@@ -408,12 +423,24 @@
+@@ -416,12 +431,24 @@
  // ntx.c.
  func (ntx normalTransaction) Run(w *World) {
  	tx := newTx(w)
@@ -3823,7 +3849,7 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // weakTransaction is a transaction that may be cancelled by its validity
  // predicate before the transaction is run.
  type weakTransaction struct {
-@@ -430,7 +457,7 @@
+@@ -438,7 +465,7 @@
  	valid := wtx.valid == nil || wtx.valid()
  	if valid {
  		tx := newTx(w)
@@ -3833,8 +3859,8 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  		tx.runDeferred()
  	}
 diff -ruN a/server/world/weather_leak_test.go b/server/world/weather_leak_test.go
---- a/server/world/weather_leak_test.go	1970-01-01 09:00:00.000000000 +0900
-+++ b/server/world/weather_leak_test.go	2026-11-24 18:21:24.250384400 +0900
+--- a/server/world/weather_leak_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/weather_leak_test.go	2026-12-10 23:13:31.861854027 +0000
 @@ -0,0 +1,15 @@
 +package world
 +
@@ -3852,8 +3878,8 @@ diff -ruN a/server/world/weather_leak_test.go b/server/world/weather_leak_test.g
 +	lastWeather.Delete(w)
 +}
 diff -ruN a/server/world/world.go b/server/world/world.go
---- a/server/world/world.go	2026-11-24 18:21:18.973983600 +0900
-+++ b/server/world/world.go	2026-11-24 18:21:24.256909500 +0900
+--- a/server/world/world.go	2026-12-10 23:13:31.836638256 +0000
++++ b/server/world/world.go	2026-12-10 23:13:31.862187084 +0000
 @@ -14,7 +14,6 @@
  	"time"
  
