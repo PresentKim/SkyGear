@@ -539,7 +539,12 @@ func defs() obj {
 			cards := []any{}
 			for c := 0; c < invui.CardColumns; c++ {
 				i := r*invui.CardColumns + c
-				cards = append(cards, at(fmt.Sprintf("c%d", c), "card_cell", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
+				props := face(invui.RowIcon0+i, invui.RowBtn0+i)
+				if i < invui.CardBadges {
+					badge, _ := invui.Place(invui.KeyCards, invui.Cell0+i)
+					props["$badge_index"], props["$no_badge"] = badge, false
+				}
+				cards = append(cards, at(fmt.Sprintf("c%d", c), "card_cell", invui.RowIcon0+i, props))
 			}
 			out = append(out, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{304, "100%cm"}, cards)})
 		}
@@ -553,13 +558,16 @@ func defs() obj {
 			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
 			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
 			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"i": with(panel([]any{22, 22},
+				obj{"i": icon(22)},
+				obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "ignored": "$no_badge", "offset": []any{4, 2}, "anchor_from": "bottom_right", "anchor_to": "bottom_right"})},
+			), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
 			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 33}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
 		obj{"heading": with(panel([]any{76, 13},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindText))})},
-	}}, obj{"bindings": shown(filled)})
+	}}, obj{"$no_badge|default": true, "$badge_index|default": 0, "bindings": shown(filled)})
 
 	// Pick cards, three to a row: a dark card edged in its rarity's colour
 	// with the tag, the icon, the title and the text down its middle.

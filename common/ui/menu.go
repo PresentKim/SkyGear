@@ -257,6 +257,11 @@ func menuPageOf(name string, data any) *menuPage {
 		pg.chrome(v.Chrome)
 		pg.text(invui.SlotBody, "§r"+ink(v.Body))
 		pg.buttons(0, invui.KindRow, v.Items)
+		for i, b := range v.Items[:min(len(v.Items), invui.CardBadges)] {
+			if b.Badge > 0 {
+				pg.items[invui.Cell0+i] = item.NewStack(item.Paper{}, 1).WithCustomName("§r" + strconv.Itoa(b.Badge))
+			}
+		}
 		return pg
 	case gridData:
 		pg := newMenuPage(invui.KeyGrid + invui.KeyRows)

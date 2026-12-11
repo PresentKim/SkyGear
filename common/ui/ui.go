@@ -57,6 +57,9 @@ type Option struct {
 	Label string
 	Icon  string
 	Run   func(p *player.Player, tx *world.Tx)
+	// Badge, if above 0, is a count drawn at the bottom right of a card's
+	// icon (CardMenu).
+	Badge int
 	// toggle draws the option as a row with a switch, on when on (Toggle).
 	toggle, on bool
 	// row is how a list draws an option that is no button (Heading,
@@ -98,6 +101,10 @@ func recoverForm(p *player.Player) {
 
 // InLobby reports whether p is in the lobby. The platform sets it.
 var InLobby func(p *player.Player) bool
+
+// Notices returns how many notices (friend requests, save invites) wait for
+// p. The platform sets it.
+var Notices = func(p *player.Player) int { return 0 }
 
 // Menu shows the body text and a list button per option. Tab, Back, Help and
 // BarPager options go over the window and to its control bar.

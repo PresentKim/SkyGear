@@ -562,6 +562,8 @@
     "type": "panel"
   },
   "card_cell": {
+    "$badge_index|default": 0,
+    "$no_badge|default": true,
     "bindings": [
       {
         "binding_collection_name": "container_items",
@@ -813,6 +815,32 @@
                       "size": [
                         22,
                         22
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "badge": {
+                      "anchor_from": "bottom_right",
+                      "anchor_to": "bottom_right",
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "b@sg_menu.home_badge": {
+                            "collection_index": "$badge_index"
+                          }
+                        }
+                      ],
+                      "ignored": "$no_badge",
+                      "layer": 5,
+                      "offset": [
+                        4,
+                        2
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        11,
+                        9
                       ],
                       "type": "stack_panel"
                     }
@@ -10736,28 +10764,36 @@
                 "controls": [
                   {
                     "c0@sg_menu.card_cell": {
+                      "$badge_index": 135,
                       "$icon_index": 39,
+                      "$no_badge": false,
                       "$press_index": 87,
                       "collection_index": 39
                     }
                   },
                   {
                     "c1@sg_menu.card_cell": {
+                      "$badge_index": 136,
                       "$icon_index": 40,
+                      "$no_badge": false,
                       "$press_index": 88,
                       "collection_index": 40
                     }
                   },
                   {
                     "c2@sg_menu.card_cell": {
+                      "$badge_index": 137,
                       "$icon_index": 41,
+                      "$no_badge": false,
                       "$press_index": 89,
                       "collection_index": 41
                     }
                   },
                   {
                     "c3@sg_menu.card_cell": {
+                      "$badge_index": 138,
                       "$icon_index": 42,
+                      "$no_badge": false,
                       "$press_index": 90,
                       "collection_index": 42
                     }
@@ -10777,28 +10813,36 @@
                 "controls": [
                   {
                     "c0@sg_menu.card_cell": {
+                      "$badge_index": 139,
                       "$icon_index": 43,
+                      "$no_badge": false,
                       "$press_index": 91,
                       "collection_index": 43
                     }
                   },
                   {
                     "c1@sg_menu.card_cell": {
+                      "$badge_index": 140,
                       "$icon_index": 44,
+                      "$no_badge": false,
                       "$press_index": 92,
                       "collection_index": 44
                     }
                   },
                   {
                     "c2@sg_menu.card_cell": {
+                      "$badge_index": 141,
                       "$icon_index": 45,
+                      "$no_badge": false,
                       "$press_index": 93,
                       "collection_index": 45
                     }
                   },
                   {
                     "c3@sg_menu.card_cell": {
+                      "$badge_index": 142,
                       "$icon_index": 46,
+                      "$no_badge": false,
                       "$press_index": 94,
                       "collection_index": 46
                     }

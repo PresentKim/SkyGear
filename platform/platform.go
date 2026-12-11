@@ -50,6 +50,7 @@ func New(log *slog.Logger, d *db.DB, m *instance.Manager, online Online, isOpera
 	// The screens shown in the lobby take its look (the lobby's logo and name).
 	ui.InLobby = func(p *player.Player) bool { return m.Location(instance.AccountID(p)) == nil }
 	ui.Idle = pf.lobbyIdle
+	ui.Notices = func(p *player.Player) int { return len(pf.notifies(p)) }
 	// The game's name and logo at the top of every lobby screen.
 	ui.LobbyHeader = func(p *player.Player) (string, string) {
 		return i18n.T(i18n.Of(p), "name.Game"), "textures/blocks/grass_side_carried"

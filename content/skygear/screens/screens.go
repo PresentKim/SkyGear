@@ -92,8 +92,8 @@ func MainMenu(s *core.Session, p *player.Player) []ui.Option {
 		s.Opt("§e"+i18n.T(i18n.Of(p), "codex.title"), formicon.Codex, func(p *player.Player, _ *world.Tx) { codex.Show(s, p) }),
 		s.Opt(i18n.T(i18n.Of(p), "menu.advancements"), formicon.Advances, func(p *player.Player, _ *world.Tx) { showAdvancements(s, p) }),
 		s.Opt(i18n.T(i18n.Of(p), "island.manage"), formicon.Manage, func(p *player.Player, _ *world.Tx) { ShowIslandManage(s, p) }),
-		s.Opt(fmt.Sprintf(i18n.T(i18n.Of(p), "menu.lost"), len(island.StateOf(s).Lost)), formicon.Lost, func(p *player.Player, _ *world.Tx) { showLost(s, p) }),
-		s.Opt(i18n.T(i18n.Of(p), "menu.friends"), formicon.Friends, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/friends") }),
+		badge(s.Opt(i18n.T(i18n.Of(p), "menu.lost"), formicon.Lost, func(p *player.Player, _ *world.Tx) { showLost(s, p) }), len(island.StateOf(s).Lost)),
+		badge(s.Opt(i18n.T(i18n.Of(p), "menu.friends"), formicon.Friends, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/friends") }), ui.Notices(p)),
 		s.Opt(i18n.T(i18n.Of(p), "menu.cosmetics"), formicon.Title, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/title") }),
 		s.Opt(i18n.T(i18n.Of(p), "monitor.menu"), formicon.Stats, func(p *player.Player, tx *world.Tx) {
 			progress.Advance(s, tx, advancement.Stats)
@@ -103,6 +103,11 @@ func MainMenu(s *core.Session, p *player.Player) []ui.Option {
 		helpOption(s, p),
 		lobbyOption(s, i18n.Of(p)),
 	}
+}
+
+func badge(o ui.Option, n int) ui.Option {
+	o.Badge = n
+	return o
 }
 
 // lostRows and lostPage are the rows of the lost-and-found box and how many

@@ -300,7 +300,10 @@ const (
 	// rows from 1.
 	SplitActions = 8
 	CardColumns  = 4
-	ListRows     = 32
+	// CardBadges are the cards (KeyCards) that can draw a badge: card i has
+	// its count in cell i.
+	CardBadges = 8
+	ListRows   = 32
 	// PickColumns and PickCards are the cards of a pick screen (KeyPick) a
 	// row and in all.
 	PickColumns = 3

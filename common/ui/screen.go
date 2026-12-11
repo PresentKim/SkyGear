@@ -56,6 +56,7 @@ type dButton struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
 	Icon  string `json:"icon"`
+	Badge int    `json:"badge,omitempty"`
 }
 
 // dItem is a list row; Toggle makes it a row with a switch, On its state.
@@ -167,7 +168,7 @@ func (l *oreLayout) slotOf(sl ItemSlot) dSlot {
 
 // buttonOf is the data of a button.
 func (l *oreLayout) buttonOf(o Option) dButton {
-	return dButton{ID: l.id(o.Run), Label: untoken(o.Label), Icon: oreIcon(o.Icon)}
+	return dButton{ID: l.id(o.Run), Label: untoken(o.Label), Icon: oreIcon(o.Icon), Badge: o.Badge}
 }
 
 // itemOf is the data of a list row.
