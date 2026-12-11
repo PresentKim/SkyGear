@@ -451,8 +451,8 @@ func main() {
 		if state != "" {
 			suffix = "_" + state
 		}
-		save("sg/button"+suffix, bevel(16, 18, generalDark, state), "[ 2, 4, 2, 4 ]")
-		save("sg/plate"+suffix, bevel(16, 18, general, state), "[ 2, 4, 2, 4 ]")
+		save("sg/button"+suffix, bevel(16, 18, generalDark, state), "[ 2, 5, 2, 4 ]")
+		save("sg/plate"+suffix, bevel(16, 18, general, state), "[ 2, 5, 2, 4 ]")
 	}
 
 	red := invalidRing

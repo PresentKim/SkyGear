@@ -450,7 +450,7 @@ func defs() obj {
 			obj{"l": faceLabel(head, 0.8, []any{"100% - 2px", "default"}, obj{"offset": []any{2, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindHeading))})},
 		obj{"divider": with(panel([]any{"100%", 9},
-			obj{"line": image("textures/ui/White", []any{"100%", 1}, 1, obj{"color": []any{0.545, 0.545, 0.545}})},
+			obj{"line": image("textures/ui/White", []any{"100%", 1}, 1, obj{"color": cardEdge})},
 		), obj{"bindings": shown(has(invui.KindDivider))})},
 	}}, obj{"bindings": shown(filled)})
 	rowList := func(n int) obj {

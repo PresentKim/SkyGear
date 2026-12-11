@@ -93,12 +93,13 @@ func lighten(c color.RGBA) color.RGBA {
 // flatFace is a state of a lobby button in 10×10, nine-sliced by 4
 // (flat_*.json), an Ore UI button: the #1E1E1F outline, the face with a light
 // top and left line and its edge colour on the right and bottom, and two rows
-// of shadow under it. Pressed, the face drops three rows and the shadow goes.
+// of shadow under it. Pressed, the face drops two rows and the shadow goes,
+// so its light top line stays inside the four row top slice.
 func flatFace(face, edge, shadow color.RGBA, pressed bool) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, 10, 10))
 	top, bottom := 1, 6
 	if pressed {
-		top, bottom = 4, 8
+		top, bottom = 3, 8
 	}
 	for x := range 10 {
 		for y := range 10 {
