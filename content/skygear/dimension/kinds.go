@@ -18,6 +18,7 @@ func registerKinds() {
 		Info:       collectorInfo,
 		ButtonItem: collectorButton,
 		Button:     showCollectorMobs,
+		Indicator:  collectorGauge,
 	})
 	machine.Register(machine.KindRelicTable, machine.Behaviour{
 		Click: func(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos) bool {

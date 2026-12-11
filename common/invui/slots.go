@@ -22,7 +22,7 @@ const ListActions = 12
 // own are the slots each layout uses after the common ones.
 var own = map[string][]int{
 	KeyMenu:      rows(Rows),
-	KeyCards:     rows(Rows),
+	KeyCards:     concat(rows(Rows), cells(CardBadges)),
 	KeyGrid:      concat(rows(24), field(), cells(GridCells)),
 	KeyBoard:     concat(rows(24), cells(GridCells)),
 	KeyPick:      concat(rows(24), cells(2*PickCards)),
