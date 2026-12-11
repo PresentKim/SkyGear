@@ -553,8 +553,8 @@ func defs() obj {
 			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
 			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
 			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 28}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 33}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
 		obj{"heading": with(panel([]any{76, 13},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
@@ -892,7 +892,7 @@ func defs() obj {
 			obj{"tabs": with(tabs, top)},
 			ref("tab_keys", "tab_keys", nil),
 			ref("arrow_keys", "arrow_keys", nil),
-			obj{"toolbar": image("textures/ui/toolbar_background", []any{"100%c + 14px", 25}, 4, obj{
+			obj{"toolbar": image("textures/ui/toolbar_background", []any{"100%c + 14px", 25}, 0, obj{
 				"offset": []any{0, -22}, "anchor_from": "top_right", "anchor_to": "top_right",
 				"controls": []any{obj{"row": with(obj{
 					"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", 22}, "offset": []any{7, 1},

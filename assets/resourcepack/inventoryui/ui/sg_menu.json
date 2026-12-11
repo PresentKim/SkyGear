@@ -821,7 +821,7 @@
                 "layer": 3,
                 "offset": [
                   2,
-                  4
+                  8
                 ],
                 "size": [
                   22,
@@ -858,7 +858,7 @@
                 "localize": false,
                 "offset": [
                   0,
-                  28
+                  33
                 ],
                 "shadow": true,
                 "size": [
@@ -19497,7 +19497,7 @@
               }
             }
           ],
-          "layer": 4,
+          "layer": 0,
           "offset": [
             0,
             -22
@@ -28462,7 +28462,7 @@
               }
             }
           ],
-          "layer": 4,
+          "layer": 0,
           "offset": [
             0,
             -22
@@ -32189,7 +32189,7 @@
               }
             }
           ],
-          "layer": 4,
+          "layer": 0,
           "offset": [
             0,
             -22
