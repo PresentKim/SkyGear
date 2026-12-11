@@ -43,6 +43,7 @@ func init() {
 		world.RegisterItem(ProgressArrow{Step: i})
 		world.RegisterItem(CycleGauge{Step: i})
 		world.RegisterItem(EnergyGauge{Step: i})
+		world.RegisterItem(FuelGauge{Step: i})
 	}
 	for i := CollectOff; i < CollectSteps; i++ {
 		world.RegisterItem(CollectGauge{Step: i})
@@ -1150,20 +1151,29 @@ func (st *State) ShowProgress() {
 		}
 		return
 	}
+	look, key, withPct := st.progressLook()
 	pct := min(100, st.Progress*100/st.CycleLen())
+	if look == lookFuel {
+		// any fuel left shows: the bolt empties only with the fuel
+		pct = (pct + 9) / 10 * 10
+	}
 	pct -= pct % 10
 	if pct == st.ShownPct {
 		return
 	}
 	st.ShownPct = pct
-	ring, key, withPct := st.progressLook()
 	name := wintext.Key(key)
 	if withPct {
 		name = wintext.Key(key, pct)
 	}
-	it := item.NewStack(ProgressArrow{Step: pct / 10}, 1)
-	if ring {
+	var it item.Stack
+	switch look {
+	case lookRing:
 		it = item.NewStack(CycleGauge{Step: pct / 10}, 1)
+	case lookFuel:
+		it = item.NewStack(FuelGauge{Step: pct / 10}, 1)
+	default:
+		it = item.NewStack(ProgressArrow{Step: pct / 10}, 1)
 	}
 	_ = st.Inv().SetItem(st.Def.Indicator, wintext.With(it, wintext.Text{wintext.Raw("§r"), name}))
 }
@@ -1171,21 +1181,34 @@ func (st *State) ShowProgress() {
 // progressPct is the machine's progress in percent.
 func (st *State) progressPct() int { return min(100, st.Progress*100/max(1, st.CycleLen())) }
 
-// progressLook is how a machine shows its progress: an arrow that fills, or
-// the ring of a machine that works in a repeating cycle (the generator's
-// shows the fuel left in the one burning), and the text key of its tooltip,
-// which takes the percent when withPct is set.
-func (st *State) progressLook() (ring bool, key string, withPct bool) {
+// gaugeLook is the shape of a machine window's progress gauge.
+type gaugeLook int
+
+const (
+	// lookArrow is the arrow of a machine that turns an input into an
+	// output; lookRing the ring of one that works in a cycle without an
+	// input; lookFuel the generator's bolt, which empties with the fuel left
+	// in the one burning.
+	lookArrow gaugeLook = iota
+	lookRing
+	lookFuel
+)
+
+// progressLook is how a machine shows its progress and the text key of its
+// tooltip, which takes the percent when withPct is set.
+func (st *State) progressLook() (look gaugeLook, key string, withPct bool) {
 	if st.Def.Cycle {
-		return true, "machine.progress.harvestCycle", false
+		return lookRing, "machine.progress.harvestCycle", false
 	}
 	switch st.Def.ID {
-	case idMiner, idAutoSieve, idMagicSieve, idSimulator, idWasher, idVacuum, idFeller, idCrafter, idLab:
-		return true, "machine.progress.mining", true
+	case idMiner, idVacuum:
+		return lookRing, "machine.progress.mining", true
+	case idAutoSieve, idMagicSieve, idSimulator, idWasher, idFeller, idCrafter, idLab:
+		return lookArrow, "machine.progress.mining", true
 	case idGenerator:
-		return true, "machine.progress.fuel", true
+		return lookFuel, "machine.progress.fuel", true
 	}
-	return false, "machine.progress.percent", true
+	return lookArrow, "machine.progress.percent", true
 }
 
 // EnergyGaugeSlot is the window slot of the energy gauge, in the column right
@@ -1283,6 +1306,19 @@ func (g CycleGauge) EncodeItem() (string, int16) {
 func (g CycleGauge) Name() string { return i18n.T(i18n.Default, "name.CycleGauge") }
 
 func (CycleGauge) Category() category.Category { return category.Items() }
+
+// FuelGauge is the indicator of the generator's window: a lightning bolt
+// that empties from the top with the fuel left in the one burning, Step
+// tenths full.
+type FuelGauge struct{ Step int }
+
+func (g FuelGauge) EncodeItem() (string, int16) {
+	return fmt.Sprintf("skygear:fuel_%d", g.Step), 0
+}
+
+func (g FuelGauge) Name() string { return i18n.T(i18n.Default, "name.FuelGauge") }
+
+func (FuelGauge) Category() category.Category { return category.Items() }
 
 // CollectGauge is the indicator of the essence collector's window: a glass
 // arrow that fills with essence over the collector's hand-out cycle, Step 0

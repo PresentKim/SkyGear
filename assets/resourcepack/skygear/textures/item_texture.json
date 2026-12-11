@@ -124,6 +124,39 @@
     "skygear:collect_off": {
       "textures": "textures/items/collect_off"
     },
+    "skygear:fuel_0": {
+      "textures": "textures/items/fuel_0"
+    },
+    "skygear:fuel_1": {
+      "textures": "textures/items/fuel_1"
+    },
+    "skygear:fuel_10": {
+      "textures": "textures/items/fuel_10"
+    },
+    "skygear:fuel_2": {
+      "textures": "textures/items/fuel_2"
+    },
+    "skygear:fuel_3": {
+      "textures": "textures/items/fuel_3"
+    },
+    "skygear:fuel_4": {
+      "textures": "textures/items/fuel_4"
+    },
+    "skygear:fuel_5": {
+      "textures": "textures/items/fuel_5"
+    },
+    "skygear:fuel_6": {
+      "textures": "textures/items/fuel_6"
+    },
+    "skygear:fuel_7": {
+      "textures": "textures/items/fuel_7"
+    },
+    "skygear:fuel_8": {
+      "textures": "textures/items/fuel_8"
+    },
+    "skygear:fuel_9": {
+      "textures": "textures/items/fuel_9"
+    },
     "skygear:cycle_0": {
       "textures": "textures/items/cycle_0"
     },

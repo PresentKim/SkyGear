@@ -353,19 +353,42 @@ func TestHopperFillsHandSieve(t *testing.T) {
 	})
 }
 
-// TestRingGaugesInTheWindows: the generator and the auto miner show their
-// progress as a ring (CycleGauge), like the harvester.
-func TestRingGaugesInTheWindows(t *testing.T) {
+// TestGaugeShapes: machines that turn an input into an output show an arrow,
+// the auto miner and the harvester, which work without one, a ring, and the
+// generator a bolt of the fuel left, which shows any fuel at all.
+func TestGaugeShapes(t *testing.T) {
 	s := coretest.Session(t)
 	coretest.LoadAround(s)
-	for _, kind := range []string{machine.KindGenerator, machine.KindMiner, machine.KindHarvester} {
-		st := machinetest.Place(s, machinetest.Pos.Add(cube.Pos{3 * len(kind) % 7, 0, 0}), kind)
+	shapes := map[string]string{
+		machine.KindMiner: "ring", machine.KindHarvester: "ring", machine.KindVacuum: "ring",
+		machine.KindAutoSieve: "arrow", machine.KindWasher: "arrow", machine.KindSimulator: "arrow", machine.KindCrafter: "arrow", machine.KindCrusher: "arrow",
+		machine.KindGenerator: "bolt",
+	}
+	i := 0
+	for kind, want := range shapes {
+		i++
+		st := machinetest.Place(s, machinetest.Pos.Add(cube.Pos{2 * i, 0, 0}), kind)
 		st.Progress = st.Def.Interval / 2
+		if kind == machine.KindGenerator {
+			st.Progress = 1 // a hundredth of the fuel left
+		}
 		st.ShownPct = -1
 		st.ShowProgress()
 		got, _ := st.Inv().Item(st.Def.Indicator)
-		if _, ok := got.Item().(machine.CycleGauge); !ok {
-			t.Errorf("%s shows %T, want a ring gauge", kind, got.Item())
+		var shape string
+		switch g := got.Item().(type) {
+		case machine.CycleGauge:
+			shape = "ring"
+		case machine.ProgressArrow:
+			shape = "arrow"
+		case machine.FuelGauge:
+			shape = "bolt"
+			if g.Step != 1 {
+				t.Errorf("the generator's bolt shows step %d with a little fuel left, want 1", g.Step)
+			}
+		}
+		if shape != want {
+			t.Errorf("%s shows %T, want a %s", kind, got.Item(), want)
 		}
 	}
 }

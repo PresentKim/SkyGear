@@ -8,7 +8,9 @@
 // collect_off are the essence collector's arrow (machine.CollectGauge), which
 // fills with the collector's purple essence over its hand-out cycle while
 // sparks drift towards the tip, lights its head the step after a hand-out and
-// is empty grey glass while the collector has no monster.
+// is empty grey glass while the collector has no monster. fuel_<0..10> is the
+// generator's lightning bolt (machine.FuelGauge), which empties from the top
+// with the fuel left.
 //
 //	go run ./tools/gaugetex [assets/resourcepack/skygear]
 package main
@@ -47,12 +49,20 @@ var (
 	whiteBody   = hex(0xC9CBCC)
 	whiteUpper  = hex(0xF2F3F3)
 	whiteBright = hex(0xFFFFFF)
+
+	// The gold of the generator's bolt, dark to bright.
+	boltRamp = [4]color.NRGBA{hex(0xC47A12), hex(0xF2B42A), hex(0xFFDD55), hex(0xFFF6C2)}
 )
 
 // glassShape draws the shape in (outline, then a lit top and left line and
 // the glass) and fills its inside where full is set, shaded from a lit top
 // and left to a dark bottom and right.
 func glassShape(in func(x, y int) bool, full func(x, y int) bool) *image.NRGBA {
+	return glassRamp(in, full, [4]color.NRGBA{whiteDeep, whiteBody, whiteUpper, whiteBright})
+}
+
+// glassRamp is glassShape filled with ramp, dark to bright.
+func glassRamp(in func(x, y int) bool, full func(x, y int) bool, ramp [4]color.NRGBA) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, 16, 16))
 	at := func(x, y int) bool { return x >= 0 && x < 16 && y >= 0 && y < 16 && in(x, y) }
 	for y := 0; y < 16; y++ {
@@ -62,12 +72,12 @@ func glassShape(in func(x, y int) bool, full func(x, y int) bool) *image.NRGBA {
 			case !at(x-1, y) || !at(x+1, y) || !at(x, y-1) || !at(x, y+1):
 				img.SetNRGBA(x, y, outline)
 			case full(x, y):
-				c := whiteBody
+				c := ramp[1]
 				if !at(x, y-2) || !at(x-2, y) {
-					c = whiteUpper
+					c = ramp[2]
 				}
 				if !at(x, y+2) || !at(x+2, y) {
-					c = whiteDeep
+					c = ramp[0]
 				}
 				img.SetNRGBA(x, y, c)
 			case !at(x, y-2):
@@ -247,6 +257,56 @@ func frame(step int) *image.NRGBA {
 	return img
 }
 
+// boltArt is the generator's lightning bolt, thick enough that its tip still
+// shows a tenth of the fuel.
+var boltArt = [16]string{
+	".........######.",
+	"........######..",
+	".......######...",
+	"......######....",
+	".....######.....",
+	"....############",
+	"...############.",
+	"..############..",
+	".......######...",
+	"......######....",
+	".....######.....",
+	"....######......",
+	"...#####........",
+	"..#####.........",
+	"..####..........",
+	"..###...........",
+}
+
+func inBolt(x, y int) bool { return boltArt[y][x] == '#' }
+
+// bolt is the generator's bolt with step tenths of its inside rows filled
+// from the bottom, the top line of the fuel bright.
+func bolt(step int) *image.NRGBA {
+	inside := func(x, y int) bool {
+		return x > 0 && x < 15 && y > 0 && y < 15 && inBolt(x, y) && inBolt(x-1, y) && inBolt(x+1, y) && inBolt(x, y-1) && inBolt(x, y+1)
+	}
+	var rows []int
+	for y := range 16 {
+		for x := range 16 {
+			if inside(x, y) {
+				rows = append(rows, y)
+				break
+			}
+		}
+	}
+	level := rows[len(rows)-1] + 1 - (len(rows)*step+5)/10
+	img := glassRamp(inBolt, func(_, y int) bool { return y >= level }, boltRamp)
+	if step > 0 && step < 10 {
+		for x := range 16 {
+			if inside(x, level) {
+				img.SetNRGBA(x, level, boltRamp[3])
+			}
+		}
+	}
+	return img
+}
+
 func main() {
 	pack := "assets/resourcepack/skygear"
 	if len(os.Args) > 1 {
@@ -256,6 +316,7 @@ func main() {
 	for step := range machine.ProgressSteps {
 		imgio.Save(filepath.Join(dir, fmt.Sprintf("progress_%d.png", step)), arrow(step))
 		imgio.Save(filepath.Join(dir, fmt.Sprintf("cycle_%d.png", step)), ring(step))
+		imgio.Save(filepath.Join(dir, fmt.Sprintf("fuel_%d.png", step)), bolt(step))
 	}
 	for step := range machine.CollectSteps {
 		imgio.Save(filepath.Join(dir, fmt.Sprintf("collect_%d.png", step)), frame(step))

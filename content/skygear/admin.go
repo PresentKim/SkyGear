@@ -208,7 +208,7 @@ func encodedKey(it world.Item) string {
 // the screens' icons and the retired items. Items listed under another id
 // are left out by their encoding instead.
 var giveSkip = []string{
-	"cycle_", "collect_", "energy_gauge_", "progress_", "liquid_", "machine_info", "fairy_board", // screen icons
+	"cycle_", "collect_", "energy_gauge_", "fuel_", "progress_", "liquid_", "machine_info", "fairy_board", // screen icons
 }
 
 // giveEnum is the item of /sgadmin give. Completion lists every item with

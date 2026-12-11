@@ -9,6 +9,7 @@ import "image"
 func (CollectGauge) Texture() image.Image  { return nil }
 func (CycleGauge) Texture() image.Image    { return nil }
 func (EnergyGauge) Texture() image.Image   { return nil }
+func (FuelGauge) Texture() image.Image     { return nil }
 func (Info) Texture() image.Image          { return nil }
 func (Machine) Texture() image.Image       { return nil }
 func (ProgressArrow) Texture() image.Image { return nil }
