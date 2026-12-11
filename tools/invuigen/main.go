@@ -402,7 +402,10 @@ func defs() obj {
 	d["text_slot"] = with(panel([]any{"100%", "100%c"}, obj{"l": textLabel}), obj{"$text_scale|default": 1.0, "bindings": shown(filled)})
 	d["title_slot"] = panel([]any{"100%", 10}, obj{"l": label(title, 1.0, []any{"100%", 10}, obj{"text_alignment": "center"})})
 
-	// Tabs over the window.
+	// Tabs over the window. A tab not shown sits behind the window (its
+	// picture a layer under the frame), so the window's top edge covers
+	// the foot of the tab; the tab shown is drawn over the frame and joins
+	// the window.
 	tabCells := []any{}
 	for i := 0; i < invui.Tabs; i++ {
 		tabCells = append(tabCells, at(fmt.Sprintf("t%d", i), "tab_cell", invui.TabIcon0+i, face(invui.TabIcon0+i, invui.TabBtn0+i)))
@@ -417,8 +420,8 @@ func defs() obj {
 		), obj{"bindings": shown(has(invui.KindTabOn))})},
 		obj{"off": with(panel([]any{24, 24},
 			obj{"b": press(with(button([]any{24, 28}, "textures/ui/sg/tab_back", "textures/ui/sg/tab_back_hover", "textures/ui/sg/tab_back_hover", true), top), "")},
-			obj{"icon": tabIcon(3)},
-		), obj{"bindings": shown(has(invui.KindTab))})},
+			obj{"icon": tabIcon(4)},
+		), obj{"layer": -2, "bindings": shown(has(invui.KindTab))})},
 	), obj{"bindings": shown(filled)})
 
 	// Control bar buttons.
