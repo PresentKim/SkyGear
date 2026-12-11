@@ -99,7 +99,7 @@ func oreInput(p *player.Player, title, label, def string, f func(p *player.Playe
 	}
 	const field = "text"
 	l.values[field] = def
-	ok := l.buttonOf(Option{Label: submit, Icon: "textures/ui/confirm", Run: func(p *player.Player, tx *world.Tx) {
+	ok := l.buttonOf(Option{Label: submit, Icon: "textures/ui/sg/icon_accept", Run: func(p *player.Player, tx *world.Tx) {
 		f(p, tx, l.value(field))
 	}})
 	showScreen(p, l, "input", inputData{Chrome: chrome, Label: label, Field: field, Value: def, Submit: ok})

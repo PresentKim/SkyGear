@@ -371,8 +371,8 @@ func ItemGridSections(p *player.Player, title, body string, sections []GridSecti
 // key ui.confirm.cancel) or closing does nothing.
 func Confirm(p *player.Player, title, body, yes string, f func(p *player.Player, tx *world.Tx)) {
 	Menu(p, title, body,
-		Option{Label: yes, Icon: "textures/ui/confirm", Run: f},
-		Option{Label: i18n.T(i18n.Of(p), "ui.confirm.cancel"), Icon: "textures/ui/cancel", Run: func(*player.Player, *world.Tx) {}},
+		Option{Label: yes, Icon: "textures/ui/sg/icon_accept", Run: f},
+		Option{Label: i18n.T(i18n.Of(p), "ui.confirm.cancel"), Icon: "textures/ui/sg/icon_decline", Run: func(*player.Player, *world.Tx) {}},
 	)
 }
 

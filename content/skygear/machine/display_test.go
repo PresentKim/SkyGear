@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/item"
 )
 
@@ -63,7 +62,7 @@ func TestStatusSlotShowsWhyTheMachineStopped(t *testing.T) {
 	st.Stuck = StuckOutput
 	st.prepareDisplay()
 	it, _ := st.Inv().Item(StatusSlot)
-	if _, ok := it.Item().(block.Barrier); !ok || !strings.HasSuffix(it.CustomName(), StopMark) {
+	if _, ok := it.Item().(Button); !ok || !strings.HasSuffix(it.CustomName(), StopMark) {
 		t.Fatalf("stopped: slot %d holds %v named %q", StatusSlot, it, it.CustomName())
 	}
 	st.Stuck = stuckNone

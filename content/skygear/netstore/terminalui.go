@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -226,17 +225,17 @@ func (w *termWindow) fill(p *player.Player, tx *world.Tx) {
 	}
 	page := fmt.Sprintf(i18n.T(lang, "netstore.terminal.page"), w.page+1, pages)
 	if w.page > 0 {
-		set(termlayout.Prev, termButton(item.Arrow{}, i18n.T(lang, "netstore.terminal.prev"), page))
+		set(termlayout.Prev, termButton(machine.Button{Icon: "page_left"}, i18n.T(lang, "netstore.terminal.prev"), page))
 	}
 	if w.page < pages-1 {
-		set(termlayout.Next, termButton(item.Arrow{}, i18n.T(lang, "netstore.terminal.next"), page))
+		set(termlayout.Next, termButton(machine.Button{Icon: "page_right"}, i18n.T(lang, "netstore.terminal.next"), page))
 	}
 	search := i18n.T(lang, "netstore.terminal.search")
 	if w.query != "" {
 		search += "§r  §e" + w.query
 	}
-	set(termlayout.Search, termButton(item.Spyglass{}, search, i18n.T(lang, "storage.search.label")))
-	set(termlayout.Sort, termButton(item.Clock{}, i18n.T(lang, sortKeys[orders.Of(w.s)[w.h]]), i18n.T(lang, "netstore.terminal.sortNext")))
+	set(termlayout.Search, termButton(machine.Button{Icon: "search"}, search, i18n.T(lang, "storage.search.label")))
+	set(termlayout.Sort, termButton(machine.Button{Icon: "sort"}, i18n.T(lang, sortKeys[orders.Of(w.s)[w.h]]), i18n.T(lang, "netstore.terminal.sortNext")))
 	if t.n == nil {
 		set(termlayout.Info, termButton(machine.Info{}, i18n.T(lang, "netstore.terminal.title"), i18n.T(lang, "netstore.terminal.offline")))
 		return
@@ -246,13 +245,13 @@ func (w *termWindow) fill(p *player.Player, tx *world.Tx) {
 	info := strings.Split(terminalInfo(lang, len(entriesOf(t.n)), items, w.query, t.found), "\n")
 	set(termlayout.Info, termButton(machine.Info{}, i18n.T(lang, "netstore.terminal.title"), append(info, page)...))
 	if _, ok := gridOf(tx, w.pos); ok {
-		set(termlayout.Grid, termButton(block.CraftingTable{}, i18n.T(lang, "netstore.terminal.grid")))
+		set(termlayout.Grid, termButton(machine.Button{Icon: "grid"}, i18n.T(lang, "netstore.terminal.grid")))
 	}
 	if MonitorHook != nil {
-		set(termlayout.Tasks, termButton(item.Book{}, i18n.T(lang, "netstore.terminal.monitor")))
+		set(termlayout.Tasks, termButton(machine.Button{Icon: "tasks"}, i18n.T(lang, "netstore.terminal.monitor")))
 	}
-	set(termlayout.TakeMatching, termButton(block.Chest{}, i18n.T(lang, "netstore.terminal.takeMatching")))
-	set(termlayout.PutAll, termButton(block.Hopper{}, i18n.T(lang, "netstore.terminal.putAll")))
+	set(termlayout.TakeMatching, termButton(machine.Button{Icon: "take_matching"}, i18n.T(lang, "netstore.terminal.takeMatching")))
+	set(termlayout.PutAll, termButton(machine.Button{Icon: "put_all"}, i18n.T(lang, "netstore.terminal.putAll")))
 }
 
 // moved is what left a slot and what came into it when its stack went from

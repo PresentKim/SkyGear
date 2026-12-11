@@ -45,7 +45,7 @@
       {
         "put_matching@sg_quick.put_button": {
           "$moves_control": "sg_quick_match.match_move",
-          "$quick_icon": "textures/ui/store_filter_icon",
+          "$quick_icon": "textures/ui/sg/quick_put_matching",
           "$quick_tip": "sgquick.putMatching"
         }
       }
@@ -65,7 +65,7 @@
       },
       {
         "face@sg_quick.face": {
-          "$quick_icon": "textures/ui/up_arrow",
+          "$quick_icon": "textures/ui/sg/quick_take_all",
           "$quick_tip": "sgquick.takeAll"
         }
       }
@@ -78,7 +78,7 @@
     "type": "panel",
     "size": [ 18, 18 ],
     "$moves_control|default": "sg_quick.slot_move",
-    "$quick_icon|default": "textures/ui/down_arrow",
+    "$quick_icon|default": "textures/ui/sg/quick_put_all",
     "$quick_tip|default": "sgquick.putAll",
     "controls": [
       {

@@ -1304,7 +1304,7 @@ func (st *State) showStop() {
 	st.shownStop = st.Stuck
 	it := Filler()
 	if key, ok := stopReasons[st.Stuck]; ok {
-		it = wintext.With(item.NewStack(block.Barrier{}, 1), wintext.Text{wintext.Raw("§r§c"), wintext.Key(key), wintext.Raw(StopMark)})
+		it = wintext.With(item.NewStack(Button{Icon: "stopped"}, 1), wintext.Text{wintext.Raw("§r§c"), wintext.Key(key), wintext.Raw(StopMark)})
 	}
 	_ = st.Inv().SetItem(StatusSlot, it)
 }

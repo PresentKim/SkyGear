@@ -294,8 +294,8 @@ func (pf *Platform) addFriend(p *player.Player, name string) {
 // to the screen instead of closing it.
 func (pf *Platform) confirm(p *player.Player, title, body, yes string, f, back func(p *player.Player, tx *world.Tx)) {
 	ui.Menu(p, title, body,
-		ui.Option{Label: "§c" + yes, Icon: "textures/ui/confirm", Run: f},
-		ui.Option{Label: i18n.T(i18n.Of(p), "platform.confirm.cancel"), Icon: "textures/ui/cancel", Run: back},
+		ui.Option{Label: "§c" + yes, Icon: "textures/ui/sg/icon_accept", Run: f},
+		ui.Option{Label: i18n.T(i18n.Of(p), "platform.confirm.cancel"), Icon: "textures/ui/sg/icon_decline", Run: back},
 	)
 }
 
