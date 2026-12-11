@@ -616,8 +616,10 @@ type State struct {
 	// shownStuck is whether the info icon of the window shows the warning
 	// badge (a stalled machine).
 	ShownStuck bool
-	didWork    bool
-	Mon        monitor
+	// shownStop is the stop reason the status slot shows (-1: nothing yet).
+	shownStop stuckKind
+	didWork   bool
+	Mon       monitor
 	// tier is the machine's tier (tier.go); worked counts the ticks of work
 	// done, to tell whether a run did anything.
 	Tier, worked int
@@ -1197,8 +1199,39 @@ func (st *State) ShowEnergy() {
 		return
 	}
 	st.shownEnergy = have
-	it := item.NewStack(EnergyGauge{Step: min(10, have*10/capacity)}, 1)
-	_ = st.Inv().SetItem(EnergyGaugeSlot, wintext.With(it, wintext.Text{wintext.Key("machine.energy.gauge", have, capacity)}))
+	step := min(10, have*10/capacity)
+	it := item.NewStack(EnergyGauge{Step: step}, 1)
+	_ = st.Inv().SetItem(EnergyGaugeSlot, wintext.With(it, wintext.Text{wintext.Key("machine.energy.gauge", have, capacity), wintext.Raw(GaugeMark(step))}))
+}
+
+// GaugeMark ends the name of an energy gauge filled step tenths: format codes
+// the tooltip hides, by which ui/sg_machine.json draws the battery.
+func GaugeMark(step int) string { return "§g§" + string("0123456789a"[step]) }
+
+// StatusSlot is the window slot under the energy gauge: a barrier named after
+// why the machine stopped, the filler while it runs.
+const StatusSlot = 8
+
+// StopMark ends the name of the status slot's barrier, by which
+// ui/sg_machine.json shows the slot.
+const StopMark = "§g§b"
+
+// stopReasons are the text keys of why a machine stopped.
+var stopReasons = map[stuckKind]string{stuckPower: "monitor.reason.power", StuckOutput: "monitor.reason.output", stuckFuel: "monitor.reason.fuel"}
+
+// showStop redraws the status slot when the reason it shows is out of date.
+// Only the machines drawn by sg_machine.json have it; slot 8 is an input of
+// the storage network's machines.
+func (st *State) showStop() {
+	if st.Def.Marker == "" || st.Role(StatusSlot) != RoleNone || st.Stuck == st.shownStop {
+		return
+	}
+	st.shownStop = st.Stuck
+	it := Filler()
+	if key, ok := stopReasons[st.Stuck]; ok {
+		it = wintext.With(item.NewStack(block.Barrier{}, 1), wintext.Text{wintext.Raw("§r§c"), wintext.Key(key), wintext.Raw(StopMark)})
+	}
+	_ = st.Inv().SetItem(StatusSlot, it)
 }
 
 // EnergyGauge is the energy indicator of machine windows: a battery filled in
@@ -1695,6 +1728,7 @@ func (st *State) tickDisplay(currentTick int64, sieve bool) {
 	if currentTick%10 == 0 {
 		st.ShowEnergy()
 		st.showStuck()
+		st.showStop()
 	}
 	if !sieve || st.Def.autoSieve {
 		st.ShowProgress()
@@ -1711,10 +1745,11 @@ func (st *State) showStuck() {
 // prepareDisplay brings the display items up to date; a machine that worked
 // unwatched did not keep them.
 func (st *State) prepareDisplay() {
-	st.ShownPct, st.shownEnergy = -1, -1
+	st.ShownPct, st.shownEnergy, st.shownStop = -1, -1, -1
 	st.ShowProgress()
 	st.ShowEnergy()
 	st.showStuck()
+	st.showStop()
 	st.showButton()
 }
 

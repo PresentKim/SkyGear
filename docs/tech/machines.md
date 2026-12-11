@@ -116,4 +116,6 @@
 
 ## 에너지 게이지
 
-에너지를 담는 기계의 창에는 **에너지 게이지**가 있다: 창 오른쪽 열(슬롯 17, `EnergyGaugeSlot`)에 건전지 그림이 10단계로 차오르고(`EnergyGauge`, `textures/items/energy_gauge_N.png`, 임시 그림), **마우스를 올리면** "에너지 보유량/최대량 RE"가 뜬다(`State.ShowEnergy`, 0.5초마다 갱신). 레이아웃은 `ui/sg_machine.json`의 `s17@sg_machine.indicator` 다. 운영자 시험 공장(`unlimited`)의 기계는 가득 찬 것으로 보인다.
+에너지를 담는 기계의 창에는 **에너지 게이지**가 있다: 창 왼쪽 열에 세로 건전지가 10단계로 빨갛게 차오르고, **마우스를 올리면** "에너지 보유량/최대량 RE"가 뜬다(`State.ShowEnergy`, 0.5초마다 갱신). 게이지는 슬롯 17(`EnergyGaugeSlot`)의 `EnergyGauge` 아이템이고, 이름 끝의 숨은 서식 코드(`GaugeMark`, `§g§0`~`§g§a`)로 `ui/sg_machine.json`의 `power_column` 이 채움 높이를 고른다. 에너지가 없는 기계(이차원 에센스 수집기)는 슬롯 17이 채움 유리라 열 전체가 보이지 않는다. 운영자 시험 공장(`unlimited`)의 기계는 가득 찬 것으로 보인다.
+
+건전지 아래 칸(슬롯 8, `StatusSlot`)은 기계가 멈춘 동안 방벽을 보여 주고, 마우스를 올리면 멈춘 이유(에너지 부족, 출력 슬롯 부족, 연료 부족)가 뜬다(`State.showStop`, 이름 끝 `StopMark`). 돌아가는 동안은 채움 유리라 빈 칸으로 보인다. 슬롯 8은 저장망 기계의 입력 칸이라 `Marker` 가 있는 기계 창에만 쓴다.
