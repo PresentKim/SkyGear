@@ -6,6 +6,7 @@ import "image"
 // Texture only when it builds its own pack, which is off (cmd/skygear/main.go
 // and hooktest.Join), so the method only satisfies world.CustomItem.
 
+func (CollectGauge) Texture() image.Image  { return nil }
 func (CycleGauge) Texture() image.Image    { return nil }
 func (EnergyGauge) Texture() image.Image   { return nil }
 func (Info) Texture() image.Image          { return nil }

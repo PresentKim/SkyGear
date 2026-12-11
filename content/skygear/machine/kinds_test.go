@@ -92,7 +92,7 @@ func TestOrderListsEveryKind(t *testing.T) {
 // with a turning cycle are the ones the frame named by id before the flags.
 func TestFrameFlags(t *testing.T) {
 	want := map[string][]string{
-		"NoDisplay": {KindEnergyCell, KindTank, KindCrucible, KindLavaGenerator, KindSolarGenerator, KindHydroGenerator, KindDrawerController, KindDrawerTrim, KindDrawerInterface, KindTinker, KindCollector, KindRelicTable},
+		"NoDisplay": {KindEnergyCell, KindTank, KindCrucible, KindLavaGenerator, KindSolarGenerator, KindHydroGenerator, KindDrawerController, KindDrawerTrim, KindDrawerInterface, KindTinker, KindRelicTable},
 		"NoWindow":  {KindNetCable},
 		"Cycle":     {KindHarvester},
 	}

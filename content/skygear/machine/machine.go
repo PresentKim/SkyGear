@@ -44,6 +44,9 @@ func init() {
 		world.RegisterItem(CycleGauge{Step: i})
 		world.RegisterItem(EnergyGauge{Step: i})
 	}
+	for i := CollectOff; i < CollectSteps; i++ {
+		world.RegisterItem(CollectGauge{Step: i})
+	}
 	world.RegisterItem(Info{})
 	for _, k := range Order {
 		Kinds[k].Hash = block.NextHash()
@@ -355,7 +358,7 @@ var Kinds = map[string]*Def{
 		helpKeys: []string{"machine.tinker.help.1", "machine.tinker.help.2"},
 	},
 	KindCollector: {
-		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§c", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10, NoDisplay: true,
+		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§c", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10,
 		helpKeys: []string{"machine.collector.help.1", "machine.collector.help.2"},
 	},
 	KindRelicTable: {
@@ -1137,8 +1140,16 @@ func OutputCount(st *State, it world.Item) int {
 
 // showProgress updates the indicator item when the shown percent changes.
 // The indicator is a progress arrow item (ProgressArrow), so the window
-// shows a filling arrow between input and output.
+// shows a filling arrow between input and output, or the kind's own
+// (Behaviour.Indicator).
 func (st *State) ShowProgress() {
+	if f := st.Def.hooks.Indicator; f != nil {
+		if it, shown := f(st); shown != st.ShownPct {
+			st.ShownPct = shown
+			_ = st.Inv().SetItem(st.Def.Indicator, it)
+		}
+		return
+	}
 	pct := min(100, st.Progress*100/st.CycleLen())
 	pct -= pct % 10
 	if pct == st.ShownPct {
@@ -1272,6 +1283,30 @@ func (g CycleGauge) EncodeItem() (string, int16) {
 func (g CycleGauge) Name() string { return i18n.T(i18n.Default, "name.CycleGauge") }
 
 func (CycleGauge) Category() category.Category { return category.Items() }
+
+// CollectGauge is the indicator of the essence collector's window: a glass
+// arrow that fills with essence over the collector's hand-out cycle, Step 0
+// the step after a hand-out, or the empty arrow of a collector without a
+// monster (CollectOff).
+type CollectGauge struct{ Step int }
+
+// CollectSteps is the number of CollectGauge steps of the cycle; CollectOff
+// is the step of the idle arrow.
+const (
+	CollectSteps = 15
+	CollectOff   = -1
+)
+
+func (g CollectGauge) EncodeItem() (string, int16) {
+	if g.Step == CollectOff {
+		return "skygear:collect_off", 0
+	}
+	return fmt.Sprintf("skygear:collect_%d", g.Step), 0
+}
+
+func (g CollectGauge) Name() string { return i18n.T(i18n.Default, "name.CollectGauge") }
+
+func (CollectGauge) Category() category.Category { return category.Items() }
 
 func (m Machine) Def() *Def { return Kinds[m.Kind] }
 

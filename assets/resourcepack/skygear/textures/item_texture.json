@@ -76,6 +76,54 @@
     "skygear:bark_fiber": {
       "textures": "textures/items/bark_fiber"
     },
+    "skygear:collect_0": {
+      "textures": "textures/items/collect_0"
+    },
+    "skygear:collect_1": {
+      "textures": "textures/items/collect_1"
+    },
+    "skygear:collect_10": {
+      "textures": "textures/items/collect_10"
+    },
+    "skygear:collect_11": {
+      "textures": "textures/items/collect_11"
+    },
+    "skygear:collect_12": {
+      "textures": "textures/items/collect_12"
+    },
+    "skygear:collect_13": {
+      "textures": "textures/items/collect_13"
+    },
+    "skygear:collect_14": {
+      "textures": "textures/items/collect_14"
+    },
+    "skygear:collect_2": {
+      "textures": "textures/items/collect_2"
+    },
+    "skygear:collect_3": {
+      "textures": "textures/items/collect_3"
+    },
+    "skygear:collect_4": {
+      "textures": "textures/items/collect_4"
+    },
+    "skygear:collect_5": {
+      "textures": "textures/items/collect_5"
+    },
+    "skygear:collect_6": {
+      "textures": "textures/items/collect_6"
+    },
+    "skygear:collect_7": {
+      "textures": "textures/items/collect_7"
+    },
+    "skygear:collect_8": {
+      "textures": "textures/items/collect_8"
+    },
+    "skygear:collect_9": {
+      "textures": "textures/items/collect_9"
+    },
+    "skygear:collect_off": {
+      "textures": "textures/items/collect_off"
+    },
     "skygear:cycle_0": {
       "textures": "textures/items/cycle_0"
     },
