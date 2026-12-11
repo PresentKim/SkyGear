@@ -220,7 +220,7 @@ func (cl *client) spawn(p *player.Player, inv *inventory.Inventory, title string
 	m[protocol.EntityDataKeyContainerSize] = int32(inv.Size())
 	var links []protocol.EntityLink
 	if Options.Ride {
-		links = []protocol.EntityLink{{RiddenEntityUniqueID: selfRuntimeID, RiderEntityUniqueID: int64(id), Type: protocol.EntityLinkPassenger, Immediate: true}}
+		links = []protocol.EntityLink{rideLink(id)}
 	}
 	pos := p.Position()
 	pos32 := mgl32.Vec3{float32(pos[0]), float32(pos[1]), float32(pos[2])}
@@ -242,6 +242,11 @@ func (cl *client) spawn(p *player.Player, inv *inventory.Inventory, title string
 		return
 	}
 	sghook.AfterClientSync(p, func(*player.Player, *world.Tx) { w.open() })
+}
+
+// rideLink seats the entity id on the player.
+func rideLink(id uint64) protocol.EntityLink {
+	return protocol.EntityLink{RiddenEntityUniqueID: selfRuntimeID, RiderEntityUniqueID: int64(id), Type: protocol.EntityLinkPassenger, Immediate: true}
 }
 
 // open sends the ContainerOpen of a waiting window and starts resending it
@@ -427,6 +432,32 @@ func serverPacket(c *sghook.Conn, pk packet.Packet) bool {
 	switch pk := pk.(type) {
 	case *packet.AvailableActorIdentifiers:
 		pk.SerialisedEntityIdentifiers = addIdentifier(pk.SerialisedEntityIdentifiers)
+	case *packet.MovePlayer:
+		// The server moved the player (a teleport, as island expansion does
+		// on every step). The client may close the window as too far before
+		// the entity follows (follow waits for the next PlayerAuthInput), and
+		// a teleport may unseat a rider. So the move goes out first, then the
+		// entity at the player and, when it rides, the link again, all
+		// straight to the connection in this order.
+		if pk.EntityRuntimeID != selfRuntimeID || pk.Mode == packet.MoveModeNormal {
+			return false
+		}
+		cl := loadClient(c)
+		if cl == nil {
+			return false
+		}
+		w := cl.win.Load()
+		if w == nil {
+			return false
+		}
+		pos := pk.Position.Sub(mgl32.Vec3{0, eyeHeight, 0})
+		cl.lastPos.Store(&pos)
+		_ = c.Conn.WritePacket(pk)
+		_ = c.Conn.WritePacket(&packet.MoveActorAbsolute{EntityRuntimeID: w.runtimeID, Position: pos, Flags: packet.MoveFlagTeleport})
+		if Options.Ride {
+			_ = c.Conn.WritePacket(&packet.SetActorLink{EntityLink: rideLink(w.runtimeID)})
+		}
+		return true
 	case *packet.ContainerClose:
 		cl := loadClient(c)
 		if cl == nil || pk.WindowID == 0 {
