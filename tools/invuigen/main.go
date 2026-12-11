@@ -1295,9 +1295,10 @@ func planeDefs(d obj, keyButton func(string) obj) {
 
 // The quest book's window, its chapter list and the cells of its canvas: a
 // quest is an 18 pixel shape at a cell's top left, the rest of the cell the
-// gaps a line runs through, its lane at laneX.
+// gaps a line runs through, its lane at laneX. The window is as tall as the
+// other menu windows, so with the toolbar over it it fits the same screens.
 const (
-	questW, questH         = 410, 196
+	questW, questH         = 410, 166
 	questSideW             = 116
 	questCellW, questCellH = 24, 24
 	laneX                  = 21
