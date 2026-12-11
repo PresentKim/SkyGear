@@ -330,6 +330,46 @@ func TestCollectors(t *testing.T) {
 	})
 }
 
+// TestCollectorGauge: the collector's window shows the empty arrow until it
+// has a monster, then an arrow that fills over the seconds to the next
+// hand-out and starts again after it.
+func TestCollectorGauge(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	st := machinetest.Place(s, machinetest.Pos, machine.KindCollector)
+	coretest.Tick(s, 2)
+	s.World.Do(func(tx *world.Tx) {
+		gauge := func() machine.CollectGauge {
+			t.Helper()
+			st.ShowProgress()
+			it, _ := st.Inv().Item(st.Def.Indicator)
+			g, ok := it.Item().(machine.CollectGauge)
+			if !ok {
+				t.Fatalf("indicator holds %v, not the collection gauge", it.Item())
+			}
+			return g
+		}
+		if g := gauge(); g.Step != machine.CollectOff {
+			t.Errorf("step %d without a monster, want the idle arrow", g.Step)
+		}
+		dimension.RecordOf(s.Session, sgitem.MobSlime).Best = 9
+		st.SetMob(sgitem.MobSlime)
+		start := gauge().Step
+		for range 5 {
+			dimension.TickCollectors(s.Session, tx)
+		}
+		if g := gauge(); g.Step == start || g.Step == machine.CollectOff {
+			t.Errorf("step %d five seconds after step %d", g.Step, start)
+		}
+		for i := 0; gauge().Step != 0; i++ {
+			if i == 60 {
+				t.Fatal("the arrow did not start again in a minute")
+			}
+			dimension.TickCollectors(s.Session, tx)
+		}
+	})
+}
+
 // TestRelicTable: after the research the relic table makes a relic for its
 // materials and raises it a grade for more of them and essences of any
 // monster.

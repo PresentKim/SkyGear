@@ -17,6 +17,7 @@ var machinePanels = map[string]string{
 	"§d§m§1": "crusher_panel", "§d§m§2": "sieve_panel", "§d§m§3": "miner_panel",
 	"§d§m§5": "miner1_panel", "§d§m§6": "alloy_panel",
 	"§d§m§7": "crafter_panel", "§d§m§8": "lab_panel", "§d§m§9": "magicsieve_panel",
+	"§d§m§c": "collector_panel",
 }
 
 func TestQuickBarTakesEveryOutputAndNothingElse(t *testing.T) {

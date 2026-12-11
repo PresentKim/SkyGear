@@ -178,6 +178,10 @@
 				"$screen_content": "sg_machine.magicsieve_panel"
 			},
 			{
+				"requires": "(not (($container_title_copy - '§d§m§c') = $container_title_copy)) and $desktop_screen",
+				"$screen_content": "sg_machine.collector_panel"
+			},
+			{
 				"requires": "(not (($container_title_copy - '§d§m§t') = $container_title_copy)) and $desktop_screen",
 				"$screen_content": "sg_machine.terminal_panel"
 			},

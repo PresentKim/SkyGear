@@ -43,6 +43,10 @@ func init() {
 		world.RegisterItem(ProgressArrow{Step: i})
 		world.RegisterItem(CycleGauge{Step: i})
 		world.RegisterItem(EnergyGauge{Step: i})
+		world.RegisterItem(FuelGauge{Step: i})
+	}
+	for i := CollectOff; i < CollectSteps; i++ {
+		world.RegisterItem(CollectGauge{Step: i})
 	}
 	world.RegisterItem(Info{})
 	for _, k := range Order {
@@ -355,8 +359,7 @@ var Kinds = map[string]*Def{
 		helpKeys: []string{"machine.tinker.help.1", "machine.tinker.help.2"},
 	},
 	KindCollector: {
-		// The harvester's window: four output slots, no energy.
-		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§3", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10, NoDisplay: true,
+		ID: idCollector, Owner: "dimension", nameKey: "machine.collector.name", Marker: "§d§m§c", Interval: 1, Output: []int{13, 14, 15, 16}, Indicator: 10,
 		helpKeys: []string{"machine.collector.help.1", "machine.collector.help.2"},
 	},
 	KindRelicTable: {
@@ -616,8 +619,10 @@ type State struct {
 	// shownStuck is whether the info icon of the window shows the warning
 	// badge (a stalled machine).
 	ShownStuck bool
-	didWork    bool
-	Mon        monitor
+	// shownStop is the stop reason the status slot shows (-1: nothing yet).
+	shownStop stuckKind
+	didWork   bool
+	Mon       monitor
 	// tier is the machine's tier (tier.go); worked counts the ticks of work
 	// done, to tell whether a run did anything.
 	Tier, worked int
@@ -1136,44 +1141,116 @@ func OutputCount(st *State, it world.Item) int {
 
 // showProgress updates the indicator item when the shown percent changes.
 // The indicator is a progress arrow item (ProgressArrow), so the window
-// shows a filling arrow between input and output.
+// shows a filling arrow between input and output, or the kind's own
+// (Behaviour.Indicator).
 func (st *State) ShowProgress() {
-	pct := min(100, st.Progress*100/st.CycleLen())
-	pct -= pct % 10
-	if pct == st.ShownPct {
+	if f := st.Def.hooks.Indicator; f != nil {
+		if it, shown := f(st); shown != st.ShownPct {
+			st.ShownPct = shown
+			_ = st.Inv().SetItem(st.Def.Indicator, it)
+		}
 		return
 	}
-	st.ShownPct = pct
-	ring, key, withPct := st.progressLook()
+	look, key, withPct := st.progressLook()
+	pct := min(100, st.Progress*100/st.CycleLen())
+	if look == lookFuel {
+		// any fuel left shows: the bolt empties only with the fuel
+		pct = (pct + 9) / 10 * 10
+	}
+	pct -= pct % 10
+	secs := 0
+	if look != lookFuel {
+		secs = st.secondsLeft()
+	}
+	// the seconds left are part of what is shown
+	shown := pct*10000 + secs
+	if shown == st.ShownPct {
+		return
+	}
+	st.ShownPct = shown
 	name := wintext.Key(key)
 	if withPct {
 		name = wintext.Key(key, pct)
 	}
-	it := item.NewStack(ProgressArrow{Step: pct / 10}, 1)
-	if ring {
-		it = item.NewStack(CycleGauge{Step: pct / 10}, 1)
+	text := wintext.Text{wintext.Raw("§r"), name}
+	if secs > 0 {
+		text = append(text, wintext.Key("machine.progress.left", secs))
 	}
-	_ = st.Inv().SetItem(st.Def.Indicator, wintext.With(it, wintext.Text{wintext.Raw("§r"), name}))
+	var it item.Stack
+	switch look {
+	case lookRing:
+		it = item.NewStack(CycleGauge{Step: pct / 10}, 1)
+	case lookFuel:
+		it = item.NewStack(FuelGauge{Step: pct / 10}, 1)
+	default:
+		it = item.NewStack(ProgressArrow{Step: pct / 10}, 1)
+	}
+	_ = st.Inv().SetItem(st.Def.Indicator, wintext.With(it, text))
 }
 
 // progressPct is the machine's progress in percent.
 func (st *State) progressPct() int { return min(100, st.Progress*100/max(1, st.CycleLen())) }
 
-// progressLook is how a machine shows its progress: an arrow that fills, or
-// the ring of a machine that works in a repeating cycle (the generator's
-// shows the fuel left in the one burning), and the text key of its tooltip,
-// which takes the percent when withPct is set.
-func (st *State) progressLook() (ring bool, key string, withPct bool) {
+// gaugeLook is the shape of a machine window's progress gauge.
+type gaugeLook int
+
+const (
+	// lookArrow is the arrow of a machine that turns an input into an
+	// output; lookRing the ring of one that works in a cycle without an
+	// input; lookFuel the generator's bolt, which empties with the fuel left
+	// in the one burning.
+	lookArrow gaugeLook = iota
+	lookRing
+	lookFuel
+)
+
+// progressLook is how a machine shows its progress and the text key of its
+// tooltip, which takes the percent when withPct is set.
+func (st *State) progressLook() (look gaugeLook, key string, withPct bool) {
 	if st.Def.Cycle {
-		return true, "machine.progress.harvestCycle", false
+		return lookRing, "machine.progress.harvestCycle", false
 	}
 	switch st.Def.ID {
-	case idMiner, idAutoSieve, idMagicSieve, idSimulator, idWasher, idVacuum, idFeller, idCrafter, idLab:
-		return true, "machine.progress.mining", true
+	case idMiner, idVacuum:
+		look = lookRing
 	case idGenerator:
-		return true, "machine.progress.fuel", true
+		return lookFuel, "machine.progress.fuel", true
 	}
-	return false, "machine.progress.percent", true
+	if key, ok := progressKeys[st.Def.ID]; ok {
+		return look, key, true
+	}
+	return look, "machine.progress.percent", true
+}
+
+// progressKeys are the tooltip keys of the machines that name their work.
+var progressKeys = map[ID]string{
+	idCrusher:    "machine.progress.crush",
+	idFurnace:    "machine.progress.smelt",
+	idAlloy:      "machine.progress.alloy",
+	idAutoSieve:  "machine.progress.sift",
+	idMagicSieve: "machine.progress.sift",
+	idWasher:     "machine.progress.wash",
+	idSimulator:  "machine.progress.simulate",
+	idFeller:     "machine.progress.fell",
+	idCrafter:    "machine.progress.craft",
+	idLab:        "machine.progress.extract",
+	idMiner:      "machine.progress.mining",
+	idVacuum:     "machine.progress.vacuum",
+}
+
+// longCycle is the ticks from which a cycle's tooltip also gives the seconds
+// left (10 seconds).
+const longCycle = 200
+
+// secondsLeft is the seconds left of a long cycle that has started (0: a short
+// cycle or one not started).
+func (st *State) secondsLeft() int {
+	reps := max(1, st.Reps())
+	n := st.CycleLen()
+	if st.Progress <= 0 || n/reps < longCycle {
+		return 0
+	}
+	return (max(0, n-st.Progress) + reps*20 - 1) / (reps * 20)
 }
 
 // EnergyGaugeSlot is the window slot of the energy gauge, in the column right
@@ -1197,8 +1274,39 @@ func (st *State) ShowEnergy() {
 		return
 	}
 	st.shownEnergy = have
-	it := item.NewStack(EnergyGauge{Step: min(10, have*10/capacity)}, 1)
-	_ = st.Inv().SetItem(EnergyGaugeSlot, wintext.With(it, wintext.Text{wintext.Key("machine.energy.gauge", have, capacity)}))
+	step := min(10, have*10/capacity)
+	it := item.NewStack(EnergyGauge{Step: step}, 1)
+	_ = st.Inv().SetItem(EnergyGaugeSlot, wintext.With(it, wintext.Text{wintext.Key("machine.energy.gauge", have, capacity), wintext.Raw(GaugeMark(step))}))
+}
+
+// GaugeMark ends the name of an energy gauge filled step tenths: format codes
+// the tooltip hides, by which ui/sg_machine.json draws the battery.
+func GaugeMark(step int) string { return "§g§" + string("0123456789a"[step]) }
+
+// StatusSlot is the window slot under the energy gauge: a barrier named after
+// why the machine stopped, the filler while it runs.
+const StatusSlot = 8
+
+// StopMark ends the name of the status slot's barrier, by which
+// ui/sg_machine.json shows the slot.
+const StopMark = "§g§b"
+
+// stopReasons are the text keys of why a machine stopped.
+var stopReasons = map[stuckKind]string{stuckPower: "monitor.reason.power", StuckOutput: "monitor.reason.output", stuckFuel: "monitor.reason.fuel"}
+
+// showStop redraws the status slot when the reason it shows is out of date.
+// Only the machines drawn by sg_machine.json have it; slot 8 is an input of
+// the storage network's machines.
+func (st *State) showStop() {
+	if st.Def.Marker == "" || st.Role(StatusSlot) != RoleNone || st.Stuck == st.shownStop {
+		return
+	}
+	st.shownStop = st.Stuck
+	it := Filler()
+	if key, ok := stopReasons[st.Stuck]; ok {
+		it = wintext.With(item.NewStack(Button{Icon: "stopped"}, 1), wintext.Text{wintext.Raw("§r§c"), wintext.Key(key), wintext.Raw(StopMark)})
+	}
+	_ = st.Inv().SetItem(StatusSlot, it)
 }
 
 // EnergyGauge is the energy indicator of machine windows: a battery filled in
@@ -1240,6 +1348,43 @@ func (g CycleGauge) EncodeItem() (string, int16) {
 func (g CycleGauge) Name() string { return i18n.T(i18n.Default, "name.CycleGauge") }
 
 func (CycleGauge) Category() category.Category { return category.Items() }
+
+// FuelGauge is the indicator of the generator's window: a lightning bolt
+// that empties from the top with the fuel left in the one burning, Step
+// tenths full.
+type FuelGauge struct{ Step int }
+
+func (g FuelGauge) EncodeItem() (string, int16) {
+	return fmt.Sprintf("skygear:fuel_%d", g.Step), 0
+}
+
+func (g FuelGauge) Name() string { return i18n.T(i18n.Default, "name.FuelGauge") }
+
+func (FuelGauge) Category() category.Category { return category.Items() }
+
+// CollectGauge is the indicator of the essence collector's window: a glass
+// arrow that fills with essence over the collector's hand-out cycle, Step 0
+// the step after a hand-out, or the empty arrow of a collector without a
+// monster (CollectOff).
+type CollectGauge struct{ Step int }
+
+// CollectSteps is the number of CollectGauge steps of the cycle; CollectOff
+// is the step of the idle arrow.
+const (
+	CollectSteps = 15
+	CollectOff   = -1
+)
+
+func (g CollectGauge) EncodeItem() (string, int16) {
+	if g.Step == CollectOff {
+		return "skygear:collect_off", 0
+	}
+	return fmt.Sprintf("skygear:collect_%d", g.Step), 0
+}
+
+func (g CollectGauge) Name() string { return i18n.T(i18n.Default, "name.CollectGauge") }
+
+func (CollectGauge) Category() category.Category { return category.Items() }
 
 func (m Machine) Def() *Def { return Kinds[m.Kind] }
 
@@ -1695,6 +1840,7 @@ func (st *State) tickDisplay(currentTick int64, sieve bool) {
 	if currentTick%10 == 0 {
 		st.ShowEnergy()
 		st.showStuck()
+		st.showStop()
 	}
 	if !sieve || st.Def.autoSieve {
 		st.ShowProgress()
@@ -1711,10 +1857,11 @@ func (st *State) showStuck() {
 // prepareDisplay brings the display items up to date; a machine that worked
 // unwatched did not keep them.
 func (st *State) prepareDisplay() {
-	st.ShownPct, st.shownEnergy = -1, -1
+	st.ShownPct, st.shownEnergy, st.shownStop = -1, -1, -1
 	st.ShowProgress()
 	st.ShowEnergy()
 	st.showStuck()
+	st.showStop()
 	st.showButton()
 }
 

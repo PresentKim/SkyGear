@@ -13,629 +13,213 @@
   "crusher_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s11@sg_machine.slot": {
-          "collection_index": 11,
-          "offset": [
-            43,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.indicator": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.output_slot": {
-          "collection_index": 15,
-          "offset": [
-            102,
-            -4
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s11@sg_machine.slot": { "collection_index": 11, "offset": [ 43, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.indicator": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.output_slot": { "collection_index": 15, "offset": [ 102, 14 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "alloy_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s10@sg_machine.slot": {
-          "collection_index": 10,
-          "offset": [
-            25,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s11@sg_machine.slot": {
-          "collection_index": 11,
-          "offset": [
-            43,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.indicator": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.output_slot": {
-          "collection_index": 15,
-          "offset": [
-            102,
-            -4
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s10@sg_machine.slot": { "collection_index": 10, "offset": [ 25, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s11@sg_machine.slot": { "collection_index": 11, "offset": [ 43, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.indicator": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.output_slot": { "collection_index": 15, "offset": [ 102, 14 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "crafter_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s0@sg_machine.slot": {
-          "collection_index": 0,
-          "offset": [
-            0,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s1@sg_machine.slot": {
-          "collection_index": 1,
-          "offset": [
-            18,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s2@sg_machine.slot": {
-          "collection_index": 2,
-          "offset": [
-            36,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s9@sg_machine.slot": {
-          "collection_index": 9,
-          "offset": [
-            0,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s10@sg_machine.slot": {
-          "collection_index": 10,
-          "offset": [
-            18,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s11@sg_machine.slot": {
-          "collection_index": 11,
-          "offset": [
-            36,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s18@sg_machine.slot": {
-          "collection_index": 18,
-          "offset": [
-            0,
-            36
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s19@sg_machine.slot": {
-          "collection_index": 19,
-          "offset": [
-            18,
-            36
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s20@sg_machine.slot": {
-          "collection_index": 20,
-          "offset": [
-            36,
-            36
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s4@sg_machine.slot": {
-          "collection_index": 4,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.indicator": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s6@sg_machine.slot": {
-          "collection_index": 6,
-          "offset": [
-            108,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s7@sg_machine.slot": {
-          "collection_index": 7,
-          "offset": [
-            126,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.slot": {
-          "collection_index": 15,
-          "offset": [
-            108,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s16@sg_machine.slot": {
-          "collection_index": 16,
-          "offset": [
-            126,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s0@sg_machine.slot": { "collection_index": 0, "offset": [ 18, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s1@sg_machine.slot": { "collection_index": 1, "offset": [ 36, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s2@sg_machine.slot": { "collection_index": 2, "offset": [ 54, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s9@sg_machine.slot": { "collection_index": 9, "offset": [ 18, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s10@sg_machine.slot": { "collection_index": 10, "offset": [ 36, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s11@sg_machine.slot": { "collection_index": 11, "offset": [ 54, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s18@sg_machine.slot": { "collection_index": 18, "offset": [ 18, 36 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s19@sg_machine.slot": { "collection_index": 19, "offset": [ 36, 36 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s20@sg_machine.slot": { "collection_index": 20, "offset": [ 54, 36 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s4@sg_machine.slot": { "collection_index": 4, "offset": [ 90, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.indicator": { "collection_index": 13, "offset": [ 90, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s6@sg_machine.slot": { "collection_index": 6, "offset": [ 126, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s7@sg_machine.slot": { "collection_index": 7, "offset": [ 144, 0 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 126, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 144, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "sieve_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s10@sg_machine.slot": {
-          "collection_index": 10,
-          "offset": [
-            18,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s12@sg_machine.indicator": {
-          "collection_index": 12,
-          "offset": [
-            54,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.slot": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s14@sg_machine.slot": {
-          "collection_index": 14,
-          "offset": [
-            90,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.slot": {
-          "collection_index": 15,
-          "offset": [
-            108,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s16@sg_machine.slot": {
-          "collection_index": 16,
-          "offset": [
-            126,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s10@sg_machine.slot": { "collection_index": 10, "offset": [ 25, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s12@sg_machine.indicator": { "collection_index": 12, "offset": [ 54, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s14@sg_machine.slot": { "collection_index": 14, "offset": [ 90, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 108, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 126, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "magicsieve_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s10@sg_machine.slot": {
-          "collection_index": 10,
-          "offset": [
-            18,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s11@sg_machine.slot": {
-          "collection_index": 11,
-          "offset": [
-            36,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s12@sg_machine.indicator": {
-          "collection_index": 12,
-          "offset": [
-            54,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.slot": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s14@sg_machine.slot": {
-          "collection_index": 14,
-          "offset": [
-            90,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.slot": {
-          "collection_index": 15,
-          "offset": [
-            108,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s16@sg_machine.slot": {
-          "collection_index": 16,
-          "offset": [
-            126,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s10@sg_machine.slot": { "collection_index": 10, "offset": [ 18, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s11@sg_machine.slot": { "collection_index": 11, "offset": [ 36, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s12@sg_machine.indicator": { "collection_index": 12, "offset": [ 54, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s14@sg_machine.slot": { "collection_index": 14, "offset": [ 90, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 108, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 126, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "miner_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s10@sg_machine.indicator": {
-          "collection_index": 10,
-          "offset": [
-            36,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.slot": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s14@sg_machine.slot": {
-          "collection_index": 14,
-          "offset": [
-            90,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s15@sg_machine.slot": {
-          "collection_index": 15,
-          "offset": [
-            108,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s16@sg_machine.slot": {
-          "collection_index": 16,
-          "offset": [
-            126,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s10@sg_machine.indicator": { "collection_index": 10, "offset": [ 36, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s14@sg_machine.slot": { "collection_index": 14, "offset": [ 90, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 108, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 126, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
   "miner1_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
-    "size": [
-      162,
-      54
-    ],
+    "size": [ 162, 54 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
-          "offset": [
-            144,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s10@sg_machine.indicator": {
-          "collection_index": 10,
-          "offset": [
-            36,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s13@sg_machine.slot": {
-          "collection_index": 13,
-          "offset": [
-            72,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      }
+      { "power@sg_machine.power_column": {} },
+      { "s10@sg_machine.indicator": { "collection_index": 10, "offset": [ 36, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 72, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
     ]
   },
-  // The machine's slots fill the rows its layout uses, so the window is as
-  // tall as a vanilla chest of that many rows (1 row 130, 2 rows 148, 3 rows
-  // 166): the shared inventory below keeps its vanilla place.
+  // The essence collector reads left to right: the monster it receives (the
+  // button slot 25, which picks it), the arrow and the four essence slots.
+  "collector_slots": {
+    "type": "collection_panel",
+    "collection_name": "container_items",
+    "size": [ 162, 54 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      { "s25@sg_machine.output_slot": { "collection_index": 25, "offset": [ 15, 14 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s10@sg_machine.indicator": { "collection_index": 10, "offset": [ 49, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s13@sg_machine.slot": { "collection_index": 13, "offset": [ 75, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s14@sg_machine.slot": { "collection_index": 14, "offset": [ 93, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s15@sg_machine.slot": { "collection_index": 15, "offset": [ 111, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "s16@sg_machine.slot": { "collection_index": 16, "offset": [ 129, 18 ], "anchor_from": "top_left", "anchor_to": "top_left" } }
+    ]
+  },
+  // The column left of a machine's slots: the energy gauge (slot 17,
+  // machine.EnergyGaugeSlot) drawn as a battery, and under it the status slot
+  // (slot 8, machine.StatusSlot) that holds a barrier while the machine is
+  // stopped. Both are read by the format codes their names end with
+  // (machine.GaugeMark, machine.StopMark); a machine without energy fills the
+  // gauge slot with the filler, which hides the whole column.
+  "power_column": {
+    "type": "collection_panel",
+    "collection_name": "container_items",
+    "size": [ 18, 54 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      { "battery@sg_machine.battery": { "collection_index": 17 } },
+      { "stop_bg@sg_machine.when_marked": { "collection_index": 17, "$marked": "(not ((#hover_text - '§g§') = #hover_text))", "offset": [ 0, 36 ], "controls": [ { "bg@sg_machine.slot_bg": {} } ] } },
+      { "stop@sg_machine.when_marked": { "collection_index": 8, "$marked": "(not ((#hover_text - '§g§b') = #hover_text))", "offset": [ 0, 36 ], "layer": 2, "controls": [ { "slot@sg_machine.indicator": {} } ] } }
+    ]
+  },
+  // A panel of one slot's size, shown while the name of the item in its slot
+  // has a mark in it ($marked, an expression on #hover_text: the client does
+  // not put a variable inside an expression).
+  "when_marked": {
+    "type": "panel",
+    "size": [ 18, 18 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
+      { "binding_type": "view", "source_property_name": "$marked", "target_property_name": "#visible" }
+    ]
+  },
+  // The gauge item is drawn twice under the battery so its tooltip shows over
+  // the battery's whole height; the battery covers its picture.
+  "battery": {
+    "type": "panel",
+    "size": [ 18, 34 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
+      { "binding_type": "view", "source_property_name": "(not ((#hover_text - '§g§') = #hover_text))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      { "hover_top@sg_machine.indicator": { "layer": 1, "anchor_from": "top_left", "anchor_to": "top_left" } },
+      { "hover_bottom@sg_machine.indicator": { "layer": 1, "offset": [ 0, 16 ], "anchor_from": "top_left", "anchor_to": "top_left" } },
+      {
+        "track": {
+          "type": "image",
+          "texture": "textures/ui/cell_image",
+          "size": [ 14, 34 ],
+          "layer": 20
+        }
+      },
+      { "f1@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§1') = #hover_text))", "$fill_size": [ 10, 3 ] } },
+      { "f2@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§2') = #hover_text))", "$fill_size": [ 10, 6 ] } },
+      { "f3@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§3') = #hover_text))", "$fill_size": [ 10, 9 ] } },
+      { "f4@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§4') = #hover_text))", "$fill_size": [ 10, 12 ] } },
+      { "f5@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§5') = #hover_text))", "$fill_size": [ 10, 15 ] } },
+      { "f6@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§6') = #hover_text))", "$fill_size": [ 10, 18 ] } },
+      { "f7@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§7') = #hover_text))", "$fill_size": [ 10, 21 ] } },
+      { "f8@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§8') = #hover_text))", "$fill_size": [ 10, 24 ] } },
+      { "f9@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§9') = #hover_text))", "$fill_size": [ 10, 27 ] } },
+      { "f10@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§a') = #hover_text))", "$fill_size": [ 10, 30 ] } }
+    ]
+  },
+  "battery_fill": {
+    "type": "image",
+    "texture": "textures/ui/White",
+    "color": [ 0.81, 0.15, 0.15 ],
+    "size": "$fill_size",
+    "offset": [ 0, -2 ],
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_middle",
+    "layer": 21,
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
+      { "binding_type": "view", "source_property_name": "$marked", "target_property_name": "#visible" }
+    ]
+  },
+  // The machine's slots fill the three rows of a chest, so the shared
+  // inventory below keeps its vanilla place.
   "top_half": {
     "type": "panel",
     "size": "$sg_machine_top_size",
@@ -703,7 +287,7 @@
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "controls": [
-                  { "s25@sg_machine.bar_button": { "collection_index": 25 } },
+                  { "s25@sg_machine.bar_button": { "collection_index": 25, "ignored": "$sg_machine_slot_button" } },
                   { "s26@sg_machine.bar_button": { "collection_index": 26 } }
                 ]
               }
@@ -754,9 +338,10 @@
   "machine_panel": {
     "type": "panel",
     "$sg_machine_outputs|default": "(#collection_index = 13) or (#collection_index = 14) or (#collection_index = 15) or (#collection_index = 16)",
-    "$sg_machine_root_size|default": [ 176, 130 ],
-    "$sg_machine_top_size|default": [ "100%", 42 ],
+    "$sg_machine_root_size|default": [ 176, 166 ],
+    "$sg_machine_top_size|default": [ "100%", 78 ],
     "$sg_machine_bar|default": "sg_machine.control_bar",
+    "$sg_machine_slot_button|default": false,
     "controls": [
       {
         "container_gamepad_helpers@common.container_gamepad_helpers": {}
@@ -838,6 +423,10 @@
   "miner_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_machine.miner_slots"
   },
+  "collector_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_machine.collector_slots",
+    "$sg_machine_slot_button": true
+  },
   "lab_slots": {
     "type": "collection_panel",
     "collection_name": "container_items",
@@ -848,11 +437,12 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
+      { "power@sg_machine.power_column": {} },
       {
         "s0@sg_machine.slot": {
           "collection_index": 0,
           "offset": [
-            0,
+            18,
             0
           ],
           "anchor_from": "top_left",
@@ -863,7 +453,7 @@
         "s1@sg_machine.slot": {
           "collection_index": 1,
           "offset": [
-            18,
+            36,
             0
           ],
           "anchor_from": "top_left",
@@ -874,7 +464,7 @@
         "s2@sg_machine.slot": {
           "collection_index": 2,
           "offset": [
-            36,
+            54,
             0
           ],
           "anchor_from": "top_left",
@@ -885,7 +475,7 @@
         "s9@sg_machine.slot": {
           "collection_index": 9,
           "offset": [
-            0,
+            18,
             18
           ],
           "anchor_from": "top_left",
@@ -896,7 +486,7 @@
         "s10@sg_machine.slot": {
           "collection_index": 10,
           "offset": [
-            18,
+            36,
             18
           ],
           "anchor_from": "top_left",
@@ -907,7 +497,7 @@
         "s11@sg_machine.slot": {
           "collection_index": 11,
           "offset": [
-            36,
+            54,
             18
           ],
           "anchor_from": "top_left",
@@ -918,7 +508,7 @@
         "s18@sg_machine.slot": {
           "collection_index": 18,
           "offset": [
-            0,
+            18,
             36
           ],
           "anchor_from": "top_left",
@@ -929,7 +519,7 @@
         "s19@sg_machine.slot": {
           "collection_index": 19,
           "offset": [
-            18,
+            36,
             36
           ],
           "anchor_from": "top_left",
@@ -940,7 +530,7 @@
         "s20@sg_machine.slot": {
           "collection_index": 20,
           "offset": [
-            36,
+            54,
             36
           ],
           "anchor_from": "top_left",
@@ -951,7 +541,7 @@
         "s13@sg_machine.indicator": {
           "collection_index": 13,
           "offset": [
-            72,
+            90,
             18
           ],
           "anchor_from": "top_left",
@@ -962,7 +552,7 @@
         "s6@sg_machine.slot": {
           "collection_index": 6,
           "offset": [
-            108,
+            126,
             0
           ],
           "anchor_from": "top_left",
@@ -973,7 +563,7 @@
         "s7@sg_machine.slot": {
           "collection_index": 7,
           "offset": [
-            126,
+            144,
             0
           ],
           "anchor_from": "top_left",
@@ -984,7 +574,7 @@
         "s15@sg_machine.slot": {
           "collection_index": 15,
           "offset": [
-            108,
+            126,
             18
           ],
           "anchor_from": "top_left",
@@ -994,17 +584,6 @@
       {
         "s16@sg_machine.slot": {
           "collection_index": 16,
-          "offset": [
-            126,
-            18
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left"
-        }
-      },
-      {
-        "s17@sg_machine.indicator": {
-          "collection_index": 17,
           "offset": [
             144,
             18

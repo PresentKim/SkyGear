@@ -1,6 +1,7 @@
 package machine
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/item"
@@ -53,5 +54,20 @@ func TestDisplayFreshOnOpen(t *testing.T) {
 	}
 	if want := (ProgressArrow{Step: 5}); ind.Item() != want {
 		t.Fatalf("indicator %v, want %v", ind.Item(), want)
+	}
+}
+
+func TestStatusSlotShowsWhyTheMachineStopped(t *testing.T) {
+	st := New(KindCrusher).State
+	st.Stuck = StuckOutput
+	st.prepareDisplay()
+	it, _ := st.Inv().Item(StatusSlot)
+	if _, ok := it.Item().(Button); !ok || !strings.HasSuffix(it.CustomName(), StopMark) {
+		t.Fatalf("stopped: slot %d holds %v named %q", StatusSlot, it, it.CustomName())
+	}
+	st.Stuck = stuckNone
+	st.prepareDisplay()
+	if it, _ := st.Inv().Item(StatusSlot); !it.Comparable(Filler()) {
+		t.Fatalf("running: slot %d holds %v", StatusSlot, it)
 	}
 }

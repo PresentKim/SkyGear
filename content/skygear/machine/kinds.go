@@ -47,6 +47,10 @@ type Behaviour struct {
 	// icon, in place of the range button, and Button what pressing it does.
 	ButtonItem func(st *State) item.Stack
 	Button     func(s *core.Session, p *player.Player, st *State)
+	// Indicator is the item the kind's window shows in its indicator slot in
+	// place of the progress arrow, and a number, not negative, that changes
+	// whenever the item does.
+	Indicator func(st *State) (item.Stack, int)
 	// Broken is told when a machine of the kind was broken and is gone, by a
 	// player or by an explosion, after the machine took itself down (Break).
 	Broken func(s *core.Session, tx *world.Tx, pos cube.Pos)

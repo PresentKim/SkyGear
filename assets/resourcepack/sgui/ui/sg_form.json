@@ -5,18 +5,18 @@
     "type": "panel",
     "size": [ 326, 166 ],
     "controls": [
-      { "frame": { "type": "image", "layer": 1, "texture": "textures/ui/sg/window", "size": [ "100%", "100%" ] } },
+      { "frame": { "type": "image", "layer": 1, "texture": "textures/ui/sg/window_head", "size": [ "100%", "100%" ] } },
       {
         "title": {
           "type": "label",
           "layer": 3,
           "localize": false,
           "size": [ 310, 10 ],
-          "offset": [ 0, 6 ],
+          "offset": [ 0, 4 ],
           "anchor_from": "top_middle",
           "anchor_to": "top_middle",
           "text_alignment": "center",
-          "color": [ 0.88, 0.89, 0.91 ],
+          "color": [ 1, 1, 1 ],
           "text": "#text",
           "bindings": [
             { "binding_name": "#title_text" },

@@ -129,6 +129,7 @@ func previewWindow(s *core.Session, tx *world.Tx, p *player.Player, kind string)
 	st.Progress = st.CycleLen() / 2
 	if st.Def.EnergyCap > 0 {
 		st.Energy = st.EnergyCap() / 2
+		st.Stuck = machine.StuckOutput
 	}
 	st.FluidAmt = st.Def.FluidCap / 2
 	pos := cube.PosFromVec3(p.Position()).Sub(cube.Pos{0, 512, 0})

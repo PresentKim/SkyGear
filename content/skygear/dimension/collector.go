@@ -92,6 +92,19 @@ func TickCollectors(s *core.Session, tx *world.Tx) {
 	}
 }
 
+// collectorGauge is the indicator of the collector's window: an arrow that
+// fills with essence over the seconds to the next hand-out, and the empty
+// grey arrow while the collector has no monster.
+func collectorGauge(st *machine.State) (item.Stack, int) {
+	if st.Mob == "" || st.Sess == nil {
+		it := item.NewStack(machine.CollectGauge{Step: machine.CollectOff}, 1)
+		return wintext.With(it, wintext.Text{wintext.Raw("§r"), wintext.Key("machine.collector.none")}), 0
+	}
+	sec := collectPart.Of(st.Sess).seconds
+	it := item.NewStack(machine.CollectGauge{Step: sec * machine.CollectSteps / collectEvery}, 1)
+	return wintext.With(it, wintext.Text{wintext.Raw("§r"), wintext.Key("machine.collector.next", collectEvery-sec)}), 1 + sec
+}
+
 // handOut gives the pools' whole essences to the collectors, one essence to
 // each in turn, and reports how many it gave.
 func handOut(s *core.Session) int {

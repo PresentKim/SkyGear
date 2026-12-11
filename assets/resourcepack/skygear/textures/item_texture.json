@@ -76,6 +76,87 @@
     "skygear:bark_fiber": {
       "textures": "textures/items/bark_fiber"
     },
+    "skygear:collect_0": {
+      "textures": "textures/items/collect_0"
+    },
+    "skygear:collect_1": {
+      "textures": "textures/items/collect_1"
+    },
+    "skygear:collect_10": {
+      "textures": "textures/items/collect_10"
+    },
+    "skygear:collect_11": {
+      "textures": "textures/items/collect_11"
+    },
+    "skygear:collect_12": {
+      "textures": "textures/items/collect_12"
+    },
+    "skygear:collect_13": {
+      "textures": "textures/items/collect_13"
+    },
+    "skygear:collect_14": {
+      "textures": "textures/items/collect_14"
+    },
+    "skygear:collect_2": {
+      "textures": "textures/items/collect_2"
+    },
+    "skygear:collect_3": {
+      "textures": "textures/items/collect_3"
+    },
+    "skygear:collect_4": {
+      "textures": "textures/items/collect_4"
+    },
+    "skygear:collect_5": {
+      "textures": "textures/items/collect_5"
+    },
+    "skygear:collect_6": {
+      "textures": "textures/items/collect_6"
+    },
+    "skygear:collect_7": {
+      "textures": "textures/items/collect_7"
+    },
+    "skygear:collect_8": {
+      "textures": "textures/items/collect_8"
+    },
+    "skygear:collect_9": {
+      "textures": "textures/items/collect_9"
+    },
+    "skygear:collect_off": {
+      "textures": "textures/items/collect_off"
+    },
+    "skygear:fuel_0": {
+      "textures": "textures/items/fuel_0"
+    },
+    "skygear:fuel_1": {
+      "textures": "textures/items/fuel_1"
+    },
+    "skygear:fuel_10": {
+      "textures": "textures/items/fuel_10"
+    },
+    "skygear:fuel_2": {
+      "textures": "textures/items/fuel_2"
+    },
+    "skygear:fuel_3": {
+      "textures": "textures/items/fuel_3"
+    },
+    "skygear:fuel_4": {
+      "textures": "textures/items/fuel_4"
+    },
+    "skygear:fuel_5": {
+      "textures": "textures/items/fuel_5"
+    },
+    "skygear:fuel_6": {
+      "textures": "textures/items/fuel_6"
+    },
+    "skygear:fuel_7": {
+      "textures": "textures/items/fuel_7"
+    },
+    "skygear:fuel_8": {
+      "textures": "textures/items/fuel_8"
+    },
+    "skygear:fuel_9": {
+      "textures": "textures/items/fuel_9"
+    },
     "skygear:cycle_0": {
       "textures": "textures/items/cycle_0"
     },
@@ -150,6 +231,51 @@
     },
     "skygear:machine_info": {
       "textures": "textures/items/machine_info"
+    },
+    "skygear:btn_page_left": {
+      "textures": "textures/items/btn_page_left"
+    },
+    "skygear:btn_page_right": {
+      "textures": "textures/items/btn_page_right"
+    },
+    "skygear:btn_search": {
+      "textures": "textures/items/btn_search"
+    },
+    "skygear:btn_sort": {
+      "textures": "textures/items/btn_sort"
+    },
+    "skygear:btn_grid": {
+      "textures": "textures/items/btn_grid"
+    },
+    "skygear:btn_tasks": {
+      "textures": "textures/items/btn_tasks"
+    },
+    "skygear:btn_book": {
+      "textures": "textures/items/btn_book"
+    },
+    "skygear:btn_take_matching": {
+      "textures": "textures/items/btn_take_matching"
+    },
+    "skygear:btn_put_all": {
+      "textures": "textures/items/btn_put_all"
+    },
+    "skygear:btn_back": {
+      "textures": "textures/items/btn_back"
+    },
+    "skygear:btn_up": {
+      "textures": "textures/items/btn_up"
+    },
+    "skygear:btn_down": {
+      "textures": "textures/items/btn_down"
+    },
+    "skygear:btn_allow": {
+      "textures": "textures/items/btn_allow"
+    },
+    "skygear:btn_deny": {
+      "textures": "textures/items/btn_deny"
+    },
+    "skygear:btn_stopped": {
+      "textures": "textures/items/btn_stopped"
     },
     "skygear:raw_tin": {
       "textures": "textures/items/raw_tin"

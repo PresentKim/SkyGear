@@ -4,21 +4,21 @@
 {
   "small_chest_screen": {
     "$dialog_background": "sg_theme.window",
-    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$title_text_color": [ 1, 1, 1 ],
     "$default_button_texture": "textures/ui/sg/plate",
     "$hover_button_texture": "textures/ui/sg/plate_hover",
     "$pressed_button_texture": "textures/ui/sg/plate_pressed"
   },
   "large_chest_screen": {
     "$dialog_background": "sg_theme.window",
-    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$title_text_color": [ 1, 1, 1 ],
     "$default_button_texture": "textures/ui/sg/plate",
     "$hover_button_texture": "textures/ui/sg/plate_hover",
     "$pressed_button_texture": "textures/ui/sg/plate_pressed"
   },
   "ender_chest_screen": {
     "$dialog_background": "sg_theme.window",
-    "$title_text_color": [ 0.88, 0.89, 0.91 ],
+    "$title_text_color": [ 1, 1, 1 ],
     "$default_button_texture": "textures/ui/sg/plate",
     "$hover_button_texture": "textures/ui/sg/plate_hover",
     "$pressed_button_texture": "textures/ui/sg/plate_pressed"

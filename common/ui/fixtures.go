@@ -144,8 +144,9 @@ func Fixtures(p *player.Player) map[string]func() {
 		},
 		"cards": func() {
 			cards := []Option{}
+			badges := map[string]int{"§a농장": 3, "우편함": 12}
 			for _, label := range []string{"집", "§a농장", "광산", "상점", "§6보물", "우편함", "지도", "설정", "정보"} {
-				cards = append(cards, Option{Label: label, Icon: "textures/ui/confirm", Run: nop})
+				cards = append(cards, Option{Label: label, Icon: "textures/ui/confirm", Run: nop, Badge: badges[label]})
 			}
 			CardMenu(p, "카드", "골라 보세요", append(chrome(), cards...)...)
 		},

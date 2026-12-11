@@ -25,11 +25,11 @@ const out = "assets/resourcepack/inventoryui/ui/sg_menu.json"
 type obj = map[string]any
 
 var (
-	light = []any{0.95, 0.95, 0.97}
-	ink   = []any{0.86, 0.87, 0.9}
-	head  = []any{0.96, 0.71, 0.14}
-	title = []any{0.88, 0.89, 0.91}
-	dim   = []any{0.8, 0.8, 0.82}
+	light = []any{1.0, 1.0, 1.0}
+	ink   = []any{1.0, 1.0, 1.0}
+	head  = rgb(0xd9, 0xaf, 0x4e)
+	title = []any{1.0, 1.0, 1.0}
+	dim   = rgb(0xd0, 0xd1, 0xd4)
 	top   = obj{"anchor_from": "top_left", "anchor_to": "top_left"}
 )
 
@@ -283,11 +283,14 @@ func rect(c []any, size []any, offset []any, layer int) obj {
 func rgb(r, g, b int) []any { return []any{float64(r) / 255, float64(g) / 255, float64(b) / 255} }
 
 var (
-	lobbyPanel  = rgb(0x2e, 0x31, 0x38)
+	lobbyPanel  = rgb(0x31, 0x32, 0x33)
 	lobbyHead   = rgb(0xb1, 0xb2, 0xb5)
 	lobbyDark   = rgb(0x1e, 0x1e, 0x1f)
 	white       = []any{1.0, 1.0, 1.0}
-	chosenGreen = rgb(0x4c, 0xc9, 0x3c)
+	chosenGreen = rgb(0x9d, 0xdf, 0x77)
+	highlight   = rgb(0xd9, 0xaf, 0x4e)
+	canvasDark  = rgb(0x24, 0x24, 0x25)
+	cardEdge    = rgb(0x6d, 0x6d, 0x6e)
 )
 
 const (
@@ -300,7 +303,7 @@ const (
 	platePress = "textures/ui/sg/plate_pressed"
 )
 
-var plateInk = rgb(0x20, 0x22, 0x28)
+var plateInk = rgb(0x1e, 0x1e, 0x20)
 
 // icon is the icon of the slot $icon_index: a texture path named on a paper,
 // or the item in the slot.
@@ -447,7 +450,7 @@ func defs() obj {
 			obj{"l": faceLabel(head, 0.8, []any{"100% - 2px", "default"}, obj{"offset": []any{2, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindHeading))})},
 		obj{"divider": with(panel([]any{"100%", 9},
-			obj{"line": image("textures/ui/White", []any{"100%", 1}, 1, obj{"color": []any{0.545, 0.545, 0.545}})},
+			obj{"line": image("textures/ui/White", []any{"100%", 1}, 1, obj{"color": cardEdge})},
 		), obj{"bindings": shown(has(invui.KindDivider))})},
 	}}, obj{"bindings": shown(filled)})
 	rowList := func(n int) obj {
@@ -536,7 +539,12 @@ func defs() obj {
 			cards := []any{}
 			for c := 0; c < invui.CardColumns; c++ {
 				i := r*invui.CardColumns + c
-				cards = append(cards, at(fmt.Sprintf("c%d", c), "card_cell", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
+				props := face(invui.RowIcon0+i, invui.RowBtn0+i)
+				if i < invui.CardBadges {
+					badge, _ := invui.Place(invui.KeyCards, invui.Cell0+i)
+					props["$badge_index"], props["$no_badge"] = badge, false
+				}
+				cards = append(cards, at(fmt.Sprintf("c%d", c), "card_cell", invui.RowIcon0+i, props))
 			}
 			out = append(out, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{304, "100%cm"}, cards)})
 		}
@@ -550,13 +558,16 @@ func defs() obj {
 			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
 			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
 			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22}, obj{"i": icon(22)}), obj{"layer": 3, "offset": []any{2, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 28}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+			obj{"i": with(panel([]any{22, 22},
+				obj{"i": icon(22)},
+				obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "ignored": "$no_badge", "offset": []any{4, 2}, "anchor_from": "bottom_right", "anchor_to": "bottom_right"})},
+			), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 33}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
 		obj{"heading": with(panel([]any{76, 13},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindText))})},
-	}}, obj{"bindings": shown(filled)})
+	}}, obj{"$no_badge|default": true, "$badge_index|default": 0, "bindings": shown(filled)})
 
 	// Pick cards, three to a row: a dark card edged in its rarity's colour
 	// with the tag, the icon, the title and the text down its middle.
@@ -588,9 +599,9 @@ func defs() obj {
 		return r
 	}
 	d["pick_cell"] = with(panel([]any{102, 106},
-		obj{"common": edge(rgb(0x8b, 0x8b, 0x8e), "")},
-		obj{"rare": edge(rgb(0x4a, 0xa3, 0xff), invui.KindRare)},
-		obj{"epic": edge(rgb(0xb0, 0x5c, 0xff), invui.KindEpic)},
+		obj{"common": edge(rgb(0x8c, 0x8d, 0x91), "")},
+		obj{"rare": edge(rgb(0x89, 0xaf, 0xff), invui.KindRare)},
+		obj{"epic": edge(rgb(0xad, 0x99, 0xe7), invui.KindEpic)},
 		obj{"b": press(with(flatButton([]any{94, 98}, "pick", false), obj{"layer": 2, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"}), "")},
 		obj{"tag": pickLine("$tag_index", 0.8, 7)},
 		obj{"i": with(panel([]any{24, 24}, obj{"i": icon(24)}), obj{"layer": 4, "offset": []any{-1, 18}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
@@ -679,7 +690,7 @@ func defs() obj {
 		return obj{name: slots("vertical", []any{"100%", "100%c"}, []any{at("g", "gate_"+name, invui.SlotKey, nil)})}
 	}
 	d["field_row"] = with(panel([]any{"100%", 24},
-		obj{"edge": rect(rgb(0xa0, 0xa0, 0xa6), []any{"100%", 20}, []any{0, 0}, 1)},
+		obj{"edge": rect(cardEdge, []any{"100%", 20}, []any{0, 0}, 1)},
 		obj{"fill": rect(rgb(0x31, 0x32, 0x33), []any{"100% - 2px", 18}, []any{1, 1}, 1)},
 		obj{"b": press(with(button([]any{"100%", 20}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", false), obj{"alpha": 0.25, "anchor_from": "top_left", "anchor_to": "top_left"}), "")},
 		obj{"i": with(panel([]any{12, 12}, obj{"i": icon(12)}), obj{"layer": 3, "offset": []any{4, 4}, "anchor_from": "top_left", "anchor_to": "top_left"})},
@@ -723,7 +734,7 @@ func defs() obj {
 		return panel([]any{18, 18},
 			obj{"b": shownButton(button([]any{18, 18}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 			obj{"off": image(btnTex, []any{18, 18}, 1, obj{"alpha": 0.4, "bindings": shown(has(invui.KindStatic))})},
-			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{12, 12}, 3, nil)},
+			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{16, 16}, 3, nil)},
 		)
 	}
 	d["prev_cell"] = pager("left")
@@ -793,7 +804,7 @@ func defs() obj {
 		return with(panel([]any{18, 18},
 			obj{"b": press(button([]any{18, 18}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 			obj{"off": image(btnTex, []any{18, 18}, 1, obj{"alpha": 0.4, "bindings": shown(has(invui.KindStatic))})},
-			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{12, 12}, 3, nil)},
+			obj{"a": image("textures/ui/sg/arrow_"+arrow, []any{16, 16}, 3, nil)},
 		), obj{"bindings": shown(filled)})
 	}
 	d["range_minus"] = facePager("left")
@@ -884,12 +895,12 @@ func defs() obj {
 	window := func(w, h int, pages []any) obj {
 		tabs := with(slots("horizontal", []any{"100%c", 24}, tabCells), obj{"offset": []any{8, -22}, "layer": 0})
 		return panel([]any{w, h},
-			obj{"frame": image("textures/ui/sg/window", []any{"100%", "100%"}, 1, nil)},
-			obj{"title": with(panel([]any{w - 16, 10}, obj{"s": slots("vertical", []any{w - 16, 10}, []any{at("t", "title_slot", invui.SlotTitle, nil)})}), with(obj{"offset": []any{8, 8}, "layer": 3}, top))},
+			obj{"frame": image("textures/ui/sg/window_head", []any{"100%", "100%"}, 1, nil)},
+			obj{"title": with(panel([]any{w - 16, 10}, obj{"s": slots("vertical", []any{w - 16, 10}, []any{at("t", "title_slot", invui.SlotTitle, nil)})}), with(obj{"offset": []any{8, 4}, "layer": 3}, top))},
 			obj{"tabs": with(tabs, top)},
 			ref("tab_keys", "tab_keys", nil),
 			ref("arrow_keys", "arrow_keys", nil),
-			obj{"toolbar": image("textures/ui/toolbar_background", []any{"100%c + 14px", 25}, 4, obj{
+			obj{"toolbar": image("textures/ui/toolbar_background", []any{"100%c + 14px", 25}, 0, obj{
 				"offset": []any{0, -22}, "anchor_from": "top_right", "anchor_to": "top_right",
 				"controls": []any{obj{"row": with(obj{
 					"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", 22}, "offset": []any{7, 1},
@@ -1099,7 +1110,7 @@ func sidesDefs(d obj) {
 	}
 
 	d["side_name"] = with(panel([]any{cardW, cardH},
-		obj{"chosen": image("textures/ui/sg/frame2", []any{cardW, cardH}, 5, obj{"color": rgb(0xf6, 0xb8, 0x34), "bindings": shown(has(invui.KindChosen))})},
+		obj{"chosen": image("textures/ui/sg/frame2", []any{cardW, cardH}, 5, obj{"color": white, "bindings": shown(has(invui.KindChosen))})},
 		obj{"l": label(light, 0.85, []any{cardW - 23, "default"}, with(obj{"layer": 3, "shadow": true, "offset": []any{19, headY + 2}}, top))},
 	), obj{"bindings": shown(filled)})
 	d["side_none"] = textCell(dim, 0.85, cardW, 10, true, obj{"layer": 3})
@@ -1222,7 +1233,7 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	// and only its content shows while it holds something.
 	d["plane_cell"] = panel([]any{"100%", "100%"}, obj{"spot": with(panel([]any{"100%", "100%"},
 		obj{"edge": image("textures/ui/sg/frame1", []any{"100%", "100%"}, 1, obj{"alpha": 0.35})},
-		obj{"chosen": image("textures/ui/sg/frame3", []any{"100% + 8px", "100% + 8px"}, 8, obj{"color": rgb(0xff, 0xd3, 0x4d), "bindings": shown(has(invui.KindChosen))})},
+		obj{"chosen": image("textures/ui/sg/frame3", []any{"100% + 8px", "100% + 8px"}, 8, obj{"color": white, "bindings": shown(has(invui.KindChosen))})},
 		obj{"press": with(panel([]any{"100%", "100%"}, ref("b", "plane_button", nil)), obj{"bindings": shown(has(invui.KindRow))})},
 	), obj{"bindings": shown(filled)})})
 
@@ -1301,7 +1312,7 @@ func questDefs(d obj, gap func(int) obj) {
 		return obj{name: image("#texture", size, layer, with(obj{"offset": offset,
 			"bindings": []any{slotText(), view(path(k), "#texture"), view(filled, "#visible")}}, top))}
 	}
-	parts := []any{obj{"canvas": rect(rgb(0x1c, 0x1c, 0x22), []any{questCellW, questCellH}, nil, 0)}}
+	parts := []any{obj{"canvas": rect(canvasDark, []any{questCellW, questCellH}, nil, 0)}}
 	for p, ln := range []struct {
 		name         string
 		size, offset []any
@@ -1318,7 +1329,7 @@ func questDefs(d obj, gap func(int) obj) {
 		parts = append(parts, pictured(ln.name, p, ln.size, ln.offset, 1))
 	}
 	fill := pictured("fill", len(invui.QuestPieces), []any{18, 18}, []any{0, 0}, 2)
-	fill["fill"].(obj)["color"] = rgb(0x2c, 0x2c, 0x34)
+	fill["fill"].(obj)["color"] = rgb(0x31, 0x32, 0x33)
 	node := []any{
 		fill,
 		pictured("edge", len(invui.QuestPieces)+1, []any{18, 18}, []any{0, 0}, 3),
@@ -1327,7 +1338,7 @@ func questDefs(d obj, gap func(int) obj) {
 		obj{"icon": with(faceIcon([]any{12, 12}), obj{"layer": 4, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"locked": image("textures/ui/sg/quest_locked", []any{14, 14}, 6, with(obj{"offset": []any{2, 2}, "bindings": shown(has(invui.KindLocked))}, top))},
 		obj{"chosen": image("textures/ui/sg/slot_chosen", []any{18, 18}, 5, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
-		obj{"new": rect(rgb(0xff, 0xd7, 0x5e), []any{4, 4}, []any{14, 0}, 7)},
+		obj{"new": rect(highlight, []any{4, 4}, []any{14, 0}, 7)},
 		ref("b", "quest_button", obj{"anchor_from": "top_left", "anchor_to": "top_left"}),
 	)
 	node[len(node)-2].(obj)["new"].(obj)["bindings"] = shown(has(invui.KindNew))
@@ -1385,9 +1396,9 @@ func questDefs(d obj, gap func(int) obj) {
 		obj{"on": image(btnHover, []any{"100%", 20}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
 		obj{"i": with(panel([]any{14, 14}, obj{"i": icon(14)}), obj{"layer": 3, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"l": faceLabel(light, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 4, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
-		obj{"lon": faceLabel(rgb(0xff, 0xd7, 0x5e), 0.75, []any{"100% - 46px", "default"}, obj{"layer": 5, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
+		obj{"lon": faceLabel(highlight, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 5, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"n": with(slots("vertical", []any{30, 10}, []any{ref("c", "quest_count", obj{"collection_index": "$count_index"})}), obj{"layer": 4, "offset": []any{-4, 5}, "anchor_from": "top_right", "anchor_to": "top_right"})},
-		obj{"new": rect(rgb(0xff, 0xd7, 0x5e), []any{4, 4}, []any{2, 2}, 6)},
+		obj{"new": rect(highlight, []any{4, 4}, []any{2, 2}, 6)},
 	), obj{"bindings": shown(filled)})
 	ch := d["quest_chapter"].(obj)["controls"].([]any)
 	ch[3].(obj)["l"].(obj)["bindings"] = append(ch[3].(obj)["l"].(obj)["bindings"].([]any), view("((#hover_text - '"+invui.KindChosen+"') = #hover_text)", "#visible"))
@@ -1406,8 +1417,8 @@ func questDefs(d obj, gap func(int) obj) {
 		obj{"side": with(panel([]any{questSideW, "100%"}, ref("s", "quest_side_scroll", nil)), top)},
 		obj{"heading": with(slots("vertical", []any{canvasW, 12}, []any{at("h", "quest_heading", invui.SlotInfo, nil)}), with(obj{"offset": []any{questSideW + 4, 0}}, top))},
 		obj{"canvas": with(panel([]any{canvasW, questH - 24 - 14},
-			obj{"bg": rect(rgb(0x1c, 0x1c, 0x22), []any{"100%", "100%"}, nil, 0)},
-			obj{"edge": with(rect(rgb(0x55, 0x55, 0x5c), []any{"100% + 2px", "100% + 2px"}, []any{-1, -1}, -1), top)},
+			obj{"bg": rect(canvasDark, []any{"100%", "100%"}, nil, 0)},
+			obj{"edge": with(rect(cardEdge, []any{"100% + 2px", "100% + 2px"}, []any{-1, -1}, -1), top)},
 			obj{"grids": with(panel([]any{"100%", "100%"}, grids...), obj{"layer": 1})},
 		), with(obj{"offset": []any{questSideW + 4, 14}}, top))},
 	), obj{"bindings": shown(has(invui.KeyQuest))})
@@ -1445,7 +1456,7 @@ func homeDefs(d obj) {
 	// draws bars this way).
 	fills := []any{}
 	for k := 1; k <= invui.HomeFillSteps; k++ {
-		fills = append(fills, obj{fmt.Sprintf("w%02d", k): with(rect(rgb(0x62, 0xc2, 0x40), []any{94 * k / invui.HomeFillSteps, 2}, nil, 2), obj{"bindings": shown(has(fmt.Sprintf("w%02d", k)))})})
+		fills = append(fills, obj{fmt.Sprintf("w%02d", k): with(rect(rgb(0x38, 0x7e, 0x24), []any{94 * k / invui.HomeFillSteps, 2}, nil, 2), obj{"bindings": shown(has(fmt.Sprintf("w%02d", k)))})})
 	}
 	d["home_fill"] = panel([]any{94, 2}, fills...)
 	profile := with(panel([]any{135, 37},
@@ -1467,7 +1478,7 @@ func homeDefs(d obj) {
 	}
 	d["home_badge"] = with(panel([]any{11, 9},
 		obj{"edge": rect(lobbyDark, []any{11, 9}, nil, 1)},
-		obj{"fill": rect(rgb(0xd8, 0x3a, 0x3a), []any{9, 7}, []any{1, 1}, 2)},
+		obj{"fill": rect(rgb(0xce, 0x27, 0x27), []any{9, 7}, []any{1, 1}, 2)},
 		obj{"l": label(white, 0.79, []any{11, "default"}, obj{"layer": 3, "text_alignment": "center"})},
 	), obj{"bindings": shown(filled)})
 	d["home_corner"] = with(panel([]any{26, 22},
@@ -1513,7 +1524,7 @@ func homeDefs(d obj) {
 	arrow := func(dir string) obj {
 		return panel([]any{14, 14},
 			obj{"b": shownButton(flatButton([]any{14, 14}, "lobby", false), has(invui.KindRow))},
-			obj{"a": image("textures/ui/sg/chevron_"+dir, []any{8, 8}, 3, obj{"bindings": shown(filled)})},
+			obj{"a": image("textures/ui/sg/lobby_"+dir, []any{8, 8}, 3, obj{"bindings": shown(filled)})},
 		)
 	}
 	d["home_prev"] = arrow("left")
@@ -1537,7 +1548,7 @@ func homeDefs(d obj) {
 	playI, playB := row(invui.HomePlayRow)
 	d["home_play"] = panel([]any{156, 30},
 		obj{"b": press(flatButton([]any{156, 30}, "play", false), "")},
-		obj{"top": rect(rgb(0x6c, 0xc4, 0x4a), []any{154, 1}, []any{1, 1}, 2)},
+		obj{"top": rect(rgb(0x50, 0x91, 0x3d), []any{154, 1}, []any{1, 1}, 2)},
 		obj{"l": faceLabel(white, 1.43, []any{150, "default"}, obj{"layer": 4, "offset": []any{0, -3}, "text_alignment": "center", "shadow": true})},
 	)
 	d["home_play_sub"] = panel([]any{150, 6}, obj{"l": label(rgb(0xe3, 0xf5, 0xda), 0.79, []any{"100%", "default"}, obj{"text_alignment": "center"})})
@@ -1602,7 +1613,7 @@ func homeDefs(d obj) {
 		return obj{name: slots("vertical", []any{"100%", h}, []any{at("t", def, slot, nil)})}
 	}
 	d["loading_page"] = panel([]any{"100%", "100%"},
-		obj{"bg": rect(rgb(0x2b, 0x4a, 0x7a), []any{"100%", "100%"}, nil, 1)},
+		obj{"bg": rect(rgb(0x31, 0x32, 0x33), []any{"100%", "100%"}, nil, 1)},
 		obj{"middle": with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{300, "100%c"}, "layer": 2, "controls": []any{
 			obj{"pic": panel([]any{"100%", 32}, iconAt("i", invui.RowIcon0, 32, nil))},
 			obj{"gap": panel([]any{"100%", 8})},
@@ -1625,7 +1636,7 @@ func homeDefs(d obj) {
 		obj{"l": faceLabel(white, 0.75, []any{58, "default"}, obj{"layer": 4, "shadow": true, "text_alignment": "center", "offset": []any{0, 20}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
 		obj{"v": with(slots("vertical", []any{58, 8}, []any{ref("v", "radial_value", obj{"collection_index": "$value_index"})}), obj{"layer": 4, "offset": []any{0, 29}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
 	), obj{"bindings": shown(filled)})
-	d["radial_value"] = panel([]any{58, 8}, obj{"l": label(rgb(0xff, 0xd7, 0x5e), 0.65, []any{"100%", "default"}, obj{"text_alignment": "center", "shadow": true})})
+	d["radial_value"] = panel([]any{58, 8}, obj{"l": label(highlight, 0.65, []any{"100%", "default"}, obj{"text_alignment": "center", "shadow": true})})
 	d["radial_center"] = with(panel([]any{30, 30},
 		obj{"b": press(button([]any{"100%", "100%"}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
 		obj{"i": with(panel([]any{16, 16}, obj{"i": icon(16)}), obj{"layer": 3, "anchor_from": "center", "anchor_to": "center"})},
@@ -1649,7 +1660,7 @@ func homeDefs(d obj) {
 	d["radial_page"] = panel([]any{"100%", "100%"},
 		obj{"bg": with(rect([]any{0, 0, 0}, []any{"100%", "100%"}, nil, 1), obj{"alpha": 0.35})},
 		obj{"middle": with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{300, "100%c"}, "layer": 2, "controls": []any{
-			line("rtitle", invui.SlotTitle, rgb(0xff, 0xd7, 0x5e), 1.3, 14),
+			line("rtitle", invui.SlotTitle, highlight, 1.3, 14),
 			line("rline", invui.SlotBody, lobbyHead, 0.75, 10),
 			obj{"ring": panel([]any{"100%", discSize + 4}, rings...)},
 			line("rinfo", invui.SlotInfo, white, 0.8, 10),

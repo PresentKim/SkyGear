@@ -1,7 +1,9 @@
 // Command uitextures writes the textures of the menus
-// (assets/resourcepack/sgui/textures/ui/sg: page arrows, chevrons, the chosen
-// slot, the lobby's buttons and icons), which the menu window and common/ui
-// draw; the panel and buttons come from the style sheet (tools/sheettex).
+// (assets/resourcepack/sgui/textures/ui/sg: the chosen slot, the quest
+// canvas, frames and the lobby's buttons) in the Ore UI colours, which the
+// menu window and common/ui draw; the window, panel and buttons come from
+// tools/themetex, the small icons (arrows, chevrons, the lobby's icons) from
+// tools/icontex.
 // Run it from the repository root: go run ./tools/uitextures writes the
 // missing pictures, -f writes all.
 package main
@@ -23,17 +25,20 @@ const dir = "assets/resourcepack/sgui/textures/ui/sg"
 
 var arrowColor = color.RGBA{245, 245, 245, 255}
 
-// chosenBox is a slot with a two pixel gold frame and a lighter field.
+// chosenBox is a slot drawn as the Ore UI selected card: the outline, a light
+// ring, the selected fill and the white selection line along the bottom.
 func chosenBox(size int) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
 	for x := range size {
 		for y := range size {
-			c := color.RGBA{64, 67, 76, 255}
+			c := color.RGBA{0x6d, 0x6d, 0x6e, 255}
 			switch {
 			case x == 0 || y == 0 || x == size-1 || y == size-1:
-				c = color.RGBA{214, 158, 24, 255}
-			case x == 1 || y == 1 || x == size-2 || y == size-2:
-				c = color.RGBA{255, 222, 92, 255}
+				c = color.RGBA{0x1e, 0x1e, 0x1f, 255}
+			case y == size-2:
+				c = color.RGBA{255, 255, 255, 255}
+			case x == 1 || y == 1 || x == size-2:
+				c = color.RGBA{0xb1, 0xb2, 0xb5, 255}
 			}
 			img.Set(x, y, c)
 		}
@@ -79,53 +84,42 @@ func frame(thick int) image.Image {
 	return img
 }
 
-// flatFace is a state of a lobby button (oui-mc.css .mc-lobby .mc-btn) in
-// 10×10, nine-sliced by 4 (flat_*.json): a dark edge, the fill from top rows
-// down to bottom rows above the edge, the band in the rows left.
-func flatFace(fill, band color.RGBA, top, bottom int) image.Image {
+// lighten is c with white laid over it at 20%, the Ore UI button's top and
+// left line.
+func lighten(c color.RGBA) color.RGBA {
+	mix := func(v uint8) uint8 { return uint8(float64(v)*0.8 + 255*0.2 + 0.5) }
+	return color.RGBA{mix(c.R), mix(c.G), mix(c.B), 255}
+}
+
+// flatFace is a state of a lobby button in 10×10, nine-sliced by 4
+// (flat_*.json), an Ore UI button: the #1E1E1F outline, the face with a light
+// top and left line and its edge colour on the right and bottom, and two rows
+// of shadow under it. Pressed, the face drops two rows and the shadow goes,
+// so its light top line stays inside the four row top slice.
+func flatFace(face, edge, shadow color.RGBA, pressed bool) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, 10, 10))
+	top, bottom := 1, 6
+	if pressed {
+		top, bottom = 3, 8
+	}
 	for x := range 10 {
 		for y := range 10 {
-			c := band
+			var c color.RGBA
 			switch {
-			case x == 0 || y == 0 || x == 9 || y == 9:
+			case y < top-1:
+			case x == 0 || x == 9 || y == top-1 || y == 9:
 				c = color.RGBA{0x1e, 0x1e, 0x1f, 255}
-			case y >= top && y < 10-bottom:
-				c = fill
+			case y > bottom:
+				c = shadow
+			case x == 8 || y == bottom:
+				c = edge
+			case x == 1 || y == top:
+				c = lighten(face)
+			default:
+				c = face
 			}
 			img.Set(x, y, c)
 		}
-	}
-	return img
-}
-
-// arrow draws a 16×16 arrow pointing right, rotated by quarter turns.
-func arrow(turns int) image.Image {
-	img := image.NewRGBA(image.Rect(0, 0, 16, 16))
-	set := func(x, y int) {
-		for range turns { // rotate 90° clockwise per turn
-			x, y = 15-y, x
-		}
-		img.Set(x, y, arrowColor)
-	}
-	for x := 2; x <= 9; x++ { // shaft
-		for y := 6; y <= 9; y++ {
-			set(x, y)
-		}
-	}
-	for i := 0; i <= 5; i++ { // head
-		for y := 2 + i; y <= 13-i; y++ {
-			set(9+i, y)
-		}
-	}
-	return img
-}
-
-// chevron draws the "<" of the back button in pixels, one pixel thick.
-func chevron() image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, 15, 15))
-	for i, x := range []int{8, 7, 6, 7, 8} {
-		img.SetNRGBA(x, 5+i, color.NRGBA{255, 255, 255, 255})
 	}
 	return img
 }
@@ -142,16 +136,14 @@ func flat(v uint8) image.Image {
 }
 
 // launcherBox is a button of the lobby's launcher menu: a translucent dark
-// fill with a thin light edge and rounded corners (two pixels cut).
+// fill with a thin light edge and square corners.
 func launcherBox(fill, edge color.NRGBA, thick int) image.Image {
 	const n = 16
 	img := image.NewNRGBA(image.Rect(0, 0, n, n))
 	for x := range n {
 		for y := range n {
 			d := min(x, y, n-1-x, n-1-y)
-			corner := min(x, n-1-x)+min(y, n-1-y) < 2
 			switch {
-			case corner:
 			case d < thick:
 				img.SetNRGBA(x, y, edge)
 			default:
@@ -174,13 +166,13 @@ func disc(size, hub int) image.Image {
 			switch {
 			case d > outer:
 			case d > outer-2:
-				img.SetNRGBA(x, y, color.NRGBA{120, 120, 132, 255})
+				img.SetNRGBA(x, y, color.NRGBA{0x6d, 0x6d, 0x6e, 255})
 			case d > inner:
-				img.SetNRGBA(x, y, color.NRGBA{30, 30, 36, 220})
+				img.SetNRGBA(x, y, color.NRGBA{0x1e, 0x1e, 0x1f, 220})
 			case d > inner-2:
-				img.SetNRGBA(x, y, color.NRGBA{120, 120, 132, 255})
+				img.SetNRGBA(x, y, color.NRGBA{0x6d, 0x6d, 0x6e, 255})
 			default:
-				img.SetNRGBA(x, y, color.NRGBA{52, 52, 60, 235})
+				img.SetNRGBA(x, y, color.NRGBA{0x48, 0x49, 0x4a, 235})
 			}
 		}
 	}
@@ -223,49 +215,6 @@ func questShape(shape string, edge bool) image.Image {
 	return img
 }
 
-// noEntry is the red ring with a slash a locked quest wears over its icon.
-func noEntry() image.Image {
-	const size = 16
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	c := float64(size-1) / 2
-	for x := range size {
-		for y := range size {
-			dx, dy := float64(x)-c, float64(y)-c
-			d := math.Hypot(dx, dy)
-			slash := math.Abs(dx+dy)/math.Sqrt2 <= 1.1 && d <= 6.5
-			if (d <= 7.5 && d >= 5.6) || slash {
-				img.SetNRGBA(x, y, color.NRGBA{214, 40, 40, 255})
-			}
-		}
-	}
-	return img
-}
-
-// glyph draws a 16×16 white icon from rows of '#'.
-func glyph(rows ...string) image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, 16, 16))
-	for y, row := range rows {
-		for x, c := range row {
-			if c == '#' {
-				img.SetNRGBA(x, y, color.NRGBA{255, 255, 255, 255})
-			}
-		}
-	}
-	return img
-}
-
-// mirror flips an icon left to right.
-func mirror(src image.Image) image.Image {
-	b := src.Bounds()
-	img := image.NewNRGBA(b)
-	for x := range b.Dx() {
-		for y := range b.Dy() {
-			img.Set(b.Dx()-1-x, y, src.At(x, y))
-		}
-	}
-	return img
-}
-
 func write(name string, img image.Image) {
 	// What is there stays (the pictures may have been changed by hand);
 	// run with -f to write everything again.
@@ -302,26 +251,19 @@ func main() {
 	// the chosen slot of a row (the research or recipe shown): a gold frame,
 	// so it does not read as a slot under the mouse
 	write("slot_chosen", chosenBox(18))
-	write("chevron_left", chevron())
-	write("hover_flat", flat(150))
-	write("press_flat", flat(112))
-	write("arrow_right", arrow(0))
-	write("arrow_down", arrow(1))
-	write("arrow_left", arrow(2))
-	write("arrow_up", arrow(3))
-	write("chevron_right", mirror(chevron()))
+	write("hover_flat", flat(0x58))
+	write("press_flat", flat(0x2b))
 	write("radial_disc", disc(320, 72))
 	for _, s := range []string{"square", "diamond", "circle"} {
 		write("quest_"+s, questShape(s, false))
 		write("quest_"+s+"_edge", questShape(s, true))
 	}
-	write("quest_locked", noEntry())
 	// A quest canvas cell names its pictures from its code (invui.QuestCode):
 	// ql<flag><state> a line piece, qf<shape> a quest's fill, qe<shape><state>
 	// its edge. States are open, done and locked; shapes square, diamond and
 	// circle.
-	lines := []color.NRGBA{{0x9a, 0x9a, 0xa6, 255}, {0x4c, 0xc9, 0x3c, 255}, {0x4a, 0x4a, 0x55, 255}}
-	edges := []color.NRGBA{{0xdc, 0xdc, 0xe2, 255}, {0x4c, 0xc9, 0x3c, 255}, {0x6a, 0x6a, 0x74, 255}}
+	lines := []color.NRGBA{{0x8c, 0x8d, 0x90, 255}, {0x9d, 0xdf, 0x77, 255}, {0x48, 0x49, 0x4a, 255}}
+	edges := []color.NRGBA{{0xe6, 0xe8, 0xeb, 255}, {0x9d, 0xdf, 0x77, 255}, {0x6d, 0x6d, 0x6e, 255}}
 	letter := func(n int) string { return invui.QuestDigits[n : n+1] }
 	for st, c := range lines {
 		write("ql"+letter(1)+letter(st), solid(c))
@@ -336,97 +278,24 @@ func main() {
 	sliced("frame1", frame(1), 1)
 	sliced("frame2", frame(2), 2)
 	sliced("frame3", frame(3), 3)
+	// Ore UI button kinds: General Dark, General, Colored and a dark pick.
+	rgb := func(v uint32) color.RGBA { return color.RGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255} }
 	for _, s := range []struct {
-		name              string
-		fill, hover, band color.RGBA
+		name                    string
+		face, hover, pressed    color.RGBA
+		edge, edgeHover, shadow color.RGBA
 	}{
-		{"lobby", color.RGBA{0x48, 0x4c, 0x56, 255}, color.RGBA{0x5e, 0x63, 0x6f, 255}, color.RGBA{0x22, 0x24, 0x29, 255}},
-		{"light", color.RGBA{0x96, 0x9a, 0xa3, 255}, color.RGBA{0xf6, 0xb6, 0x24, 255}, color.RGBA{0x46, 0x48, 0x50, 255}},
-		{"play", color.RGBA{0x3c, 0x85, 0x27, 255}, color.RGBA{0x4a, 0x9b, 0x31, 255}, color.RGBA{0x1d, 0x4d, 0x13, 255}},
-		{"pick", color.RGBA{0x28, 0x29, 0x30, 255}, color.RGBA{0x34, 0x36, 0x40, 255}, color.RGBA{0x18, 0x18, 0x1c, 255}},
+		{"lobby", rgb(0x515453), rgb(0x585959), rgb(0x373A39), rgb(0x636562), rgb(0x636562), rgb(0x373A39)},
+		{"light", rgb(0xD0D1D5), rgb(0xB1B2B6), rgb(0xB1B2B6), rgb(0xE3E3E5), rgb(0xE3E3E5), rgb(0x59595B)},
+		{"play", rgb(0x387E24), rgb(0x275B1A), rgb(0x1C4A12), rgb(0x50913D), rgb(0x6B935F), rgb(0x1D4D13)},
+		{"pick", rgb(0x313233), rgb(0x48494A), rgb(0x2B2C2C), rgb(0x454647), rgb(0x6D6D6E), rgb(0x242425)},
 	} {
-		sliced("flat_"+s.name, flatFace(s.fill, s.band, 1, 3), 4)
-		sliced("flat_"+s.name+"_hover", flatFace(s.hover, s.band, 1, 3), 4)
-		sliced("flat_"+s.name+"_pressed", flatFace(s.hover, s.band, 2, 2), 4)
+		sliced("flat_"+s.name, flatFace(s.face, s.edge, s.shadow, false), 4)
+		sliced("flat_"+s.name+"_hover", flatFace(s.hover, s.edgeHover, s.shadow, false), 4)
+		sliced("flat_"+s.name+"_pressed", flatFace(s.pressed, s.edgeHover, s.shadow, true), 4)
 	}
 
-	// the lobby screens' buttons and windows
-	sliced("launcher_button", launcherBox(color.NRGBA{18, 28, 48, 200}, color.NRGBA{110, 135, 170, 230}, 1), 4)
-	write("icon_cube", glyph(
-		".......##.......",
-		".....##..##.....",
-		"...##......##...",
-		".##..........##.",
-		".#.##......##.#.",
-		".#...##..##...#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".#.....##.....#.",
-		".##....##....##.",
-		"...##..##..##...",
-		".....##..##.....",
-		".......##.......",
-	))
-	write("icon_people", glyph(
-		"................",
-		"................",
-		"...####.........",
-		"..#....#..###...",
-		"..#....#.#...#..",
-		"..#....#.#...#..",
-		"...####...###...",
-		"................",
-		".########.####..",
-		"#........#....#.",
-		"#........#....#.",
-		"#........#....#.",
-		"##########....#.",
-		".........######.",
-	))
-	write("icon_person", glyph(
-		"................",
-		"......####......",
-		".....#....#.....",
-		".....#....#.....",
-		".....#....#.....",
-		"......####......",
-		"................",
-		"....########....",
-		"...#........#...",
-		"..#..........#..",
-		"..#..........#..",
-		"..############..",
-	))
-	write("icon_crown", glyph(
-		"................",
-		"................",
-		"..#....##....#..",
-		"..##..#..#..##..",
-		"..#.#.#..#.#.#..",
-		"..#..#....#..#..",
-		"..#..........#..",
-		"..#..........#..",
-		"..#..........#..",
-		"..############..",
-		"................",
-		"..############..",
-	))
-	write("icon_help", glyph(
-		"................",
-		".....######.....",
-		"...##......##...",
-		"..#....##....#..",
-		"..#...#..#...#..",
-		".#.......#....#.",
-		".#......#.....#.",
-		".#.....#......#.",
-		".#.....#......#.",
-		".#............#.",
-		"..#....#.....#..",
-		"..#..........#..",
-		"...##......##...",
-		".....######.....",
-	))
+	// the lobby screens' buttons and windows: the Ore UI menu overlay with
+	// the card outline
+	sliced("launcher_button", launcherBox(color.NRGBA{0x31, 0x32, 0x33, 230}, color.NRGBA{0x6d, 0x6d, 0x6e, 255}, 1), 4)
 }
