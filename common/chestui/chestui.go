@@ -88,10 +88,17 @@ func (s *Storage) SetTitle(title string) {
 	s.mu.Unlock()
 }
 
+// Opening, if set, is called at the start of every Storage.Open, also for a
+// player with no client. Tests set it to see which calls open a window.
+var Opening func(p *player.Player)
+
 // Open shows the storage to p. onClose, if not nil, is called in p's
 // transaction when the window closes for any reason; p and tx are nil if
 // the player disconnected. It must run in p's transaction.
 func (s *Storage) Open(p *player.Player, onClose func(p *player.Player, tx *world.Tx)) {
+	if Opening != nil {
+		Opening(p)
+	}
 	v, h := viewer{clientOf(p)}, p.H()
 	if v.cl == nil {
 		return
