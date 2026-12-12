@@ -42,7 +42,7 @@ func TestHUDQuestFollowsAdvancements(t *testing.T) {
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
-		if title, rows := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "주먹이 곧 도끼") || len(rows) != 2 {
+		if title, rows := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "자연을 파괴하다") || len(rows) != 5 || !strings.HasPrefix(rows[0], "§e[") || !strings.HasPrefix(rows[1], "§f") || !strings.HasPrefix(rows[3], "§7나뭇잎") {
 			t.Fatalf("quest %q %q", title, rows)
 		}
 		rt, _ := advancement.ByID("research_table")
@@ -50,7 +50,7 @@ func TestHUDQuestFollowsAdvancements(t *testing.T) {
 			progress.Advance(s.Session, tx, a.ID)
 		}
 		title, rows := screens.QuestRows(s.Session, i18n.Default, nil)
-		if !strings.Contains(title, "유레카") || len(rows) != 3 || !strings.Contains(rows[2], "×4") {
+		if !strings.Contains(title, "유레카") || len(rows) != 4 || !strings.Contains(rows[3], "×4") {
 			t.Fatalf("quest %q %q", title, rows)
 		}
 		sticks, _ := progress.ByID("stick")

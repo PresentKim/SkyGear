@@ -95,7 +95,7 @@ var Tree = []Advancement{
 	{ID: "first_research", Chapter: ChapterStart, Parents: []string{"research_table"}, NameKey: "advancement.first_research.name", HintKey: "advancement.first_research.hint", Research: "stick", Icon: "stick"},
 	{ID: "pebble", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.pebble.name", HintKey: "advancement.pebble.hint", Item: "skygear:pebble_stone", Guide: "stick"},
 	{ID: "cobble", Chapter: ChapterStart, Parents: []string{"pebble"}, NameKey: "advancement.cobble.name", HintKey: "advancement.cobble.hint", Item: "cobblestone"},
-	{ID: "wood_tools", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.wood_tools.name", HintKey: "advancement.wood_tools.hint", Item: "wooden_pickaxe"},
+	{ID: "wood_tools", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.wood_tools.name", HintKey: "advancement.wood_tools.hint", Item: "wooden_axe"},
 	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest"},
 	{ID: "stone_axe", Chapter: ChapterStart, Parents: []string{"cobble"}, NameKey: "advancement.stone_axe.name", HintKey: "advancement.stone_axe.hint", Item: "stone_axe"},
 	{ID: "fiber", Chapter: ChapterStart, Parents: []string{"stone_axe"}, NameKey: "advancement.fiber.name", HintKey: "advancement.fiber.hint", Item: "skygear:bark_fiber", Guide: "stone_tools"},
@@ -350,9 +350,34 @@ func (a *Advancement) Title(lang string) string { return i18n.T(lang, a.NameKey)
 // HintText is the advancement's hint in lang.
 func (a *Advancement) HintText(lang string) string { return i18n.T(lang, a.HintKey) }
 
+// tipMark starts a hint line that is a tip rather than a step.
+const tipMark = "> "
+
+// HintRows are an advancement's hint in lang, one HUD row per line: a
+// "[where]" step line in yellow, a tip line (tipMark) in grey and the rest in
+// white.
+func HintRows(lang string, a *Advancement) []string {
+	rows := strings.Split(a.HintText(lang), "\n")
+	for i, r := range rows {
+		switch {
+		case strings.HasPrefix(r, "["):
+			rows[i] = "§e" + r
+		case strings.HasPrefix(r, tipMark):
+			rows[i] = "§7" + strings.TrimPrefix(r, tipMark)
+		default:
+			rows[i] = "§f" + r
+		}
+	}
+	return rows
+}
+
 // FlatHint is an advancement's hint in lang on one line.
 func FlatHint(lang string, a *Advancement) string {
-	return strings.ReplaceAll(a.HintText(lang), "\n", " ")
+	rows := strings.Split(a.HintText(lang), "\n")
+	for i, r := range rows {
+		rows[i] = strings.TrimPrefix(r, tipMark)
+	}
+	return strings.Join(rows, " ")
 }
 
 // Icon is the icon of an advancement in the advancement screen.
