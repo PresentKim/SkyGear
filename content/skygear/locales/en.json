@@ -160,6 +160,7 @@
  "sidebar.quest.stars": "§7Stars §e%d§7/%d",
  "sidebar.quest.chunks": "§7Chunks §e%d§7/%d",
  "sidebar.quest.toolLevel": "§7Best tool level §e%d§7/%d",
+ "join.welcome": "§eWelcome! §fThe quest panel on the right shows what to do next. If you get stuck, open the menu in the last hotbar slot → §eHelp§f.",
  "barrel.lines.clay": "%d Clay Blocks",
  "barrel.woodenNoLava": "§7A Wooden Bucket cannot hold lava. Use an iron Bucket.",
  "barrel.stone.lines.lavaFull": "§eLava full",

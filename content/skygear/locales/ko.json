@@ -2209,6 +2209,7 @@
  "sidebar.quest.stars": "§7별 §e%d§7/%d",
  "sidebar.quest.chunks": "§7청크 §e%d§7/%d",
  "sidebar.quest.toolLevel": "§7가장 높은 도구 레벨 §e%d§7/%d",
+ "join.welcome": "§e환영합니다! §f오른쪽 퀘스트 창이 다음 할 일을 알려 줍니다. 막히면 핫바 마지막 칸의 메뉴 → §e도움말§f을 열어 보세요.",
  "advancement.alloy_smelter.hint": "[연구대에서 연구]\n합금로를 연구해\n레시피를 개방합니다\n[제작대에서 조합]\n합금로를 만듭니다\n> 두 금속을 섞어\n> 합금을 만듭니다",
  "advancement.alloy_smelter.name": "섞어야 산다",
  "advancement.auto_miner.hint": "[연구대에서 연구]\n자동 자원 채굴기를 연구합니다\n> 조약돌 생성기 위에 놓으면\n> 아래 블록을 계속 캡니다",
