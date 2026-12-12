@@ -18,6 +18,7 @@ Dragonfly 를 패치하지 않고 `common/sghook` 으로 세션에 닿는다([be
 4. **상자 → 상자 전환**: 창이 닫힌 지 1초 안에 새 창을 열면, 클라이언트가 닫기를 처리했는지 `NetworkStackLatency` 왕복으로
    확인한 뒤 엔티티를 만들고 연다(InvMenu 와 같은 원리. 닫히는 중의 열기는 클라이언트가 무시함).
 5. 열린 동안 플레이어가 움직이면 엔티티도 플레이어 위치로 옮긴다(떨어지거나 밀려 멀어지면 클라이언트가 창을 닫음).
+   서버가 플레이어를 순간이동시키면(`MovePlayer` 순간이동, 섬 확장의 청크 이동) 그 패킷 바로 뒤에 엔티티 이동과 탑승 링크(`Ride`)를 함께 보낸다. 다음 `PlayerAuthInput` 을 기다리면 그 사이 클라이언트가 창을 닫는다.
 
 `platform.toml` `[ChestUI]` 로 [Muqsit/InvMenu](https://github.com/Muqsit/InvMenu) `PlayerWindowDispatcher` 의 단계를 하나씩 켤 수 있다. 기본은 `Ride` 만 켜져 있다. 셋을 모두 켜면 상자가 바로 닫히므로 문제를 좁힐 때 하나씩 켠다.
 

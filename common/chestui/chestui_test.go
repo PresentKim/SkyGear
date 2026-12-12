@@ -5,9 +5,13 @@ import (
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/item"
+	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/go-gl/mathgl/mgl32"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
 func TestTitle(t *testing.T) {
@@ -90,5 +94,51 @@ func TestAddIdentifier(t *testing.T) {
 	}
 	if got := addIdentifier([]byte{}); len(got) != 0 {
 		t.Fatalf("bad input became %v", got)
+	}
+}
+
+// recordConn records the packets written to it.
+type recordConn struct {
+	session.Conn
+	out []packet.Packet
+}
+
+func (r *recordConn) WritePacket(pk packet.Packet) error {
+	r.out = append(r.out, pk)
+	return nil
+}
+
+// TestTeleportMovesWindow checks that a teleport of the player sent while a
+// window is open goes out with the window's entity at the player's feet and,
+// when it rides, seated on the player again.
+func TestTeleportMovesWindow(t *testing.T) {
+	defer func(ride bool) { Options.Ride = ride }(Options.Ride)
+	Options.Ride = true
+	rc := &recordConn{}
+	c := &sghook.Conn{Conn: rc}
+	cl := &client{c: c}
+	cl.win.Store(&window{cl: cl, runtimeID: 42})
+	clients.Store(c, cl)
+	defer clients.Delete(c)
+
+	other := &packet.MovePlayer{EntityRuntimeID: 7, Position: mgl32.Vec3{0, 10, 0}, Mode: packet.MoveModeTeleport}
+	normal := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID, Position: mgl32.Vec3{0, 10, 0}, Mode: packet.MoveModeNormal}
+	if serverPacket(c, other) || serverPacket(c, normal) || len(rc.out) != 0 {
+		t.Fatalf("took a move of another entity or a normal move: wrote %v", rc.out)
+	}
+	tp := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID, Position: mgl32.Vec3{16, 80, -16}, Mode: packet.MoveModeTeleport}
+	if !serverPacket(c, tp) {
+		t.Fatal("the teleport was not taken: the entity would follow it")
+	}
+	if len(rc.out) != 3 || rc.out[0] != packet.Packet(tp) {
+		t.Fatalf("wrote %v, want the teleport, the entity's move and its link", rc.out)
+	}
+	m, ok := rc.out[1].(*packet.MoveActorAbsolute)
+	want := mgl32.Vec3{16, 80 - eyeHeight, -16}
+	if !ok || m.EntityRuntimeID != 42 || !m.Position.ApproxEqual(want) {
+		t.Fatalf("moved %+v, want entity 42 at %v", rc.out[1], want)
+	}
+	if l, ok := rc.out[2].(*packet.SetActorLink); !ok || l.EntityLink != rideLink(42) {
+		t.Fatalf("linked %+v, want entity 42 on the player", rc.out[2])
 	}
 }
