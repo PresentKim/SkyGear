@@ -295,6 +295,11 @@ const (
 	BoardColumns = 11
 	SplitColumns = 8
 	SplitCells   = 48
+	// SplitPress0 is the cell where the press slots of a split screen's grid
+	// start: cell i of the grid is drawn from cell i and pressed at cell
+	// SplitPress0+i, so the client's guess at the press (it moves the item
+	// out) empties a slot nobody sees instead of the drawn one.
+	SplitPress0  = GridCells
 	RightColumns = 7
 	// SplitActions is how many action buttons a split screen draws, in the
 	// rows from 1.
@@ -387,21 +392,51 @@ const (
 	CountKept  = 5
 )
 
+// CountColors are the colours a count can be drawn in, by their format
+// codes: a count that starts with one of them (§a12) is drawn in it.
+const CountColors = "ace"
+
 // CountMark is the count text of an item cell as the start of its name: the
 // last CountKept characters of count, padded with spaces in front to
 // CountChars, each after a format sign so the tooltip hides them. The pack
 // cuts that fixed number of bytes off the front, as a count over 64 does not
-// fit the stack. A count of 1 or none is blank.
+// fit the stack, so each character is one byte: format codes in count are
+// taken out, a colour of CountColors goes in the first blank (§a for §a12)
+// and other characters become '>'. A count of 1 or none is blank.
 func CountMark(count string) string {
-	if count == "1" {
-		count = ""
+	colour := byte(' ')
+	var r []byte
+	for i := 0; i < len(count); {
+		c, n := utf8.DecodeRuneInString(count[i:])
+		switch {
+		case c == '§' && i+n < len(count):
+			if code := count[i+n]; strings.IndexByte(CountColors, code) >= 0 {
+				colour = code
+			}
+			_, m := utf8.DecodeRuneInString(count[i+n:])
+			n += m
+		case c < utf8.RuneSelf:
+			r = append(r, byte(c))
+		default:
+			r = append(r, '>')
+		}
+		i += n
 	}
-	r := []rune(count)
+	if string(r) == "1" {
+		r = nil
+	}
 	if len(r) > CountKept {
 		r = r[len(r)-CountKept:]
 	}
+	if len(r) == 0 {
+		colour = ' '
+	}
 	var b strings.Builder
-	for range CountChars - len(r) {
+	for i := range CountChars - len(r) {
+		if i == 0 {
+			b.WriteString("§" + string(colour))
+			continue
+		}
 		b.WriteString("§ ")
 	}
 	for _, c := range r {

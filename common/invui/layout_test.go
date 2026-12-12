@@ -25,6 +25,11 @@ func TestCountMark(t *testing.T) {
 		"438":    "§ § § § §4§3§8",
 		"12k":    "§ § § § §1§2§k",
 		"123456": "§ § §2§3§4§5§6",
+		"§a12":   "§a§ § § § §1§2",
+		"§e+3":   "§e§ § § § §+§3",
+		"§c§l64": "§c§ § § § §6§4",
+		"§a▶":    "§a§ § § § § §>",
+		"§a":     "§ § § § § § § ",
 	} {
 		if got := CountMark(count); got != want {
 			t.Errorf("CountMark(%q) = %q, want %q", count, got, want)
