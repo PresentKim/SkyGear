@@ -57,8 +57,13 @@ func TestHUDQuestFollowsAdvancements(t *testing.T) {
 		_, _ = p.Inventory().AddItem(item.NewStack(catalog.OakPlanks, 16))
 		progress.Do(s.Session, p, tx, sticks)
 		progress.CheckHeld(s.Session, tx, advancement.InventoryNames(tx))
-		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "돌멩이") {
+		// The first tree runs out about now: growing one comes first.
+		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "자연을 위해 춤을 추다") {
 			t.Fatalf("quest after sticks %q", title)
+		}
+		progress.Advance(s.Session, tx, advancement.GrowTree)
+		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "돌멩이") {
+			t.Fatalf("quest after the tree %q", title)
 		}
 		for _, a := range advancement.Tree {
 			progress.StateOf(s.Session).Advancements[a.ID] = true
