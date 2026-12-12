@@ -38,7 +38,8 @@ type Advancement struct {
 	// Event marks an advancement the game reports itself (advance).
 	Event bool
 	// Guide is the research the quest panel leads to for an advancement
-	// that names none (an event, or an item no research opens).
+	// that names none (an event, or an item no research opens or one got
+	// another way than its recipe); it comes before the item's recipe.
 	Guide string
 }
 
@@ -126,7 +127,7 @@ var Tree = []Advancement{
 	{ID: "iron", Chapter: ChapterSieve, Parents: []string{"ore_block", "furnace"}, NameKey: "advancement.iron.name", HintKey: "advancement.iron.hint", Item: "iron_ingot"},
 	{ID: "mesh_iron", Chapter: ChapterSieve, Parents: []string{"mesh_string"}, NameKey: "advancement.mesh_iron.name", HintKey: "advancement.mesh_iron.hint", Item: "skygear:mesh_iron"},
 	{ID: "ore_dust", Chapter: ChapterSieve, Parents: []string{"ore_block", "hammer"}, NameKey: "advancement.ore_dust.name", HintKey: "advancement.ore_dust.hint", Item: "skygear:metal_dust_iron", Guide: "iron"},
-	{ID: "diamond", Chapter: ChapterSieve, Parents: []string{"mesh_iron", Sift}, NameKey: "advancement.diamond.name", HintKey: "advancement.diamond.hint", Item: "diamond"},
+	{ID: "diamond", Chapter: ChapterSieve, Parents: []string{"mesh_iron", Sift}, NameKey: "advancement.diamond.name", HintKey: "advancement.diamond.hint", Item: "diamond", Guide: "iron"},
 	{ID: "bucket", Chapter: ChapterFarming, Parents: []string{"iron"}, NameKey: "advancement.bucket.name", HintKey: "advancement.bucket.hint", Item: "bucket"},
 	{ID: "stone_barrel", Chapter: ChapterFarming, Parents: []string{"barrel", "furnace"}, NameKey: "advancement.stone_barrel.name", HintKey: "advancement.stone_barrel.hint", Item: "skygear:barrel_stone", Icon: "skygear:barrel_stone"},
 	{ID: "lava", Chapter: ChapterFarming, Parents: []string{"stone_barrel", "bucket"}, NameKey: "advancement.lava.name", HintKey: "advancement.lava.hint", Item: "lava_bucket", Icon: "lava_bucket", Guide: "stone_barrel"},
@@ -199,7 +200,7 @@ var Tree = []Advancement{
 	{ID: "tool_made", Chapter: ChapterGear, Parents: []string{"tinker_table"}, NameKey: "advancement.tool_made.name", HintKey: "advancement.tool_made.hint", Event: true, Icon: "iron_pickaxe", Guide: "tinker_table"},
 	{ID: ToolMod, Chapter: ChapterGear, Parents: []string{ToolMade}, Event: true, NameKey: "advancement.tool_modifier.name", HintKey: "advancement.tool_modifier.hint", Icon: "redstone", Guide: "tinker_table"},
 	{ID: ToolLevel, Chapter: ChapterGear, Parents: []string{ToolMade}, Event: true, NameKey: "advancement.tool_level.name", HintKey: "advancement.tool_level.hint", Icon: "experience_bottle", Guide: "tinker_table"},
-	{ID: "magic_seed", Chapter: ChapterMagic, Parents: []string{Wave1}, NameKey: "advancement.magic_seed.name", HintKey: "advancement.magic_seed.hint", Item: "skygear:seed_flower_red", Guide: "dimension"},
+	{ID: "magic_seed", Chapter: ChapterMagic, Parents: []string{Wave1}, NameKey: "advancement.magic_seed.name", HintKey: "advancement.magic_seed.hint", Item: "skygear:seed_flower_red"},
 	{ID: Bloom, Chapter: ChapterMagic, Parents: []string{"magic_seed"}, Event: true, NameKey: "advancement.first_bloom.name", HintKey: "advancement.first_bloom.hint", Icon: "skygear:petal_red"},
 	{ID: "lab_magic", Chapter: ChapterLab, Parents: []string{"lab_engineering", Bloom}, NameKey: "advancement.lab_magic.name", HintKey: "advancement.lab_magic.hint", Item: "skygear:research_essence_magic", Guide: "laboratory"},
 	{ID: "ore_bloom", Chapter: ChapterMagic, Parents: []string{Bloom}, NameKey: "advancement.ore_bloom.name", HintKey: "advancement.ore_bloom.hint", Item: "skygear:seed_ore_iron"},
