@@ -12,10 +12,13 @@ import (
 	"github.com/presentkim/skygear/common/perf"
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
+	"github.com/presentkim/skygear/content/skygear/dimension"
 	"github.com/presentkim/skygear/content/skygear/expand"
+	"github.com/presentkim/skygear/content/skygear/island"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
 	"github.com/presentkim/skygear/content/skygear/textfmt"
+	"github.com/presentkim/skygear/content/skygear/tinker"
 	"github.com/presentkim/skygear/platform/account"
 )
 
@@ -54,12 +57,16 @@ func nextResearch(s *core.Session) (*progress.Research, bool) {
 }
 
 // QuestRows are the quest panel: the next advancement and its hint (with
-// the research cost for a research advancement), then once every
+// how far a counted one is and the research cost for a research
+// advancement), then once every
 // advancement is done the next research and its cost. The cost rows count
 // what inv holds of each item, when inv is not nil.
 func QuestRows(s *core.Session, lang string, inv *inventory.Inventory) (string, []string) {
 	if a, ok := progress.NextAdvancement(s); ok {
 		rows := advancement.HintRows(lang, a)
+		if row, ok := countRow(s, lang, a, inv); ok {
+			rows = append(rows, row)
+		}
 		if g, ok := progress.GoalResearch(a); ok {
 			if r, ok := progress.Step(s, g); ok {
 				if r != g || a.Research == "" {
@@ -75,6 +82,32 @@ func QuestRows(s *core.Session, lang string, inv *inventory.Inventory) (string, 
 		return i18n.T(lang, "sidebar.quest.allResearch"), nil
 	}
 	return fmt.Sprintf(i18n.T(lang, "sidebar.quest.researchNamed"), r.Title(lang)), ResearchCostRows(s, lang, r, inv)
+}
+
+// countRow is how far a counted advancement is: the island's stars in the
+// second dimension, its chunks, or the highest level of a tinkered tool in
+// inv (not counted when inv is nil).
+func countRow(s *core.Session, lang string, a *advancement.Advancement, inv *inventory.Inventory) (string, bool) {
+	for _, g := range dimension.StarGoals {
+		if g.ID == a.ID {
+			return fmt.Sprintf(i18n.T(lang, "sidebar.quest.stars"), dimension.TotalStars(s), g.Stars), true
+		}
+	}
+	for _, g := range island.ChunkGoals {
+		if g.ID == a.ID {
+			return fmt.Sprintf(i18n.T(lang, "sidebar.quest.chunks"), len(island.StateOf(s).Chunks), g.Chunks), true
+		}
+	}
+	if a.ID == advancement.Tool5 && inv != nil {
+		best := 0
+		for _, st := range inv.Items() {
+			if _, ok := st.Item().(tinker.Tool); ok {
+				best = max(best, tinker.ToolLevel(tinker.ToolXP(st)))
+			}
+		}
+		return fmt.Sprintf(i18n.T(lang, "sidebar.quest.toolLevel"), best, tinker.Tool5Level), true
+	}
+	return "", false
 }
 
 // ResearchCostRows are what a research spends, one row per item: how many

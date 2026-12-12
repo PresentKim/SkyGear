@@ -232,9 +232,11 @@ func isToolModifier(id string) bool {
 const (
 	ToolBaseSlots = 3
 	ToolMaxLevel  = 10
-	toolXPUnit    = 30
-	valueMods     = "tinker_mods"
-	valueXP       = "tinker_xp"
+	// Tool5Level is the level the tool_level_5 advancement asks of a tool.
+	Tool5Level = 5
+	toolXPUnit = 30
+	valueMods  = "tinker_mods"
+	valueXP    = "tinker_xp"
 )
 
 // ToolMods returns the modifiers (id to level) of a tool stack; they are kept as

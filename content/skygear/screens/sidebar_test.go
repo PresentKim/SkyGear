@@ -121,3 +121,20 @@ func TestQuestPanelSetting(t *testing.T) {
 		}
 	})
 }
+
+// TestQuestCountsStarsAndChunks: an advancement done by a number of stars or
+// chunks shows how many the island has.
+func TestQuestCountsStarsAndChunks(t *testing.T) {
+	s := coretest.Session(t)
+	for _, c := range []struct{ id, want string }{{advancement.Wave5, "0§7/9"}, {advancement.Chunks8, "1§7/8"}} {
+		progress.StateOf(s.Session).Tracked = c.id
+		_, rows := screens.QuestRows(s.Session, i18n.Default, nil)
+		found := false
+		for _, r := range rows {
+			found = found || strings.HasSuffix(r, c.want)
+		}
+		if !found {
+			t.Fatalf("%s rows %q", c.id, rows)
+		}
+	}
+}

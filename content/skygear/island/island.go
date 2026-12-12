@@ -44,6 +44,12 @@ func ChunkOf(pos cube.Pos) ChunkPos {
 	return ChunkPos{int32(pos.X() >> 4), int32(pos.Z() >> 4)}
 }
 
+// ChunkGoals are the advancements done by owning a number of chunks.
+var ChunkGoals = []struct {
+	Chunks int
+	ID     string
+}{{8, advancement.Chunks8}, {16, advancement.Chunks16}}
+
 // ChunkCost is what the next chunk costs when n chunks are owned: items
 // from the buyer's inventory, compressed cobblestone counting as the
 // cobblestone it is worth (Pay). 1 chunk to start:
@@ -181,11 +187,10 @@ func Buy(s *core.Session, p *player.Player, tx *world.Tx, c ChunkPos) {
 	KeepLoaded(s, tx, c)
 	s.MarkDirty()
 	progress.Advance(s, tx, advancement.Chunk)
-	if len(StateOf(s).Chunks) >= 8 {
-		progress.Advance(s, tx, advancement.Chunks8)
-	}
-	if len(StateOf(s).Chunks) >= 16 {
-		progress.Advance(s, tx, advancement.Chunks16)
+	for _, g := range ChunkGoals {
+		if len(StateOf(s).Chunks) >= g.Chunks {
+			progress.Advance(s, tx, g.ID)
+		}
 	}
 	s.Broadcast(tx, "island.chunk.bought", p.Name(), c[0], c[1], len(StateOf(s).Chunks))
 }
