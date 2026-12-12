@@ -109,8 +109,8 @@ func (r *recordConn) WritePacket(pk packet.Packet) error {
 }
 
 // TestTeleportMovesWindow checks that a teleport of the player sent while a
-// window is open goes out with the window's entity at the player's feet and,
-// when it rides, seated on the player again.
+// window is open goes out as a reset, with the window's entity at the
+// player's feet and, when it rides, seated on the player again.
 func TestTeleportMovesWindow(t *testing.T) {
 	defer func(ride bool) { Options.Ride = ride }(Options.Ride)
 	Options.Ride = true
@@ -126,12 +126,16 @@ func TestTeleportMovesWindow(t *testing.T) {
 	if serverPacket(c, other) || serverPacket(c, normal) || len(rc.out) != 0 {
 		t.Fatalf("took a move of another entity or a normal move: wrote %v", rc.out)
 	}
-	tp := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID, Position: mgl32.Vec3{16, 80, -16}, Mode: packet.MoveModeTeleport}
+	tp := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID, Position: mgl32.Vec3{16, 80, -16}, Mode: packet.MoveModeTeleport,
+		TeleportData: protocol.Option(protocol.TeleportData{TeleportCause: packet.TeleportCauseUnknown})}
 	if !serverPacket(c, tp) {
 		t.Fatal("the teleport was not taken: the entity would follow it")
 	}
 	if len(rc.out) != 3 || rc.out[0] != packet.Packet(tp) {
 		t.Fatalf("wrote %v, want the teleport, the entity's move and its link", rc.out)
+	}
+	if _, has := tp.TeleportData.Value(); tp.Mode != packet.MoveModeReset || has {
+		t.Fatalf("the move went out in mode %d (teleport data %v), want a reset", tp.Mode, has)
 	}
 	m, ok := rc.out[1].(*packet.MoveActorAbsolute)
 	want := mgl32.Vec3{16, 80 - eyeHeight, -16}

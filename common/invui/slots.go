@@ -27,7 +27,7 @@ var own = map[string][]int{
 	KeyBoard:     concat(rows(24), cells(GridCells)),
 	KeyPick:      concat(rows(24), cells(2*PickCards)),
 	KeyResult:    concat(rows(24), cells(ResultReward0+ResultRewards)),
-	KeySplit:     concat(pages(), rows(1+SplitActions), cells(GridCells)),
+	KeySplit:     concat(pages(), rows(1+SplitActions), cells(SplitPress0+SplitCells)),
 	KeyListSplit: concat(rows(ListRows+ListActions), cells(ListRows)),
 	KeyRange:     concat(rows(RangeRow0+4), cells(RangeView+1)),
 	KeySides:     concat(rows(SideRows), cells(SideCells)),
