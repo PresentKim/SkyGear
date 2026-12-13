@@ -12700,7 +12700,7 @@
             "100%",
             30
           ],
-          "texture": "textures/ui/sg/button_hover",
+          "texture": "textures/ui/sg/row_chosen",
           "type": "image"
         }
       },
@@ -17756,7 +17756,7 @@
             "100%",
             20
           ],
-          "texture": "textures/ui/sg/button_hover",
+          "texture": "textures/ui/sg/row_chosen",
           "type": "image"
         }
       },
