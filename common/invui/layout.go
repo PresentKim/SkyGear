@@ -392,9 +392,11 @@ const (
 	CountKept  = 5
 )
 
-// CountColors are the colours a count can be drawn in, by their format
-// codes: a count that starts with one of them (§a12) is drawn in it.
-const CountColors = "ace"
+// CountColors are the colours a count can be drawn in, by the codes CountMark
+// writes: green, red and yellow. A count that starts with §a, §c or §e (§a12)
+// is drawn in it. Yellow is written as g: the client puts §e (§b, §d) before
+// the name of an item of a higher rarity, and the pack takes those off.
+const CountColors = "acg"
 
 // CountMark is the count text of an item cell as the start of its name: the
 // last CountKept characters of count, padded with spaces in front to
@@ -410,8 +412,11 @@ func CountMark(count string) string {
 		c, n := utf8.DecodeRuneInString(count[i:])
 		switch {
 		case c == '§' && i+n < len(count):
-			if code := count[i+n]; strings.IndexByte(CountColors, code) >= 0 {
+			switch code := count[i+n]; code {
+			case 'a', 'c':
 				colour = code
+			case 'e':
+				colour = 'g'
 			}
 			_, m := utf8.DecodeRuneInString(count[i+n:])
 			n += m

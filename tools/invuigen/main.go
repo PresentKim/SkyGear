@@ -45,10 +45,14 @@ func cleanOf(text string) string {
 	return s + ")"
 }
 
+// uncoloured is the name of a slot without the codes the client puts before
+// it: the italic code and the colour of the item's rarity.
+const uncoloured = "(#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')"
+
 // faceHead is the front of a face (invui.Face): the count text and the
 // padded texture path.
 func faceHead() string {
-	return fmt.Sprintf("('%%.%ds' * (#hover_text - '§o' - '§f'))", 3*invui.CountChars+invui.FacePathBytes)
+	return fmt.Sprintf("('%%.%ds' * %s)", 3*invui.CountChars+invui.FacePathBytes, uncoloured)
 }
 
 func facePath() string { return "((" + faceHead() + " - " + countBytes() + ") - ' ')" }
@@ -95,7 +99,7 @@ func press(b obj, cond string) obj {
 // countBytes is the count text at the front of a cell's name, after the
 // client's own format codes.
 func countBytes() string {
-	return fmt.Sprintf("('%%.%ds' * (#hover_text - '§o' - '§f'))", 3*invui.CountChars)
+	return fmt.Sprintf("('%%.%ds' * %s)", 3*invui.CountChars, uncoloured)
 }
 
 func slotText() obj {
@@ -386,49 +390,49 @@ func iconOf(size []any, path, isItem string) obj {
 	)
 }
 
+// countPlain is #count without its colour.
+func countPlain() string {
+	s := "(#count"
+	for _, c := range invui.CountColors {
+		s += " - '§" + string(c) + "'"
+	}
+	return s + ")"
+}
+
 // countText is the count text of a cell (invui.CountMark) without its
 // colour and the format signs, after an "r": taking the signs off a text
 // that reads as a number gives an empty text (measured on Windows
 // 1.26.65.1), so the reset code goes in before and its letter stays.
 // countLabel clips it off.
-func countText() string {
-	s := "('§r' + " + countBytes() + ")"
-	for _, c := range invui.CountColors {
-		s = "(" + s + " - '§" + string(c) + "')"
-	}
-	return "(" + s + " - '§')"
-}
+func countText() string { return "('§r' + " + countPlain() + " - '§')" }
 
 // countColours are the colours of invui.CountColors, as the client draws
-// those format codes.
-var countColours = map[rune][]any{'a': rgb(0x55, 0xff, 0x55), 'c': rgb(0xff, 0x55, 0x55), 'e': rgb(0xff, 0xff, 0x55)}
+// §a, §c and §e.
+var countColours = map[rune][]any{'a': rgb(0x55, 0xff, 0x55), 'c': rgb(0xff, 0x55, 0x55), 'g': rgb(0xff, 0xff, 0x55)}
 
 // countLabel is the count text at the bottom right of a cell (a count that
 // is not the stack's size), in a box that cuts off the blanks in front of it
 // and the letter before them, drawn while there is one, in the count's
-// colour: a label for each colour, shown while the count has it.
+// colour: a label for each colour, shown while the count has it. The count is
+// compared on #count, a property a binding before wrote: the client closes
+// only one group at "))", so an expression with a term after it loses the
+// groups around (bedrock-research NB-722).
 func countLabel() obj {
-	has := func(code rune) string {
-		return "(not ((" + countBytes() + " - '§" + string(code) + "') = " + countBytes() + "))"
-	}
 	label := func(colour []any, cond string) obj {
 		return obj{
 			"type": "label", "localize": false, "color": colour, "shadow": true, "font_scale_factor": 0.7,
 			"anchor_from": "bottom_right", "anchor_to": "bottom_right", "text": "#text",
-			"bindings": []any{slotText(), view(countText(), "#text"), view(cond, "#visible")},
+			"bindings": []any{slotText(), view(countBytes(), "#count"), view(countText(), "#text"), view(cond, "#visible")},
 		}
 	}
-	plain := []string{}
-	labels := []any{}
+	labels := []any{obj{"l": label([]any{1, 1, 1}, "("+countPlain()+" = #count)")}}
 	for _, c := range invui.CountColors {
-		plain = append(plain, "(not "+has(c)+")")
-		labels = append(labels, obj{"l" + string(c): label(countColours[c], has(c))})
+		labels = append(labels, obj{"l" + string(c): label(countColours[c], "(not ((#count - '§"+string(c)+"') = #count))")})
 	}
-	labels = append([]any{obj{"l": label([]any{1, 1, 1}, "("+strings.Join(plain, " and ")+")")}}, labels...)
 	return obj{
 		"type": "panel", "size": []any{20, 10}, "layer": 5, "clips_children": true,
 		"anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": []any{0, 1},
-		"bindings": []any{slotText(), view("(not ("+countBytes()+" = '"+invui.CountMark("")+"'))", "#visible")},
+		"bindings": []any{slotText(), view(countBytes(), "#count"), view("(not (#count = '"+invui.CountMark("")+"'))", "#visible")},
 		"controls": labels,
 	}
 }
@@ -1378,7 +1382,7 @@ func questDefs(d obj, gap func(int) obj) {
 	text := "(#hover_text - '§o' - '§f')"
 	path := func(k int) string {
 		at := invui.FaceBytes + invui.QuestPictureBytes*k
-		return fmt.Sprintf("(('%%.%ds' * %s) - ('%%.%ds' * %s))", at+invui.QuestPictureBytes, text, at, text)
+		return fmt.Sprintf("(('%%.%ds' * %s) - ('%%.%ds' * %s))", at+invui.QuestPictureBytes, uncoloured, at, uncoloured)
 	}
 	pictured := func(name string, k int, size, offset []any, layer int) obj {
 		return obj{name: image("#texture", size, layer, with(obj{"offset": offset,
@@ -1418,7 +1422,7 @@ func questDefs(d obj, gap func(int) obj) {
 	questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(
 		questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
 		obj{"lit": image("textures/ui/White", []any{16, 16}, 4, obj{"alpha": 0.3})},
-		obj{"tip": tipOf(cleanOf("(" + text + " - " + fmt.Sprintf("('%%.%ds' * %s)", invui.FaceBytes+invui.QuestPictures*invui.QuestPictureBytes, text) + ")"))},
+		obj{"tip": tipOf(cleanOf("(" + text + " - " + fmt.Sprintf("('%%.%ds' * %s)", invui.FaceBytes+invui.QuestPictures*invui.QuestPictureBytes, uncoloured) + ")"))},
 	)
 	d["quest_button"] = questButton
 	d["quest_cell"] = panel([]any{questCellW, questCellH},
