@@ -327,6 +327,9 @@ const (
 	btnTex   = "textures/ui/sg/button"
 	btnHover = "textures/ui/sg/button_hover"
 	btnPress = "textures/ui/sg/button_pressed"
+	// rowChosen is the chosen row of a list: a white frame and bar on a
+	// lighter face (tools/uitextures)
+	rowChosen = "textures/ui/sg/row_chosen"
 
 	plateTex   = "textures/ui/sg/plate"
 	plateHover = "textures/ui/sg/plate_hover"
@@ -859,7 +862,7 @@ func defs() obj {
 	d["info_slot"] = panel([]any{"100%", 8}, obj{"l": label(dim, 0.7, []any{"100%", "default"}, top)})
 	d["list_cell"] = with(panel([]any{"100%", 32},
 		obj{"b": press(button([]any{"100%", 30}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
-		obj{"chosen": image(btnHover, []any{"100%", 30}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
+		obj{"chosen": image(rowChosen, []any{"100%", 30}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
 		obj{"i": with(panel([]any{20, 20}, obj{"i": icon(20)}), obj{"layer": 3, "offset": []any{5, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		obj{"name": faceLabel(light, 1.0, []any{"100% - 30px", 9}, with(obj{"layer": 4, "shadow": true, "offset": []any{27, 5}}, top))},
 		obj{"info": with(infoLine, with(obj{"offset": []any{27, 16}, "layer": 4}, top))},
@@ -1469,7 +1472,7 @@ func questDefs(d obj, gap func(int) obj) {
 	d["quest_count"] = panel([]any{30, 10}, obj{"l": label(dim, 0.7, []any{"100%", "default"}, obj{"text_alignment": "right", "anchor_from": "right_middle", "anchor_to": "right_middle"})})
 	d["quest_chapter"] = with(panel([]any{"100%", 22},
 		obj{"b": press(with(button([]any{"100%", 20}, btnTex, btnHover, btnPress, false), top), has(invui.KindRow))},
-		obj{"on": image(btnHover, []any{"100%", 20}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
+		obj{"on": image(rowChosen, []any{"100%", 20}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
 		obj{"i": with(panel([]any{14, 14}, obj{"i": icon(14)}), obj{"layer": 3, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"l": faceLabel(light, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 4, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"lon": faceLabel(highlight, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 5, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
