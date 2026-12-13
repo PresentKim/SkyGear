@@ -83,7 +83,7 @@
  "platform.invite.memberJoined": "§a%s 님이 '%s'에 참여했습니다.",
  "platform.invite.code.invalid": "§c올바르지 않은 초대 코드입니다.",
  "platform.invite.sent": "§a%s 님에게 초대를 보냈습니다.",
- "platform.invite.received": "§e%s 님이 '%s'에 초대했습니다. §7알림에서 수락하세요.",
+ "platform.invite.received": "§e%s 님이 '%s'에 초대했습니다. §7로비의 멀티 플레이나 /notify 에서 수락하세요.",
  "platform.invsee.gone": "§c대상이 세이브를 떠났습니다.",
  "platform.invsee.goneClosing": "§c대상이 세이브를 떠나 인벤토리 보기를 닫습니다.",
  "platform.invsee.self": "§c세이브 안에서는 자기 인벤토리를 이 화면으로 볼 수 없습니다.",

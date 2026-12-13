@@ -83,7 +83,7 @@
  "platform.invite.memberJoined": "§a%s joined '%s'.",
  "platform.invite.code.invalid": "§cInvalid invite code.",
  "platform.invite.sent": "§aSent an invite to %s.",
- "platform.invite.received": "§e%s invited you to '%s'. §7Accept it in your notices.",
+ "platform.invite.received": "§e%s invited you to '%s'. §7Accept it in Multiplayer in the lobby or with /notify.",
  "platform.invsee.gone": "§cThe player left the save.",
  "platform.invsee.goneClosing": "§cThe player left the save, so the inventory view is closing.",
  "platform.invsee.self": "§cInside a save you cannot view your own inventory on this screen.",
