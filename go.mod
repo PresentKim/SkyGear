@@ -1,6 +1,6 @@
 module github.com/presentkim/skygear
 
-go 1.26.0
+go 1.26.11
 
 require (
 	github.com/df-mc/dragonfly v0.11.5
