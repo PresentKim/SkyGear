@@ -1,6 +1,8 @@
 package screens
 
 import (
+	"time"
+
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/content/skygear/core"
@@ -22,21 +24,24 @@ func subscribeBoards() {
 	})
 }
 
-// The menu item and the scoreboard are given on join. The menu item sets the
-// fixed slot of a new player's inventory before any join step hands out
-// items, which would otherwise land in that slot: Lowest. The scoreboard
+// The menu item, a first player's welcome line and the scoreboard are given
+// on join. The menu item sets the fixed slot of a new player's inventory
+// before any join step hands out items, which would otherwise land in that
+// slot: Lowest. The scoreboard
 // shows what the other join steps made: Monitor. The scoreboard goes on
 // leave, after the features' own leave steps, which may draw it again (island
 // expansion mode redraws it when it ends): the last clean-up, Highest.
 func subscribePresence() {
 	core.Join.On(core.Lowest, "screens.menuItem", func(e core.Presence) {
 		if e.First {
-			// Bare hands: only the menu item.
+			// Bare hands: only the menu item, and a word on where to look.
 			_ = e.P.Inventory().SetItem(8, MenuItem(i18n.Of(e.P)))
+			e.P.Message(i18n.T(i18n.Of(e.P), "join.welcome"))
 		}
 		RenameMenuItems(e.P)
 	})
 	core.Join.On(core.Monitor, "screens.board", func(e core.Presence) {
+		boardRepeats.Of(e.S)[e.P.H()] = time.Now().Add(boardRepeatFor)
 		UpdateBoard(e.S, e.P)
 	})
 	core.Leave.On(core.Highest, "screens.board", func(e core.Presence) {

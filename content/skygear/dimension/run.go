@@ -438,16 +438,10 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 	if how == endClear {
 		progress.Advance(s, tx, advancement.Wave1)
 	}
-	stars := 0
-	for _, h := range Hunts {
-		stars += StarCount(s, h.Mob)
-	}
-	for _, a := range []struct {
-		stars int
-		id    string
-	}{{3, advancement.Wave3}, {9, advancement.Wave5}, {3 * len(Hunts), advancement.Wave8}} {
-		if stars >= a.stars {
-			progress.Advance(s, tx, a.id)
+	stars := TotalStars(s)
+	for _, g := range StarGoals {
+		if stars >= g.Stars {
+			progress.Advance(s, tx, g.ID)
 		}
 	}
 	if p == nil {
@@ -479,9 +473,8 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 	default:
 		p.DisableInstantRespawn()
 		p.Teleport(r.Return)
-		instance.PlaceAt(p, r.Return, island.Spawn(s))
+		instance.PlaceThen(p, r.Return, island.Spawn(s), resultShower(s, res))
 		deliver(s, tx, p, r.Return, res)
-		showResult(p, res)
 	}
 }
 
@@ -501,14 +494,19 @@ func Respawned(s *core.Session, p *player.Player, pos *mgl64.Vec3) {
 	p.DisableInstantRespawn()
 	p.H().DoAfter(landAfter, func(tx *world.Tx, e world.Entity) {
 		if c, ok := core.Of(tx); ok && c == s {
-			instance.PlaceAt(e.(*player.Player), f.back, island.Spawn(s))
+			instance.PlaceThen(e.(*player.Player), f.back, island.Spawn(s), resultShower(s, f.res))
 		}
 	})
-	p.H().DoAfter(500*time.Millisecond, func(tx *world.Tx, e world.Entity) {
-		if c, ok := core.Of(tx); ok && c == s {
-			showResult(e.(*player.Player), f.res)
+}
+
+// resultShower shows res to a hunter that is back on its spot, unless it has
+// entered another hunt meanwhile.
+func resultShower(s *core.Session, res result) func(p *player.Player, tx *world.Tx) {
+	return func(p *player.Player, _ *world.Tx) {
+		if core.Takeover(s, p) == "" {
+			showResult(p, res)
 		}
-	})
+	}
 }
 
 // landAfter is how long after the respawn handler the respawned hunter is

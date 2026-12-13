@@ -382,6 +382,7 @@
                 "controls": [
                   {
                     "b": {
+                      "$sg_hover|default": "hover",
                       "bindings": [
                         {
                           "binding_collection_name": "container_items",
@@ -474,7 +475,7 @@
                       "default_control": "default",
                       "focus_enabled": false,
                       "focus_magnet_enabled": false,
-                      "hover_control": "hover",
+                      "hover_control": "$sg_hover",
                       "pressed_control": "pressed",
                       "size": [
                         "100%",
@@ -483,7 +484,13 @@
                       "sound_name": "random.click",
                       "sound_pitch": 1,
                       "sound_volume": 1,
-                      "type": "button"
+                      "type": "button",
+                      "variables": [
+                        {
+                          "$sg_hover": "default",
+                          "requires": "$touch"
+                        }
+                      ]
                     }
                   }
                 ],
@@ -977,6 +984,814 @@
     ],
     "type": "stack_panel"
   },
+  "card_row_0": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$badge_index": 135,
+                "$icon_index": 39,
+                "$no_badge": false,
+                "$press_index": 87,
+                "collection_index": 39
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$badge_index": 136,
+                "$icon_index": 40,
+                "$no_badge": false,
+                "$press_index": 88,
+                "collection_index": 40
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$badge_index": 137,
+                "$icon_index": 41,
+                "$no_badge": false,
+                "$press_index": 89,
+                "collection_index": 41
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$badge_index": 138,
+                "$icon_index": 42,
+                "$no_badge": false,
+                "$press_index": 90,
+                "collection_index": 42
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_1": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$badge_index": 139,
+                "$icon_index": 43,
+                "$no_badge": false,
+                "$press_index": 91,
+                "collection_index": 43
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$badge_index": 140,
+                "$icon_index": 44,
+                "$no_badge": false,
+                "$press_index": 92,
+                "collection_index": 44
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$badge_index": 141,
+                "$icon_index": 45,
+                "$no_badge": false,
+                "$press_index": 93,
+                "collection_index": 45
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$badge_index": 142,
+                "$icon_index": 46,
+                "$no_badge": false,
+                "$press_index": 94,
+                "collection_index": 46
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_10": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 79,
+                "$press_index": 127,
+                "collection_index": 79
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 80,
+                "$press_index": 128,
+                "collection_index": 80
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 81,
+                "$press_index": 129,
+                "collection_index": 81
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 82,
+                "$press_index": 130,
+                "collection_index": 82
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_11": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 83,
+                "$press_index": 131,
+                "collection_index": 83
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 84,
+                "$press_index": 132,
+                "collection_index": 84
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 85,
+                "$press_index": 133,
+                "collection_index": 85
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 86,
+                "$press_index": 134,
+                "collection_index": 86
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_2": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 47,
+                "$press_index": 95,
+                "collection_index": 47
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 48,
+                "$press_index": 96,
+                "collection_index": 48
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 49,
+                "$press_index": 97,
+                "collection_index": 49
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 50,
+                "$press_index": 98,
+                "collection_index": 50
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_3": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 51,
+                "$press_index": 99,
+                "collection_index": 51
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 52,
+                "$press_index": 100,
+                "collection_index": 52
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 53,
+                "$press_index": 101,
+                "collection_index": 53
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 54,
+                "$press_index": 102,
+                "collection_index": 54
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_4": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 55,
+                "$press_index": 103,
+                "collection_index": 55
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 56,
+                "$press_index": 104,
+                "collection_index": 56
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 57,
+                "$press_index": 105,
+                "collection_index": 57
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 58,
+                "$press_index": 106,
+                "collection_index": 58
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_5": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 59,
+                "$press_index": 107,
+                "collection_index": 59
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 60,
+                "$press_index": 108,
+                "collection_index": 60
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 61,
+                "$press_index": 109,
+                "collection_index": 61
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 62,
+                "$press_index": 110,
+                "collection_index": 62
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_6": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 63,
+                "$press_index": 111,
+                "collection_index": 63
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 64,
+                "$press_index": 112,
+                "collection_index": 64
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 65,
+                "$press_index": 113,
+                "collection_index": 65
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 66,
+                "$press_index": 114,
+                "collection_index": 66
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_7": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 67,
+                "$press_index": 115,
+                "collection_index": 67
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 68,
+                "$press_index": 116,
+                "collection_index": 68
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 69,
+                "$press_index": 117,
+                "collection_index": 69
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 70,
+                "$press_index": 118,
+                "collection_index": 70
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_8": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 71,
+                "$press_index": 119,
+                "collection_index": 71
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 72,
+                "$press_index": 120,
+                "collection_index": 72
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 73,
+                "$press_index": 121,
+                "collection_index": 73
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 74,
+                "$press_index": 122,
+                "collection_index": 74
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
+  "card_row_9": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_condition": "always",
+        "binding_name": "#hover_text",
+        "binding_type": "collection"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.card_cell": {
+                "$icon_index": 75,
+                "$press_index": 123,
+                "collection_index": 75
+              }
+            },
+            {
+              "c1@sg_menu.card_cell": {
+                "$icon_index": 76,
+                "$press_index": 124,
+                "collection_index": 76
+              }
+            },
+            {
+              "c2@sg_menu.card_cell": {
+                "$icon_index": 77,
+                "$press_index": 125,
+                "collection_index": 77
+              }
+            },
+            {
+              "c3@sg_menu.card_cell": {
+                "$icon_index": 78,
+                "$press_index": 126,
+                "collection_index": 78
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            304,
+            "100%cm"
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      304,
+      "100%cm"
+    ],
+    "type": "panel"
+  },
   "cell": {
     "controls": [
       {
@@ -1339,7 +2154,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -2918,7 +3733,22 @@
           ],
           "controls": [
             {
-              "b@sg_menu.cell_button": {}
+              "s": {
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "b@sg_menu.cell_button": {
+                      "collection_index": "$press_index"
+                    }
+                  }
+                ],
+                "orientation": "vertical",
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "stack_panel"
+              }
             }
           ],
           "size": [
@@ -2957,41 +3787,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 169,
                 "collection_index": 59
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 170,
                 "collection_index": 60
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 171,
                 "collection_index": 61
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 172,
                 "collection_index": 62
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 173,
                 "collection_index": 63
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 174,
                 "collection_index": 64
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 175,
                 "collection_index": 65
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 176,
                 "collection_index": 66
               }
             }
@@ -3033,41 +3871,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 177,
                 "collection_index": 67
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 178,
                 "collection_index": 68
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 179,
                 "collection_index": 69
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 180,
                 "collection_index": 70
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 181,
                 "collection_index": 71
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 182,
                 "collection_index": 72
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 183,
                 "collection_index": 73
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 184,
                 "collection_index": 74
               }
             }
@@ -3109,41 +3955,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 185,
                 "collection_index": 75
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 186,
                 "collection_index": 76
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 187,
                 "collection_index": 77
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 188,
                 "collection_index": 78
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 189,
                 "collection_index": 79
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 190,
                 "collection_index": 80
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 191,
                 "collection_index": 81
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 192,
                 "collection_index": 82
               }
             }
@@ -3185,41 +4039,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 193,
                 "collection_index": 83
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 194,
                 "collection_index": 84
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 195,
                 "collection_index": 85
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 196,
                 "collection_index": 86
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 197,
                 "collection_index": 87
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 198,
                 "collection_index": 88
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 199,
                 "collection_index": 89
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 200,
                 "collection_index": 90
               }
             }
@@ -3261,41 +4123,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 201,
                 "collection_index": 91
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 202,
                 "collection_index": 92
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 203,
                 "collection_index": 93
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 204,
                 "collection_index": 94
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 205,
                 "collection_index": 95
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 206,
                 "collection_index": 96
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 207,
                 "collection_index": 97
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 208,
                 "collection_index": 98
               }
             }
@@ -3337,41 +4207,49 @@
           "controls": [
             {
               "c0@sg_menu.cell_pick": {
+                "$press_index": 209,
                 "collection_index": 99
               }
             },
             {
               "c1@sg_menu.cell_pick": {
+                "$press_index": 210,
                 "collection_index": 100
               }
             },
             {
               "c2@sg_menu.cell_pick": {
+                "$press_index": 211,
                 "collection_index": 101
               }
             },
             {
               "c3@sg_menu.cell_pick": {
+                "$press_index": 212,
                 "collection_index": 102
               }
             },
             {
               "c4@sg_menu.cell_pick": {
+                "$press_index": 213,
                 "collection_index": 103
               }
             },
             {
               "c5@sg_menu.cell_pick": {
+                "$press_index": 214,
                 "collection_index": 104
               }
             },
             {
               "c6@sg_menu.cell_pick": {
+                "$press_index": 215,
                 "collection_index": 105
               }
             },
             {
               "c7@sg_menu.cell_pick": {
+                "$press_index": 216,
                 "collection_index": 106
               }
             }
@@ -10179,13 +11057,13 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+              "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
               "target_property_name": "#texture"
             },
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
               "target_property_name": "#head"
             },
             {
@@ -10222,7 +11100,7 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
               "target_property_name": "#head"
             },
             {
@@ -10763,46 +11641,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$badge_index": 135,
-                      "$icon_index": 39,
-                      "$no_badge": false,
-                      "$press_index": 87,
+                    "g@sg_menu.card_row_0": {
                       "collection_index": 39
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$badge_index": 136,
-                      "$icon_index": 40,
-                      "$no_badge": false,
-                      "$press_index": 88,
-                      "collection_index": 40
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$badge_index": 137,
-                      "$icon_index": 41,
-                      "$no_badge": false,
-                      "$press_index": 89,
-                      "collection_index": 41
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$badge_index": 138,
-                      "$icon_index": 42,
-                      "$no_badge": false,
-                      "$press_index": 90,
-                      "collection_index": 42
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -10812,46 +11659,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$badge_index": 139,
-                      "$icon_index": 43,
-                      "$no_badge": false,
-                      "$press_index": 91,
+                    "g@sg_menu.card_row_1": {
                       "collection_index": 43
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$badge_index": 140,
-                      "$icon_index": 44,
-                      "$no_badge": false,
-                      "$press_index": 92,
-                      "collection_index": 44
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$badge_index": 141,
-                      "$icon_index": 45,
-                      "$no_badge": false,
-                      "$press_index": 93,
-                      "collection_index": 45
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$badge_index": 142,
-                      "$icon_index": 46,
-                      "$no_badge": false,
-                      "$press_index": 94,
-                      "collection_index": 46
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -10861,38 +11677,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 47,
-                      "$press_index": 95,
+                    "g@sg_menu.card_row_2": {
                       "collection_index": 47
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 48,
-                      "$press_index": 96,
-                      "collection_index": 48
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 49,
-                      "$press_index": 97,
-                      "collection_index": 49
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 50,
-                      "$press_index": 98,
-                      "collection_index": 50
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -10902,38 +11695,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 51,
-                      "$press_index": 99,
+                    "g@sg_menu.card_row_3": {
                       "collection_index": 51
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 52,
-                      "$press_index": 100,
-                      "collection_index": 52
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 53,
-                      "$press_index": 101,
-                      "collection_index": 53
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 54,
-                      "$press_index": 102,
-                      "collection_index": 54
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -10943,38 +11713,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 55,
-                      "$press_index": 103,
+                    "g@sg_menu.card_row_4": {
                       "collection_index": 55
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 56,
-                      "$press_index": 104,
-                      "collection_index": 56
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 57,
-                      "$press_index": 105,
-                      "collection_index": 57
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 58,
-                      "$press_index": 106,
-                      "collection_index": 58
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -10984,38 +11731,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 59,
-                      "$press_index": 107,
+                    "g@sg_menu.card_row_5": {
                       "collection_index": 59
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 60,
-                      "$press_index": 108,
-                      "collection_index": 60
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 61,
-                      "$press_index": 109,
-                      "collection_index": 61
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 62,
-                      "$press_index": 110,
-                      "collection_index": 62
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11025,38 +11749,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 63,
-                      "$press_index": 111,
+                    "g@sg_menu.card_row_6": {
                       "collection_index": 63
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 64,
-                      "$press_index": 112,
-                      "collection_index": 64
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 65,
-                      "$press_index": 113,
-                      "collection_index": 65
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 66,
-                      "$press_index": 114,
-                      "collection_index": 66
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11066,38 +11767,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 67,
-                      "$press_index": 115,
+                    "g@sg_menu.card_row_7": {
                       "collection_index": 67
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 68,
-                      "$press_index": 116,
-                      "collection_index": 68
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 69,
-                      "$press_index": 117,
-                      "collection_index": 69
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 70,
-                      "$press_index": 118,
-                      "collection_index": 70
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11107,38 +11785,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 71,
-                      "$press_index": 119,
+                    "g@sg_menu.card_row_8": {
                       "collection_index": 71
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 72,
-                      "$press_index": 120,
-                      "collection_index": 72
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 73,
-                      "$press_index": 121,
-                      "collection_index": 73
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 74,
-                      "$press_index": 122,
-                      "collection_index": 74
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11148,38 +11803,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 75,
-                      "$press_index": 123,
+                    "g@sg_menu.card_row_9": {
                       "collection_index": 75
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 76,
-                      "$press_index": 124,
-                      "collection_index": 76
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 77,
-                      "$press_index": 125,
-                      "collection_index": 77
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 78,
-                      "$press_index": 126,
-                      "collection_index": 78
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11189,38 +11821,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 79,
-                      "$press_index": 127,
+                    "g@sg_menu.card_row_10": {
                       "collection_index": 79
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 80,
-                      "$press_index": 128,
-                      "collection_index": 80
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 81,
-                      "$press_index": 129,
-                      "collection_index": 81
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 82,
-                      "$press_index": 130,
-                      "collection_index": 82
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -11230,38 +11839,15 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "c0@sg_menu.card_cell": {
-                      "$icon_index": 83,
-                      "$press_index": 131,
+                    "g@sg_menu.card_row_11": {
                       "collection_index": 83
-                    }
-                  },
-                  {
-                    "c1@sg_menu.card_cell": {
-                      "$icon_index": 84,
-                      "$press_index": 132,
-                      "collection_index": 84
-                    }
-                  },
-                  {
-                    "c2@sg_menu.card_cell": {
-                      "$icon_index": 85,
-                      "$press_index": 133,
-                      "collection_index": 85
-                    }
-                  },
-                  {
-                    "c3@sg_menu.card_cell": {
-                      "$icon_index": 86,
-                      "$press_index": 134,
-                      "collection_index": 86
                     }
                   }
                 ],
-                "orientation": "horizontal",
+                "orientation": "vertical",
                 "size": [
                   304,
-                  "100%cm"
+                  "100%c"
                 ],
                 "type": "stack_panel"
               }
@@ -13470,13 +14056,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -13513,7 +14099,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -14821,7 +15407,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -16137,7 +16723,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.275s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.275s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -16382,7 +16968,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.104s' * (#hover_text - '§o' - '§f')) - ('%.85s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.104s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16419,7 +17005,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.123s' * (#hover_text - '§o' - '§f')) - ('%.104s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.123s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.104s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16456,7 +17042,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.142s' * (#hover_text - '§o' - '§f')) - ('%.123s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.142s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.123s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16493,7 +17079,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.161s' * (#hover_text - '§o' - '§f')) - ('%.142s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.161s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.142s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16530,7 +17116,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.180s' * (#hover_text - '§o' - '§f')) - ('%.161s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.180s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.161s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16567,7 +17153,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.199s' * (#hover_text - '§o' - '§f')) - ('%.180s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.199s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.180s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16604,7 +17190,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.218s' * (#hover_text - '§o' - '§f')) - ('%.199s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.218s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.199s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16641,7 +17227,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.237s' * (#hover_text - '§o' - '§f')) - ('%.218s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.237s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.218s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16705,7 +17291,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.256s' * (#hover_text - '§o' - '§f')) - ('%.237s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.256s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.237s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16747,7 +17333,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.275s' * (#hover_text - '§o' - '§f')) - ('%.256s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.275s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.256s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -16787,13 +17373,13 @@
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                          "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                           "target_property_name": "#texture"
                         },
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                           "target_property_name": "#head"
                         },
                         {
@@ -16830,7 +17416,7 @@
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                           "target_property_name": "#head"
                         },
                         {
@@ -19401,6 +19987,7 @@
                             "controls": [
                               {
                                 "b": {
+                                  "$sg_hover|default": "hover",
                                   "bindings": [
                                     {
                                       "binding_collection_name": "container_items",
@@ -19497,7 +20084,7 @@
                                   "default_control": "default",
                                   "focus_enabled": false,
                                   "focus_magnet_enabled": false,
-                                  "hover_control": "hover",
+                                  "hover_control": "$sg_hover",
                                   "layer": 1,
                                   "pressed_control": "pressed",
                                   "size": [
@@ -19507,7 +20094,13 @@
                                   "sound_name": "random.click",
                                   "sound_pitch": 1,
                                   "sound_volume": 1,
-                                  "type": "button"
+                                  "type": "button",
+                                  "variables": [
+                                    {
+                                      "$sg_hover": "default",
+                                      "requires": "$touch"
+                                    }
+                                  ]
                                 }
                               }
                             ],
@@ -24102,13 +24695,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -24145,7 +24738,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -24608,13 +25201,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -24651,7 +25244,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25355,13 +25948,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25398,7 +25991,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -27911,13 +28504,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -27954,7 +28547,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -27999,7 +28592,13 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "(not (('%.21s' * (#hover_text - '§o' - '§f')) = '§ § § § § § § '))",
+              "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+              "target_property_name": "#count"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#count = '§ § § § § § § '))",
               "target_property_name": "#visible"
             }
           ],
@@ -28012,21 +28611,159 @@
                 "bindings": [
                   {
                     "binding_collection_name": "container_items",
-                    "binding_condition": "visible",
+                    "binding_condition": "always",
                     "binding_name": "#hover_text",
                     "binding_type": "collection"
                   },
                   {
-                    "binding_condition": "visible",
+                    "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§')",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
                     "target_property_name": "#text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "((#count - '§a' - '§c' - '§g') = #count)",
+                    "target_property_name": "#visible"
                   }
                 ],
                 "color": [
                   1,
                   1,
                   1
+                ],
+                "font_scale_factor": 0.7,
+                "localize": false,
+                "shadow": true,
+                "text": "#text",
+                "type": "label"
+              }
+            },
+            {
+              "la": {
+                "anchor_from": "bottom_right",
+                "anchor_to": "bottom_right",
+                "bindings": [
+                  {
+                    "binding_collection_name": "container_items",
+                    "binding_condition": "always",
+                    "binding_name": "#hover_text",
+                    "binding_type": "collection"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
+                    "target_property_name": "#text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#count - '§a') = #count))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.3333333333333333,
+                  1,
+                  0.3333333333333333
+                ],
+                "font_scale_factor": 0.7,
+                "localize": false,
+                "shadow": true,
+                "text": "#text",
+                "type": "label"
+              }
+            },
+            {
+              "lc": {
+                "anchor_from": "bottom_right",
+                "anchor_to": "bottom_right",
+                "bindings": [
+                  {
+                    "binding_collection_name": "container_items",
+                    "binding_condition": "always",
+                    "binding_name": "#hover_text",
+                    "binding_type": "collection"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
+                    "target_property_name": "#text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#count - '§c') = #count))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  1,
+                  0.3333333333333333,
+                  0.3333333333333333
+                ],
+                "font_scale_factor": 0.7,
+                "localize": false,
+                "shadow": true,
+                "text": "#text",
+                "type": "label"
+              }
+            },
+            {
+              "lg": {
+                "anchor_from": "bottom_right",
+                "anchor_to": "bottom_right",
+                "bindings": [
+                  {
+                    "binding_collection_name": "container_items",
+                    "binding_condition": "always",
+                    "binding_name": "#hover_text",
+                    "binding_type": "collection"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
+                    "target_property_name": "#text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#count - '§g') = #count))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  1,
+                  1,
+                  0.3333333333333333
                 ],
                 "font_scale_factor": 0.7,
                 "localize": false,
@@ -28366,6 +29103,7 @@
                             "controls": [
                               {
                                 "b": {
+                                  "$sg_hover|default": "hover",
                                   "bindings": [
                                     {
                                       "binding_collection_name": "container_items",
@@ -28462,7 +29200,7 @@
                                   "default_control": "default",
                                   "focus_enabled": false,
                                   "focus_magnet_enabled": false,
-                                  "hover_control": "hover",
+                                  "hover_control": "$sg_hover",
                                   "layer": 1,
                                   "pressed_control": "pressed",
                                   "size": [
@@ -28472,7 +29210,13 @@
                                   "sound_name": "random.click",
                                   "sound_pitch": 1,
                                   "sound_volume": 1,
-                                  "type": "button"
+                                  "type": "button",
+                                  "variables": [
+                                    {
+                                      "$sg_hover": "default",
+                                      "requires": "$touch"
+                                    }
+                                  ]
                                 }
                               }
                             ],
@@ -29381,7 +30125,7 @@
                                   "controls": [
                                     {
                                       "bg": {
-                                        "layer": 1,
+                                        "layer": -1,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -29403,7 +30147,7 @@
                                   "controls": [
                                     {
                                       "bg": {
-                                        "layer": 1,
+                                        "layer": -1,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -29433,7 +30177,7 @@
                                   "controls": [
                                     {
                                       "bg": {
-                                        "layer": 1,
+                                        "layer": -1,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -29512,7 +30256,7 @@
                     }
                   }
                 ],
-                "layer": 4,
+                "layer": 3,
                 "size": [
                   24,
                   22
@@ -29521,7 +30265,6 @@
               }
             }
           ],
-          "layer": -2,
           "size": [
             24,
             24
@@ -32094,6 +32837,7 @@
                             "controls": [
                               {
                                 "b": {
+                                  "$sg_hover|default": "hover",
                                   "bindings": [
                                     {
                                       "binding_collection_name": "container_items",
@@ -32190,7 +32934,7 @@
                                   "default_control": "default",
                                   "focus_enabled": false,
                                   "focus_magnet_enabled": false,
-                                  "hover_control": "hover",
+                                  "hover_control": "$sg_hover",
                                   "layer": 1,
                                   "pressed_control": "pressed",
                                   "size": [
@@ -32200,7 +32944,13 @@
                                   "sound_name": "random.click",
                                   "sound_pitch": 1,
                                   "sound_volume": 1,
-                                  "type": "button"
+                                  "type": "button",
+                                  "variables": [
+                                    {
+                                      "$sg_hover": "default",
+                                      "requires": "$touch"
+                                    }
+                                  ]
                                 }
                               }
                             ],

@@ -17,6 +17,9 @@ func TestItemNameKey(t *testing.T) {
 		{item.NewStack(block.Stone{}, 1), "tile.stone.stone.name"},
 		{item.NewStack(block.Dirt{}, 1), "tile.dirt.name"},
 		{item.NewStack(block.Planks{Wood: block.OakWood()}, 1), "tile.planks.oak.name"},
+		{item.NewStack(block.Quartz{Smooth: true}, 1), "tile.quartz_block.smooth.name"},
+		{item.NewStack(item.Cod{}, 1), "item.fish.name"},
+		{item.NewStack(item.DiscFragment{}, 1), "item.disc_fragment.name"},
 		{item.NewStack(item.Diamond{}, 1).WithCustomName("x"), ""},
 	} {
 		if got := ItemNameKey(c.st); got != c.want {

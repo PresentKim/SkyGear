@@ -45,10 +45,14 @@ func cleanOf(text string) string {
 	return s + ")"
 }
 
+// uncoloured is the name of a slot without the codes the client puts before
+// it: the italic code and the colour of the item's rarity.
+const uncoloured = "(#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')"
+
 // faceHead is the front of a face (invui.Face): the count text and the
 // padded texture path.
 func faceHead() string {
-	return fmt.Sprintf("('%%.%ds' * (#hover_text - '§o' - '§f'))", 3*invui.CountChars+invui.FacePathBytes)
+	return fmt.Sprintf("('%%.%ds' * %s)", 3*invui.CountChars+invui.FacePathBytes, uncoloured)
 }
 
 func facePath() string { return "((" + faceHead() + " - " + countBytes() + ") - ' ')" }
@@ -95,7 +99,7 @@ func press(b obj, cond string) obj {
 // countBytes is the count text at the front of a cell's name, after the
 // client's own format codes.
 func countBytes() string {
-	return fmt.Sprintf("('%%.%ds' * (#hover_text - '§o' - '§f'))", 3*invui.CountChars)
+	return fmt.Sprintf("('%%.%ds' * %s)", 3*invui.CountChars, uncoloured)
 }
 
 func slotText() obj {
@@ -263,6 +267,32 @@ func button(size any, def, hover, pressed string, tip bool) obj {
 	}
 }
 
+// untouched draws button b on a touch screen without its hover state: a touch
+// screen keeps the point of the last tap as where the pointer hovers, so a
+// window opening over that point drew the control bar's button there hovered
+// (and its tooltip) before anything was chosen.
+func untouched(b obj) obj {
+	b["$sg_hover|default"] = "hover"
+	b["hover_control"] = "$sg_hover"
+	b["variables"] = []any{obj{"requires": "$touch", "$sg_hover": "default"}}
+	return b
+}
+
+// behind puts the pictures of button b's states at layer (relative to the
+// button), leaving the button where it is for presses.
+func behind(b obj, layer int) obj {
+	for _, st := range b["controls"].([]any) {
+		for _, state := range st.(obj) {
+			for _, c := range state.(obj)["controls"].([]any) {
+				if bg, ok := c.(obj)["bg"]; ok {
+					bg.(obj)["layer"] = layer
+				}
+			}
+		}
+	}
+	return b
+}
+
 // flatButton is a button of the lobby in the colours of scheme: flat, a dark
 // edge and a band under it (oui-mc.css .mc-lobby .mc-btn), one nine-sliced
 // picture a state (tools/uitextures flat_*).
@@ -360,25 +390,50 @@ func iconOf(size []any, path, isItem string) obj {
 	)
 }
 
-// countText is the count text of a cell (invui.CountMark) without the
-// format signs, after an "r": taking the signs off a text that reads as a
-// number gives an empty text (measured on Windows 1.26.65.1), so the reset
-// code goes in before and its letter stays. countLabel clips it off.
-func countText() string { return "(('§r' + " + countBytes() + ") - '§')" }
+// countPlain is #count without its colour.
+func countPlain() string {
+	s := "(#count"
+	for _, c := range invui.CountColors {
+		s += " - '§" + string(c) + "'"
+	}
+	return s + ")"
+}
+
+// countText is the count text of a cell (invui.CountMark) without its
+// colour and the format signs, after an "r": taking the signs off a text
+// that reads as a number gives an empty text (measured on Windows
+// 1.26.65.1), so the reset code goes in before and its letter stays.
+// countLabel clips it off.
+func countText() string { return "('§r' + " + countPlain() + " - '§')" }
+
+// countColours are the colours of invui.CountColors, as the client draws
+// §a, §c and §e.
+var countColours = map[rune][]any{'a': rgb(0x55, 0xff, 0x55), 'c': rgb(0xff, 0x55, 0x55), 'g': rgb(0xff, 0xff, 0x55)}
 
 // countLabel is the count text at the bottom right of a cell (a count that
 // is not the stack's size), in a box that cuts off the blanks in front of it
-// and the letter before them, drawn while there is one.
+// and the letter before them, drawn while there is one, in the count's
+// colour: a label for each colour, shown while the count has it. The count is
+// compared on #count, a property a binding before wrote: the client closes
+// only one group at "))", so an expression with a term after it loses the
+// groups around (bedrock-research NB-722).
 func countLabel() obj {
+	label := func(colour []any, cond string) obj {
+		return obj{
+			"type": "label", "localize": false, "color": colour, "shadow": true, "font_scale_factor": 0.7,
+			"anchor_from": "bottom_right", "anchor_to": "bottom_right", "text": "#text",
+			"bindings": []any{slotText(), view(countBytes(), "#count"), view(countText(), "#text"), view(cond, "#visible")},
+		}
+	}
+	labels := []any{obj{"l": label([]any{1, 1, 1}, "("+countPlain()+" = #count)")}}
+	for _, c := range invui.CountColors {
+		labels = append(labels, obj{"l" + string(c): label(countColours[c], "(not ((#count - '§"+string(c)+"') = #count))")})
+	}
 	return obj{
 		"type": "panel", "size": []any{20, 10}, "layer": 5, "clips_children": true,
 		"anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": []any{0, 1},
-		"bindings": []any{slotText(), view("(not ("+countBytes()+" = '"+invui.CountMark("")+"'))", "#visible")},
-		"controls": []any{obj{"l": obj{
-			"type": "label", "localize": false, "color": []any{1, 1, 1}, "shadow": true, "font_scale_factor": 0.7,
-			"anchor_from": "bottom_right", "anchor_to": "bottom_right", "text": "#text",
-			"bindings": []any{slotText(), view(countText(), "#text")},
-		}}},
+		"bindings": []any{slotText(), view(countBytes(), "#count"), view("(not (#count = '"+invui.CountMark("")+"'))", "#visible")},
+		"controls": labels,
 	}
 }
 
@@ -402,10 +457,11 @@ func defs() obj {
 	d["text_slot"] = with(panel([]any{"100%", "100%c"}, obj{"l": textLabel}), obj{"$text_scale|default": 1.0, "bindings": shown(filled)})
 	d["title_slot"] = panel([]any{"100%", 10}, obj{"l": label(title, 1.0, []any{"100%", 10}, obj{"text_alignment": "center"})})
 
-	// Tabs over the window. A tab not shown sits behind the window (its
-	// picture a layer under the frame), so the window's top edge covers
-	// the foot of the tab; the tab shown is drawn over the frame and joins
-	// the window.
+	// Tabs over the window. The picture of a tab not shown sits behind the
+	// window (a layer under the frame), so the window's top edge covers the
+	// foot of the tab; the tab shown is drawn over the frame and joins the
+	// window. The button itself stays over the cover, the modal input panel
+	// that takes every press reaching it: only its pictures go down.
 	tabCells := []any{}
 	for i := 0; i < invui.Tabs; i++ {
 		tabCells = append(tabCells, at(fmt.Sprintf("t%d", i), "tab_cell", invui.TabIcon0+i, face(invui.TabIcon0+i, invui.TabBtn0+i)))
@@ -419,9 +475,9 @@ func defs() obj {
 			obj{"icon": tabIcon(11)},
 		), obj{"bindings": shown(has(invui.KindTabOn))})},
 		obj{"off": with(panel([]any{24, 24},
-			obj{"b": press(with(button([]any{24, 28}, "textures/ui/sg/tab_back", "textures/ui/sg/tab_back_hover", "textures/ui/sg/tab_back_hover", true), top), "")},
-			obj{"icon": tabIcon(4)},
-		), obj{"layer": -2, "bindings": shown(has(invui.KindTab))})},
+			obj{"b": press(with(behind(button([]any{24, 28}, "textures/ui/sg/tab_back", "textures/ui/sg/tab_back_hover", "textures/ui/sg/tab_back_hover", true), -1), top), "")},
+			obj{"icon": tabIcon(3)},
+		), obj{"bindings": shown(has(invui.KindTab))})},
 	), obj{"bindings": shown(filled)})
 
 	// Control bar buttons.
@@ -430,7 +486,7 @@ func defs() obj {
 		barCells = append(barCells, at(fmt.Sprintf("b%d", i), "bar_cell", invui.BarIcon0+i, face(invui.BarIcon0+i, invui.BarBtn0+i)))
 	}
 	d["bar_cell"] = with(panel([]any{15, 22},
-		obj{"b": press(button([]any{15, 15}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true), "")},
+		obj{"b": press(untouched(button([]any{15, 15}, "", "textures/ui/sg/hover_flat", "textures/ui/sg/press_flat", true)), "")},
 		obj{"i": with(icon(15), obj{"layer": 3})},
 		obj{"q": obj{"type": "label", "layer": 3, "text": "?", "localize": false, "color": light, "bindings": shown(has(invui.KindHelp))}},
 	), obj{"bindings": shown(filled)})
@@ -498,6 +554,9 @@ func defs() obj {
 		"text":    cellKind("text", invui.KindText, cellText(194, ink, 0.7)),
 		"heading": cellKind("heading", invui.KindHeading, cellText(300, head, 0.8)),
 	}
+	// A cell of a def in pressedAt is pressed at its own slot $press_index,
+	// not at the slot it is drawn from (invui.SplitPress0).
+	pressedAt := map[string]bool{"cell_pick": true}
 	cellDef := func(name, buttonDef string, kinds ...string) {
 		parts := []any{}
 		for _, k := range kinds {
@@ -512,7 +571,11 @@ func defs() obj {
 				pressed = append(pressed, invui.FamMini)
 			}
 		}
-		parts = append(parts, obj{"press": with(panel([]any{18, 18}, ref("b", buttonDef, nil)), obj{"bindings": shown(hasAny(pressed))})})
+		b := ref("b", buttonDef, nil)
+		if pressedAt[name] {
+			b = obj{"s": slots("vertical", []any{18, 18}, []any{ref("b", buttonDef, obj{"collection_index": "$press_index"})})}
+		}
+		parts = append(parts, obj{"press": with(panel([]any{18, 18}, b), obj{"bindings": shown(hasAny(pressed))})})
 		d[name] = panel([]any{18, 18}, parts...)
 	}
 	cellDef("cell", "cell_button", "slot", "mini", "frame", "arrow", "text", "heading")
@@ -526,7 +589,11 @@ func defs() obj {
 			start := invui.Cell0 + first + r*columns
 			cells := []any{}
 			for c := 0; c < columns; c++ {
-				cells = append(cells, at(fmt.Sprintf("c%d", c), def, start+c, nil))
+				var props obj
+				if pressedAt[def] {
+					props = obj{"$press_index": ix(start + c + invui.SplitPress0)}
+				}
+				cells = append(cells, at(fmt.Sprintf("c%d", c), def, start+c, props))
 			}
 			name := fmt.Sprintf("%s_row_%d_%d", def, ix(start), columns)
 			d[name] = with(panel([]any{columns * 18, 18}, obj{"cells": slots("horizontal", []any{columns * 18, 18}, cells)}), obj{"bindings": shown(filled)})
@@ -549,7 +616,12 @@ func defs() obj {
 				}
 				cards = append(cards, at(fmt.Sprintf("c%d", c), "card_cell", invui.RowIcon0+i, props))
 			}
-			out = append(out, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{304, "100%cm"}, cards)})
+			// The row shows while its first card does, as pick rows: a row
+			// of hidden cards took a card's height, so a page of a few cards
+			// scrolled down into empty rows.
+			name := fmt.Sprintf("card_row_%d", r)
+			d[name] = with(panel([]any{304, "100%cm"}, obj{"s": with(slots("horizontal", []any{304, "100%cm"}, cards), top)}), obj{"bindings": shown(filled)})
+			out = append(out, obj{fmt.Sprintf("r%d", r): slots("vertical", []any{304, "100%c"}, []any{at("g", name, invui.RowIcon0+r*invui.CardColumns, nil)})})
 		}
 		return out
 	}
@@ -910,7 +982,7 @@ func defs() obj {
 					"controls": []any{
 						obj{"bar": slots("horizontal", []any{"100%c", 22}, barCells)},
 						obj{"close": panel([]any{17, 22}, obj{"x": with(slots("vertical", []any{15, 15}, []any{
-							obj{"b": with(button([]any{15, 15}, "textures/ui/close_button_default_light", "textures/ui/close_button_hover_light", "textures/ui/close_button_pressed_light", false), obj{"collection_index": ix(invui.SlotEsc)})},
+							obj{"b": with(untouched(button([]any{15, 15}, "textures/ui/close_button_default_light", "textures/ui/close_button_hover_light", "textures/ui/close_button_pressed_light", false)), obj{"collection_index": ix(invui.SlotEsc)})},
 						}), obj{"anchor_from": "center", "anchor_to": "center"})})},
 					},
 				}, top)}},
@@ -1310,7 +1382,7 @@ func questDefs(d obj, gap func(int) obj) {
 	text := "(#hover_text - '§o' - '§f')"
 	path := func(k int) string {
 		at := invui.FaceBytes + invui.QuestPictureBytes*k
-		return fmt.Sprintf("(('%%.%ds' * %s) - ('%%.%ds' * %s))", at+invui.QuestPictureBytes, text, at, text)
+		return fmt.Sprintf("(('%%.%ds' * %s) - ('%%.%ds' * %s))", at+invui.QuestPictureBytes, uncoloured, at, uncoloured)
 	}
 	pictured := func(name string, k int, size, offset []any, layer int) obj {
 		return obj{name: image("#texture", size, layer, with(obj{"offset": offset,
@@ -1350,7 +1422,7 @@ func questDefs(d obj, gap func(int) obj) {
 	questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(
 		questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
 		obj{"lit": image("textures/ui/White", []any{16, 16}, 4, obj{"alpha": 0.3})},
-		obj{"tip": tipOf(cleanOf("(" + text + " - " + fmt.Sprintf("('%%.%ds' * %s)", invui.FaceBytes+invui.QuestPictures*invui.QuestPictureBytes, text) + ")"))},
+		obj{"tip": tipOf(cleanOf("(" + text + " - " + fmt.Sprintf("('%%.%ds' * %s)", invui.FaceBytes+invui.QuestPictures*invui.QuestPictureBytes, uncoloured) + ")"))},
 	)
 	d["quest_button"] = questButton
 	d["quest_cell"] = panel([]any{questCellW, questCellH},

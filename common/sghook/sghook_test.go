@@ -125,6 +125,20 @@ func TestHooks(t *testing.T) {
 	}
 }
 
+func TestBodyHeldDropsOwnMoves(t *testing.T) {
+	f := &fakeConn{}
+	c := conn{&Conn{Conn: f}}
+	own, other := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID}, &packet.MovePlayer{EntityRuntimeID: 2}
+	c.bodyHeld.Store(true)
+	_ = c.WritePacket(own)
+	_ = c.WritePacket(other)
+	c.bodyHeld.Store(false)
+	_ = c.WritePacket(own)
+	if len(f.out) != 2 || f.out[0] != other || f.out[1] != own {
+		t.Fatalf("written %v", f.out)
+	}
+}
+
 func TestCameraPresetsOnSpawn(t *testing.T) {
 	f := &fakeConn{}
 	c := conn{&Conn{Conn: f}}

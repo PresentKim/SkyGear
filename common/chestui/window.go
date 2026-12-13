@@ -433,12 +433,15 @@ func serverPacket(c *sghook.Conn, pk packet.Packet) bool {
 	case *packet.AvailableActorIdentifiers:
 		pk.SerialisedEntityIdentifiers = addIdentifier(pk.SerialisedEntityIdentifiers)
 	case *packet.MovePlayer:
-		// The server moved the player (a teleport, as island expansion does
-		// on every step). The client may close the window as too far before
-		// the entity follows (follow waits for the next PlayerAuthInput), and
-		// a teleport may unseat a rider. So the move goes out first, then the
-		// entity at the player and, when it rides, the link again, all
-		// straight to the connection in this order.
+		// The server put the player back on its spot (a frozen player that
+		// moved) while a window is open. A teleport closes the client's
+		// container screen (PocketMine closes the window itself on a
+		// teleport for this), so the move goes out as a reset, which sets
+		// the position just the same. The entity then comes to the player
+		// at once and, when it rides, takes its seat again, all straight to
+		// the connection after the move: follow would only move it on the
+		// next PlayerAuthInput. A move of a chunk or more closes the screen
+		// in either mode (Windows 1.26.70): see sghook.HoldBody.
 		if pk.EntityRuntimeID != selfRuntimeID || pk.Mode == packet.MoveModeNormal {
 			return false
 		}
@@ -449,6 +452,10 @@ func serverPacket(c *sghook.Conn, pk packet.Packet) bool {
 		w := cl.win.Load()
 		if w == nil {
 			return false
+		}
+		if pk.Mode == packet.MoveModeTeleport {
+			pk.Mode = packet.MoveModeReset
+			pk.TeleportData = protocol.Optional[protocol.TeleportData]{}
 		}
 		pos := pk.Position.Sub(mgl32.Vec3{0, eyeHeight, 0})
 		cl.lastPos.Store(&pos)

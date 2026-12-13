@@ -123,10 +123,11 @@
       }
     ]
   },
-  // One part of the HUD: a stack of the sidebar rows whose name starts with the part's marker. A
-  // stack is built only while the objective name has the HUD marker. $sg_row_text is the whole
-  // expression that drops the marker (a variable in part of an expression is not replaced), and the
-  // rows see the stack's variables.
+  // One part of the HUD: a stack of the sidebar rows whose name starts with the part's marker. The
+  // engine builds no rows in a stack that is not shown yet and reads the length again when the rows
+  // change; a view binding of the length would keep those 0 rows, as its value stays the same.
+  // $sg_row_text is the whole expression that drops the marker (a
+  // variable in part of an expression is not replaced), and the rows see the stack's variables.
   "sg_row_stack": {
     "type": "stack_panel",
     "orientation": "vertical",
@@ -145,22 +146,9 @@
     },
     "bindings": [
       {
-        "binding_name": "#objective_sidebar_name",
-        "binding_type": "global"
-      },
-      {
         "binding_name": "#scoreboard_sidebar_size",
+        "binding_name_override": "#collection_length",
         "binding_type": "global"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#objective_sidebar_name - '§d§h§u§d')",
-        "target_property_name": "#sg_objective_rest"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not (#sg_objective_rest = #objective_sidebar_name)) * #scoreboard_sidebar_size)",
-        "target_property_name": "#collection_length"
       }
     ]
   },
@@ -311,22 +299,9 @@
                 },
                 "bindings": [
                   {
-                    "binding_name": "#objective_sidebar_name",
-                    "binding_type": "global"
-                  },
-                  {
                     "binding_name": "#scoreboard_sidebar_size",
+                    "binding_name_override": "#collection_length",
                     "binding_type": "global"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(#objective_sidebar_name - '§d§h§u§d')",
-                    "target_property_name": "#sg_objective_rest"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "((#sg_objective_rest = #objective_sidebar_name) * #scoreboard_sidebar_size)",
-                    "target_property_name": "#collection_length"
                   }
                 ]
               }
