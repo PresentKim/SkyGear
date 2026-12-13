@@ -473,9 +473,8 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 	default:
 		p.DisableInstantRespawn()
 		p.Teleport(r.Return)
-		instance.PlaceAt(p, r.Return, island.Spawn(s))
+		instance.PlaceThen(p, r.Return, island.Spawn(s), resultShower(s, res))
 		deliver(s, tx, p, r.Return, res)
-		showResult(p, res)
 	}
 }
 
@@ -495,14 +494,19 @@ func Respawned(s *core.Session, p *player.Player, pos *mgl64.Vec3) {
 	p.DisableInstantRespawn()
 	p.H().DoAfter(landAfter, func(tx *world.Tx, e world.Entity) {
 		if c, ok := core.Of(tx); ok && c == s {
-			instance.PlaceAt(e.(*player.Player), f.back, island.Spawn(s))
+			instance.PlaceThen(e.(*player.Player), f.back, island.Spawn(s), resultShower(s, f.res))
 		}
 	})
-	p.H().DoAfter(500*time.Millisecond, func(tx *world.Tx, e world.Entity) {
-		if c, ok := core.Of(tx); ok && c == s {
-			showResult(e.(*player.Player), f.res)
+}
+
+// resultShower shows res to a hunter that is back on its spot, unless it has
+// entered another hunt meanwhile.
+func resultShower(s *core.Session, res result) func(p *player.Player, tx *world.Tx) {
+	return func(p *player.Player, _ *world.Tx) {
+		if core.Takeover(s, p) == "" {
+			showResult(p, res)
 		}
-	})
+	}
 }
 
 // landAfter is how long after the respawn handler the respawned hunter is
