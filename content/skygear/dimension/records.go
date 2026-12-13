@@ -5,6 +5,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
+	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/sgitem"
 )
@@ -74,6 +75,22 @@ func StarCount(s *core.Session, mob string) int {
 	}
 	return n
 }
+
+// TotalStars is the island's stars over every monster.
+func TotalStars(s *core.Session) int {
+	n := 0
+	for _, h := range Hunts {
+		n += StarCount(s, h.Mob)
+	}
+	return n
+}
+
+// StarGoals are the advancements the island's stars do, with the stars each
+// takes: 3, 9 and every star.
+var StarGoals = []struct {
+	Stars int
+	ID    string
+}{{3, advancement.Wave3}, {9, advancement.Wave5}, {3 * len(Hunts), advancement.Wave8}}
 
 // huntIndex is mob's place in the order of the hunts, -1 when it has none.
 func huntIndex(mob string) int {

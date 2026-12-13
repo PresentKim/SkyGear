@@ -438,16 +438,10 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 	if how == endClear {
 		progress.Advance(s, tx, advancement.Wave1)
 	}
-	stars := 0
-	for _, h := range Hunts {
-		stars += StarCount(s, h.Mob)
-	}
-	for _, a := range []struct {
-		stars int
-		id    string
-	}{{3, advancement.Wave3}, {9, advancement.Wave5}, {3 * len(Hunts), advancement.Wave8}} {
-		if stars >= a.stars {
-			progress.Advance(s, tx, a.id)
+	stars := TotalStars(s)
+	for _, g := range StarGoals {
+		if stars >= g.Stars {
+			progress.Advance(s, tx, g.ID)
 		}
 	}
 	if p == nil {

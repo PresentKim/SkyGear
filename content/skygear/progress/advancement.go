@@ -63,11 +63,15 @@ func Track(s *core.Session, tx *world.Tx, a *advancement.Advancement) {
 }
 
 // GoalResearch is the research an advancement waits on: the one it asks
-// for, the one that unlocks the recipe of the item it asks for, or its
-// guide.
+// for, its guide, or the one that unlocks the recipe of the item it asks
+// for. The guide comes before the recipe: an item got another way (a
+// hammer's gravel, a sieve's diamond) has a recipe too, a compression one.
 func GoalResearch(a *advancement.Advancement) (*Research, bool) {
 	if a.Research != "" {
 		return ByID(a.Research)
+	}
+	if a.Guide != "" {
+		return ByID(a.Guide)
 	}
 	if a.Item != "" {
 		for i := range Tree {
@@ -77,9 +81,6 @@ func GoalResearch(a *advancement.Advancement) (*Research, bool) {
 				}
 			}
 		}
-	}
-	if a.Guide != "" {
-		return ByID(a.Guide)
 	}
 	return nil, false
 }
