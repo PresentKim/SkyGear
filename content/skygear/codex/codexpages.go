@@ -60,11 +60,13 @@ func showCodexItemAt(s *core.Session, p *player.Player, it item.Stack, mode int)
 	}
 	head[8] = modeSlot(codexSourcesMode, item.NewStack(block.CraftingTable{}, 1), "codex.item.sources")
 	head[9] = modeSlot(codexUsesMode, item.NewStack(block.Chest{}, 1), "codex.item.uses")
-	favMark, favKey := "", "codex.fav.add"
+	// The star is the button's own picture: a count text can only draw ASCII,
+	// so a "★" there came out as a yellow ">" in the corner.
+	favIcon, favKey := "textures/ui/sg/icon_fav_off", "codex.fav.add"
 	if IsFavourite(s, p, it) {
-		favMark, favKey = "§e★", "codex.fav.remove"
+		favIcon, favKey = "textures/ui/sg/icon_fav_on", "codex.fav.remove"
 	}
-	head[10] = ui.SlotCell(ui.ItemSlot{Icon: formicon.Of(item.NewStack(item.NetherStar{}, 1)), Tip: "§f" + i18n.T(lang, favKey), Count: favMark,
+	head[10] = ui.SlotCell(ui.ItemSlot{Icon: favIcon, Tip: "§f" + i18n.T(lang, favKey),
 		Run: func(p *player.Player, tx *world.Tx) {
 			if tx.World() == s.World {
 				ToggleFavourite(s, p, it)
