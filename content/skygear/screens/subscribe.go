@@ -1,6 +1,8 @@
 package screens
 
 import (
+	"time"
+
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/content/skygear/core"
@@ -39,6 +41,7 @@ func subscribePresence() {
 		RenameMenuItems(e.P)
 	})
 	core.Join.On(core.Monitor, "screens.board", func(e core.Presence) {
+		boardRepeats.Of(e.S)[e.P.H()] = time.Now().Add(boardRepeatFor)
 		UpdateBoard(e.S, e.P)
 	})
 	core.Leave.On(core.Highest, "screens.board", func(e core.Presence) {
