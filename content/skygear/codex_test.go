@@ -158,6 +158,28 @@ func TestCodexCraftCard(t *testing.T) {
 	}
 }
 
+func TestCodexCardTextHasRoom(t *testing.T) {
+	s := testSession(t)
+	cards := codex.MobCards(s.Session, i18n.Default)
+	for _, pr := range codex.Processes() {
+		cards = append(cards, pr.Cards(s.Session, i18n.Default)...)
+	}
+	for _, c := range cards {
+		for _, row := range c.Rows {
+			for x, cell := range row {
+				if !cell.IsText() {
+					continue
+				}
+				for n, next := range row[x+1 : min(x+5, len(row))] {
+					if !next.IsBlank() {
+						t.Errorf("cell %d of %v is under the text at %d", x+1+n, row, x)
+					}
+				}
+			}
+		}
+	}
+}
+
 // TestCodexBoard: every card is on one board that starts with the header of
 // its machine.
 func TestCodexBoard(t *testing.T) {
