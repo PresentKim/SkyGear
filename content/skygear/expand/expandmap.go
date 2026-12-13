@@ -15,8 +15,10 @@ import (
 
 // The expansion map is a flattened copy of the island sent as fake chunks
 // (Player.ViewFakeChunk) mapOffset chunks away, with the floor glass on top.
-// The client only draws chunks around the player, so the frozen body follows
-// the cursor above the camera there and goes back when the view ends.
+// The client draws the chunks around the chunk centre it was sent, so the
+// frozen body follows the cursor above the camera there on the server and goes
+// back when the view ends. The client's own player stays where it stood
+// (sghook.HoldBody), which keeps the expansion screen open.
 
 // MapBodyAbove is how far above the camera the body waits.
 const MapBodyAbove = 4
@@ -69,6 +71,7 @@ func DrawMap(s *core.Session, p *player.Player, e *expansion, on bool) {
 			p.ClearFakeChunk(mapChunk(c))
 		}
 		e.MapShown = nil
+		sghook.HoldBody(p, false)
 		p.Teleport(e.Home)
 		return
 	}
@@ -80,6 +83,7 @@ func DrawMap(s *core.Session, p *player.Player, e *expansion, on bool) {
 	// it from then on (ViewChunkCentre: at once, not at the next chunk
 	// send).
 	body := Camera(s, e).Add(mgl64.Vec3{0, MapBodyAbove, 0})
+	sghook.HoldBody(p, true)
 	p.Teleport(body)
 	sghook.ViewChunkCentre(p, body)
 	for c, glass := range mapKinds(s, e) {

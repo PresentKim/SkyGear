@@ -41,6 +41,8 @@ type Conn struct {
 	join      joinMarks
 	// locatorBar is whether SetLocatorBar turned the bar on.
 	locatorBar atomic.Bool
+	// bodyHeld is whether HoldBody keeps the client's player in place.
+	bodyHeld atomic.Bool
 }
 
 // Session returns the session of the connection, once Of found it.
