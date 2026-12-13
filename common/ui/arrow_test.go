@@ -27,6 +27,19 @@ func TestArrowMovesFromTheChosenCell(t *testing.T) {
 	}
 }
 
+func TestChosenSplitCellKeepsItsTooltip(t *testing.T) {
+	pg := newMenuPage(invui.KeySplit)
+	pg.cell(0, dSlot{ID: "x", Tip: "tip", Selected: true}, invui.KindRow, invui.KindStatic)
+	pg.pressAt(0, invui.SplitPress0)
+	press := invui.Cell0 + invui.SplitPress0
+	if got, want := pg.items[press].CustomName(), pg.items[invui.Cell0].CustomName(); got != want {
+		t.Errorf("press slot is named %q, want %q", got, want)
+	}
+	if id, ok := pg.ids[press]; ok {
+		t.Errorf("press slot presses %q", id)
+	}
+}
+
 func TestArrowPagesPastTheSplitGridsEdge(t *testing.T) {
 	pg := newMenuPage(invui.KeySplit)
 	pg.cell(invui.SplitColumns-1, dSlot{ID: "x", Selected: true}, invui.KindRow, invui.KindStatic)

@@ -2,6 +2,7 @@ package screens
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -24,7 +25,7 @@ import (
 
 // UpdateBoard refreshes p's HUD: day and play time (and the server load for
 // an operator who turned it on) and the quest panel. Rows go out through
-// common/hud only when they changed.
+// common/hud only when they changed, or right after a join (boardRepeats).
 func UpdateBoard(s *core.Session, p *player.Player) {
 	total, day, _ := s.Clock.Now()
 	lang := i18n.Of(p)
@@ -40,7 +41,7 @@ func UpdateBoard(s *core.Session, p *player.Player) {
 			b.Add(hud.Quest, r)
 		}
 	}
-	if key := b.Key(); Boards.Of(s)[p.H()] != key {
+	if key := b.Key(); Boards.Of(s)[p.H()] != key || time.Now().Before(boardRepeats.Of(s)[p.H()]) {
 		Boards.Of(s)[p.H()] = key
 		b.Send(p)
 	}

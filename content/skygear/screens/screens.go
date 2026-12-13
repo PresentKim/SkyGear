@@ -2,6 +2,7 @@ package screens
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
@@ -173,3 +174,10 @@ func LostMenu(s *core.Session, lang string) (string, []ui.ItemSlot, ui.Option) {
 
 // Boards are the HUDs players were last sent (hud.Board.Key).
 var Boards = core.NewPlayers[string]()
+
+// boardRepeats is until when a player that joined is sent its HUD again every
+// second, changed or not: the client leaves the rows of the board that brings
+// the HUD up empty until it gets rows once more (Windows 1.26.70.3).
+var boardRepeats = core.NewPlayers[time.Time]()
+
+const boardRepeatFor = 3500 * time.Millisecond

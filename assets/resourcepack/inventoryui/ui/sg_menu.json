@@ -2154,7 +2154,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -11057,13 +11057,13 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+              "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
               "target_property_name": "#texture"
             },
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
               "target_property_name": "#head"
             },
             {
@@ -11100,7 +11100,7 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+              "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
               "target_property_name": "#head"
             },
             {
@@ -14056,13 +14056,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -14099,7 +14099,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -15407,7 +15407,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -16723,7 +16723,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.275s' * (#hover_text - '§o' - '§f'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.275s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§8' - '§z§7§9' - '§z§9' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§8' - '§z§1' - '§z§2' - '§z§3' - '§z§4' - '§z§5' - '§z§6' - '§z§0' - '§z§g' - '§z§l' - '§z§k')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -16968,7 +16968,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.104s' * (#hover_text - '§o' - '§f')) - ('%.85s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.104s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17005,7 +17005,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.123s' * (#hover_text - '§o' - '§f')) - ('%.104s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.123s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.104s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17042,7 +17042,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.142s' * (#hover_text - '§o' - '§f')) - ('%.123s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.142s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.123s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17079,7 +17079,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.161s' * (#hover_text - '§o' - '§f')) - ('%.142s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.161s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.142s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17116,7 +17116,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.180s' * (#hover_text - '§o' - '§f')) - ('%.161s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.180s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.161s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17153,7 +17153,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.199s' * (#hover_text - '§o' - '§f')) - ('%.180s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.199s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.180s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17190,7 +17190,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.218s' * (#hover_text - '§o' - '§f')) - ('%.199s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.218s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.199s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17227,7 +17227,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.237s' * (#hover_text - '§o' - '§f')) - ('%.218s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.237s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.218s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17291,7 +17291,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.256s' * (#hover_text - '§o' - '§f')) - ('%.237s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.256s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.237s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17333,7 +17333,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(('%.275s' * (#hover_text - '§o' - '§f')) - ('%.256s' * (#hover_text - '§o' - '§f')))",
+                    "source_property_name": "(('%.275s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.256s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')))",
                     "target_property_name": "#texture"
                   },
                   {
@@ -17373,13 +17373,13 @@
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                          "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                           "target_property_name": "#texture"
                         },
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                           "target_property_name": "#head"
                         },
                         {
@@ -17416,7 +17416,7 @@
                         {
                           "binding_condition": "always",
                           "binding_type": "view",
-                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                          "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                           "target_property_name": "#head"
                         },
                         {
@@ -24695,13 +24695,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -24738,7 +24738,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25201,13 +25201,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25244,7 +25244,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25948,13 +25948,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -25991,7 +25991,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -28504,13 +28504,13 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f')) - ('%.21s' * (#hover_text - '§o' - '§f'))) - ' ')",
+                    "source_property_name": "((('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d')) - ('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - ' ')",
                     "target_property_name": "#texture"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -28547,7 +28547,7 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f'))",
+                    "source_property_name": "('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
                     "target_property_name": "#head"
                   },
                   {
@@ -28592,7 +28592,13 @@
             {
               "binding_condition": "always",
               "binding_type": "view",
-              "source_property_name": "(not (('%.21s' * (#hover_text - '§o' - '§f')) = '§ § § § § § § '))",
+              "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+              "target_property_name": "#count"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#count = '§ § § § § § § '))",
               "target_property_name": "#visible"
             }
           ],
@@ -28612,13 +28618,19 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((((('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§a') - '§c') - '§e') - '§')",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
                     "target_property_name": "#text"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((not (not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§a') = ('%.21s' * (#hover_text - '§o' - '§f'))))) and (not (not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§c') = ('%.21s' * (#hover_text - '§o' - '§f'))))) and (not (not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§e') = ('%.21s' * (#hover_text - '§o' - '§f'))))))",
+                    "source_property_name": "((#count - '§a' - '§c' - '§g') = #count)",
                     "target_property_name": "#visible"
                   }
                 ],
@@ -28648,13 +28660,19 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((((('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§a') - '§c') - '§e') - '§')",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
                     "target_property_name": "#text"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§a') = ('%.21s' * (#hover_text - '§o' - '§f'))))",
+                    "source_property_name": "(not ((#count - '§a') = #count))",
                     "target_property_name": "#visible"
                   }
                 ],
@@ -28684,13 +28702,19 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((((('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§a') - '§c') - '§e') - '§')",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
                     "target_property_name": "#text"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§c') = ('%.21s' * (#hover_text - '§o' - '§f'))))",
+                    "source_property_name": "(not ((#count - '§c') = #count))",
                     "target_property_name": "#visible"
                   }
                 ],
@@ -28707,7 +28731,7 @@
               }
             },
             {
-              "le": {
+              "lg": {
                 "anchor_from": "bottom_right",
                 "anchor_to": "bottom_right",
                 "bindings": [
@@ -28720,13 +28744,19 @@
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "((((('§r' + ('%.21s' * (#hover_text - '§o' - '§f'))) - '§a') - '§c') - '§e') - '§')",
+                    "source_property_name": "('%.21s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))",
+                    "target_property_name": "#count"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "('§r' + (#count - '§a' - '§c' - '§g') - '§')",
                     "target_property_name": "#text"
                   },
                   {
                     "binding_condition": "always",
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.21s' * (#hover_text - '§o' - '§f')) - '§e') = ('%.21s' * (#hover_text - '§o' - '§f'))))",
+                    "source_property_name": "(not ((#count - '§g') = #count))",
                     "target_property_name": "#visible"
                   }
                 ],

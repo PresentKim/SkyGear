@@ -220,13 +220,14 @@ func (pg *menuPage) cell(i int, s dSlot, press, view string) {
 // draws. The client empties the slot it presses until the server turns the
 // press down; at is a slot no control draws.
 func (pg *menuPage) pressAt(i, at int) {
-	id := pg.ids[invui.Cell0+i]
-	if id == "" {
+	if pg.items[invui.Cell0+i].Empty() {
 		return
 	}
-	delete(pg.ids, invui.Cell0+i)
 	pg.items[invui.Cell0+at] = item.NewStack(item.Paper{}, 1).WithCustomName(pg.items[invui.Cell0+i].CustomName())
-	pg.ids[invui.Cell0+at] = id
+	if id := pg.ids[invui.Cell0+i]; id != "" {
+		delete(pg.ids, invui.Cell0+i)
+		pg.ids[invui.Cell0+at] = id
+	}
 }
 
 // stackCount is the stack size and the count text (invui.CountMark) of a

@@ -21,6 +21,14 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 )
 
+// otherKeys are the keys of IDs whose English name is another one than the ID.
+var otherKeys = map[string]string{
+	"cod":                      "item.fish.name",
+	"disc_fragment_5":          "item.disc_fragment.name",
+	"silver_glazed_terracotta": "tile.glazedTerracotta.silver.name",
+	"smooth_quartz":            "tile.quartz_block.smooth.name",
+}
+
 func main() {
 	if len(os.Args) != 5 {
 		fmt.Fprintln(os.Stderr, "usage: vanillakeys en_US.lang ko_KR.lang vanillakeys.json locales-dir")
@@ -61,11 +69,10 @@ func main() {
 		}
 		// A double slab is named like its slab, "hard_" glass like the glass.
 		base := strings.Replace(strings.TrimPrefix(n, "hard_"), "_double_slab", "_slab", 1)
-		key := ""
+		key := otherKeys[base]
 		for _, k := range []string{"tile." + base + ".name", "item." + base + ".name"} {
-			if _, ok := en[k]; ok {
+			if _, ok := en[k]; ok && key == "" {
 				key = k
-				break
 			}
 		}
 		if key == "" {

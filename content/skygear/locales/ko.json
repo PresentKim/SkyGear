@@ -2765,7 +2765,7 @@
  "dimension.result.killsLabel": "처치",
  "dimension.result.timeLabel": "시간",
  "dimension.result.why": "결과",
- "dimension.kit.note": "§7왼쪽에서 칸을 고르고, 오른쪽에서 넣을 것을 누르세요. 넣은 아이템은 인벤토리에서 빠지고, 칸을 비우면 돌아옵니다. 아이템에 커서를 올리면 사냥에서 하는 일이 보입니다.",
+ "dimension.kit.note": "§7위에서 칸을 고르고, 아래에서 넣을 것을 누르세요. 넣은 아이템은 인벤토리에서 빠지고, 칸을 비우면 돌아옵니다. 아이템에 커서를 올리면 사냥에서 하는 일이 보입니다.",
  "relic.regen_necklace.stats": "§a초당 회복 +%s",
  "relic.magnifier.stats": "§a무기 범위 +%s퍼센트",
  "relic.hourglass_charm.stats": "§a무기 대기 시간 -%s퍼센트",

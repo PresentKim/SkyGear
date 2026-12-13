@@ -59,10 +59,32 @@ type roomOf struct {
 	h *world.EntityHandle
 }
 
+// keepRoomEmpty takes the item of RoomSlot out of pk, a packet to a client
+// that sees the slot empty: Dragonfly sends the whole inventory again after
+// the use of an item on a block, the click that opened the menu included.
+func keepRoomEmpty(pk packet.Packet) {
+	switch pk := pk.(type) {
+	case *packet.InventoryContent:
+		if pk.WindowID == protocol.WindowIDInventory && len(pk.Content) > RoomSlot {
+			pk.Content[RoomSlot] = protocol.ItemInstance{}
+		}
+	case *packet.InventorySlot:
+		if pk.WindowID == protocol.WindowIDInventory && pk.Slot == RoomSlot {
+			pk.NewItem = protocol.ItemInstance{}
+		}
+	}
+}
+
 // The server never sees RoomSlot empty, so it would refuse the quick moves
 // into it before the window's handler runs: they are answered and pressed
 // here instead.
 func init() {
+	sghook.OnServerPacket(func(c *sghook.Conn, pk packet.Packet) bool {
+		if _, ok := rooms.Load(c); ok {
+			keepRoomEmpty(pk)
+		}
+		return false
+	})
 	sghook.OnClientPacket(func(c *sghook.Conn, pk packet.Packet) bool {
 		r, ok := pk.(*packet.ItemStackRequest)
 		if !ok {

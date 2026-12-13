@@ -530,7 +530,7 @@
  "dimension.desc.other": "§7It does nothing in a hunt.",
  "dimension.desc.armour": "§7Defence §f%s",
  "dimension.kit.role": "§7Weapon relics fight on their own, charm relics raise your stats. You need a weapon relic to go in.",
- "dimension.kit.note": "§7Choose a slot at the left, then press what to put in at the right. The item leaves your inventory; clearing the slot gives it back. Hover an item to see what it does in a hunt.",
+ "dimension.kit.note": "§7Choose a slot at the top, then press what to put in below. The item leaves your inventory; clearing the slot gives it back. Hover an item to see what it does in a hunt.",
  "dimension.stat.damage": "Damage",
  "dimension.stat.every": "Every",
  "dimension.stat.area": "Area",

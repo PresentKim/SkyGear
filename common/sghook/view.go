@@ -75,6 +75,23 @@ func GlideCamera(p *player.Player, pos mgl64.Vec3, pitch, yaw, seconds float64) 
 // selfRuntimeID is the runtime ID a client knows its own player by.
 const selfRuntimeID = 1
 
+func init() {
+	OnServerPacket(func(c *Conn, pk packet.Packet) bool {
+		move, ok := pk.(*packet.MovePlayer)
+		return ok && move.EntityRuntimeID == selfRuntimeID && c.bodyHeld.Load()
+	})
+}
+
+// HoldBody sets whether p's client keeps its own player where it is while the
+// server moves p: a client closes its container screen when its player moves
+// away from where the screen opened. Let it go before the teleport that
+// brings p back.
+func HoldBody(p *player.Player, hold bool) {
+	if c := Of(p); c != nil {
+		c.bodyHeld.Store(hold)
+	}
+}
+
 // Animate plays the resource pack animation name once on p's own player for
 // p's client only, over whatever the player model is doing (the way the
 // script API's playAnimation does). The server's player does not change.

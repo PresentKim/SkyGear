@@ -33,11 +33,13 @@ import (
 // header row per machine. Details are in the slot tooltips.
 
 // Columns of a card: inputs from the left (at most cardInCols to a row), the
-// arrow right after them, then the outputs to the end of the row. A crafting
-// card's grid is three wide: its arrow is at craftArrow.
+// arrow right after them, then the outputs to the end of the row. A line of
+// text as the input takes cardTextCols, as it runs over the cells after it. A
+// crafting card's grid is three wide: its arrow is at craftArrow.
 const (
-	cardInCols = 4
-	CraftArrow = 3
+	cardInCols   = 4
+	cardTextCols = 5
+	CraftArrow   = 3
 )
 
 // Card is one recipe: the machine it is made in (the header) and its
@@ -158,6 +160,9 @@ func CraftCard(s *core.Session, lang string, cr *machinerecipe.Crafter) Card {
 // outputs (six to a row).
 func machineCard(lang string, head item.Stack, ins, outs []ui.BoardCell) Card {
 	inCols := max(1, min(len(ins), cardInCols))
+	if len(ins) == 1 && ins[0].IsText() {
+		inCols = cardTextCols
+	}
 	arrow, outCol := inCols, inCols+1
 	outCols := ui.BoardColumns - outCol
 	h := max(1, (len(ins)+inCols-1)/inCols, (len(outs)+outCols-1)/outCols)

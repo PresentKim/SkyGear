@@ -28,28 +28,41 @@ const (
 // a player over unloaded chunks falls through air. Then the loading screen
 // (ui.LoadingScreen), if p has one up, closes. Call it in p's transaction.
 func PlaceAt(p *player.Player, want, fallback mgl64.Vec3) {
+	PlaceThen(p, want, fallback, func(*player.Player, *world.Tx) {})
+}
+
+// PlaceThen is PlaceAt that runs then once p is let go and the client has
+// taken the last move. A window belongs in then: a move that reaches the
+// client with it closes its container and leaves the screen up, empty.
+func PlaceThen(p *player.Player, want, fallback mgl64.Vec3, then func(p *player.Player, tx *world.Tx)) {
 	p.SetImmobile()
 	h, w := p.H(), p.Tx().World()
-	placeAt(h, w, want, fallback, 0)
+	released := false
+	release := func(p *player.Player, tx *world.Tx) {
+		if tx.World() != w || released {
+			return
+		}
+		released = true
+		p.Teleport(LandingSpot(tx, p.Position(), fallback))
+		p.SetMobile()
+		ui.CloseLoading(p)
+		sghook.AfterClientSync(p, func(p *player.Player, tx *world.Tx) {
+			if tx.World() == w {
+				then(p, tx)
+			}
+		})
+	}
+	placeAt(h, w, want, fallback, 0, release)
 	// Never leave the player frozen: if the ground or the client's answer
 	// never arrives, put it on the ground and let it move.
-	go func() {
-		time.Sleep(placeReleaseTimeout)
-		h.Do(func(tx *world.Tx, e world.Entity) {
-			if tx.World() != w {
-				return
-			}
-			p := e.(*player.Player)
-			p.Teleport(LandingSpot(tx, p.Position(), fallback))
-			p.SetMobile()
-			ui.CloseLoading(p)
-		})
-	}()
+	time.AfterFunc(placeReleaseTimeout, func() {
+		h.Do(func(tx *world.Tx, e world.Entity) { release(e.(*player.Player), tx) })
+	})
 }
 
 // placeAt puts the player at want again after placeEvery until there is
-// ground below the spot; then it waits for the client and lets it move.
-func placeAt(h *world.EntityHandle, w *world.World, want, fallback mgl64.Vec3, n int) {
+// ground below the spot; then it waits for the client and releases it.
+func placeAt(h *world.EntityHandle, w *world.World, want, fallback mgl64.Vec3, n int, release func(p *player.Player, tx *world.Tx)) {
 	h.DoAfter(placeEvery, func(tx *world.Tx, e world.Entity) {
 		if tx.World() != w {
 			return // it changed worlds meanwhile: the move there places it
@@ -58,18 +71,11 @@ func placeAt(h *world.EntityHandle, w *world.World, want, fallback mgl64.Vec3, n
 		spot := LandingSpot(tx, want, fallback)
 		p.Teleport(spot)
 		if n < placeTries && !grounded(tx, cube.PosFromVec3(spot)) {
-			placeAt(h, w, want, fallback, n+1)
+			placeAt(h, w, want, fallback, n+1, release)
 			return
 		}
 		// The client has everything sent so far, the position and chunks
 		// included: put it on the ground once more, then let it move.
-		sghook.AfterClientSync(p, func(p *player.Player, tx *world.Tx) {
-			if tx.World() != w {
-				return
-			}
-			p.Teleport(LandingSpot(tx, p.Position(), fallback))
-			p.SetMobile()
-			ui.CloseLoading(p)
-		})
+		sghook.AfterClientSync(p, release)
 	})
 }
