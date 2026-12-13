@@ -42,7 +42,7 @@ func TestHUDQuestFollowsAdvancements(t *testing.T) {
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
-		if title, rows := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "주먹이 곧 도끼") || len(rows) != 2 {
+		if title, rows := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "자연을 파괴하다") || len(rows) != 7 || !strings.HasPrefix(rows[0], "§e[") || !strings.HasPrefix(rows[1], "§f") || !strings.HasPrefix(rows[3], "§7나뭇잎") {
 			t.Fatalf("quest %q %q", title, rows)
 		}
 		rt, _ := advancement.ByID("research_table")
@@ -50,15 +50,20 @@ func TestHUDQuestFollowsAdvancements(t *testing.T) {
 			progress.Advance(s.Session, tx, a.ID)
 		}
 		title, rows := screens.QuestRows(s.Session, i18n.Default, nil)
-		if !strings.Contains(title, "유레카") || len(rows) != 3 || !strings.Contains(rows[2], "×4") {
+		if !strings.Contains(title, "유레카") || len(rows) != 4 || !strings.Contains(rows[3], "×4") {
 			t.Fatalf("quest %q %q", title, rows)
 		}
 		sticks, _ := progress.ByID("stick")
 		_, _ = p.Inventory().AddItem(item.NewStack(catalog.OakPlanks, 16))
 		progress.Do(s.Session, p, tx, sticks)
 		progress.CheckHeld(s.Session, tx, advancement.InventoryNames(tx))
-		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "돌멩이") {
+		// The first tree runs out about now: growing one comes first.
+		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "자연을 위해 춤을 추다") {
 			t.Fatalf("quest after sticks %q", title)
+		}
+		progress.Advance(s.Session, tx, advancement.GrowTree)
+		if title, _ := screens.QuestRows(s.Session, i18n.Default, nil); !strings.Contains(title, "돌멩이") {
+			t.Fatalf("quest after the tree %q", title)
 		}
 		for _, a := range advancement.Tree {
 			progress.StateOf(s.Session).Advancements[a.ID] = true
@@ -115,4 +120,21 @@ func TestQuestPanelSetting(t *testing.T) {
 			t.Fatalf("the quest panel shows while off: %q", b)
 		}
 	})
+}
+
+// TestQuestCountsStarsAndChunks: an advancement done by a number of stars or
+// chunks shows how many the island has.
+func TestQuestCountsStarsAndChunks(t *testing.T) {
+	s := coretest.Session(t)
+	for _, c := range []struct{ id, want string }{{advancement.Wave5, "0§7/9"}, {advancement.Chunks8, "1§7/8"}} {
+		progress.StateOf(s.Session).Tracked = c.id
+		_, rows := screens.QuestRows(s.Session, i18n.Default, nil)
+		found := false
+		for _, r := range rows {
+			found = found || strings.HasSuffix(r, c.want)
+		}
+		if !found {
+			t.Fatalf("%s rows %q", c.id, rows)
+		}
+	}
 }

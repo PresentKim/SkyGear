@@ -207,7 +207,7 @@ func GainXP(s *core.Session, p *player.Player, n int) {
 	if up {
 		achievement.Count(p, "tool_levelup", 1)
 		progress.Advance(s, p.Tx(), advancement.ToolLevel)
-		if ToolLevel(ToolXP(next)) >= 5 {
+		if ToolLevel(ToolXP(next)) >= Tool5Level {
 			progress.Advance(s, p.Tx(), advancement.Tool5)
 		}
 		p.Messagef(i18n.T(i18n.Of(p), "tinker.levelUp"), naming.ItemName(i18n.Of(p), next), ToolLevel(ToolXP(next)))
