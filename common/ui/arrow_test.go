@@ -10,6 +10,7 @@ func TestArrowMovesFromTheChosenCell(t *testing.T) {
 	pg := newMenuPage(invui.KeySplit)
 	for i := 0; i < 3*invui.SplitColumns; i++ {
 		pg.cell(i, dSlot{ID: string(rune('a' + i)), Selected: i == invui.SplitColumns+1}, invui.KindRow, invui.KindStatic)
+		pg.pressAt(i, invui.SplitPress0+i)
 	}
 	pg.ids[invui.SlotNext] = "next"
 	for _, c := range []struct {

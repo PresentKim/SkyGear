@@ -215,6 +215,20 @@ func (pg *menuPage) cell(i int, s dSlot, press, view string) {
 	}
 }
 
+// pressAt moves the press of cell i to cell at: a paper named as cell i's
+// face, so the button there shows the same tooltip, while cell i only
+// draws. The client empties the slot it presses until the server turns the
+// press down; at is a slot no control draws.
+func (pg *menuPage) pressAt(i, at int) {
+	id := pg.ids[invui.Cell0+i]
+	if id == "" {
+		return
+	}
+	delete(pg.ids, invui.Cell0+i)
+	pg.items[invui.Cell0+at] = item.NewStack(item.Paper{}, 1).WithCustomName(pg.items[invui.Cell0+i].CustomName())
+	pg.ids[invui.Cell0+at] = id
+}
+
 // stackCount is the stack size and the count text (invui.CountMark) of a
 // cell of it with count: a whole number the item stacks to is the stack's
 // size, which the pack draws as the client does; any other count is text.
@@ -299,6 +313,7 @@ func menuPageOf(name string, data any) *menuPage {
 		for i := 0; i < invui.SplitCells; i++ {
 			if i < len(v.Slots) {
 				pg.cell(i, v.Slots[i], invui.KindRow, invui.KindStatic)
+				pg.pressAt(i, invui.SplitPress0+i)
 			} else {
 				pg.mark(i, "", invui.KindFrame)
 			}
@@ -579,10 +594,10 @@ func arrowOf(slot int) (dx, dy int, ok bool) {
 // to the chosen one (the first that can be pressed when none is chosen),
 // or a split screen's page arrow past the grid's left or right edge.
 func (pg *menuPage) arrow(dx, dy int) string {
-	cols, n := 0, invui.GridCells
+	cols, n, press := 0, invui.GridCells, 0
 	switch invui.LayoutOf(pg.items[invui.SlotKey].CustomName()) {
 	case invui.KeySplit:
-		cols, n = invui.SplitColumns, invui.SplitCells
+		cols, n, press = invui.SplitColumns, invui.SplitCells, invui.SplitPress0
 	case invui.KeyGrid:
 		cols = invui.GridColumns
 	case invui.KeyBoard:
@@ -599,8 +614,8 @@ func (pg *menuPage) arrow(dx, dy int) string {
 	}
 	if at < 0 {
 		for i := 0; i < n; i++ {
-			if pg.ids[invui.Cell0+i] != "" {
-				return pg.ids[invui.Cell0+i]
+			if id := pg.ids[invui.Cell0+press+i]; id != "" {
+				return id
 			}
 		}
 		return ""
@@ -614,7 +629,7 @@ func (pg *menuPage) arrow(dx, dy int) string {
 	case x < 0 || x >= cols || y < 0 || y*cols+x >= n:
 		return ""
 	}
-	return pg.ids[invui.Cell0+y*cols+x]
+	return pg.ids[invui.Cell0+press+y*cols+x]
 }
 
 // closeID is the id of a button that closes the screen as Esc does.
