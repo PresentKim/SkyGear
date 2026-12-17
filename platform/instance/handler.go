@@ -21,6 +21,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/perf"
 	"github.com/presentkim/skygear/common/timed"
 )
 
@@ -81,6 +82,7 @@ func (h *Handler) HandleHurt(ctx *player.Context, damage *float64, immune bool, 
 // HandleQuit stores the player's state if it was in an instance.
 func (h *Handler) HandleQuit(p *player.Player) {
 	h.in().HandleQuit(p)
+	perf.ForgetClient(p.Name())
 	if inst := h.instance(); inst != nil {
 		h.m.quit(p, inst)
 	}
@@ -282,7 +284,11 @@ func runCommand(p *player.Player, command cmd.Command, args string) {
 	}()
 	command.Execute(args, p, p.Tx())
 }
+
+// HandleDiagnostics keeps the frame rate the client reported, for the
+// operator's load line (perf.ClientLine).
 func (h *Handler) HandleDiagnostics(p *player.Player, d session.Diagnostics) {
+	perf.SetClient(p.Name(), d.AverageFramesPerSecond, d.AverageRenderTime)
 	h.in().HandleDiagnostics(p, d)
 }
 

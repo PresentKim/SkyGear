@@ -17,12 +17,14 @@ var lobbyHUD = struct {
 	sent map[string]string
 }{sent: map[string]string{}}
 
-// sendLobbyHUD shows p, if load is not empty, the server load line at the
-// top left of the HUD.
-func sendLobbyHUD(p *player.Player, load string) {
+// sendLobbyHUD shows p the lines of load that are not empty (the server load
+// and the client frame rate) at the top left of the HUD.
+func sendLobbyHUD(p *player.Player, load ...string) {
 	var b hud.Board
-	if load != "" {
-		b.Add(hud.TopLeft, load)
+	for _, l := range load {
+		if l != "" {
+			b.Add(hud.TopLeft, l)
+		}
 	}
 	key := b.Key()
 	lobbyHUD.Lock()
@@ -57,11 +59,11 @@ func ShowLoad(lobby *world.World, isOperator func(*player.Player) bool, stop <-c
 				for e := range tx.Players() {
 					p := e.(*player.Player)
 					moveLobbyScene(p, now)
-					load := ""
+					var load []string
 					if isOperator(p) && perf.Shown(p.Name()) {
-						load = perf.Line(lobby)
+						load = []string{perf.Line(lobby), perf.ClientLine(p.Name())}
 					}
-					sendLobbyHUD(p, load)
+					sendLobbyHUD(p, load...)
 				}
 			})
 		}

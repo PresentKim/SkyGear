@@ -120,3 +120,67 @@ func Shown(name string) bool {
 func ms(d time.Duration) string {
 	return fmt.Sprintf("%.1fms", float64(d)/float64(time.Millisecond))
 }
+
+// Client is what a player's client last reported of its own frame rate
+// (ServerBoundDiagnostics), about once a second. Dragonfly notes that only
+// clients with "Enable Client Diagnostics" on in the Creator settings send
+// it; whether others do is not checked. The client fills it in, so it is for operators to read and never a ground for judging a
+// player.
+type Client struct {
+	// FPS is the client's average frames per second.
+	FPS float64
+	// RenderMS is the client's average render time of a frame.
+	RenderMS float64
+	// At is when the report came.
+	At time.Time
+}
+
+// clientStale is how old a report may be before ClientLine stops showing
+// it: the client stopped sending (the setting was turned off).
+const clientStale = 5 * time.Second
+
+var (
+	clientsMu sync.Mutex
+	clients   = map[string]Client{}
+)
+
+// SetClient keeps the latest report of the player of the name.
+func SetClient(name string, fps, renderMS float64) {
+	clientsMu.Lock()
+	clients[name] = Client{FPS: fps, RenderMS: renderMS, At: time.Now()}
+	clientsMu.Unlock()
+}
+
+// ClientOf returns the latest report of the player of the name, if any.
+func ClientOf(name string) (Client, bool) {
+	clientsMu.Lock()
+	defer clientsMu.Unlock()
+	c, ok := clients[name]
+	return c, ok
+}
+
+// ForgetClient drops the report of the player of the name (it left).
+func ForgetClient(name string) {
+	clientsMu.Lock()
+	delete(clients, name)
+	clientsMu.Unlock()
+}
+
+// ClientLine returns the frame rate the player of the name reported, in one
+// short line under the load line, or "" without a recent report. The
+// numbers are rounded so the line, which goes out only when it changes, is
+// not sent again for every small change.
+func ClientLine(name string) string {
+	c, ok := ClientOf(name)
+	if !ok || time.Since(c.At) > clientStale {
+		return ""
+	}
+	colour := "§a"
+	if c.FPS < 50 {
+		colour = "§e"
+	}
+	if c.FPS < 30 {
+		colour = "§c"
+	}
+	return fmt.Sprintf(i18n.T(i18n.Default, "perf.client"), colour, c.FPS, c.RenderMS)
+}
