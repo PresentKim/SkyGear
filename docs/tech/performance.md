@@ -99,6 +99,19 @@ Flate 압축 수준 (128KB): 1단계 1.17ms 16952B, 3단계 1.82ms 15553B, 6단�
 - 블록 엔티티는 아직 서브청크 요청마다 인코딩한다.
 - `setBlock` 의 뷰어 목록 복사(`slices.Clone(c.viewers)`)는 뷰어 콜백이 `addViewer` 로 다시 들어오지 않는다고 확인되기 전에는 그대로 둔다.
 
+## 위키 근거 조정 (2026-12)
+
+mcbe-dev wiki 의 서버 성능 문서(블록 틱에서 대상 고르기가 틱 시간의 36%, 할 일이 없는 블록 엔티티는 `Tick` 을 두지 않는다)와 프로토콜 기초 문서(블록 엔티티 NBT 는 블롭 캐시 밖)를 따라 고쳤다.
+
+| 항목 | 이전 | 이후 |
+|---|---|---|
+| ConduitTick (도관 1,024) | 59,685ns | 11,625ns |
+| ConduitTick (도관 100) | 7,402ns | 2,618ns |
+
+- 블록 틱이 `Tick` 이 없는 블록 엔티티(도관 묶음, 상자)를 모으지 않는다(`world/tick.go`).
+- `SetBlockEntity` 가 서브청크 캐시를 버리지 않는다(`world.go`, `session/subchunk_cache_test.go`). 블록 엔티티는 캐시 밖에서 따로 인코딩되기 때문이다.
+- 아이템 흡수기는 범위 안의 아이템 엔티티만 연다(`Tx.EntitiesWithinOfType`).
+
 ## 접속 시간 기록 (join timing)
 
 플레이어가 접속해 클라이언트 로딩 화면이 닫히면 INFO 줄 하나를 남긴다: `msg="join timing" player=… total_ms=… connect_to_packs_ms=… to_start_game_ms=… client_load_ms=…`(`common/sghook/jointiming.go`). 표시는 Login 처리(`Allower`) → 리소스팩 완료(`Accept`) → StartGame 보냄(`StartGameContext` 시작) → 클라이언트의 SetLocalPlayerAsInitialised(`StartGameContext` 반환) 네 곳이고, `client_load_ms`(StartGame 보낸 뒤 로딩이 끝날 때까지)가 블록 상태·퍼뮤테이션 수에 따라 커지는 값이다. 팩 내려받기 단계는 gophertunnel 안에서 처리돼 따로 보이지 않아 `packs_ms` 는 없고 `connect_to_packs_ms` 에 로그인부터 팩 완료까지가 합쳐진다. 비교하려면 같은 클라이언트·같은 기기로 여러 번 접속해(캐시 영향을 줄이려면 매번 두 번째 접속 값을 쓰거나 클라이언트 팩 캐시를 비운다) 잰 `client_load_ms` 를 견준다. 시작할 때 `custom blocks` 줄이 등록된 커스텀 블록·상태·퍼뮤테이션 수를 한 번 남긴다. 연결이 로딩 전에 끊기면 줄을 남기지 않는다.
