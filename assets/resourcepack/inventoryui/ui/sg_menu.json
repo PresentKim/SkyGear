@@ -16897,7 +16897,7 @@
                 ],
                 "orientation": "vertical",
                 "size": [
-                  264,
+                  253,
                   "100%c"
                 ],
                 "type": "stack_panel"
@@ -16924,7 +16924,7 @@
     ],
     "orientation": "vertical",
     "size": [
-      272,
+      254,
       "100%c"
     ],
     "type": "stack_panel"
@@ -16947,7 +16947,7 @@
                 ],
                 "layer": 0,
                 "size": [
-                  24,
+                  23,
                   24
                 ],
                 "texture": "textures/ui/White",
@@ -17132,7 +17132,7 @@
                   8
                 ],
                 "size": [
-                  5,
+                  4,
                   2
                 ],
                 "texture": "#texture",
@@ -17165,7 +17165,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   8
                 ],
                 "size": [
@@ -17202,7 +17202,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   0
                 ],
                 "size": [
@@ -17239,7 +17239,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   8
                 ],
                 "size": [
@@ -17252,7 +17252,7 @@
             }
           ],
           "size": [
-            24,
+            23,
             24
           ],
           "type": "panel"
@@ -17561,7 +17561,7 @@
       }
     ],
     "size": [
-      24,
+      23,
       24
     ],
     "type": "panel"
@@ -18078,7 +18078,7 @@
       }
     ],
     "size": [
-      278,
+      260,
       12
     ],
     "type": "panel"
@@ -18109,7 +18109,7 @@
             }
           ],
           "size": [
-            116,
+            100,
             "100%"
           ],
           "type": "panel"
@@ -18128,12 +18128,12 @@
             }
           ],
           "offset": [
-            120,
+            104,
             0
           ],
           "orientation": "vertical",
           "size": [
-            278,
+            260,
             12
           ],
           "type": "stack_panel"
@@ -18217,11 +18217,11 @@
             }
           ],
           "offset": [
-            120,
+            104,
             14
           ],
           "size": [
-            278,
+            260,
             128
           ],
           "type": "panel"
@@ -18312,7 +18312,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18320,7 +18320,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18403,7 +18403,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18411,7 +18411,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18494,7 +18494,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18502,7 +18502,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18585,7 +18585,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18593,7 +18593,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18676,7 +18676,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18684,7 +18684,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18767,7 +18767,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18775,7 +18775,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18858,7 +18858,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18866,7 +18866,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18949,7 +18949,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18957,7 +18957,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19040,7 +19040,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19048,7 +19048,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19131,7 +19131,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19139,7 +19139,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19222,7 +19222,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19230,7 +19230,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19313,7 +19313,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19321,7 +19321,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19404,7 +19404,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19412,7 +19412,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19495,7 +19495,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19503,7 +19503,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19586,7 +19586,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19594,7 +19594,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19810,7 +19810,7 @@
                 ],
                 "orientation": "vertical",
                 "size": [
-                  394,
+                  360,
                   10
                 ],
                 "type": "stack_panel"
@@ -19823,7 +19823,7 @@
             4
           ],
           "size": [
-            394,
+            360,
             10
           ],
           "type": "panel"
@@ -20173,7 +20173,7 @@
             18
           ],
           "size": [
-            398,
+            364,
             142
           ],
           "type": "panel"
@@ -20181,7 +20181,7 @@
       }
     ],
     "size": [
-      410,
+      376,
       166
     ],
     "type": "panel"
