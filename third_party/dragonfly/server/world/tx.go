@@ -304,6 +304,13 @@ func (tx *Tx) EntitiesWithin(box cube.BBox) iter.Seq[Entity] {
 	return tx.World().entitiesWithin(tx, box)
 }
 
+// EntitiesWithinOfType is EntitiesWithin for entities of type t only.
+// Entities of other types in the box are skipped without being opened.
+// skygear patch
+func (tx *Tx) EntitiesWithinOfType(box cube.BBox, t EntityType) iter.Seq[Entity] {
+	return tx.World().entitiesWithinOfType(tx, box, t)
+}
+
 // Entities returns an iterator that yields all entities in the World.
 func (tx *Tx) Entities() iter.Seq[Entity] {
 	return tx.World().allEntities(tx)
