@@ -1,5 +1,6 @@
 {
  "perf.line": "§7TPS %s%.1f §8· §7Load %s%.0f%% §8· §7Tick §f%s§7/%s §8· §7Memory §f%.0fMB",
+ "perf.client": "§7Client FPS %s%.0f §8· §7Render §f%.1fms",
  "timed.expired": "Expired",
  "timed.left.dayHour": "%dd %dh",
  "timed.left.hourMin": "%dh %dm",

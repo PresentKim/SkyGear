@@ -12,6 +12,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/perf"
 	"github.com/presentkim/skygear/common/timed"
 	"github.com/presentkim/skygear/content/skygear/climate"
 	"github.com/presentkim/skygear/content/skygear/dimension"
@@ -269,8 +270,14 @@ type debugStatus struct {
 }
 
 func (c debugStatus) Run(src cmd.Source, o *cmd.Output, tx *world.Tx) {
-	if _, s, ok := c.session(src, o, tx); ok {
+	if p, s, ok := c.session(src, o, tx); ok {
 		o.Printf("researched=%d chunks=%d advanced=%d", len(progress.StateOf(s.Session).Researched), len(island.StateOf(s.Session).Chunks), len(progress.StateOf(s.Session).Advancements))
+		// The client's own frame rate, if it sends one (perf.Client).
+		if c, ok := perf.ClientOf(p.Name()); ok {
+			o.Printf("client fps=%.1f render=%.2fms age=%s", c.FPS, c.RenderMS, time.Since(c.At).Round(time.Second))
+		} else {
+			o.Printf("client fps=- (no report; Creator > Enable Client Diagnostics)")
+		}
 	}
 }
 
