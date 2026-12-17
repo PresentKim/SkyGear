@@ -51,8 +51,9 @@ func runVacuum(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
 	st.Progress = 0
 	area := st.vacuumBox(pos)
 	// An item counts by its own box, not its position: an item lying on the
-	// floor of the area stands exactly on its edge.
-	for e := range tx.EntitiesWithin(area.Grow(1)) {
+	// floor of the area stands exactly on its edge. Only item entities are
+	// opened: drawer and plate displays in the area are skipped by type.
+	for e := range tx.EntitiesWithinOfType(area.Grow(1), entity.ItemType) {
 		ent, ok := e.(*entity.Ent)
 		if !ok || !e.H().Type().BBox(e).Translate(e.Position()).IntersectsWith(area) {
 			continue
