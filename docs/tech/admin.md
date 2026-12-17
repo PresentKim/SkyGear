@@ -43,6 +43,7 @@
 | `/sgdebug research random [퍼센트]` | 연구를 무작위로 그만큼 완료(연구 화면의 두 탭 채우기, [research-screen.md](research-screen.md)) |
 | `/sgdebug research load <개수>` | 연구 복사본을 개수만큼 만든다(긴 목록 시험, 저장하지 않음, 0 이면 없앰) |
 | `/sgdebug factory <개수>`, `/sgdebug dense <개수>` | 부하 시험용 공장을 짓는다(아래) |
+| `/sgdebug plates` | 도관 연결부 판 엔티티 수(`live`), 그리지 않아 엔티티가 없는 면 수(`hidden`), 저장 이후 만든·다시 만든·지운 횟수, 칸별 판 개수 분포, [연결판 계획](../plans/2026-12-17-conduit-ports.spec.md)의 A 방식이 쓸 엔티티 수와 B 후보(판 하나, 보조 레이어 빔) 수 |
 
 ## 서버 부하 표시
 
