@@ -37,6 +37,7 @@ func RemoveVisuals(s *core.Session, tx *world.Tx) {
 	for pos := range platePositions(LocalOf(s).Plates) {
 		removePlates(s, tx, pos)
 	}
+	clear(LocalOf(s).hidden)
 }
 
 // platePositions are the positions of the bundles that have a plate.
