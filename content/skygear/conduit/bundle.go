@@ -622,10 +622,15 @@ type conduitsLocal struct {
 	// owners is the position each buffer cell belongs to, so that a bundle
 	// value copied to another position never shares its cell.
 	owners map[*BufCell]cube.Pos
+	// hidden are the sides with a connector that draw nothing and so have no
+	// plate entity (plateShown).
+	hidden map[PlateKey]struct{}
+	// plateCounts count what syncPlates and removePlates did (PlateStats).
+	plateCounts PlateCounts
 }
 
 var conduitsPart = core.NewPart(func() *conduitsLocal {
-	return &conduitsLocal{Plates: map[PlateKey]*world.EntityHandle{}, plateTurn: map[uuid.UUID]int{}, looks: map[*world.EntityHandle][2]int32{}, owners: map[*BufCell]cube.Pos{}}
+	return &conduitsLocal{Plates: map[PlateKey]*world.EntityHandle{}, plateTurn: map[uuid.UUID]int{}, looks: map[*world.EntityHandle][2]int32{}, owners: map[*BufCell]cube.Pos{}, hidden: map[PlateKey]struct{}{}}
 })
 
 // LocalOf is what the save of s keeps for its conduits.
