@@ -46,6 +46,28 @@ func chosenBox(size int) image.Image {
 	return img
 }
 
+// chosenRow is the chosen row of a list (the save, friend or chapter shown)
+// in 16×18, nine-sliced by 4: the #1E1E1F outline, a white frame, the lighter
+// #6D6D6E face of the chosen slot and a two-row white bar along the bottom,
+// so it reads apart from the buttons (#515453) and their hover (#585959).
+func chosenRow() image.Image {
+	const w, h = 16, 18
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	for x := range w {
+		for y := range h {
+			c := color.RGBA{0x6d, 0x6d, 0x6e, 255}
+			switch {
+			case x == 0 || y == 0 || x == w-1 || y == h-1:
+				c = color.RGBA{0x1e, 0x1e, 0x1f, 255}
+			case x == 1 || y == 1 || x == w-2 || y >= h-3:
+				c = color.RGBA{255, 255, 255, 255}
+			}
+			img.Set(x, y, c)
+		}
+	}
+	return img
+}
+
 // solid is a 2×2 picture of one colour.
 func solid(c color.NRGBA) image.Image {
 	img := image.NewNRGBA(image.Rect(0, 0, 2, 2))
@@ -251,6 +273,7 @@ func main() {
 	// the chosen slot of a row (the research or recipe shown): a gold frame,
 	// so it does not read as a slot under the mouse
 	write("slot_chosen", chosenBox(18))
+	sliced("row_chosen", chosenRow(), 4)
 	write("hover_flat", flat(0x58))
 	write("press_flat", flat(0x2b))
 	write("radial_disc", disc(320, 72))
