@@ -1681,8 +1681,8 @@ diff -ruN a/server/session/shaped_arrangement_test.go b/server/session/shaped_ar
 +}
 diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cache_test.go
 --- a/server/session/subchunk_cache_test.go	1970-01-01 00:00:00.000000000 +0000
-+++ b/server/session/subchunk_cache_test.go	2026-12-10 23:13:31.857622693 +0000
-@@ -0,0 +1,88 @@
++++ b/server/session/subchunk_cache_test.go	2026-12-17 01:19:50.775010373 +0000
+@@ -0,0 +1,109 @@
 +package session
 +
 +import (
@@ -1747,6 +1747,27 @@ diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cach
 +		f1, f2 := subChunkNetData(col, ind, false), subChunkNetData(col, ind, false)
 +		if f1 == f2 {
 +			t.Fatal("uncached entry was shared")
++		}
++	})
++}
++
++func TestSubChunkCacheKeptOnSetBlockEntity(t *testing.T) {
++	w := subCacheWorld(t)
++	w.Do(func(tx *world.Tx) {
++		col := loadedColumn(tx)
++		pos := cube.Pos{1, 64, 1}
++		tx.SetBlock(pos, block.NewChest(), nil)
++		ind := int16(col.SubIndex(64))
++		a := subChunkNetData(col, ind, true)
++		// Same block, new block entity data: only the per-request NBT changes.
++		c := block.NewChest()
++		c.CustomName = "renamed"
++		tx.SetBlockEntity(pos, c)
++		if b := subChunkNetData(col, ind, true); b != a {
++			t.Fatal("block entity update dropped the cached sub chunk")
++		}
++		if col.BlockEntities[pos].(block.Chest).CustomName != "renamed" {
++			t.Fatal("block entity was not stored")
 +		}
 +	})
 +}
@@ -2097,6 +2118,47 @@ diff -ruN a/server/world/conf.go b/server/world/conf.go
 +// LoadColumn and StoreColumn may be called from several goroutines at once.
 +type ConcurrentProvider interface {
 +	Concurrent() bool
++}
+diff -ruN a/server/world/entities_of_type_test.go b/server/world/entities_of_type_test.go
+--- a/server/world/entities_of_type_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/entities_of_type_test.go	2026-12-17 01:19:50.778524904 +0000
+@@ -0,0 +1,37 @@
++package world
++
++import (
++	"testing"
++
++	"github.com/df-mc/dragonfly/server/block/cube"
++)
++
++// TestEntitiesWithinOfType checks that the typed query yields only entities
++// of the asked type in the box. skygear patch
++func TestEntitiesWithinOfType(t *testing.T) {
++	w := Config{Synchronous: true}.New()
++	defer w.Close()
++	addCols(w, 1, false)
++	spawnAt(w, transientType{})
++	want := spawnAt(w, testEntityType{})
++	<-w.exec(func(tx *Tx) {
++		box := cube.Box(0, 0, 0, 4, 8, 4)
++		n := 0
++		for e := range tx.EntitiesWithinOfType(box, testEntityType{}) {
++			n++
++			if e.H() != want {
++				t.Error("yielded an entity of another type")
++			}
++		}
++		if n != 1 {
++			t.Errorf("got %d entities, want 1", n)
++		}
++		all := 0
++		for range tx.EntitiesWithin(box) {
++			all++
++		}
++		if all != 2 {
++			t.Errorf("EntitiesWithin got %d entities, want 2", all)
++		}
++	})
 +}
 diff -ruN a/server/world/entity.go b/server/world/entity.go
 --- a/server/world/entity.go	2026-12-10 23:13:31.830225069 +0000
@@ -3234,8 +3296,8 @@ diff -ruN a/server/world/task_test.go b/server/world/task_test.go
 +	}
 +}
 diff -ruN a/server/world/tick.go b/server/world/tick.go
---- a/server/world/tick.go	2026-12-10 23:13:31.834880838 +0000
-+++ b/server/world/tick.go	2026-12-10 23:13:31.861817924 +0000
+--- a/server/world/tick.go	2026-12-17 01:19:50.763087724 +0000
++++ b/server/world/tick.go	2026-12-17 01:19:50.778272981 +0000
 @@ -4,6 +4,7 @@
  	"maps"
  	"math/rand/v2"
@@ -3276,7 +3338,7 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
  				viewer.ViewWeather(rain, thunder)
  			}
  		}
-@@ -126,36 +133,25 @@
+@@ -126,36 +133,30 @@
  // tickBlocksRandomly executes random block ticks in loaded chunks within range of loaders.
  func (t ticker) tickBlocksRandomly(tx *Tx, loaders []*Loader, tick int64) {
  	var (
@@ -3304,28 +3366,33 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
 -			loader.mu.RUnlock()
 -
 -			loaded = append(loaded, pos)
-+	// skygear patch: use the cached tick set, and a reusable buffer of block
-+	// entity positions.
-+	set := w.tickSet.get(w, r)
-+	blockEntities := w.tickSet.beBuf[:0]
-+	for _, tc := range set {
-+		pos, c := tc.pos, tc.col
-+		for bp := range c.BlockEntities {
-+			blockEntities = append(blockEntities, bp)
- 		}
+-		}
 -	}
 -
 -	for pos, c := range tx.World().chunks {
 -		if !t.anyWithinDistance(pos, loaded, r) {
 -			// No loaders in this chunk that are within the simulation distance, so proceed to the next.
 -			continue
--		}
++	// skygear patch: use the cached tick set, and a reusable buffer of block
++	// entity positions.
++	set := w.tickSet.get(w, r)
++	blockEntities := w.tickSet.beBuf[:0]
++	for _, tc := range set {
++		pos, c := tc.pos, tc.col
++		// skygear patch: collect only block entities that tick. Most block
++		// entities in a factory (conduit bundles, chests) have no Tick, and
++		// looking each up again below cost more than the ticks themselves.
++		for bp, be := range c.BlockEntities {
++			if _, ok := be.(TickerBlock); ok {
++				blockEntities = append(blockEntities, bp)
++			}
+ 		}
 -		blockEntities = append(blockEntities, slices.Collect(maps.Keys(c.BlockEntities))...)
 -
  		cx, cz := int(pos[0]<<4), int(pos[1]<<4)
  
  		// We generate up to j random positions for every sub chunk.
-@@ -188,10 +184,102 @@
+@@ -188,10 +189,102 @@
  		}
  	}
  	for _, pos := range blockEntities {
@@ -3429,7 +3496,7 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
  }
  
  // anyWithinDistance checks if any of the ChunkPos loaded are within the distance r of the ChunkPos pos.
-@@ -399,3 +487,18 @@
+@@ -399,3 +492,18 @@
  		}
  	}
  }
@@ -3792,8 +3859,8 @@ diff -ruN a/server/world/transient_test.go b/server/world/transient_test.go
 +	})
 +}
 diff -ruN a/server/world/tx.go b/server/world/tx.go
---- a/server/world/tx.go	2026-12-10 23:13:31.834941867 +0000
-+++ b/server/world/tx.go	2026-12-10 23:13:31.862170726 +0000
+--- a/server/world/tx.go	2026-12-17 01:19:50.763159632 +0000
++++ b/server/world/tx.go	2026-12-17 01:19:50.778316610 +0000
 @@ -2,6 +2,7 @@
  
  import (
@@ -3823,7 +3890,21 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // Liquid attempts to return a Liquid block at the position passed. This
  // Liquid may be in the foreground or in any other layer. If found, the Liquid
  // is returned. If not, the bool returned is false.
-@@ -416,12 +431,24 @@
+@@ -289,6 +304,13 @@
+ 	return tx.World().entitiesWithin(tx, box)
+ }
+ 
++// EntitiesWithinOfType is EntitiesWithin for entities of type t only.
++// Entities of other types in the box are skipped without being opened.
++// skygear patch
++func (tx *Tx) EntitiesWithinOfType(box cube.BBox, t EntityType) iter.Seq[Entity] {
++	return tx.World().entitiesWithinOfType(tx, box, t)
++}
++
+ // Entities returns an iterator that yields all entities in the World.
+ func (tx *Tx) Entities() iter.Seq[Entity] {
+ 	return tx.World().allEntities(tx)
+@@ -416,12 +438,24 @@
  // ntx.c.
  func (ntx normalTransaction) Run(w *World) {
  	tx := newTx(w)
@@ -3849,7 +3930,7 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // weakTransaction is a transaction that may be cancelled by its validity
  // predicate before the transaction is run.
  type weakTransaction struct {
-@@ -438,7 +465,7 @@
+@@ -438,7 +472,7 @@
  	valid := wtx.valid == nil || wtx.valid()
  	if valid {
  		tx := newTx(w)
@@ -3878,8 +3959,8 @@ diff -ruN a/server/world/weather_leak_test.go b/server/world/weather_leak_test.g
 +	lastWeather.Delete(w)
 +}
 diff -ruN a/server/world/world.go b/server/world/world.go
---- a/server/world/world.go	2026-12-10 23:13:31.836638256 +0000
-+++ b/server/world/world.go	2026-12-10 23:13:31.862187084 +0000
+--- a/server/world/world.go	2026-12-17 01:19:50.763252049 +0000
++++ b/server/world/world.go	2026-12-17 01:19:50.778492814 +0000
 @@ -14,7 +14,6 @@
  	"time"
  
@@ -4005,15 +4086,17 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // setBlockEntity updates block entity data without triggering block updates.
-@@ -462,6 +509,7 @@
+@@ -462,6 +509,9 @@
  	}
  	c.BlockEntities[pos] = b
  	c.modified = true
-+	c.version++ // skygear patch
++	// skygear patch: the block stays the same, so the sub chunk network cache
++	// (blocks and height map only; block entity NBT is encoded per request)
++	// stays valid and the version is left alone.
  }
  
  // setBiome sets the Biome at the position passed. If a chunk is not yet loaded
-@@ -474,6 +522,7 @@
+@@ -474,6 +524,7 @@
  	}
  	c := tx.chunk(chunkPosFromBlockPos(pos))
  	c.modified = true
@@ -4021,7 +4104,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	c.SetBiome(uint8(pos[0]), int16(pos[1]), uint8(pos[2]), uint32(b.EncodeBiome()))
  }
  
-@@ -554,6 +603,7 @@
+@@ -554,6 +605,7 @@
  			}
  			c.SetBlock(0, 0, 0, 0, c.Block(0, 0, 0, 0)) // Make sure the heightmap is recalculated.
  			c.modified = true
@@ -4029,7 +4112,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  			// After setting all blocks of the structure within a single chunk,
  			// we show the new chunk to all viewers once.
-@@ -629,7 +679,7 @@
+@@ -629,7 +681,7 @@
  			v.ViewBlockUpdate(pos, b, 0)
  		}
  	} else {
@@ -4038,7 +4121,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		for _, v := range c.viewers {
  			v.ViewBlockUpdate(pos, b, 1)
  		}
-@@ -864,7 +914,18 @@
+@@ -864,7 +916,18 @@
  	w.entities[handle] = chunkPos
  
  	c := tx.chunk(chunkPos)
@@ -4058,7 +4141,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	e := handle.mustEntity(tx)
  	for _, v := range c.viewers {
-@@ -890,7 +951,17 @@
+@@ -890,7 +953,17 @@
  	w.Handler().HandleEntityDespawn(tx, e)
  
  	c := tx.chunk(pos)
@@ -4077,7 +4160,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	w.removeEntityFromViewLayers(e)
  	for _, v := range c.viewers {
-@@ -930,7 +1001,7 @@
+@@ -930,7 +1003,7 @@
  					// The chunk wasn't loaded, so there are no entities here.
  					continue
  				}
@@ -4086,7 +4169,40 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  					if !box.Vec3Within(handle.data.Pos) {
  						continue
  					}
-@@ -956,13 +1027,12 @@
+@@ -944,6 +1017,32 @@
+ 	}
+ }
+ 
++// entitiesWithinOfType is entitiesWithin for entities of type t only. It
++// compares the type on the handle, so entities of other types in the box are
++// not opened. skygear patch
++func (w *World) entitiesWithinOfType(tx *Tx, box cube.BBox, t EntityType) iter.Seq[Entity] {
++	return func(yield func(Entity) bool) {
++		minPos, maxPos := chunkPosFromVec3(box.Min()), chunkPosFromVec3(box.Max())
++		for x := minPos[0]; x <= maxPos[0]; x++ {
++			for z := minPos[1]; z <= maxPos[1]; z++ {
++				c, ok := w.chunks[ChunkPos{x, z}]
++				if !ok {
++					continue
++				}
++				for _, handle := range c.Entities {
++					if handle.t != t || !box.Vec3Within(handle.data.Pos) {
++						continue
++					}
++					ent, ok := handle.Entity(tx)
++					if ok && !yield(ent) {
++						return
++					}
++				}
++			}
++		}
++	}
++}
++
+ // allEntities returns an iterator that yields all entities in the World.
+ func (w *World) allEntities(tx *Tx) iter.Seq[Entity] {
+ 	return func(yield func(Entity) bool) {
+@@ -956,13 +1055,12 @@
  }
  
  // allPlayers returns an iterator that yields all player entities in the World.
@@ -4104,7 +4220,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  			}
  		}
  	}
-@@ -1068,6 +1138,7 @@
+@@ -1068,6 +1166,7 @@
  	w.set.Lock()
  	defer w.set.Unlock()
  	w.set.TickRange = int32(v)
@@ -4112,7 +4228,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // tickRange returns the tick range around each Viewer.
-@@ -1207,18 +1278,66 @@
+@@ -1207,18 +1306,66 @@
  
  // saveChunk saves a chunk and its entities to disk after compacting the chunk.
  func (w *World) saveChunk(_ *Tx, pos ChunkPos, c *Column) {
@@ -4183,7 +4299,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	w.saveChunk(tx, pos, c)
  	w.scheduledUpdates.removeChunk(pos)
  	w.redstone.removeChunk(pos)
-@@ -1230,6 +1349,7 @@
+@@ -1230,6 +1377,7 @@
  	}
  	clear(c.Entities)
  	delete(w.chunks, pos)
@@ -4191,7 +4307,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // Close closes the world and saves all chunks currently loaded.
-@@ -1299,6 +1419,7 @@
+@@ -1299,6 +1447,7 @@
  	w.viewerMu.Lock()
  	w.viewers[l] = l.viewer
  	w.viewerMu.Unlock()
@@ -4199,7 +4315,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	l.viewer.ViewTime(w.Time())
  	l.viewer.ViewTimeCycle(w.TimeCycle())
-@@ -1386,7 +1507,7 @@
+@@ -1386,7 +1535,7 @@
  	if col == nil {
  		return w.emptyColumn()
  	}
@@ -4208,7 +4324,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // loadChunk loads a chunk from the provider, or generates a chunk if one
-@@ -1438,9 +1559,10 @@
+@@ -1438,9 +1587,10 @@
  // addChunk adds a loaded or generated chunk to the world, spawning saved
  // entities and spreading light to neighbouring chunks. The chunk passed must
  // already have its own light calculated.
@@ -4220,7 +4336,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	for _, e := range column.Entities {
  		w.entities[e] = pos
  		e.setAndUnlockWorld(w)
-@@ -1448,6 +1570,7 @@
+@@ -1448,6 +1598,7 @@
  	}
  	w.calculateLight(pos)
  	w.deriveStates(pos)
@@ -4228,7 +4344,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	return column
  }
  
-@@ -1503,7 +1626,8 @@
+@@ -1503,7 +1654,8 @@
  func (w *World) autoSave() {
  	save := &time.Ticker{C: make(<-chan time.Time)}
  	if w.conf.SaveInterval > 0 {
@@ -4238,21 +4354,22 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		defer save.Stop()
  	}
  	closeUnused := time.NewTicker(w.conf.ChunkUnloadInterval)
-@@ -1534,7 +1658,12 @@
+@@ -1534,7 +1686,13 @@
  // Column represents the data of a chunk including the (block) entities and
  // viewers and loaders.
  type Column struct {
 -	modified bool
 +	modified  bool
 +	lastSaved time.Time // skygear patch
-+	// version changes with every block, block entity or biome change; it is
-+	// the change signal of the sub chunk cache and is not reset by saving.
++	// version changes with every block or biome change; it is the change
++	// signal of the sub chunk cache and is not reset by saving. A block
++	// entity update that keeps the block (SetBlockEntity) does not change it.
 +	version  uint64      // skygear patch
 +	subCache []subCached // skygear patch
  
  	*chunk.Chunk
  	Entities      []*EntityHandle
-@@ -1556,6 +1685,9 @@
+@@ -1556,6 +1714,9 @@
  		Tick:            w.scheduledUpdates.currentTick,
  	}
  	for _, e := range col.Entities {
@@ -4262,7 +4379,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		data := e.encodeNBT()
  		maps.Copy(data, e.t.EncodeNBT(&e.data))
  		data["identifier"] = e.t.EncodeEntity()
-@@ -1618,3 +1750,38 @@
+@@ -1618,3 +1779,38 @@
  	w.scheduledUpdates.add(scheduled)
  	return col
  }
