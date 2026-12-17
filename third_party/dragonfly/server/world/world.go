@@ -509,7 +509,9 @@ func (tx *Tx) setBlockEntity(pos cube.Pos, b Block) {
 	}
 	c.BlockEntities[pos] = b
 	c.modified = true
-	c.version++ // skygear patch
+	// skygear patch: the block stays the same, so the sub chunk network cache
+	// (blocks and height map only; block entity NBT is encoded per request)
+	// stays valid and the version is left alone.
 }
 
 // setBiome sets the Biome at the position passed. If a chunk is not yet loaded
@@ -1003,6 +1005,32 @@ func (w *World) entitiesWithin(tx *Tx, box cube.BBox) iter.Seq[Entity] {
 				}
 				for _, handle := range c.Entities { // skygear patch: no clone, removal is copy on write
 					if !box.Vec3Within(handle.data.Pos) {
+						continue
+					}
+					ent, ok := handle.Entity(tx)
+					if ok && !yield(ent) {
+						return
+					}
+				}
+			}
+		}
+	}
+}
+
+// entitiesWithinOfType is entitiesWithin for entities of type t only. It
+// compares the type on the handle, so entities of other types in the box are
+// not opened. skygear patch
+func (w *World) entitiesWithinOfType(tx *Tx, box cube.BBox, t EntityType) iter.Seq[Entity] {
+	return func(yield func(Entity) bool) {
+		minPos, maxPos := chunkPosFromVec3(box.Min()), chunkPosFromVec3(box.Max())
+		for x := minPos[0]; x <= maxPos[0]; x++ {
+			for z := minPos[1]; z <= maxPos[1]; z++ {
+				c, ok := w.chunks[ChunkPos{x, z}]
+				if !ok {
+					continue
+				}
+				for _, handle := range c.Entities {
+					if handle.t != t || !box.Vec3Within(handle.data.Pos) {
 						continue
 					}
 					ent, ok := handle.Entity(tx)
@@ -1660,8 +1688,9 @@ func (w *World) closeUnusedChunks(tx *Tx) {
 type Column struct {
 	modified  bool
 	lastSaved time.Time // skygear patch
-	// version changes with every block, block entity or biome change; it is
-	// the change signal of the sub chunk cache and is not reset by saving.
+	// version changes with every block or biome change; it is the change
+	// signal of the sub chunk cache and is not reset by saving. A block
+	// entity update that keeps the block (SetBlockEntity) does not change it.
 	version  uint64      // skygear patch
 	subCache []subCached // skygear patch
 

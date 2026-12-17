@@ -34,6 +34,9 @@ func UpdateBoard(s *core.Session, p *player.Player) {
 	b.Add(hud.TopLeft, fmt.Sprintf(i18n.T(lang, "sidebar.day"), day, textfmt.PlayTime(lang, total)))
 	if showsLoad(s, p) {
 		b.Add(hud.TopLeft, perf.Line(s.World))
+		if c := perf.ClientLine(p.Name()); c != "" {
+			b.Add(hud.TopLeft, c)
+		}
 	}
 	// The quest panel stays off while the island is being expanded and in the
 	// second dimension, where the hunt's own panel takes the screen.

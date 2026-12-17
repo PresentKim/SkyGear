@@ -1372,11 +1372,15 @@ func planeDefs(d obj, keyButton func(string) obj) {
 // quest is an 18 pixel shape at a cell's top left, the rest of the cell the
 // gaps a line runs through, its lane at laneX. The window is as tall as the
 // other menu windows, so with the toolbar over it it fits the same screens.
+// It is at most 376 wide, the narrowest GUI a desktop client draws (the
+// wiki's JSON UI rules LAY-47 and LAY-78): a wider window lost its right edge
+// on a 1128x750 window. The widest chapter takes all 11 columns, so the cells
+// and the chapter list are narrower instead of the canvas.
 const (
-	questW, questH         = 410, 166
-	questSideW             = 116
-	questCellW, questCellH = 24, 24
-	laneX                  = 21
+	questW, questH         = 376, 166
+	questSideW             = 100
+	questCellW, questCellH = 23, 24
+	laneX                  = 20
 )
 
 func questDefs(d obj, gap func(int) obj) {
