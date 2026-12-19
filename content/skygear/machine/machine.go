@@ -64,6 +64,9 @@ func init() {
 			}
 		}
 	}
+	for _, look := range labLooks() {
+		world.RegisterBlock(look)
+	}
 	for _, k := range []string{KindSieve, KindAutoSieve, KindMagicSieve} {
 		for _, l := range SieveLooks() {
 			world.RegisterBlock(Machine{Kind: k, MeshLook: l[0], Content: l[1], Fill: l[2]})
@@ -513,7 +516,7 @@ var minerTool = item.Pickaxe{Tier: item.ToolTierStone}
 type Machine struct {
 	Kind  string
 	State *State
-	// content and fill are what a sieve shows on its mesh (sieve.go).
+	// Content and Fill select the sieve load or laboratory pigment and level.
 	Content, Fill, MeshLook int
 	// active is the working look of an animated machine (animate.go).
 	Active bool
@@ -1410,6 +1413,9 @@ func (m Machine) EncodeBlock() (string, map[string]any) {
 	if IsSieve(m.Kind) {
 		return encodedName(m.Kind), map[string]any{SieveLookState: LookValue(m.MeshLook, m.Content, m.Fill)}
 	}
+	if m.Kind == KindLab && m.Content != 0 {
+		return encodedName(m.Kind), map[string]any{TierState: m.labValue()}
+	}
 	if TierLook(m.Kind) {
 		return encodedName(m.Kind), map[string]any{TierState: TierValue(m.Kind, m.Tier, m.Active)}
 	}
@@ -1425,6 +1431,9 @@ func (m Machine) EncodeBlock() (string, map[string]any) {
 func (m Machine) Hash() (uint64, uint64) {
 	if NetShaped(m.Kind) {
 		return m.Def().Hash, uint64(m.Shape)
+	}
+	if m.Kind == KindLab && m.Content != 0 {
+		return m.Def().Hash, uint64(m.labIndex())
 	}
 	if m.Active || m.Tier > 0 {
 		return m.Def().Hash, uint64(tierLookIndex(m.Kind, m.Tier, m.Active))
@@ -1645,6 +1654,10 @@ func (m Machine) DecodeNBT(data map[string]any) any {
 		if r, _ := n.State.labClosest(); r != nil {
 			n.State.SetLab(r)
 		}
+	}
+	if m.Kind == KindLab {
+		n.Content, n.Fill = labDisplay(n.State)
+		n.Active = m.Active && n.Content != 0
 	}
 	// What was just loaded is what the chunk holds.
 	n.State.dirty, n.State.saved = false, n.State.sig()

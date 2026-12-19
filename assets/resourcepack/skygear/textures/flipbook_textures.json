@@ -382,5 +382,185 @@
     "blend_frames": false,
     "flipbook_texture": "textures/blocks/solar_generator_side_on_t3",
     "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_1_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_1_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_2_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_2_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_3_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_3_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_4_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_4_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_5_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_5_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_engineering_6_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_engineering_6_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_1_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_1_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_2_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_2_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_3_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_3_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_4_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_4_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_5_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_5_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_alchemy_6_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_alchemy_6_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_1_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_1_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_2_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_2_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_3_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_3_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_4_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_4_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_5_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_5_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_farming_6_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_farming_6_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_1_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_1_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_2_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_2_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_3_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_3_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_4_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_4_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_5_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_5_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_hunting_6_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_hunting_6_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_1_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_1_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_2_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_2_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_3_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_3_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_4_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_4_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_5_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_5_on",
+    "ticks_per_frame": 4
+  },
+  {
+    "atlas_tile": "skygear_flask_magic_6_on",
+    "blend_frames": false,
+    "flipbook_texture": "textures/blocks/flask_magic_6_on",
+    "ticks_per_frame": 4
   }
 ]

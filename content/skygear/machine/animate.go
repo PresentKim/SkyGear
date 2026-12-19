@@ -60,6 +60,17 @@ func activePermutations(kind string) []customblock.Permutation {
 // pos (a ticked machine), saving the lookup. A zero m (no machine there) does
 // nothing but track the work.
 func showActiveOf(tx *world.Tx, pos cube.Pos, m Machine, st *State, tick int64) {
+	if m.Kind == KindLab {
+		pigment, level := labDisplay(st)
+		working := st.worked != st.seenWorked && pigment != 0 && st.Progress > 0
+		st.seenWorked = st.worked
+		if m.State != st || (m.Active == working && m.Content == pigment && m.Fill == level && m.Tier == st.Tier) {
+			return
+		}
+		m.Active, m.Content, m.Fill, m.Tier = working, pigment, level, st.Tier
+		tx.SetBlock(pos, m, nil)
+		return
+	}
 	if st.worked != st.seenWorked {
 		st.seenWorked, st.lastWorkTick = st.worked, tick
 	}

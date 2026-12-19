@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/presentkim/skygear/tools/internal/imgio"
 )
@@ -35,7 +36,6 @@ var specs = []spec{
 	{"mob_simulator", "front", color.RGBA{170, 90, 230, 255}, false},
 	{"crucible", "front", color.RGBA{255, 120, 30, 255}, true},
 	{"auto_crafter", "front", color.RGBA{240, 210, 80, 255}, false},
-	{"laboratory", "front", color.RGBA{100, 230, 140, 255}, false},
 	{"auto_miner", "side", color.RGBA{240, 200, 90, 255}, false},
 	{"harvester", "side", color.RGBA{140, 230, 90, 255}, false},
 	{"generator", "side", color.RGBA{255, 140, 40, 255}, true},
@@ -97,6 +97,21 @@ func main() {
 		atlas[tile] = "textures/blocks/" + out
 		flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/" + out, "atlas_tile": tile, "ticks_per_frame": 4, "blend_frames": false})
 	}
+	// Keep the hand-drawn liquid strips when rebuilding machine animations.
+	var existing []map[string]any
+	rawFlips, err := os.ReadFile(filepath.Join(pack, "textures/flipbook_textures.json"))
+	if err != nil {
+		panic(err)
+	}
+	if err = json.Unmarshal(rawFlips, &existing); err != nil {
+		panic(err)
+	}
+	for _, entry := range existing {
+		if strings.HasPrefix(fmt.Sprint(entry["atlas_tile"]), "skygear_flask_") {
+			flips = append(flips, entry)
+		}
+	}
+	flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/laboratory_front_on", "atlas_tile": "skygear_laboratory_front_on", "ticks_per_frame": 4, "blend_frames": false})
 	// the electric furnace's own strip (a turning gear) is kept as it is
 	flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/electric_furnace_front_on", "atlas_tile": "skygear_electric_furnace_front_on", "ticks_per_frame": 4, "blend_frames": false})
 
