@@ -57,6 +57,11 @@ func tierStates(kind string) map[string][]any {
 	return map[string][]any{TierState: vals}
 }
 
+// These full-block machines use the same three material slots on every tier.
+func hasFieldModel(kind string) bool {
+	return kind == KindVacuum || kind == KindMiner || kind == KindHarvester
+}
+
 // lookProperties returns the textures of a machine kind at a tier, resting or
 // working: tier 0 uses the plain names, the others the "_t<tier>" ones.
 func lookProperties(kind string, tier int, on bool) customblock.Properties {
@@ -71,6 +76,14 @@ func lookProperties(kind string, tier int, on bool) customblock.Properties {
 		side := "side"
 		if on {
 			side = "side_on"
+		}
+		if hasFieldModel(kind) {
+			return customblock.Properties{
+				Geometry: "geometry.skygear_" + kind,
+				Textures: map[string]customblock.Material{
+					"*": tex(side), "wall": tex(side), "lid": tex("up"), "base": tex("down"),
+				},
+			}
 		}
 		return customblock.Properties{Cube: true, Textures: map[string]customblock.Material{
 			"*": tex(side), "up": tex("up"), "down": tex("down"),

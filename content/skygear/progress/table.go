@@ -38,7 +38,17 @@ func (ResearchTable) Name() string { return i18n.T(i18n.Default, "name.ResearchT
 func (ResearchTable) Category() category.Category { return category.Items() }
 
 func (ResearchTable) Properties() customblock.Properties {
-	return blockmodel.CubeProperties("research_table")
+	return customblock.Properties{
+		Geometry: "geometry.skygear_research_table",
+		Textures: map[string]customblock.Material{
+			"*":     blockmodel.AlphaMaterial("skygear_research_table_side"),
+			"wall":  blockmodel.AlphaMaterial("skygear_research_table_side"),
+			"front": blockmodel.AlphaMaterial("skygear_research_table_front"),
+			"lid":   blockmodel.AlphaMaterial("skygear_research_table_up"),
+			"base":  blockmodel.AlphaMaterial("skygear_research_table_down"),
+			"desk":  blockmodel.AlphaMaterial("skygear_research_table_desk"),
+		},
+	}
 }
 
 func (t ResearchTable) BreakInfo() block.BreakInfo {
