@@ -88,7 +88,6 @@ func TestPackHasItemAssets(t *testing.T) {
 // vanillaTerrain are the vanilla block textures atlas tiles point at directly
 // (the client has them, the pack does not).
 var vanillaTerrain = map[string]bool{
-	"textures/blocks/bookshelf":                  true,
 	"textures/blocks/glass_white":                true,
 	"textures/blocks/glass_orange":               true,
 	"textures/blocks/glass_magenta":              true,

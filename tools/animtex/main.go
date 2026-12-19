@@ -36,13 +36,10 @@ var specs = []spec{
 	{"mob_simulator", "front", color.RGBA{170, 90, 230, 255}, false},
 	{"crucible", "front", color.RGBA{255, 120, 30, 255}, true},
 	{"auto_crafter", "front", color.RGBA{240, 210, 80, 255}, false},
-	{"auto_miner", "side", color.RGBA{240, 200, 90, 255}, false},
-	{"harvester", "side", color.RGBA{140, 230, 90, 255}, false},
 	{"generator", "side", color.RGBA{255, 140, 40, 255}, true},
 	{"lava_generator", "side", color.RGBA{255, 100, 20, 255}, true},
 	{"solar_generator", "side", color.RGBA{255, 230, 90, 255}, true},
 	{"hydro_generator", "side", color.RGBA{90, 180, 255, 255}, false},
-	{"item_vacuum", "side", color.RGBA{120, 200, 240, 255}, false},
 	{"tree_feller", "side", color.RGBA{200, 160, 90, 255}, false},
 }
 
@@ -97,7 +94,7 @@ func main() {
 		atlas[tile] = "textures/blocks/" + out
 		flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/" + out, "atlas_tile": tile, "ticks_per_frame": 4, "blend_frames": false})
 	}
-	// Keep the hand-drawn liquid strips when rebuilding machine animations.
+	// Keep the custom machine and liquid strips when rebuilding machine animations.
 	var existing []map[string]any
 	rawFlips, err := os.ReadFile(filepath.Join(pack, "textures/flipbook_textures.json"))
 	if err != nil {
@@ -107,7 +104,11 @@ func main() {
 		panic(err)
 	}
 	for _, entry := range existing {
-		if strings.HasPrefix(fmt.Sprint(entry["atlas_tile"]), "skygear_flask_") {
+		tile := fmt.Sprint(entry["atlas_tile"])
+		if strings.HasPrefix(tile, "skygear_flask_") ||
+			strings.HasPrefix(tile, "skygear_auto_miner_side_on") ||
+			strings.HasPrefix(tile, "skygear_item_vacuum_side_on") ||
+			strings.HasPrefix(tile, "skygear_harvester_side_on") {
 			flips = append(flips, entry)
 		}
 	}

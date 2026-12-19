@@ -860,16 +860,16 @@
       "textures": "textures/blocks/hopper_outside"
     },
     "skygear_item_vacuum_down": {
-      "textures": "textures/blocks/alloy_smelter_down"
+      "textures": "textures/blocks/item_vacuum_down"
     },
     "skygear_item_vacuum_down_t1": {
-      "textures": "textures/blocks/alloy_smelter_down_t1"
+      "textures": "textures/blocks/item_vacuum_down_t1"
     },
     "skygear_item_vacuum_down_t2": {
-      "textures": "textures/blocks/alloy_smelter_down_t2"
+      "textures": "textures/blocks/item_vacuum_down_t2"
     },
     "skygear_item_vacuum_down_t3": {
-      "textures": "textures/blocks/alloy_smelter_down_t3"
+      "textures": "textures/blocks/item_vacuum_down_t3"
     },
     "skygear_item_vacuum_side": {
       "textures": "textures/blocks/item_vacuum_side"
@@ -896,16 +896,16 @@
       "textures": "textures/blocks/item_vacuum_side_t3"
     },
     "skygear_item_vacuum_up": {
-      "textures": "textures/blocks/alloy_smelter_up"
+      "textures": "textures/blocks/item_vacuum_up"
     },
     "skygear_item_vacuum_up_t1": {
-      "textures": "textures/blocks/alloy_smelter_up_t1"
+      "textures": "textures/blocks/item_vacuum_up_t1"
     },
     "skygear_item_vacuum_up_t2": {
-      "textures": "textures/blocks/alloy_smelter_up_t2"
+      "textures": "textures/blocks/item_vacuum_up_t2"
     },
     "skygear_item_vacuum_up_t3": {
-      "textures": "textures/blocks/alloy_smelter_up_t3"
+      "textures": "textures/blocks/item_vacuum_up_t3"
     },
     "skygear_laboratory_back": {
       "textures": "textures/blocks/laboratory_back"
@@ -1154,16 +1154,16 @@
       "textures": "textures/blocks/nickel_ore"
     },
     "skygear_ore_washer_back": {
-      "textures": "textures/blocks/item_vacuum_side"
+      "textures": "textures/blocks/ore_washer_back"
     },
     "skygear_ore_washer_back_t1": {
-      "textures": "textures/blocks/item_vacuum_side_t1"
+      "textures": "textures/blocks/ore_washer_back_t1"
     },
     "skygear_ore_washer_back_t2": {
-      "textures": "textures/blocks/item_vacuum_side_t2"
+      "textures": "textures/blocks/ore_washer_back_t2"
     },
     "skygear_ore_washer_back_t3": {
-      "textures": "textures/blocks/item_vacuum_side_t3"
+      "textures": "textures/blocks/ore_washer_back_t3"
     },
     "skygear_ore_washer_down": {
       "textures": "textures/blocks/alloy_smelter_down"
@@ -1417,11 +1417,17 @@
     "skygear_relic_table_up": {
       "textures": "textures/blocks/relic_table_up"
     },
+    "skygear_research_table_desk": {
+      "textures": "textures/blocks/research_table_desk"
+    },
     "skygear_research_table_down": {
       "textures": "textures/blocks/research_table_down"
     },
+    "skygear_research_table_front": {
+      "textures": "textures/blocks/research_table_front"
+    },
     "skygear_research_table_side": {
-      "textures": "textures/blocks/bookshelf"
+      "textures": "textures/blocks/research_table_side"
     },
     "skygear_research_table_up": {
       "textures": "textures/blocks/research_table_up"

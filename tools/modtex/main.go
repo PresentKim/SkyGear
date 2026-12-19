@@ -88,7 +88,6 @@ var entries = func() []entry {
 		entry{dst: "blocks/lava_generator_side", src: "eio:block/soul_machine_side"},
 		entry{dst: "blocks/lava_generator_up", src: "eio:block/soul_machine_top"},
 		entry{dst: "blocks/lava_generator_down", src: "eio:block/soul_machine_bottom"})
-	cube("item_vacuum", "block/vat_back")
 	cube("tree_feller", "block/farming_station_side")
 	// Mekanism machines (their own faces).
 	mekFaces := func(dir string, side string) map[string]string {
