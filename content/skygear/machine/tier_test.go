@@ -208,6 +208,9 @@ func TestTierLooks(t *testing.T) {
 		if machine.AnimatedKinds[kind] {
 			want *= 2
 		}
+		if kind == machine.KindLab {
+			want *= 1 + 5*6
+		} // Empty plus five essences at six levels.
 		vals := machine.Machine{Kind: kind}.States()[machine.TierState]
 		if len(vals) != want {
 			t.Errorf("%s: %d state values, want %d", kind, len(vals), want)
