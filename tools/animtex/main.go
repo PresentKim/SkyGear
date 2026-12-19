@@ -1,7 +1,7 @@
 // Command animtex writes the animated "working" textures of the machines
 // (content/skygear/machine/animate.go): a vertical strip of frames made
 // from a machine's own texture, with a bright band of an accent colour that
-// moves across it (the generators flicker instead), and the atlas and flipbook
+// moves across it (the crucible flickers instead), and the atlas and flipbook
 // entries that go with them. They are temporary pictures.
 //
 //	go run ./tools/animtex assets/resourcepack/skygear
@@ -15,7 +15,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 
 	"github.com/presentkim/skygear/tools/internal/imgio"
 )
@@ -23,24 +22,15 @@ import (
 // spec is one machine: the texture that animates (its front or its side), the
 // kind of motion and the accent colour.
 type spec struct {
-	name   string // machine texture name, e.g. "crusher"
+	name   string // machine texture name, e.g. "crucible"
 	face   string // "front" or "side"
 	accent color.RGBA
 	flick  bool // flicker instead of a moving band
 }
 
 var specs = []spec{
-	{"crusher", "front", color.RGBA{230, 90, 70, 255}, false},
-	{"ore_washer", "front", color.RGBA{90, 160, 240, 255}, false},
 	{"alloy_smelter", "front", color.RGBA{255, 150, 50, 255}, false},
-	{"mob_simulator", "front", color.RGBA{170, 90, 230, 255}, false},
 	{"crucible", "front", color.RGBA{255, 120, 30, 255}, true},
-	{"auto_crafter", "front", color.RGBA{240, 210, 80, 255}, false},
-	{"generator", "side", color.RGBA{255, 140, 40, 255}, true},
-	{"lava_generator", "side", color.RGBA{255, 100, 20, 255}, true},
-	{"solar_generator", "side", color.RGBA{255, 230, 90, 255}, true},
-	{"hydro_generator", "side", color.RGBA{90, 180, 255, 255}, false},
-	{"tree_feller", "side", color.RGBA{200, 160, 90, 255}, false},
 }
 
 const frames = 4
@@ -103,18 +93,13 @@ func main() {
 	if err = json.Unmarshal(rawFlips, &existing); err != nil {
 		panic(err)
 	}
+	// Only replace the exact strips generated above. Keep hand-painted
+	// faces, upgraded variants and unrelated pack animations intact.
 	for _, entry := range existing {
-		tile := fmt.Sprint(entry["atlas_tile"])
-		if strings.HasPrefix(tile, "skygear_flask_") ||
-			strings.HasPrefix(tile, "skygear_auto_miner_side_on") ||
-			strings.HasPrefix(tile, "skygear_item_vacuum_side_on") ||
-			strings.HasPrefix(tile, "skygear_harvester_side_on") {
+		if _, regenerated := atlas[fmt.Sprint(entry["atlas_tile"])]; !regenerated {
 			flips = append(flips, entry)
 		}
 	}
-	flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/laboratory_front_on", "atlas_tile": "skygear_laboratory_front_on", "ticks_per_frame": 4, "blend_frames": false})
-	// the electric furnace's own strip (a turning gear) is kept as it is
-	flips = append(flips, map[string]any{"flipbook_texture": "textures/blocks/electric_furnace_front_on", "atlas_tile": "skygear_electric_furnace_front_on", "ticks_per_frame": 4, "blend_frames": false})
 
 	// atlas: add the new tiles
 	atlasPath := filepath.Join(pack, "textures/terrain_texture.json")

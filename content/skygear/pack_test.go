@@ -445,6 +445,9 @@ func TestFlipbooksMatchTheAtlas(t *testing.T) {
 		Tile    string `json:"atlas_tile"`
 	}
 	readPackJSON(t, "textures/flipbook_textures.json", &flips)
+	// Workshop machines use a 32-pixel face for both idle and working looks.
+	workshop := regexp.MustCompile(`^skygear_((crusher|ore_washer|auto_crafter|mob_simulator)_front|(tree_feller|generator|hydro_generator|lava_generator|solar_generator)_side)_on(_t[123])?$`)
+	seen := map[string]bool{}
 	for _, f := range flips {
 		e, ok := atlas.TextureData[f.Tile]
 		if !ok || e.Textures != f.Texture {
@@ -458,9 +461,17 @@ func TestFlipbooksMatchTheAtlas(t *testing.T) {
 		}
 		cfg, err := png.DecodeConfig(file)
 		_ = file.Close()
-		if err != nil || cfg.Width != 16 || cfg.Height%16 != 0 || cfg.Height < 32 {
+		if workshop.MatchString(f.Tile) {
+			if seen[f.Tile] || err != nil || cfg.Width != 32 || cfg.Height != 128 {
+				t.Errorf("%s: expected one four-frame 32px strip, got %dx%d (%v)", f.Tile, cfg.Width, cfg.Height, err)
+			}
+			seen[f.Tile] = true
+		} else if err != nil || cfg.Width != 16 || cfg.Height%16 != 0 || cfg.Height < 32 {
 			t.Errorf("flipbook %s is %dx%d, want 16 wide and a strip of at least two 16 pixel frames (%v)", f.Texture, cfg.Width, cfg.Height, err)
 		}
+	}
+	if len(seen) != 36 {
+		t.Errorf("found %d workshop strips, want 9 machines with 4 tiers", len(seen))
 	}
 	if len(flips) == 0 {
 		t.Fatal("no flipbooks")

@@ -8,9 +8,9 @@
 
 | 모드 | 저장소 | 확인한 커밋 | 라이선스 | 쓴 곳 |
 |---|---|---|---|---|
-| Mekanism | https://github.com/mekanism/Mekanism | `90bb3de4c7` | MIT (README: 모드 전체) | 합금(인퓨즈·강화·원자), 제어 회로 I~IV, 강화 키트(티어 인스톨러), 설정 복사기, 주괴·가루·덩어리(주석·납·청동·강철·구리·금·철), 전기 화로·전기 도가니·유체 탱크 면 |
-| Ender IO | https://github.com/Team-EnderIO/EnderIO | `a25cd60d65` | Unlicense, 외부 기여 그림은 CC0(`third_party/licenses/`) | 합금로·자동 제작기·몬스터 시뮬레이터·광석 세척기·발전기류·벌목기·에너지 셀 면, 도관 접합제, 도관 텍스처(기존) |
-| Tinkers' Construct | https://github.com/SlimeKnights/TinkersConstruct | `f4e77d43f3` | MIT (README: 코드와 텍스처 모두) | 장비 제작대 |
+| Mekanism | https://github.com/mekanism/Mekanism | `90bb3de4c7` | MIT (README: 모드 전체) | 합금(인퓨즈·강화·원자), 제어 회로 I~IV, 강화 키트(티어 인스톨러), 설정 복사기, 주괴·가루·덩어리(주석·납·청동·강철·구리·금·철), 전기 화로·전기 도가니 면 |
+| Ender IO | https://github.com/Team-EnderIO/EnderIO | `a25cd60d65` | Unlicense, 외부 기여 그림은 CC0(`third_party/licenses/`) | 합금로 면, 도관 접합제, 도관 텍스처(기존) |
+| Tinkers' Construct | https://github.com/SlimeKnights/TinkersConstruct | `f4e77d43f3` | MIT (README: 코드와 텍스처 모두) | 장비 제작대 구형 텍스처 출처 |
 | Storage Drawers | https://github.com/jaquadro/StorageDrawers | `62a33ab1aa` | MIT | 스토리지 관리 블록, 서랍 인터페이스 |
 | Refined Storage | https://github.com/refinedmods/refinedstorage | `60ce906c16` | MIT | 입력기·출력기·외부 저장공간의 한국어 이름과 창 글(화이트리스트·블랙리스트, 우선 순위), `lang/ko_kr.json` |
 | Refined Storage 2 | https://github.com/refinedmods/refinedstorage2 | `d33a173017` | MIT | 스토리지 망의 컨트롤러·디스크 드라이브·단말·패턴 인코더·자동 제작 장치 면(구멍은 `cutouts/light_blue` 을 밑에 깐다), 케이블·머리 테두리 텍스처(머리는 가장자리 1픽셀에만 입력기 파랑·출력기 주황·외부 저장공간 보라를 옅게 섞음), 저장 디스크 1k~64k, 패턴, 속도·세트 업그레이드 (`MODTEX_ONLY=rs go run ./tools/modtex`). 케이블·입력기·출력기·외부 저장공간의 모양은 `models/block/cable/core`·`cable/extension`·`importer`·`exporter`·`external_storage` 의 상자를 옮긴 것이다(`content/skygear/netshape`, `tools/netgeo`) |
