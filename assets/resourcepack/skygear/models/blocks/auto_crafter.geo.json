@@ -1,0 +1,1631 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.skygear_auto_crafter",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                2,
+                16
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                2,
+                -8
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                2,
+                6
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                6,
+                2,
+                -8
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    14,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    14,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                6,
+                2,
+                6
+              ],
+              "size": [
+                2,
+                11,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    14,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    14,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    11
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                2,
+                -6
+              ],
+              "size": [
+                12,
+                11,
+                12
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    2,
+                    3
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    3
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    3
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    3
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                13,
+                -8
+              ],
+              "size": [
+                16,
+                2,
+                16
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                15,
+                -6
+              ],
+              "size": [
+                12,
+                1,
+                12
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    2
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    2,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4,
+                4,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    4,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    10,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4,
+                7,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    4,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    10,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4,
+                10,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    4,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    10,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1,
+                4,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    7,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    7,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1,
+                7,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    7,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    7,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1,
+                10,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    7,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    7,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                2,
+                4,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    10,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    4,
+                    10
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    10
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                2,
+                7,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    10,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    4,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    7
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                2,
+                10,
+                6
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    10,
+                    14
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    10,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    4
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                2,
+                6
+              ],
+              "size": [
+                12,
+                1,
+                2
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    2,
+                    14
+                  ],
+                  "uv_size": [
+                    12,
+                    2
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    14
+                  ],
+                  "uv_size": [
+                    12,
+                    2
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    2,
+                    13
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    13
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    13
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    13
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                -8,
+                4,
+                -4
+              ],
+              "size": [
+                2,
+                8,
+                8
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            },
+            {
+              "origin": [
+                6,
+                4,
+                -4
+              ],
+              "size": [
+                2,
+                8,
+                8
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "lid"
+                },
+                "down": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "base"
+                },
+                "north": {
+                  "uv": [
+                    14,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "rear"
+                },
+                "east": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ],
+                  "material_instance": "wall"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "front"
+                },
+                "west": {
+                  "uv": [
+                    4,
+                    4
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ],
+                  "material_instance": "wall"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

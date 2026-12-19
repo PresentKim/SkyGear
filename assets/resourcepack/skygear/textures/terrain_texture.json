@@ -89,16 +89,16 @@
       "textures": "textures/blocks/auto_crafter_back_t3"
     },
     "skygear_auto_crafter_down": {
-      "textures": "textures/blocks/alloy_smelter_down"
+      "textures": "textures/blocks/auto_crafter_down"
     },
     "skygear_auto_crafter_down_t1": {
-      "textures": "textures/blocks/alloy_smelter_down_t1"
+      "textures": "textures/blocks/auto_crafter_down_t1"
     },
     "skygear_auto_crafter_down_t2": {
-      "textures": "textures/blocks/alloy_smelter_down_t2"
+      "textures": "textures/blocks/auto_crafter_down_t2"
     },
     "skygear_auto_crafter_down_t3": {
-      "textures": "textures/blocks/alloy_smelter_down_t3"
+      "textures": "textures/blocks/auto_crafter_down_t3"
     },
     "skygear_auto_crafter_front": {
       "textures": "textures/blocks/auto_crafter_front"
@@ -125,16 +125,16 @@
       "textures": "textures/blocks/auto_crafter_front_t3"
     },
     "skygear_auto_crafter_side": {
-      "textures": "textures/blocks/auto_crafter_back"
+      "textures": "textures/blocks/auto_crafter_side"
     },
     "skygear_auto_crafter_side_t1": {
-      "textures": "textures/blocks/auto_crafter_back_t1"
+      "textures": "textures/blocks/auto_crafter_side_t1"
     },
     "skygear_auto_crafter_side_t2": {
-      "textures": "textures/blocks/auto_crafter_back_t2"
+      "textures": "textures/blocks/auto_crafter_side_t2"
     },
     "skygear_auto_crafter_side_t3": {
-      "textures": "textures/blocks/auto_crafter_back_t3"
+      "textures": "textures/blocks/auto_crafter_side_t3"
     },
     "skygear_auto_crafter_up": {
       "textures": "textures/blocks/auto_crafter_up"
@@ -719,37 +719,37 @@
       "textures": "textures/blocks/energy_cell_down_t3"
     },
     "skygear_energy_cell_side": {
-      "textures": "textures/blocks/energy_cell_down"
+      "textures": "textures/blocks/energy_cell_side"
     },
     "skygear_energy_cell_side_t1": {
-      "textures": "textures/blocks/energy_cell_down_t1"
+      "textures": "textures/blocks/energy_cell_side_t1"
     },
     "skygear_energy_cell_side_t2": {
-      "textures": "textures/blocks/energy_cell_down_t2"
+      "textures": "textures/blocks/energy_cell_side_t2"
     },
     "skygear_energy_cell_side_t3": {
-      "textures": "textures/blocks/energy_cell_down_t3"
+      "textures": "textures/blocks/energy_cell_side_t3"
     },
     "skygear_energy_cell_up": {
-      "textures": "textures/blocks/energy_cell_down"
+      "textures": "textures/blocks/energy_cell_up"
     },
     "skygear_energy_cell_up_t1": {
-      "textures": "textures/blocks/energy_cell_down_t1"
+      "textures": "textures/blocks/energy_cell_up_t1"
     },
     "skygear_energy_cell_up_t2": {
-      "textures": "textures/blocks/energy_cell_down_t2"
+      "textures": "textures/blocks/energy_cell_up_t2"
     },
     "skygear_energy_cell_up_t3": {
-      "textures": "textures/blocks/energy_cell_down_t3"
+      "textures": "textures/blocks/energy_cell_up_t3"
     },
     "skygear_essence_collector_down": {
       "textures": "textures/blocks/essence_collector_down"
     },
     "skygear_essence_collector_side": {
-      "textures": "textures/blocks/essence_collector_down"
+      "textures": "textures/blocks/essence_collector_side"
     },
     "skygear_essence_collector_up": {
-      "textures": "textures/blocks/essence_collector_down"
+      "textures": "textures/blocks/essence_collector_up"
     },
     "skygear_fluid_tank_down": {
       "textures": "textures/blocks/fluid_tank_down"
@@ -758,7 +758,7 @@
       "textures": "textures/blocks/fluid_tank_side"
     },
     "skygear_fluid_tank_up": {
-      "textures": "textures/blocks/fluid_tank_down"
+      "textures": "textures/blocks/fluid_tank_up"
     },
     "skygear_generator_down": {
       "textures": "textures/blocks/generator_down"
@@ -1034,28 +1034,28 @@
       "textures": "textures/blocks/magic_sieve"
     },
     "skygear_mob_simulator_back": {
-      "textures": "textures/blocks/alloy_smelter_back"
+      "textures": "textures/blocks/mob_simulator_back"
     },
     "skygear_mob_simulator_back_t1": {
-      "textures": "textures/blocks/alloy_smelter_back_t1"
+      "textures": "textures/blocks/mob_simulator_back_t1"
     },
     "skygear_mob_simulator_back_t2": {
-      "textures": "textures/blocks/alloy_smelter_back_t2"
+      "textures": "textures/blocks/mob_simulator_back_t2"
     },
     "skygear_mob_simulator_back_t3": {
-      "textures": "textures/blocks/alloy_smelter_back_t3"
+      "textures": "textures/blocks/mob_simulator_back_t3"
     },
     "skygear_mob_simulator_down": {
-      "textures": "textures/blocks/alloy_smelter_down"
+      "textures": "textures/blocks/mob_simulator_down"
     },
     "skygear_mob_simulator_down_t1": {
-      "textures": "textures/blocks/alloy_smelter_down_t1"
+      "textures": "textures/blocks/mob_simulator_down_t1"
     },
     "skygear_mob_simulator_down_t2": {
-      "textures": "textures/blocks/alloy_smelter_down_t2"
+      "textures": "textures/blocks/mob_simulator_down_t2"
     },
     "skygear_mob_simulator_down_t3": {
-      "textures": "textures/blocks/alloy_smelter_down_t3"
+      "textures": "textures/blocks/mob_simulator_down_t3"
     },
     "skygear_mob_simulator_front": {
       "textures": "textures/blocks/mob_simulator_front"
@@ -1082,28 +1082,28 @@
       "textures": "textures/blocks/mob_simulator_front_t3"
     },
     "skygear_mob_simulator_side": {
-      "textures": "textures/blocks/alloy_smelter_side"
+      "textures": "textures/blocks/mob_simulator_side"
     },
     "skygear_mob_simulator_side_t1": {
-      "textures": "textures/blocks/alloy_smelter_side_t1"
+      "textures": "textures/blocks/mob_simulator_side_t1"
     },
     "skygear_mob_simulator_side_t2": {
-      "textures": "textures/blocks/alloy_smelter_side_t2"
+      "textures": "textures/blocks/mob_simulator_side_t2"
     },
     "skygear_mob_simulator_side_t3": {
-      "textures": "textures/blocks/alloy_smelter_side_t3"
+      "textures": "textures/blocks/mob_simulator_side_t3"
     },
     "skygear_mob_simulator_up": {
-      "textures": "textures/blocks/alloy_smelter_up"
+      "textures": "textures/blocks/mob_simulator_up"
     },
     "skygear_mob_simulator_up_t1": {
-      "textures": "textures/blocks/alloy_smelter_up_t1"
+      "textures": "textures/blocks/mob_simulator_up_t1"
     },
     "skygear_mob_simulator_up_t2": {
-      "textures": "textures/blocks/alloy_smelter_up_t2"
+      "textures": "textures/blocks/mob_simulator_up_t2"
     },
     "skygear_mob_simulator_up_t3": {
-      "textures": "textures/blocks/alloy_smelter_up_t3"
+      "textures": "textures/blocks/mob_simulator_up_t3"
     },
     "skygear_net_autocrafter_back": {
       "textures": "textures/blocks/net_autocrafter_back"
@@ -1166,16 +1166,16 @@
       "textures": "textures/blocks/ore_washer_back_t3"
     },
     "skygear_ore_washer_down": {
-      "textures": "textures/blocks/alloy_smelter_down"
+      "textures": "textures/blocks/ore_washer_down"
     },
     "skygear_ore_washer_down_t1": {
-      "textures": "textures/blocks/alloy_smelter_down_t1"
+      "textures": "textures/blocks/ore_washer_down_t1"
     },
     "skygear_ore_washer_down_t2": {
-      "textures": "textures/blocks/alloy_smelter_down_t2"
+      "textures": "textures/blocks/ore_washer_down_t2"
     },
     "skygear_ore_washer_down_t3": {
-      "textures": "textures/blocks/alloy_smelter_down_t3"
+      "textures": "textures/blocks/ore_washer_down_t3"
     },
     "skygear_ore_washer_front": {
       "textures": "textures/blocks/ore_washer_front"
@@ -1202,16 +1202,16 @@
       "textures": "textures/blocks/ore_washer_front_t3"
     },
     "skygear_ore_washer_side": {
-      "textures": "textures/blocks/alloy_smelter_side"
+      "textures": "textures/blocks/ore_washer_side"
     },
     "skygear_ore_washer_side_t1": {
-      "textures": "textures/blocks/alloy_smelter_side_t1"
+      "textures": "textures/blocks/ore_washer_side_t1"
     },
     "skygear_ore_washer_side_t2": {
-      "textures": "textures/blocks/alloy_smelter_side_t2"
+      "textures": "textures/blocks/ore_washer_side_t2"
     },
     "skygear_ore_washer_side_t3": {
-      "textures": "textures/blocks/alloy_smelter_side_t3"
+      "textures": "textures/blocks/ore_washer_side_t3"
     },
     "skygear_ore_washer_up": {
       "textures": "textures/blocks/ore_washer_up"
@@ -1472,16 +1472,16 @@
       "textures": "textures/blocks/tinker_table_up"
     },
     "skygear_tree_feller_down": {
-      "textures": "textures/blocks/alloy_smelter_down"
+      "textures": "textures/blocks/tree_feller_down"
     },
     "skygear_tree_feller_down_t1": {
-      "textures": "textures/blocks/alloy_smelter_down_t1"
+      "textures": "textures/blocks/tree_feller_down_t1"
     },
     "skygear_tree_feller_down_t2": {
-      "textures": "textures/blocks/alloy_smelter_down_t2"
+      "textures": "textures/blocks/tree_feller_down_t2"
     },
     "skygear_tree_feller_down_t3": {
-      "textures": "textures/blocks/alloy_smelter_down_t3"
+      "textures": "textures/blocks/tree_feller_down_t3"
     },
     "skygear_tree_feller_side": {
       "textures": "textures/blocks/tree_feller_side"
@@ -1508,31 +1508,31 @@
       "textures": "textures/blocks/tree_feller_side_t3"
     },
     "skygear_tree_feller_up": {
-      "textures": "textures/blocks/alloy_smelter_up"
+      "textures": "textures/blocks/tree_feller_up"
     },
     "skygear_tree_feller_up_t1": {
-      "textures": "textures/blocks/alloy_smelter_up_t1"
+      "textures": "textures/blocks/tree_feller_up_t1"
     },
     "skygear_tree_feller_up_t2": {
-      "textures": "textures/blocks/alloy_smelter_up_t2"
+      "textures": "textures/blocks/tree_feller_up_t2"
     },
     "skygear_tree_feller_up_t3": {
-      "textures": "textures/blocks/alloy_smelter_up_t3"
+      "textures": "textures/blocks/tree_feller_up_t3"
     },
     "skygear_wood_hopper": {
       "textures": "textures/blocks/planks_oak"
     },
     "skygear_hydro_generator_down": {
-      "textures": "textures/blocks/generator_down"
+      "textures": "textures/blocks/hydro_generator_down"
     },
     "skygear_hydro_generator_down_t1": {
-      "textures": "textures/blocks/generator_down_t1"
+      "textures": "textures/blocks/hydro_generator_down_t1"
     },
     "skygear_hydro_generator_down_t2": {
-      "textures": "textures/blocks/generator_down_t2"
+      "textures": "textures/blocks/hydro_generator_down_t2"
     },
     "skygear_hydro_generator_down_t3": {
-      "textures": "textures/blocks/generator_down_t3"
+      "textures": "textures/blocks/hydro_generator_down_t3"
     },
     "skygear_hydro_generator_side": {
       "textures": "textures/blocks/hydro_generator_side"
@@ -1559,28 +1559,28 @@
       "textures": "textures/blocks/hydro_generator_side_t3"
     },
     "skygear_hydro_generator_up": {
-      "textures": "textures/blocks/generator_up"
+      "textures": "textures/blocks/hydro_generator_up"
     },
     "skygear_hydro_generator_up_t1": {
-      "textures": "textures/blocks/generator_up_t1"
+      "textures": "textures/blocks/hydro_generator_up_t1"
     },
     "skygear_hydro_generator_up_t2": {
-      "textures": "textures/blocks/generator_up_t2"
+      "textures": "textures/blocks/hydro_generator_up_t2"
     },
     "skygear_hydro_generator_up_t3": {
-      "textures": "textures/blocks/generator_up_t3"
+      "textures": "textures/blocks/hydro_generator_up_t3"
     },
     "skygear_solar_generator_down": {
-      "textures": "textures/blocks/generator_down"
+      "textures": "textures/blocks/solar_generator_down"
     },
     "skygear_solar_generator_down_t1": {
-      "textures": "textures/blocks/generator_down_t1"
+      "textures": "textures/blocks/solar_generator_down_t1"
     },
     "skygear_solar_generator_down_t2": {
-      "textures": "textures/blocks/generator_down_t2"
+      "textures": "textures/blocks/solar_generator_down_t2"
     },
     "skygear_solar_generator_down_t3": {
-      "textures": "textures/blocks/generator_down_t3"
+      "textures": "textures/blocks/solar_generator_down_t3"
     },
     "skygear_solar_generator_side": {
       "textures": "textures/blocks/solar_generator_side"

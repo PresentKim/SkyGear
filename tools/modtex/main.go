@@ -73,22 +73,6 @@ var entries = func() []entry {
 	add := func(l ...entry) { e = append(e, l...) }
 	// EnderIO machines: one chassis, a front of its own.
 	add(machine("alloy_smelter", "eio", map[string]string{"back": "block/machine_back", "down": "block/machine_bottom", "front": "block/alloy_smelter_front", "side": "block/machine_side", "up": "block/machine_top"}, eioChassis)...)
-	add(machine("auto_crafter", "eio", map[string]string{"back": "block/crafter_side", "down": "block/machine_bottom", "front": "block/crafter_front", "side": "block/crafter_side", "up": "block/crafter_top"}, eioChassis)...)
-	add(machine("mob_simulator", "eio", map[string]string{"back": "block/machine_back", "down": "block/machine_bottom", "front": "block/powered_spawner_front", "side": "block/machine_side", "up": "block/machine_top"}, eioChassis)...)
-	add(machine("ore_washer", "eio", map[string]string{"back": "block/vat_back", "down": "block/machine_bottom", "front": "block/vat_front", "side": "block/machine_side", "up": "block/vat_top"}, eioChassis)...)
-	// cubes: the same picture on the sides, a chassis top and bottom.
-	cube := func(name, side string) {
-		add(entry{dst: "blocks/" + name + "_side", src: "eio:" + side, over: "block/machine_side"},
-			entry{dst: "blocks/" + name + "_up", src: "eio:block/machine_top"},
-			entry{dst: "blocks/" + name + "_down", src: "eio:block/machine_bottom"})
-	}
-	add(entry{dst: "blocks/generator_side", src: "eio:block/enhanced_machine_side"},
-		entry{dst: "blocks/generator_up", src: "eio:block/enhanced_machine_top"},
-		entry{dst: "blocks/generator_down", src: "eio:block/enhanced_machine_bottom"},
-		entry{dst: "blocks/lava_generator_side", src: "eio:block/soul_machine_side"},
-		entry{dst: "blocks/lava_generator_up", src: "eio:block/soul_machine_top"},
-		entry{dst: "blocks/lava_generator_down", src: "eio:block/soul_machine_bottom"})
-	cube("tree_feller", "block/farming_station_side")
 	// Mekanism machines (their own faces).
 	mekFaces := func(dir string, side string) map[string]string {
 		return map[string]string{"back": "block/" + dir + "/back", "down": "block/" + dir + "/bottom", "front": "block/" + dir + "/front", "side": "block/" + dir + "/" + side, "up": "block/" + dir + "/top"}
@@ -98,17 +82,10 @@ var entries = func() []entry {
 	// storage, energy, fluids, crafting station.
 	for _, f := range []string{"side", "up", "down"} {
 		add(entry{dst: "blocks/drawer_controller_" + f, src: "drawr:block/drawers_controller_front"})
-		add(entry{dst: "blocks/energy_cell_" + f, src: "eio:block/basic_capacitor_bank"})
 	}
 	add(entry{dst: "blocks/drawer_interface_side", src: "drawr:block/drawers_comp_side_2"},
 		entry{dst: "blocks/drawer_interface_up", src: "drawr:block/drawers_comp_side"},
 		entry{dst: "blocks/drawer_interface_down", src: "drawr:block/drawers_comp_side"})
-	add(entry{dst: "blocks/fluid_tank_side", src: "mek:block/models/fluid_tank", over: "block/dynamic_tank"},
-		entry{dst: "blocks/fluid_tank_up", src: "mek:block/models/fluid_tank_top"},
-		entry{dst: "blocks/fluid_tank_down", src: "mek:block/models/fluid_tank_top"},
-		entry{dst: "blocks/tinker_table_side", src: "tic:block/table/side"},
-		entry{dst: "blocks/tinker_table_up", src: "tic:block/table/tinker_station_top"},
-		entry{dst: "blocks/tinker_table_down", src: "tic:block/table/bottom"})
 	// items: Mekanism alloys, circuits, tier installers, configurator, metals.
 	it := func(dst, src string, t *color.RGBA) { add(entry{dst: "items/" + dst, src: src, tint: t}) }
 	it("alloy_infused", "mek:item/alloy_infused", nil)

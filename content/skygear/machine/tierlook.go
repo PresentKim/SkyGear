@@ -57,9 +57,18 @@ func tierStates(kind string) map[string][]any {
 	return map[string][]any{TierState: vals}
 }
 
-// These full-block machines use the same three material slots on every tier.
+// Custom models retain the original full-block collision and state layout.
 func hasFieldModel(kind string) bool {
-	return kind == KindVacuum || kind == KindMiner || kind == KindHarvester
+	switch kind {
+	case KindVacuum, KindMiner, KindHarvester, KindFeller, KindGenerator, KindHydroGenerator,
+		KindLavaGenerator, KindSolarGenerator, KindEnergyCell, KindTank, KindTinker, KindRelicTable, KindCollector:
+		return true
+	}
+	return false
+}
+
+func hasWorkshopFront(kind string) bool {
+	return kind == KindCrusher || kind == KindWasher || kind == KindSimulator || kind == KindCrafter
 }
 
 // lookProperties returns the textures of a machine kind at a tier, resting or
@@ -92,6 +101,14 @@ func lookProperties(kind string, tier int, on bool) customblock.Properties {
 	face := "front"
 	if on {
 		face = "front_on"
+	}
+	if hasWorkshopFront(kind) {
+		return customblock.Properties{
+			Geometry: "geometry.skygear_" + kind,
+			Textures: map[string]customblock.Material{
+				"*": tex("side"), "wall": tex("side"), "front": tex(face), "rear": tex("back"), "lid": tex("up"), "base": tex("down"),
+			},
+		}
 	}
 	if kind == KindLab {
 		return customblock.Properties{Geometry: "geometry.skygear_laboratory", Textures: map[string]customblock.Material{
