@@ -67,7 +67,6 @@ func machine(name, repoKey string, faces map[string]string, chassis map[string]s
 }
 
 var eioChassis = map[string]string{"back": "block/machine_back", "down": "block/machine_bottom", "side": "block/machine_side", "up": "block/machine_top", "front": "block/machine_side"}
-var soulChassis = map[string]string{"back": "block/soul_machine_back", "down": "block/soul_machine_bottom", "side": "block/soul_machine_side", "up": "block/soul_machine_top", "front": "block/soul_machine_side"}
 
 var entries = func() []entry {
 	var e []entry
@@ -77,7 +76,6 @@ var entries = func() []entry {
 	add(machine("auto_crafter", "eio", map[string]string{"back": "block/crafter_side", "down": "block/machine_bottom", "front": "block/crafter_front", "side": "block/crafter_side", "up": "block/crafter_top"}, eioChassis)...)
 	add(machine("mob_simulator", "eio", map[string]string{"back": "block/machine_back", "down": "block/machine_bottom", "front": "block/powered_spawner_front", "side": "block/machine_side", "up": "block/machine_top"}, eioChassis)...)
 	add(machine("ore_washer", "eio", map[string]string{"back": "block/vat_back", "down": "block/machine_bottom", "front": "block/vat_front", "side": "block/machine_side", "up": "block/vat_top"}, eioChassis)...)
-	add(machine("laboratory", "eio", map[string]string{"back": "block/soul_machine_back", "down": "block/soul_machine_bottom", "front": "block/soul_binder_front", "side": "block/soul_machine_side", "up": "block/soul_machine_top"}, soulChassis)...)
 	// cubes: the same picture on the sides, a chassis top and bottom.
 	cube := func(name, side string) {
 		add(entry{dst: "blocks/" + name + "_side", src: "eio:" + side, over: "block/machine_side"},

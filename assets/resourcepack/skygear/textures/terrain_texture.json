@@ -980,19 +980,19 @@
       "textures": "textures/blocks/laboratory_up_t3"
     },
     "skygear_lava_generator_down": {
-      "textures": "textures/blocks/laboratory_down"
+      "textures": "textures/blocks/lava_generator_down"
     },
     "skygear_lava_generator_down_t1": {
-      "textures": "textures/blocks/laboratory_down_t1"
+      "textures": "textures/blocks/lava_generator_down_t1"
     },
     "skygear_lava_generator_down_t2": {
-      "textures": "textures/blocks/laboratory_down_t2"
+      "textures": "textures/blocks/lava_generator_down_t2"
     },
     "skygear_lava_generator_down_t3": {
-      "textures": "textures/blocks/laboratory_down_t3"
+      "textures": "textures/blocks/lava_generator_down_t3"
     },
     "skygear_lava_generator_side": {
-      "textures": "textures/blocks/laboratory_side"
+      "textures": "textures/blocks/lava_generator_side"
     },
     "skygear_lava_generator_side_on": {
       "textures": "textures/blocks/lava_generator_side_on"
@@ -1007,25 +1007,25 @@
       "textures": "textures/blocks/lava_generator_side_on_t3"
     },
     "skygear_lava_generator_side_t1": {
-      "textures": "textures/blocks/laboratory_side_t1"
+      "textures": "textures/blocks/lava_generator_side_t1"
     },
     "skygear_lava_generator_side_t2": {
-      "textures": "textures/blocks/laboratory_side_t2"
+      "textures": "textures/blocks/lava_generator_side_t2"
     },
     "skygear_lava_generator_side_t3": {
-      "textures": "textures/blocks/laboratory_side_t3"
+      "textures": "textures/blocks/lava_generator_side_t3"
     },
     "skygear_lava_generator_up": {
-      "textures": "textures/blocks/laboratory_up"
+      "textures": "textures/blocks/lava_generator_up"
     },
     "skygear_lava_generator_up_t1": {
-      "textures": "textures/blocks/laboratory_up_t1"
+      "textures": "textures/blocks/lava_generator_up_t1"
     },
     "skygear_lava_generator_up_t2": {
-      "textures": "textures/blocks/laboratory_up_t2"
+      "textures": "textures/blocks/lava_generator_up_t2"
     },
     "skygear_lava_generator_up_t3": {
-      "textures": "textures/blocks/laboratory_up_t3"
+      "textures": "textures/blocks/lava_generator_up_t3"
     },
     "skygear_lead_ore": {
       "textures": "textures/blocks/lead_ore"
@@ -1611,6 +1611,186 @@
     },
     "skygear_solar_generator_up_t3": {
       "textures": "textures/blocks/solar_generator_up_t3"
+    },
+    "skygear_flask_engineering_1": {
+      "textures": "textures/blocks/flask_engineering_1"
+    },
+    "skygear_flask_engineering_1_on": {
+      "textures": "textures/blocks/flask_engineering_1_on"
+    },
+    "skygear_flask_engineering_2": {
+      "textures": "textures/blocks/flask_engineering_2"
+    },
+    "skygear_flask_engineering_2_on": {
+      "textures": "textures/blocks/flask_engineering_2_on"
+    },
+    "skygear_flask_engineering_3": {
+      "textures": "textures/blocks/flask_engineering_3"
+    },
+    "skygear_flask_engineering_3_on": {
+      "textures": "textures/blocks/flask_engineering_3_on"
+    },
+    "skygear_flask_engineering_4": {
+      "textures": "textures/blocks/flask_engineering_4"
+    },
+    "skygear_flask_engineering_4_on": {
+      "textures": "textures/blocks/flask_engineering_4_on"
+    },
+    "skygear_flask_engineering_5": {
+      "textures": "textures/blocks/flask_engineering_5"
+    },
+    "skygear_flask_engineering_5_on": {
+      "textures": "textures/blocks/flask_engineering_5_on"
+    },
+    "skygear_flask_engineering_6": {
+      "textures": "textures/blocks/flask_engineering_6"
+    },
+    "skygear_flask_engineering_6_on": {
+      "textures": "textures/blocks/flask_engineering_6_on"
+    },
+    "skygear_flask_alchemy_1": {
+      "textures": "textures/blocks/flask_alchemy_1"
+    },
+    "skygear_flask_alchemy_1_on": {
+      "textures": "textures/blocks/flask_alchemy_1_on"
+    },
+    "skygear_flask_alchemy_2": {
+      "textures": "textures/blocks/flask_alchemy_2"
+    },
+    "skygear_flask_alchemy_2_on": {
+      "textures": "textures/blocks/flask_alchemy_2_on"
+    },
+    "skygear_flask_alchemy_3": {
+      "textures": "textures/blocks/flask_alchemy_3"
+    },
+    "skygear_flask_alchemy_3_on": {
+      "textures": "textures/blocks/flask_alchemy_3_on"
+    },
+    "skygear_flask_alchemy_4": {
+      "textures": "textures/blocks/flask_alchemy_4"
+    },
+    "skygear_flask_alchemy_4_on": {
+      "textures": "textures/blocks/flask_alchemy_4_on"
+    },
+    "skygear_flask_alchemy_5": {
+      "textures": "textures/blocks/flask_alchemy_5"
+    },
+    "skygear_flask_alchemy_5_on": {
+      "textures": "textures/blocks/flask_alchemy_5_on"
+    },
+    "skygear_flask_alchemy_6": {
+      "textures": "textures/blocks/flask_alchemy_6"
+    },
+    "skygear_flask_alchemy_6_on": {
+      "textures": "textures/blocks/flask_alchemy_6_on"
+    },
+    "skygear_flask_farming_1": {
+      "textures": "textures/blocks/flask_farming_1"
+    },
+    "skygear_flask_farming_1_on": {
+      "textures": "textures/blocks/flask_farming_1_on"
+    },
+    "skygear_flask_farming_2": {
+      "textures": "textures/blocks/flask_farming_2"
+    },
+    "skygear_flask_farming_2_on": {
+      "textures": "textures/blocks/flask_farming_2_on"
+    },
+    "skygear_flask_farming_3": {
+      "textures": "textures/blocks/flask_farming_3"
+    },
+    "skygear_flask_farming_3_on": {
+      "textures": "textures/blocks/flask_farming_3_on"
+    },
+    "skygear_flask_farming_4": {
+      "textures": "textures/blocks/flask_farming_4"
+    },
+    "skygear_flask_farming_4_on": {
+      "textures": "textures/blocks/flask_farming_4_on"
+    },
+    "skygear_flask_farming_5": {
+      "textures": "textures/blocks/flask_farming_5"
+    },
+    "skygear_flask_farming_5_on": {
+      "textures": "textures/blocks/flask_farming_5_on"
+    },
+    "skygear_flask_farming_6": {
+      "textures": "textures/blocks/flask_farming_6"
+    },
+    "skygear_flask_farming_6_on": {
+      "textures": "textures/blocks/flask_farming_6_on"
+    },
+    "skygear_flask_hunting_1": {
+      "textures": "textures/blocks/flask_hunting_1"
+    },
+    "skygear_flask_hunting_1_on": {
+      "textures": "textures/blocks/flask_hunting_1_on"
+    },
+    "skygear_flask_hunting_2": {
+      "textures": "textures/blocks/flask_hunting_2"
+    },
+    "skygear_flask_hunting_2_on": {
+      "textures": "textures/blocks/flask_hunting_2_on"
+    },
+    "skygear_flask_hunting_3": {
+      "textures": "textures/blocks/flask_hunting_3"
+    },
+    "skygear_flask_hunting_3_on": {
+      "textures": "textures/blocks/flask_hunting_3_on"
+    },
+    "skygear_flask_hunting_4": {
+      "textures": "textures/blocks/flask_hunting_4"
+    },
+    "skygear_flask_hunting_4_on": {
+      "textures": "textures/blocks/flask_hunting_4_on"
+    },
+    "skygear_flask_hunting_5": {
+      "textures": "textures/blocks/flask_hunting_5"
+    },
+    "skygear_flask_hunting_5_on": {
+      "textures": "textures/blocks/flask_hunting_5_on"
+    },
+    "skygear_flask_hunting_6": {
+      "textures": "textures/blocks/flask_hunting_6"
+    },
+    "skygear_flask_hunting_6_on": {
+      "textures": "textures/blocks/flask_hunting_6_on"
+    },
+    "skygear_flask_magic_1": {
+      "textures": "textures/blocks/flask_magic_1"
+    },
+    "skygear_flask_magic_1_on": {
+      "textures": "textures/blocks/flask_magic_1_on"
+    },
+    "skygear_flask_magic_2": {
+      "textures": "textures/blocks/flask_magic_2"
+    },
+    "skygear_flask_magic_2_on": {
+      "textures": "textures/blocks/flask_magic_2_on"
+    },
+    "skygear_flask_magic_3": {
+      "textures": "textures/blocks/flask_magic_3"
+    },
+    "skygear_flask_magic_3_on": {
+      "textures": "textures/blocks/flask_magic_3_on"
+    },
+    "skygear_flask_magic_4": {
+      "textures": "textures/blocks/flask_magic_4"
+    },
+    "skygear_flask_magic_4_on": {
+      "textures": "textures/blocks/flask_magic_4_on"
+    },
+    "skygear_flask_magic_5": {
+      "textures": "textures/blocks/flask_magic_5"
+    },
+    "skygear_flask_magic_5_on": {
+      "textures": "textures/blocks/flask_magic_5_on"
+    },
+    "skygear_flask_magic_6": {
+      "textures": "textures/blocks/flask_magic_6"
+    },
+    "skygear_flask_magic_6_on": {
+      "textures": "textures/blocks/flask_magic_6_on"
     }
   }
 }
