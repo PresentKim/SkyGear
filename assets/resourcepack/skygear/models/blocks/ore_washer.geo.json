@@ -121,10 +121,10 @@
                     0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -198,13 +198,13 @@
                 "up": {
                   "uv": [
                     0,
-                    14
+                    0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -277,14 +277,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    14,
+                    0,
                     0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -357,14 +357,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    14,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -917,14 +917,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    3,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    10,
+                    1,
                     1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -950,14 +950,14 @@
                 },
                 "east": {
                   "uv": [
-                    14,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 },
                 "south": {
                   "uv": [
@@ -972,14 +972,14 @@
                 },
                 "west": {
                   "uv": [
-                    1,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 }
               }
             },
@@ -997,14 +997,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    3,
-                    15
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
                     1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1077,14 +1077,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    12,
-                    15
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
                     1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1157,14 +1157,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    3,
-                    15
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
                     1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1237,14 +1237,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    12,
-                    15
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
                     1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1317,14 +1317,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    4,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    8,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1350,14 +1350,14 @@
                 },
                 "east": {
                   "uv": [
-                    14,
-                    12
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    2,
+                    1,
                     1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 },
                 "south": {
                   "uv": [
@@ -1373,13 +1373,13 @@
                 "west": {
                   "uv": [
                     0,
-                    12
+                    0
                   ],
                   "uv_size": [
-                    2,
+                    1,
                     1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 }
               }
             },
@@ -1397,14 +1397,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    4,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    8,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1430,14 +1430,14 @@
                 },
                 "east": {
                   "uv": [
-                    14,
-                    3
+                    0,
+                    0
                   ],
                   "uv_size": [
-                    2,
+                    1,
                     1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 },
                 "south": {
                   "uv": [
@@ -1453,13 +1453,13 @@
                 "west": {
                   "uv": [
                     0,
-                    3
+                    0
                   ],
                   "uv_size": [
-                    2,
+                    1,
                     1
                   ],
-                  "material_instance": "wall"
+                  "material_instance": "base"
                 }
               }
             },
@@ -1477,14 +1477,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    2,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    2
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1499,14 +1499,14 @@
                 },
                 "north": {
                   "uv": [
-                    2,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "rear"
+                  "material_instance": "base"
                 },
                 "east": {
                   "uv": [
@@ -1521,14 +1521,14 @@
                 },
                 "south": {
                   "uv": [
-                    13,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "front"
+                  "material_instance": "base"
                 },
                 "west": {
                   "uv": [
@@ -1557,14 +1557,14 @@
               "uv": {
                 "up": {
                   "uv": [
-                    13,
-                    14
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    2
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1579,14 +1579,14 @@
                 },
                 "north": {
                   "uv": [
-                    13,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "rear"
+                  "material_instance": "base"
                 },
                 "east": {
                   "uv": [
@@ -1601,14 +1601,14 @@
                 },
                 "south": {
                   "uv": [
-                    2,
-                    4
+                    0,
+                    0
                   ],
                   "uv_size": [
                     1,
-                    8
+                    1
                   ],
-                  "material_instance": "front"
+                  "material_instance": "base"
                 },
                 "west": {
                   "uv": [
@@ -1638,13 +1638,13 @@
                 "up": {
                   "uv": [
                     0,
-                    4
+                    0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
@@ -1718,13 +1718,13 @@
                 "up": {
                   "uv": [
                     0,
-                    10
+                    0
                   ],
                   "uv_size": [
-                    2,
-                    2
+                    1,
+                    1
                   ],
-                  "material_instance": "lid"
+                  "material_instance": "base"
                 },
                 "down": {
                   "uv": [
