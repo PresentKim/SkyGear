@@ -20,9 +20,9 @@ var skins = []struct {
 		[6]string{"123321", "2e33d2", "34ed43", "24de42", "2d33e2", "011110"},
 		[4]string{"667665566766", "455443455444", "343344333433", "112211121121"}},
 	{"auto_sieve", [16]uint32{0x201d20, 0x362727, 0x50352a, 0x694733, 0x875c3b, 0x996945, 0xb98758, 0xcd9b66, 0x29282a, 0x444245, 0x696862, 0xaaa89c, 0x915023, 0xd48432, 0xffbb50, 0xffe9a6},
-		[6]string{"89ee98", "9eddc9", "ed88dc", "dd88cc", "9dccd9", "88cc88"},
+		[6]string{"89ee98", "9eddc9", "edbadc", "dda8cc", "9dccd9", "88cc88"},
 		[4]string{"babaaaaaabab", "954434454459", "a4332233344a", "898888888898"}},
-	{"magic_sieve", [16]uint32{0x1c152a, 0x321e38, 0x51294a, 0x733753, 0x914665, 0xb45a76, 0xcd7790, 0xeea29e, 0x402437, 0x885036, 0xd08a44, 0xf9cc6c, 0x68399c, 0xaa66df, 0xe3aeff, 0xfff5ff},
+	{"magic_sieve", [16]uint32{0x1c152a, 0x321e38, 0x452b38, 0x603e44, 0x815554, 0x9c6b60, 0xb6816e, 0xd5987d, 0x402437, 0x885036, 0xd08a44, 0xf9cc6c, 0x68399c, 0xaa66df, 0xe3aeff, 0xfff5ff},
 		[6]string{"08aa80", "8bdda8", "acfeda", "adeeca", "8aca98", "008800"},
 		[4]string{"ba999aa999ab", "435434443534", "3d32233223d3", "891111111198"}},
 }

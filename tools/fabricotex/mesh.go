@@ -37,7 +37,7 @@ type meshArt struct {
 
 var meshes = []meshArt{
 	// Linen: alternating twists and cinched knots.
-	{"string", [8]uint32{0x584438, 0x81684f, 0xa98b68, 0xc6ae89, 0xd9c9a8, 0xf0e3c7, 0xfff8e4, 0xfffef5}, [16]string{
+	{"string", [8]uint32{0x584438, 0x81684f, 0xa58358, 0xc09d68, 0xdbc08b, 0xecd6ae, 0xf5e6cd, 0xfff6e6}, [16]string{
 		"................",
 		"...3..3..3..3...",
 		"...4..5..4..4...",
@@ -132,11 +132,11 @@ var meshes = []meshArt{
 		"................",
 	}},
 	// Netherite: dark forged strips, plum bevels and copper locking pins.
-	{"netherite", [8]uint32{0x19161e, 0x2d2531, 0x423643, 0x584956, 0x766371, 0x9f8c95, 0xb46947, 0xf0b174}, [16]string{
+	{"netherite", [8]uint32{0x19161e, 0x2d2531, 0x423643, 0x584956, 0x766371, 0x9f8c95, 0x876466, 0xc08059}, [16]string{
 		"................",
 		"...4..3..3..4...",
 		"...2..2..2..2...",
-		".43743534534743.",
+		".43543534534743.",
 		"...2..1..2..1...",
 		"...3..3..3..3...",
 		".13534643643531.",
@@ -145,7 +145,7 @@ var meshes = []meshArt{
 		".13534643643531.",
 		"...2..1..2..1...",
 		"...3..3..3..3...",
-		".43743534534743.",
+		".43543534534743.",
 		"...2..2..2..2...",
 		"...3..2..2..3...",
 		"................",
