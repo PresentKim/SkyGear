@@ -199,6 +199,8 @@ type FakeActor struct {
 	Pos  mgl64.Vec3
 	// Yaw is the way it faces (degrees, 0 south).
 	Yaw float64
+	// Variant is what the resource pack reads as query.variant.
+	Variant int32
 	// Held is what it holds in the main hand. A block is sent with the state
 	// it has.
 	Held item.Stack
@@ -209,6 +211,7 @@ func ViewFakeActor(p *player.Player, a FakeActor) {
 	meta := protocol.NewEntityMetadata()
 	meta[protocol.EntityDataKeyWidth] = float32(0)
 	meta[protocol.EntityDataKeyHeight] = float32(0)
+	meta[protocol.EntityDataKeyVariant] = a.Variant
 	meta.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagNoAI)
 	yaw := float32(a.Yaw)
 	write(p, &packet.AddActor{
@@ -221,12 +224,20 @@ func ViewFakeActor(p *player.Player, a FakeActor) {
 		HeadYaw:         yaw,
 		BodyYaw:         yaw,
 	})
-	HoldFakeActor(p, a.RuntimeID, a.Held)
+	hold(p, a.RuntimeID, a.Held)
 }
 
-// HoldFakeActor changes what the entity of ViewFakeActor p's client knows by
-// runtimeID holds.
-func HoldFakeActor(p *player.Player, runtimeID uint64, held item.Stack) {
+// HoldFakeActor changes the variant and what is held of the entity of
+// ViewFakeActor p's client knows by runtimeID.
+func HoldFakeActor(p *player.Player, runtimeID uint64, variant int32, held item.Stack) {
+	write(p, &packet.SetActorData{
+		EntityRuntimeID: runtimeID,
+		EntityMetadata:  protocol.EntityMetadata{protocol.EntityDataKeyVariant: variant},
+	})
+	hold(p, runtimeID, held)
+}
+
+func hold(p *player.Player, runtimeID uint64, held item.Stack) {
 	s := Session(p)
 	if s == session.Nop {
 		return

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -546,6 +547,7 @@ func TestBlockGhostPack(t *testing.T) {
 				Controllers []string          `json:"render_controllers"`
 				Attachables bool              `json:"enable_attachables"`
 				HeldScale   float64           `json:"held_item_scale"`
+				Animations  map[string]string `json:"animations"`
 			} `json:"description"`
 		} `json:"minecraft:client_entity"`
 	}
@@ -580,6 +582,25 @@ func TestBlockGhostPack(t *testing.T) {
 	}
 	if !hand {
 		t.Error("the geometry has no rightItem bone")
+	}
+	var anim struct {
+		A map[string]struct {
+			Bones map[string]any `json:"bones"`
+		} `json:"animations"`
+	}
+	readPackJSON(t, "animations/block_ghost.animation.json", &anim)
+	place := anim.A[d.Animations["place"]]
+	if len(place.Bones) == 0 {
+		t.Errorf("animation %q is not in the pack", d.Animations["place"])
+	}
+	for name := range place.Bones {
+		if !slices.ContainsFunc(geo.G[0].Bones, func(b struct {
+			Name string `json:"name"`
+		}) bool {
+			return b.Name == name
+		}) {
+			t.Errorf("the animation moves %s, which the geometry does not have", name)
+		}
 	}
 	var rc struct {
 		C map[string]any `json:"render_controllers"`

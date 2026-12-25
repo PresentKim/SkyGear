@@ -1,0 +1,29 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.skygear.block_ghost.place": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "position": [
+            0,
+            "query.variant > 0 ? -4.88 : -0.88",
+            0
+          ]
+        },
+        "cover": {
+          "position": [
+            0,
+            "query.variant == 1 ? -4 : (query.variant == 2 ? 4 : 0)",
+            0
+          ],
+          "scale": [
+            1,
+            "query.variant > 0 ? 0.5122 : 1",
+            1
+          ]
+        }
+      }
+    }
+  }
+}
