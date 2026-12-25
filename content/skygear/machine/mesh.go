@@ -11,7 +11,7 @@ import (
 )
 
 // Sieve meshes are made apart from the sieve and fitted by using them on it
-// (an empty hand takes one out); the tier fitted picks the drop table. Better
+// (sneaking takes one out of an empty sieve); the tier fitted picks the drop table. Better
 // tiers are made from the string mesh and their material.
 
 func init() {
