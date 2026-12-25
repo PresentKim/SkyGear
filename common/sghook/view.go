@@ -65,6 +65,12 @@ func StopLocalSound(p *player.Player, name string) {
 	write(p, &packet.StopSound{SoundName: name})
 }
 
+// StopAllSounds stops everything p's client plays, the client's own music
+// included.
+func StopAllSounds(p *player.Player) {
+	write(p, &packet.StopSound{StopAll: true, StopMusicLegacy: true})
+}
+
 // SetCamera puts p's camera at pos looking at the rotation (pitch, yaw in
 // degrees), moving there over ease seconds. Movement keys then move
 // relative to the camera.
