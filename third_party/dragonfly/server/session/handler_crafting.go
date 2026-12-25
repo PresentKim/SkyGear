@@ -126,7 +126,18 @@ func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeSta
 			protocol.ContainerCraftingInput:              s.ui,
 			protocol.ContainerCombinedHotBarAndInventory: s.inv,
 		} {
-			for slot, has := range inv.Slots() {
+			slots := inv.Slots()
+			// skygear patch: buttons never count as ingredients.
+			if inv == s.inv {
+				for _, e := range s.tail {
+					var it item.Stack
+					if e.Inventory != nil {
+						it = e.stack()
+					}
+					slots = append(slots, it)
+				}
+			}
+			for slot, has := range slots {
 				if has.Empty() {
 					// We don't have this item, skip it.
 					continue

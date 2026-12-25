@@ -22,6 +22,8 @@ type ItemStackRequestHandler struct {
 	changes         map[byte]map[byte]changeInfo
 	responseChanges map[int32]map[*inventory.Inventory]map[byte]responseChange
 
+	// skygear patch: one original per physical slot, even through aliases.
+	originals      map[physicalSlot]item.Stack
 	pendingResults []item.Stack
 
 	current       time.Time
@@ -35,11 +37,9 @@ type responseChange struct {
 	timestamp time.Time
 }
 
-// changeInfo holds information on a slot change initiated by an item stack request. It holds both the new and the old
-// item information and is used for reverting and verifying.
+// changeInfo holds information on a slot change initiated by an item stack request. Originals are keyed separately by physical slot.
 type changeInfo struct {
-	after  protocol.StackResponseSlotInfo
-	before item.Stack
+	after protocol.StackResponseSlotInfo
 }
 
 // Handle ...
@@ -72,6 +72,13 @@ func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s
 		h.ignoreDestroy = false
 	}()
 
+	// skygear patch: shared by standalone and PlayerAuthInput requests.
+	if s.extension != nil {
+		s.refreshTail(tx)
+		if s.rejectTail(req, tx, c) {
+			return fmt.Errorf("inventory extension input")
+		}
+	}
 	for _, action := range req.Actions {
 		switch a := action.(type) {
 		case *protocol.TakeStackRequestAction:
@@ -166,7 +173,8 @@ func (h *ItemStackRequestHandler) handleTransfer(from, to protocol.StackRequestS
 	invB, _ := s.invByID(int32(to.Container.ContainerID), tx)
 
 	ctx := event.C(inventory.Holder(c))
-	_ = call(ctx, int(from.Slot), i.Grow(int(count)-i.Count()), invA.Handler().HandleTake)
+	source, index := s.physical(invA, int(from.Slot)) // skygear patch
+	_ = call(ctx, index, i.Grow(int(count)-i.Count()), source.Handler().HandleTake)
 	err := call(ctx, int(to.Slot), i.Grow(int(count)-i.Count()), invB.Handler().HandlePlace)
 	if err != nil {
 		return err
@@ -408,6 +416,7 @@ func (h *ItemStackRequestHandler) itemInSlot(slot protocol.StackRequestSlotInfo,
 		sl = 0
 	}
 
+	inv, sl = s.physical(inv, sl) // skygear patch
 	i, err := inv.Item(sl)
 	if err != nil {
 		return i, err
@@ -424,8 +433,15 @@ func (h *ItemStackRequestHandler) setItemInSlot(slot protocol.StackRequestSlotIn
 		sl = 0
 	}
 
-	before, _ := inv.Item(sl)
-	_ = inv.SetItem(sl, i)
+	physical, index := s.physical(inv, sl) // skygear patch
+	if h.originals == nil {
+		h.originals = make(map[physicalSlot]item.Stack)
+	}
+	key := physicalSlot{physical, index}
+	if _, ok := h.originals[key]; !ok {
+		h.originals[key], _ = physical.Item(index)
+	}
+	_ = physical.SetItem(index, i)
 
 	respSlot := protocol.StackResponseSlotInfo{
 		Slot:                 slot.Slot,
@@ -438,10 +454,7 @@ func (h *ItemStackRequestHandler) setItemInSlot(slot protocol.StackRequestSlotIn
 	if h.changes[slot.Container.ContainerID] == nil {
 		h.changes[slot.Container.ContainerID] = map[byte]changeInfo{}
 	}
-	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{
-		after:  respSlot,
-		before: before,
-	}
+	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{after: respSlot}
 
 	if h.responseChanges[h.currentRequest] == nil {
 		h.responseChanges[h.currentRequest] = map[*inventory.Inventory]map[byte]responseChange{}
@@ -474,6 +487,7 @@ func (h *ItemStackRequestHandler) resolve(id int32, s *Session) {
 		ContainerInfo: info,
 	}}})
 
+	clear(h.originals)
 	h.changes = map[byte]map[byte]changeInfo{}
 	h.pendingResults = nil
 }
@@ -487,14 +501,13 @@ func (h *ItemStackRequestHandler) reject(id int32, s *Session, tx *world.Tx) {
 		}},
 	})
 
-	// Revert changes that we already made for valid actions.
-	for container, slots := range h.changes {
-		for slot, info := range slots {
-			inv, _ := s.invByID(int32(container), tx)
-			_ = inv.SetItem(int(slot), info.before)
-		}
+	delete(h.responseChanges, id) // skygear patch: discard rejected predictions.
+	// skygear patch: restore each physical slot exactly once.
+	for key, before := range h.originals {
+		_ = key.inv.SetItem(key.index, before)
 	}
 
+	clear(h.originals)
 	h.changes = map[byte]map[byte]changeInfo{}
 	h.pendingResults = nil
 }
