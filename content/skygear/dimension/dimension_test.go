@@ -13,6 +13,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
+	"github.com/presentkim/skygear/content/skygear/bgm"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/dimension"
@@ -266,11 +267,20 @@ func TestWatch(t *testing.T) {
 		if dimension.Begin(s.Session, tx, w, sgitem.MobSlime) {
 			t.Fatal("a second hunter got in")
 		}
+		if bgm.Current(s.Session, hunter) != bgm.Gate || bgm.Current(s.Session, w) == bgm.Gate {
+			t.Fatal("only the hunter should hear the gate before watching")
+		}
 		dimension.Watch(s.Session, tx, w)
+		if bgm.Current(s.Session, w) != bgm.Gate {
+			t.Fatal("watcher did not switch to gate music")
+		}
 		if !dimension.Watching(s.Session, w) || w.GameMode() != world.GameModeSpectator || !core.InArena(w.Position()) {
 			t.Fatalf("watcher: watching %v, mode %v, at %v", dimension.Watching(s.Session, w), w.GameMode(), w.Position())
 		}
 		dimension.Died(s.Session, tx, hunter)
+		if bgm.Current(s.Session, hunter) != bgm.Island || bgm.Current(s.Session, w) != bgm.Island {
+			t.Fatal("island music did not resume after the hunt")
+		}
 		if dimension.Watching(s.Session, w) || w.GameMode() == world.GameModeSpectator || w.Position() != from {
 			t.Errorf("after the run the watcher is at %v in mode %v", w.Position(), w.GameMode())
 		}

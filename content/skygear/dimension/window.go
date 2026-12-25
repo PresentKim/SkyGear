@@ -10,6 +10,7 @@ import (
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/ui"
+	"github.com/presentkim/skygear/content/skygear/bgm"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -178,6 +179,7 @@ func Watch(s *core.Session, tx *world.Tx, p *player.Player) {
 	}
 	l.watchers[p.H()] = watcher{Return: ret, Mode: p.GameMode()}
 	p.SetGameMode(world.GameModeSpectator)
+	bgm.Set(s, p, bgm.Gate)
 	over := arenaStart().Add(mgl64.Vec3{0, 8, 0})
 	p.Teleport(over)
 	instance.PlaceAt(p, over, over)
@@ -198,6 +200,10 @@ func heldElsewhere(s *core.Session, p *player.Player) bool {
 
 // StopWatching brings a watcher back where it was, as it was.
 func StopWatching(s *core.Session, p *player.Player) {
+	stopWatching(s, p, bgm.Island)
+}
+
+func stopWatching(s *core.Session, p *player.Player, nextTrack string) {
 	l := runPart.Of(s)
 	w, ok := l.watchers[p.H()]
 	if !ok {
@@ -205,6 +211,7 @@ func StopWatching(s *core.Session, p *player.Player) {
 	}
 	delete(l.watchers, p.H())
 	p.SetGameMode(w.Mode)
+	bgm.Set(s, p, nextTrack)
 	p.Teleport(w.Return)
 	instance.PlaceAt(p, w.Return, island.Spawn(s))
 }
