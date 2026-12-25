@@ -655,7 +655,7 @@ func Processes() []codexProcess {
 			plants := codexCell(s, lang, item.NewStack(block.Leaves{Type: block.OakLeaves()}, 1), countLabel(farm.BarrelCapacity("oak")), i18n.T(lang, "codex.card.anyPlant"))
 			return append([]Card{
 				machineCard(lang, barrel, []ui.BoardCell{plants}, []ui.BoardCell{codexCell(s, lang, water, "")}),
-				machineCard(lang, barrel, []ui.BoardCell{codexCell(s, lang, water, ""), codexCell(s, lang, item.NewStack(sgitem.Dust{}, 1), "")}, []ui.BoardCell{codexCell(s, lang, item.NewStack(block.Clay{}, 1), "")}),
+				machineCard(lang, barrel, []ui.BoardCell{codexCell(s, lang, water, "", fmt.Sprintf(i18n.T(lang, "codex.card.mb"), farm.ClayWaterMB)), codexCell(s, lang, item.NewStack(sgitem.Dust{}, 1), "")}, []ui.BoardCell{codexCell(s, lang, item.NewStack(block.Clay{}, 1), "")}),
 				machineCard(lang, barrel, []ui.BoardCell{codexCell(s, lang, water, ""), codexCell(s, lang, item.NewStack(block.Mycelium{}, 1), "", i18n.T(lang, "codex.card.under"))}, []ui.BoardCell{codexCell(s, lang, item.NewStack(sgitem.WitchWaterBucket{}, 1), "")}),
 			}, barrelMixCards(s, lang, barrel, false)...)
 		}},
