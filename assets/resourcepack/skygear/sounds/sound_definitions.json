@@ -31,6 +31,16 @@
         }
       ]
     },
+    "skygear.iron_horde": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/iron_horde",
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
     "skygear.recipe_discovery": {
       "category": "player",
       "sounds": [
