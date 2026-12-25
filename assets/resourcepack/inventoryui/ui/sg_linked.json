@@ -15,7 +15,12 @@
               "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visibility_changed" },
             { "binding_type": "view", "source_property_name": "((not (#hover_text = '')) and (not (#hover_text = #saved)))",
               "target_property_name": "#visible" },
-            { "binding_type": "view", "binding_condition": "always", "source_property_name": "((not ((#saved - 'sg_linked_27') = #saved)) * 27 + (not ((#saved - 'sg_linked_54') = #saved)) * 54 + (not ((#saved - 'sg_linked_81') = #saved)) * 81 + (not ((#saved - 'sg_linked_108') = #saved)) * 108 + (not ((#saved - 'sg_linked_126') = #saved)) * 126)",
+            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_27') = #saved)) * 27)", "target_property_name": "#size27" },
+            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_54') = #saved)) * 54)", "target_property_name": "#size54" },
+            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_81') = #saved)) * 81)", "target_property_name": "#size81" },
+            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_108') = #saved)) * 108)", "target_property_name": "#size108" },
+            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_126') = #saved)) * 126)", "target_property_name": "#size126" },
+            { "binding_type": "view", "source_property_name": "(#size27 + #size54 + #size81 + #size108 + #size126)",
               "target_property_name": "#capacity" }
           ]
         }
