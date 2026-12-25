@@ -101,7 +101,7 @@ func barrelMix(rec *BarrelRecord, held item.Stack) (out world.Item, bucket item.
 	return nil, item.Stack{}, false
 }
 
-// tickWitchWater turns an oak barrel of water on mycelium into witch water
+// tickWitchWater turns an oak barrel full of water on mycelium into witch water
 // once its time is up, and makes netherrack of a barrel of witch water with a
 // lava source on top (which the mixing uses up). It reports whether the
 // barrel changed.
@@ -117,7 +117,7 @@ func tickWitchWater(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *
 	if !rec.Water {
 		return false
 	}
-	if _, ok := tx.Block(pos.Side(cube.FaceDown)).(block.Mycelium); !ok {
+	if _, ok := tx.Block(pos.Side(cube.FaceDown)).(block.Mycelium); !ok || rec.Soaked > 0 {
 		changed := rec.WitchAt != 0
 		rec.WitchAt = 0
 		return changed

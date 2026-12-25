@@ -57,6 +57,9 @@ const (
 	// barrelClayBuffer is how many clay blocks a barrel of water holds for
 	// a hopper or conduit to take.
 	BarrelClayBuffer = 16
+	// ClayWaterMB is the water one dust soaks up to make a clay block: a
+	// barrel of water makes 8.
+	ClayWaterMB = 125
 )
 
 // barrelStageState is the one block state of a barrel: its stage 0 to 8.
@@ -153,6 +156,9 @@ type BarrelRecord struct {
 	Count int `json:"count,omitempty"`
 	// Water is set once the contents turned into water.
 	Water bool `json:"water,omitempty"`
+	// Soaked is the mB of the water that dust soaked up (WaterMB is what is
+	// left).
+	Soaked int `json:"soaked,omitempty"`
 	// Clay is the clay blocks dust made in the water that nobody has taken
 	// yet (dust put in by a hopper or conduit).
 	Clay int `json:"clay,omitempty"`
@@ -177,6 +183,14 @@ type BarrelRecord struct {
 	// witch water; WitchAt is the instance time it turns (0: not on mycelium).
 	Witch   bool          `json:"witch,omitempty"`
 	WitchAt time.Duration `json:"witch_at,omitempty"`
+}
+
+// WaterMB is the mB of water an oak barrel holds.
+func (r *BarrelRecord) WaterMB() int {
+	if r == nil || !r.Water {
+		return 0
+	}
+	return machine.BucketMB - r.Soaked
 }
 
 // BarrelStageOf is the stage a record of a barrel of wood shows: a stone
@@ -362,7 +376,7 @@ func UseBarrel(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, b 
 				ctx.SubtractFromCount(1)
 				s.GiveItem(p, tx, pos.Side(cube.FaceUp).Vec3Middle(), filled)
 			}
-			delete(StateOf(s).Barrels, key)
+			drainBarrel(s, pos, rec)
 			showBarrel(s, tx, pos, b)
 			tx.PlaySound(pos.Vec3Centre(), sound.BucketFill{Liquid: block.Water{}})
 			s.MarkDirty()
@@ -373,7 +387,20 @@ func UseBarrel(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, b 
 			// Dust soaks into the water and makes a clay block.
 			ctx.SubtractFromCount(1)
 			s.GiveItem(p, tx, pos.Side(cube.FaceUp).Vec3Middle(), item.NewStack(block.Clay{}, 1))
-			tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: block.Water{}})
+			soakWater(s, tx, pos, b, rec, 1)
+			return true
+		}
+		if rec.Soaked > 0 {
+			if pourOK && poured.Water {
+				// A bucket of water fills the barrel up again.
+				_, left := p.HeldItems()
+				p.SetHeldItems(empty, left)
+				rec.Soaked = 0
+				tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: liq})
+				s.MarkDirty()
+				return true
+			}
+			p.SendTip(fmt.Sprintf(i18n.T(i18n.Of(p), "barrel.low.water"), rec.WaterMB()))
 			return true
 		}
 		if filled, fill, ok := emptyBucketFill(held, false); ok {
@@ -385,7 +412,7 @@ func UseBarrel(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, b 
 				ctx.SubtractFromCount(1)
 				s.GiveItem(p, tx, pos.Side(cube.FaceUp).Vec3Middle(), filled)
 			}
-			delete(StateOf(s).Barrels, key)
+			drainBarrel(s, pos, rec)
 			showBarrel(s, tx, pos, b)
 			tx.PlaySound(pos.Vec3Centre(), sound.BucketFill{Liquid: fill})
 			s.MarkDirty()
@@ -393,11 +420,14 @@ func UseBarrel(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, b 
 		}
 		p.SendTip(i18n.T(i18n.Of(p), "barrel.full.water"))
 		return true
-	case pourOK && (rec == nil || (rec.Count == 0 && rec.Clay == 0)):
+	case pourOK && (rec == nil || rec.Count == 0):
 		_, left := p.HeldItems()
 		p.SetHeldItems(empty, left)
 		if StateOf(s).Barrels == nil {
 			StateOf(s).Barrels = map[string]*BarrelRecord{}
+		}
+		if rec != nil {
+			poured.Clay = rec.Clay
 		}
 		StateOf(s).Barrels[key] = &poured
 		showBarrel(s, tx, pos, b)
@@ -551,7 +581,7 @@ func fillBarrel(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, st item.S
 		return fillStoneBarrel(s, tx, pos, b, st, n)
 	}
 	if _, dust := st.Item().(sgitem.Dust); dust {
-		return soakDust(s, tx, pos, rec, st, n)
+		return soakDust(s, tx, pos, b, rec, n)
 	}
 	capacity := BarrelCapacity(b.Wood)
 	if (rec != nil && (rec.Water || rec.Count >= capacity)) || !barrelAccepts(b.Wood, st) {
@@ -610,12 +640,34 @@ func fillStoneBarrel(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, st i
 	return n
 }
 
-// soakDust soaks up to n dust of st in the water of the barrel at pos: each
-// makes a clay block, kept in the barrel until something takes it. It
-// returns how many dust it took (none when the barrel holds no water or its
-// clay is full).
-func soakDust(s *core.Session, tx *world.Tx, pos cube.Pos, rec *BarrelRecord, st item.Stack, n int) int {
-	if rec == nil || !rec.Water {
+// drainBarrel takes all of the liquid out of the oak barrel at pos. The clay
+// in it stays.
+func drainBarrel(s *core.Session, pos cube.Pos, rec *BarrelRecord) {
+	*rec = BarrelRecord{Clay: rec.Clay}
+	if rec.Clay == 0 {
+		delete(StateOf(s).Barrels, CropKey(pos))
+	}
+}
+
+// soakWater uses up the water n dust soak up in the barrel at pos, which
+// holds at least that much.
+func soakWater(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *BarrelRecord, n int) {
+	rec.Soaked += n * ClayWaterMB
+	if rec.WaterMB() <= 0 {
+		drainBarrel(s, pos, rec)
+		showBarrel(s, tx, pos, b)
+	}
+	tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: block.Water{}})
+	s.MarkDirty()
+}
+
+// soakDust soaks up to n dust in the water of the barrel at pos: each makes a
+// clay block, kept in the barrel until something takes it, and uses up
+// ClayWaterMB. It returns how many dust it took (none when the barrel holds
+// no water or its clay is full).
+func soakDust(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *BarrelRecord, n int) int {
+	n = min(n, rec.WaterMB()/ClayWaterMB)
+	if n <= 0 {
 		return 0
 	}
 	n = min(n, BarrelClayBuffer-rec.Clay)
@@ -623,8 +675,7 @@ func soakDust(s *core.Session, tx *world.Tx, pos cube.Pos, rec *BarrelRecord, st
 		return 0
 	}
 	rec.Clay += n
-	tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: block.Water{}})
-	s.MarkDirty()
+	soakWater(s, tx, pos, b, rec, n)
 	return n
 }
 
@@ -658,6 +709,9 @@ func (b Barrel) ExtractItems(tx *world.Tx, pos cube.Pos, _ cube.Face, st item.St
 	}
 	n = min(n, rec.Clay)
 	rec.Clay -= n
+	if rec.Clay == 0 && rec.Count == 0 && !rec.Water && !rec.Witch {
+		delete(StateOf(s).Barrels, CropKey(pos))
+	}
 	s.MarkDirty()
 	return item.NewStack(block.Clay{}, n)
 }
@@ -771,7 +825,7 @@ func BarrelLiquid(s *core.Session, lang string, pos cube.Pos) *waila.ItemLine {
 	case rec.Witch:
 		return sgitem.LiquidLine(lang, sgitem.LiquidWitchWater, bucket)
 	case rec.Water:
-		return sgitem.LiquidLine(lang, sgitem.LiquidWater, bucket)
+		return sgitem.LiquidLine(lang, sgitem.LiquidWater, fmt.Sprintf(i18n.T(lang, "barrel.lines.mb"), rec.WaterMB()))
 	case rec.LavaMB > 0:
 		return sgitem.LiquidLine(lang, sgitem.LiquidLava, fmt.Sprintf(i18n.T(lang, "barrel.lines.tank"), rec.LavaMB, StoneLavaMax))
 	}
@@ -785,25 +839,27 @@ func BarrelLines(s *core.Session, lang string, tx *world.Tx, pos cube.Pos) []str
 		return StoneBarrelLines(s, lang, tx, pos)
 	}
 	rec := BarrelAt(s, pos)
+	var clay []string
+	if rec != nil && rec.Clay > 0 {
+		clay = []string{fmt.Sprintf(i18n.T(lang, "barrel.lines.clay"), rec.Clay)}
+	}
 	switch {
 	case rec != nil && rec.Witch:
-		return nil
+		return clay
 	case rec != nil && rec.Water && rec.WitchAt > 0:
 		now, _, _ := s.Clock.Now()
 		left := max(rec.WitchAt-now, 0).Round(time.Second)
-		return []string{fmt.Sprintf(i18n.T(lang, "barrel.lines.toWitch"), int(left.Minutes()), int(left.Seconds())%60)}
+		return append([]string{fmt.Sprintf(i18n.T(lang, "barrel.lines.toWitch"), int(left.Minutes()), int(left.Seconds())%60)}, clay...)
+	case rec != nil && (rec.Water || (rec.Count == 0 && rec.Clay > 0)):
+		return clay
 	case rec == nil || rec.Count == 0:
 		return []string{i18n.T(lang, "barrel.lines.empty")}
-	case rec.Water && rec.Clay > 0:
-		return []string{fmt.Sprintf(i18n.T(lang, "barrel.lines.clay"), rec.Clay)}
-	case rec.Water:
-		return nil
 	case rec.Count >= MatterCapacity:
 		now, _, _ := s.Clock.Now()
 		left := max(rec.ReadyAt-now, 0).Round(time.Second)
-		return []string{fmt.Sprintf(i18n.T(lang, "barrel.lines.water"), int(left.Minutes()), int(left.Seconds())%60)}
+		return append([]string{fmt.Sprintf(i18n.T(lang, "barrel.lines.water"), int(left.Minutes()), int(left.Seconds())%60)}, clay...)
 	}
-	return []string{fmt.Sprintf(i18n.T(lang, "barrel.lines.plants"), rec.Count, MatterCapacity)}
+	return append([]string{fmt.Sprintf(i18n.T(lang, "barrel.lines.plants"), rec.Count, MatterCapacity)}, clay...)
 }
 
 // StoneBarrelLines are the lines of a stone barrel's WAILA panel (its lava
@@ -829,16 +885,16 @@ func StoneBarrelLines(s *core.Session, lang string, tx *world.Tx, pos cube.Pos) 
 	return append(lines, fmt.Sprintf(i18n.T(lang, "barrel.stone.lines.melting"), int(left.Minutes()), int(left.Seconds())%60, heat))
 }
 
-// FluidRoles implements fluidnet.Holder: a barrel of water gives its bucket's
-// worth to a fluid conduit, a stone barrel any part of its lava; it takes
+// FluidRoles implements fluidnet.Holder: a barrel of water gives all of
+// its water to a fluid conduit, a stone barrel any part of its lava; it takes
 // none.
 func (Barrel) FluidRoles() (source, sink bool) { return true, false }
 
 // FillFluid implements fluidnet.Holder.
 func (Barrel) FillFluid(fluidnet.World, cube.Pos, fluidnet.Kind, int, bool) int { return 0 }
 
-// DrainFluid implements fluidnet.Holder: the water of a barrel all of the
-// bucket at once, and only when max allows it; the lava of a stone barrel up
+// DrainFluid implements fluidnet.Holder: the water of a barrel all at
+// once, and only when max allows it; the lava of a stone barrel up
 // to max.
 func (b Barrel) DrainFluid(w fluidnet.World, pos cube.Pos, max int, simulate bool) (fluidnet.Kind, int) {
 	tx, ok := w.(*world.Tx)
@@ -864,14 +920,14 @@ func (b Barrel) DrainFluid(w fluidnet.World, pos cube.Pos, max int, simulate boo
 		}
 		return fluidnet.Lava, n
 	}
-	if rec == nil || !rec.Water || max < machine.BucketMB {
+	n := rec.WaterMB()
+	if n == 0 || max < n {
 		return fluidnet.None, 0
 	}
-	k := fluidnet.Water
 	if !simulate {
-		delete(StateOf(s).Barrels, CropKey(pos))
+		drainBarrel(s, pos, rec)
 		showBarrel(s, tx, pos, b)
 		s.MarkDirty()
 	}
-	return k, machine.BucketMB
+	return fluidnet.Water, n
 }

@@ -269,7 +269,7 @@ func TestStoneBarrelOldSave(t *testing.T) {
 }
 
 // TestDustMakesClayInWater: a dust used on a barrel with water becomes a clay
-// ball and the water stays; a dry barrel does nothing with it.
+// block and uses up 125 mB, so a barrel makes 8 and is empty then; a dry barrel does nothing with it.
 func TestDustMakesClayInWater(t *testing.T) {
 	s := coretest.Session(t)
 	coretest.LoadAround(s)
@@ -293,8 +293,26 @@ func TestDustMakesClayInWater(t *testing.T) {
 		if !p.Inventory().ContainsItem(item.NewStack(block.Clay{}, 1)) {
 			t.Error("no clay block")
 		}
-		if rec := farm.BarrelAt(s.Session, pos); rec == nil || !rec.Water {
-			t.Error("the water went")
+		if mb := farm.BarrelAt(s.Session, pos).WaterMB(); mb != 875 {
+			t.Errorf("%d mB of water left, want 875", mb)
+		}
+		bucket := item.NewStack(item.Bucket{}, 1)
+		p.SetHeldItems(bucket, item.Stack{})
+		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), bucket, &item.UseContext{})
+		if held, _ := p.HeldItems(); !held.Comparable(bucket) || farm.BarrelAt(s.Session, pos).WaterMB() != 875 {
+			t.Error("a bucket took less than a bucket of water")
+		}
+		water := item.NewStack(item.Bucket{Content: item.LiquidBucketContent(block.Water{Depth: 8, Still: true})}, 1)
+		p.SetHeldItems(water, item.Stack{})
+		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), water, &item.UseContext{})
+		if held, _ := p.HeldItems(); !held.Comparable(bucket) || farm.BarrelAt(s.Session, pos).WaterMB() != machine.BucketMB {
+			t.Error("a water bucket did not fill the barrel up")
+		}
+		for range 8 {
+			farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), dust, &item.UseContext{})
+		}
+		if rec := farm.BarrelAt(s.Session, pos); rec != nil || tx.Block(pos).(farm.Barrel).Stage != 0 {
+			t.Errorf("8 clay blocks left %+v in the barrel", rec)
 		}
 	})
 	for _, drops := range sievetable.Tables["string"] {
@@ -368,9 +386,18 @@ func TestBarrelClayByHopper(t *testing.T) {
 			farm.StateOf(s.Session).Barrels = map[string]*farm.BarrelRecord{}
 		}
 		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true}
-		if n := itemio.Insert(tx, pos, cube.FaceUp, dust); n != farm.BarrelClayBuffer {
-			t.Fatalf("took %d dust, want %d (the clay buffer)", n, farm.BarrelClayBuffer)
+		if n := itemio.Insert(tx, pos, cube.FaceUp, dust); n != 8 {
+			t.Fatalf("a barrel of water took %d dust, want 8", n)
 		}
+		if n := itemio.Insert(tx, pos, cube.FaceUp, dust); n != 0 || tx.Block(pos).(farm.Barrel).Stage != 0 {
+			t.Fatalf("a barrel whose water is used up took %d more dust", n)
+		}
+		// Water poured in again leaves the clay.
+		bucket := item.NewStack(item.Bucket{Content: item.LiquidBucketContent(block.Water{Depth: 8, Still: true})}, 1)
+		p.SetHeldItems(bucket, item.Stack{})
+		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), bucket, &item.UseContext{})
+		itemio.Insert(tx, pos, cube.FaceUp, dust)
+		farm.BarrelAt(s.Session, pos).Water, farm.BarrelAt(s.Session, pos).Soaked = true, 0
 		if n := itemio.Insert(tx, pos, cube.FaceUp, dust); n != 0 {
 			t.Fatalf("a full clay buffer took %d more dust", n)
 		}
@@ -383,8 +410,8 @@ func TestBarrelClayByHopper(t *testing.T) {
 		if got.Count() != 4 || farm.BarrelAt(s.Session, pos).Clay != farm.BarrelClayBuffer-4 {
 			t.Fatalf("extracted %v, clay left %d", got, farm.BarrelAt(s.Session, pos).Clay)
 		}
-		if !farm.BarrelAt(s.Session, pos).Water {
-			t.Fatal("the water went")
+		if farm.BarrelAt(s.Session, pos).WaterMB() != machine.BucketMB {
+			t.Fatal("taking the clay changed the water")
 		}
 		var drops []item.Stack
 		farm.BreakBarrel(s.Session, pos, &drops)

@@ -175,7 +175,7 @@
  "research.auto_sieve.about": "The Auto Sieve sifts the Gravel, Sand and Dust fed in by a hopper and sends the results to a chest beside or below it.",
  "research.auto_sieve.name": "Auto Sieve",
  "research.auto_sieve.short": "Sifts hopper-fed materials on its own",
- "research.barrel.about": "Barrels collect plant materials to make water. This is how you get water on a sky island. Putting Dust in a water-filled Barrel turns it into a Clay block. Start with the Oak Barrel.",
+ "research.barrel.about": "Barrels collect plant materials to make water. This is how you get water on a sky island. Putting Dust in a water-filled Barrel uses 125 mB of water and makes a Clay block. Start with the Oak Barrel.",
  "research.barrel.name": "Barrel",
  "research.barrel.short": "Collects plant materials to make water",
  "research.chest.about": "The chest is the basic storage that holds items and connects to hoppers, Drawers and machines.",
