@@ -246,7 +246,13 @@ func button(size any, def, hover, pressed string, tip bool) obj {
 	state := func(texture string, withTip bool) obj {
 		c := []any{}
 		if texture != "" {
-			c = append(c, obj{"bg": image(texture, []any{"100%", "100%"}, 1, nil)})
+			bg := image(texture, []any{"100%", "100%"}, 1, nil)
+			// These flat 4x4 swatches must cover rectangular buttons too.
+			if texture == "textures/ui/sg/hover_flat" || texture == "textures/ui/sg/press_flat" {
+				bg["keep_ratio"] = false
+				bg["nineslice_size"] = []any{1, 1, 1, 1}
+			}
+			c = append(c, obj{"bg": bg})
 		}
 		if withTip {
 			c = append(c, obj{"tip": obj{"type": "custom", "renderer": "hover_text_renderer", "allow_clipping": false, "layer": 30}})

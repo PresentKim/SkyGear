@@ -71,6 +71,7 @@ func forgetForm(id uuid.UUID) {
 // button's run with the text, then Idle when that showed no other screen;
 // closing it runs its back button's run, or the layout's close run, or Idle.
 func openInput(p *player.Player, l *oreLayout, in inputData) {
+	fromMenu := invui.Open(p)
 	invui.Close(p)
 	formScreens.Lock()
 	st := formScreens.m[p.UUID()]
@@ -115,7 +116,7 @@ func openInput(p *player.Player, l *oreLayout, in inputData) {
 	}
 	title := "sg:in:" + i18n.Plain(in.Chrome.Title)
 	submit := l.runs[in.Submit.ID]
-	f, err := formui.OpenInput(p, formui.Input{Title: title, Label: ink(in.Label), Default: in.Value, Submit: in.Submit.Label}, func(value string) {
+	f, err := formui.OpenInput(p, formui.Input{AfterWindowClose: fromMenu, Title: title, Label: ink(in.Label), Default: in.Value, Submit: in.Submit.Label}, func(value string) {
 		formScreens.Lock()
 		l.values[in.Field] = value
 		formScreens.Unlock()

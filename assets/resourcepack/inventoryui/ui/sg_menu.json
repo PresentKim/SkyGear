@@ -424,7 +424,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -454,7 +461,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -5414,7 +5428,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -5436,7 +5457,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20278,7 +20306,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20308,7 +20343,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20468,7 +20510,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20490,7 +20539,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -25331,7 +25387,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -25361,7 +25424,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -26072,7 +26142,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -26102,7 +26179,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
