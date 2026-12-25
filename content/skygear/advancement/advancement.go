@@ -74,15 +74,10 @@ const (
 	EssenceResearch = "essence_research"
 	// Dragon is done by placing the dragon egg.
 	Dragon = "dragon_egg"
-	// MachineTier is done by putting a kit on a machine, Stats by opening
-	// the production stats, FairyGift by a gift fairy's gift, Favourite by a
-	// favourite in the codex and Lost by taking an item back from the lost
-	// and found.
+	// MachineTier is done by putting a kit on a machine and FairyGift by a
+	// gift fairy's gift.
 	MachineTier = "machine_tier"
-	Stats       = "stats"
 	FairyGift   = "fairy_gift"
-	Favourite   = "codex_favourite"
-	Lost        = "lost_found"
 )
 
 // Tree is every advancement in the order of the game's flow; the
@@ -109,9 +104,7 @@ var Tree = []Advancement{
 	{ID: "sieve", Chapter: ChapterSieve, Parents: []string{"string"}, NameKey: "advancement.sieve.name", HintKey: "advancement.sieve.hint", Item: "skygear:sieve"},
 	{ID: "mesh_string", Chapter: ChapterSieve, Parents: []string{"sieve"}, NameKey: "advancement.mesh_string.name", HintKey: "advancement.mesh_string.hint", Item: "skygear:mesh_string"},
 	{ID: Sift, Chapter: ChapterSieve, Parents: []string{"mesh_string", "gravel"}, Event: true, NameKey: "advancement.sift.name", HintKey: "advancement.sift.hint", Icon: "gravel", Guide: "sieve"},
-	{ID: Favourite, Chapter: ChapterExtra, Event: true, NameKey: "advancement.codex_favourite.name", Parents: []string{"wood"}, HintKey: "advancement.codex_favourite.hint", Icon: "book"},
 	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest"},
-	{ID: Lost, Chapter: ChapterExtra, Event: true, NameKey: "advancement.lost_found.name", Parents: []string{"chest"}, HintKey: "advancement.lost_found.hint", Icon: "chest"},
 	{ID: "wood_hopper", Chapter: ChapterLogistics, NameKey: "advancement.wood_hopper.name", Parents: []string{"chest"}, HintKey: "advancement.wood_hopper.hint", Item: "skygear:wood_hopper"},
 	{ID: "mesh_flint", Chapter: ChapterSieve, Parents: []string{"mesh_string"}, NameKey: "advancement.mesh_flint.name", HintKey: "advancement.mesh_flint.hint", Item: "skygear:mesh_flint"},
 	{ID: "ore_block", Chapter: ChapterSieve, NameKey: "advancement.ore_block.name", Parents: []string{Sift}, HintKey: "advancement.ore_block.hint", Item: "iron_ore"},
@@ -245,7 +238,6 @@ var Tree = []Advancement{
 	{ID: "fairy_board", Chapter: ChapterFairy, Parents: []string{"fairy_dust"}, NameKey: "advancement.fairy_board.name", HintKey: "advancement.fairy_board.hint", Item: "skygear:fairy_board", Guide: "fairy_magic"},
 	{ID: "witch_water", Chapter: ChapterFarming, NameKey: "advancement.witch_water.name", Parents: []string{"barrel", Sift}, HintKey: "advancement.witch_water.hint", Item: "skygear:witch_water_bucket", Guide: "sieve"},
 	{ID: "drawer_upgrade", Chapter: ChapterLogistics, NameKey: "advancement.drawer_upgrade.name", Parents: []string{"drawer"}, HintKey: "advancement.drawer_upgrade.hint", Item: "skygear:drawer_upgrade_capacity"},
-	{ID: Stats, Chapter: ChapterAutomation, Event: true, NameKey: "advancement.stats.name", Parents: []string{"generator"}, HintKey: "advancement.stats.hint", Icon: "clock"},
 	{ID: MachineTier, Chapter: ChapterAutomation, Event: true, NameKey: "advancement.machine_tier.name", Parents: []string{"auto_crafter", "energy_cell", "conduit_upgrade_2"}, HintKey: "advancement.machine_tier.hint", Icon: "skygear:kit_1", Guide: "machine_tier_1"},
 	{ID: "config_copier", Chapter: ChapterAutomation, NameKey: "advancement.config_copier.name", Parents: []string{MachineTier}, HintKey: "advancement.config_copier.hint", Item: "skygear:config_copier"},
 }

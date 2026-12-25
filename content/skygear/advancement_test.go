@@ -222,7 +222,7 @@ func TestTrackedAdvancement(t *testing.T) {
 func TestAdvancementGuides(t *testing.T) {
 	free := map[string]bool{"wood": true, "planks": true, "crafting_table": true, "research_table": true,
 		advancement.GrowTree: true, advancement.Chunk: true, advancement.Chunks8: true, advancement.Chunks16: true, advancement.Bloom: true,
-		advancement.Stats: true, advancement.FairyGift: true, advancement.Favourite: true, advancement.Lost: true}
+		advancement.FairyGift: true}
 	for i := range advancement.Tree {
 		a := &advancement.Tree[i]
 		if _, ok := progress.GoalResearch(a); !ok && !free[a.ID] {
