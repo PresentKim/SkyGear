@@ -1,6 +1,7 @@
 package island
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
@@ -10,9 +11,12 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/chestui"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/timed"
+	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
+	"github.com/presentkim/skygear/content/skygear/decor"
 	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
@@ -79,6 +83,7 @@ var lostWindows = core.NewPart[lostWindow](nil)
 
 type lostWindow struct {
 	chest   *chestui.Storage
+	lang    string
 	entries [54]*LostItem
 	filling bool
 }
@@ -86,12 +91,13 @@ type lostWindow struct {
 func LostChest(s *core.Session, lang string) *chestui.Storage {
 	PurgeLost(s)
 	w := lostWindows.Of(s)
-	title := i18n.T(lang, "lost.title")
+	w.lang = lang
+	title := "§d§m§l§r" + i18n.T(lang, "lost.title")
 	if w.chest == nil {
-		w.chest = chestui.NewStorage(len(w.entries), title)
+		w.chest = chestui.NewStorage(2*len(w.entries), title)
 		w.chest.Inventory().Handle(lostHandler{s, w})
 		w.chest.OnChange(func(slot int, before, after item.Stack) {
-			if w.filling {
+			if w.filling || slot >= len(w.entries) {
 				return
 			}
 			l := w.entries[slot]
@@ -122,32 +128,38 @@ func refreshLost(s *core.Session) {
 }
 
 func (w *lostWindow) fill(s *core.Session) {
-	w.filling = true
-	defer func() { w.filling = false }()
-	inv := w.chest.Inventory()
-	w.chest.Batch(func() {
-		clear(w.entries[:])
-		slot := 0
-		for _, l := range StateOf(s).Lost {
-			it := l.Decoded()
-			if it.Empty() {
-				continue
-			}
-			for left := l.Count; left > 0; {
-				if slot == len(w.entries) {
-					return
-				}
-				n := min(left, it.MaxCount())
-				w.entries[slot] = l
-				_ = inv.SetItem(slot, it.Grow(n-it.Count()))
-				slot++
-				left -= n
-			}
+	clear(w.entries[:])
+	slot := 0
+	for _, l := range StateOf(s).Lost {
+		if slot == len(w.entries) {
+			break
 		}
-		for ; slot < len(w.entries); slot++ {
-			_ = inv.SetItem(slot, item.Stack{})
+		if l.Count > 0 && !l.Decoded().Empty() {
+			w.entries[slot] = l
+			slot++
+		}
+	}
+	w.chest.Batch(func() {
+		for i := range w.entries {
+			w.refreshSlot(i)
 		}
 	})
+}
+
+// The real stack stays unmodified. Its non-interactive twin supplies
+// the aggregate count and tooltip to the terminal's renderer.
+func (w *lostWindow) refreshSlot(slot int) {
+	w.filling = true
+	defer func() { w.filling = false }()
+	var take, show item.Stack
+	if l := w.entries[slot]; l != nil && l.Count > 0 {
+		it := l.Decoded()
+		take = it.Grow(min(l.Count, it.MaxCount()) - it.Count())
+		show = it.Grow(1 - it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count)) + "§r" + i18n.Plain(decor.TipName(w.lang, it))).WithLore(fmt.Sprintf(i18n.T(w.lang, "storage.tip"), l.Count))
+	}
+	inv := w.chest.Inventory()
+	_ = inv.SetItem(slot, take)
+	_ = inv.SetItem(slot+len(w.entries), show)
 }
 
 type lostHandler struct {
@@ -164,6 +176,10 @@ func (h lostHandler) HandleDrop(ctx *inventory.Context, slot int, it item.Stack)
 	h.HandleTake(ctx, slot, it)
 }
 func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack) {
+	if slot < 0 || slot >= len(h.w.entries) {
+		ctx.Cancel()
+		return
+	}
 	if it.Empty() {
 		return
 	}
@@ -174,8 +190,14 @@ func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack)
 	}
 	if p, ok := ctx.Val().(*player.Player); ok {
 		before := l.Count
-		p.H().Do(func(tx *world.Tx, e world.Entity) {
-			if tx.World() == h.s.World && l.Count < before {
+		// Refill after the stack request commits or rolls back, so the
+		// replacement cannot be taken again in the same request.
+		p.Tx().Defer(func(tx *world.Tx) {
+			if h.w.entries[slot] != l {
+				return
+			}
+			h.w.refreshSlot(slot)
+			if l.Count < before {
 				progress.Advance(h.s, tx, advancement.Lost)
 			}
 		})

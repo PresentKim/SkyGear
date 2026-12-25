@@ -9,6 +9,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -34,9 +35,9 @@ func TestLostChest(t *testing.T) {
 	island.AddLost(s, item.NewStack(item.Apple{}, 100))
 	inv := island.LostChest(s, "en").Inventory()
 	a, _ := inv.Item(0)
-	b, _ := inv.Item(1)
-	if inv.Size() != 54 || a.Count() != 64 || b.Count() != 36 {
-		t.Fatal("wrong chest size or stack split")
+	b, _ := inv.Item(54)
+	if inv.Size() != 108 || a.Count() != 64 || !strings.HasPrefix(b.CustomName(), invui.CountMark("100")) {
+		t.Fatal("wrong chest size, take stack or total")
 	}
 	ctx := event.C(inventory.Holder(nil))
 	inv.Handler().HandlePlace(ctx, 2, a)
@@ -47,12 +48,22 @@ func TestLostChest(t *testing.T) {
 	if island.StateOf(s).Lost[0].Count != 93 {
 		t.Fatal("partial take")
 	}
+	ctx = event.C(inventory.Holder(nil))
+	inv.Handler().HandleTake(ctx, 54, b)
+	if !ctx.Cancelled() {
+		t.Fatal("display stack can be taken")
+	}
+	_ = inv.SetItem(0, a)
 	_ = inv.SetItem(0, item.Stack{})
-	_ = inv.SetItem(1, item.Stack{})
+	left, _ := island.LostChest(s, "en").Inventory().Item(0)
+	if left.Count() != 36 {
+		t.Fatal("remaining stack")
+	}
+	_ = inv.SetItem(0, item.Stack{})
 	if len(island.StateOf(s).Lost) != 0 {
 		t.Fatal("empty entry retained")
 	}
-	_ = inv.SetItem(1, b)
+	_ = inv.SetItem(0, left)
 	if island.StateOf(s).Lost[0].Count != 36 {
 		t.Fatal("rollback lost items")
 	}
@@ -60,11 +71,37 @@ func TestLostChest(t *testing.T) {
 
 func TestLostChestOverflow(t *testing.T) {
 	s := coretest.Session(t).Session
-	island.AddLost(s, item.NewStack(item.Apple{}, 54*64+1))
+	for i := 0; i < 55; i++ {
+		island.AddLost(s, item.NewStack(item.Apple{}, 1).WithValue("id", i))
+	}
 	inv := island.LostChest(s, "en").Inventory()
 	_ = inv.SetItem(0, item.Stack{})
 	end, _ := island.LostChest(s, "en").Inventory().Item(53)
 	if end.Count() != 1 {
 		t.Fatal("overflow missing on reopen")
+	}
+}
+
+func TestLostRefillAfterTransaction(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	h := coretest.SpawnPlayer(s)
+	island.AddLost(s.Session, item.NewStack(item.Apple{}, 150))
+	inv := island.LostChest(s.Session, "en").Inventory()
+	for _, want := range []int{86, 22, 0} {
+		coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+			a, _ := inv.Item(0)
+			ctx := event.C(inventory.Holder(p))
+			inv.Handler().HandleTake(ctx, 0, a)
+			if ctx.Cancelled() {
+				t.Fatal("take rejected")
+			}
+			_ = inv.SetItem(0, item.Stack{})
+		})
+		a, _ := inv.Item(0)
+		b, _ := inv.Item(54)
+		if a.Count() != min(want, 64) || (want == 0 && !b.Empty()) || (want > 0 && !strings.HasPrefix(b.CustomName(), invui.CountMark(ui.CountText(want)))) {
+			t.Fatalf("after take: %d, %q, want total %d", a.Count(), b.CustomName(), want)
+		}
 	}
 }

@@ -640,6 +640,20 @@
   // a count over 64 does not fit the stack. Taking out the format signs from
   // a text that reads as a number gives an empty text, so the reset code's
   // letter stays in front and the clip box cuts it off with the blanks.
+  "lost_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_terminal.lost_list",
+    "$sg_machine_outputs": "(#collection_index < 54)",
+    "$sg_machine_root_size": [ 176, 220 ],
+    "$sg_machine_top_size": [ "100%", 132 ],
+    "$sg_machine_bar": "sg_machine.lost_bar"
+  },
+  "lost_bar": {
+    "type": "image", "texture": "textures/ui/toolbar_background", "size": [ 30, 22 ],
+    "offset": [ 0, -22 ], "anchor_from": "top_right", "anchor_to": "top_right", "layer": 3,
+    "controls": [
+      { "close@common.light_close_button": { "$close_button_offset": [ 0, 0 ], "size": [ 15, 15 ], "anchor_from": "center", "anchor_to": "center" } }
+    ]
+  },
   "terminal_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_terminal.slots",
     "$sg_machine_outputs": "(#collection_index = -1)",

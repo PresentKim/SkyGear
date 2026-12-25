@@ -143,6 +143,11 @@
 				"$screen_content": "custom_pocket_containers.panel"
 			},
 
+			{
+				"requires": "(not (($container_title_copy - '§d§m§l') = $container_title_copy))",
+				"$screen_content": "sg_machine.lost_panel"
+			},
+
 			// skygear: SkyGear machine windows (assets/resourcepack/skygear/ui/sg_machine.json)
 
 			{
