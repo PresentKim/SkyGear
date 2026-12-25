@@ -14,6 +14,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world/sound"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/common/waila"
 	"github.com/presentkim/skygear/content/skygear/achievement"
@@ -635,7 +636,10 @@ func showResult(p *player.Player, res result) {
 		Lines: lines, Stars: res.Stars, New: res.New, Rewards: rewards,
 		OK: ui.Option{Label: i18n.T(lang, "dimension.result.ok"), Run: func(*player.Player, *world.Tx) {}},
 	})
-	if res.How == endClear {
-		p.PlaySound(sound.LevelUp{})
+	switch res.How {
+	case endClear:
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear", false)
+	case endDied:
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death", false)
 	}
 }
