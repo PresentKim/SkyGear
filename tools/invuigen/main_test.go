@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"testing"
 
 	"github.com/presentkim/skygear/common/invui"
@@ -26,5 +28,17 @@ func TestQuestCanvasHoldsItsColumns(t *testing.T) {
 	}
 	if laneX+2 > questCellW || laneX < 18 {
 		t.Errorf("lane at %d does not fit between an 18 pixel quest and the cell edge %d", laneX, questCellW)
+	}
+}
+
+func TestSearchFieldBackgroundsStretch(t *testing.T) {
+	data, err := json.Marshal(defs()["field_row"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{`"keep_ratio":false`, `"nineslice_size":[1,1,1,1]`} {
+		if bytes.Count(data, []byte(property)) != 2 {
+			t.Errorf("hover and press must both set %s", property)
+		}
 	}
 }

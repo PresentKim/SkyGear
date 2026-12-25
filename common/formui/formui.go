@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/df-mc/dragonfly/server/player"
+	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/sghook"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
@@ -32,6 +33,7 @@ type Menu struct {
 // button.
 type Input struct {
 	Title, Label, Default, Submit string
+	AfterWindowClose              bool
 }
 
 // Form is a form open on one connection.
@@ -119,7 +121,7 @@ func OpenMenu(p *player.Player, m Menu, pressed func(i int), cancelled func()) (
 	if err != nil {
 		return nil, err
 	}
-	return open(p, data, func(b []byte) {
+	return open(p, data, false, func(b []byte) {
 		var i int
 		if json.Unmarshal(b, &i) == nil && i >= 0 && i < len(m.Buttons) {
 			pressed(i)
@@ -138,7 +140,7 @@ func OpenInput(p *player.Player, in Input, submitted func(value string), cancell
 	if err != nil {
 		return nil, err
 	}
-	return open(p, data, func(b []byte) {
+	return open(p, data, in.AfterWindowClose, func(b []byte) {
 		var values []any
 		if json.Unmarshal(b, &values) == nil && len(values) > 0 {
 			if s, ok := values[0].(string); ok {
@@ -150,7 +152,7 @@ func OpenInput(p *player.Player, in Input, submitted func(value string), cancell
 	}, cancelled)
 }
 
-func open(p *player.Player, data []byte, answer func([]byte), cancel func()) (*Form, error) {
+func open(p *player.Player, data []byte, afterClose bool, answer func([]byte), cancel func()) (*Form, error) {
 	c := sghook.Of(p)
 	if c == nil {
 		return nil, fmt.Errorf("formui: %v has no hooked connection", p.Name())
@@ -168,6 +170,13 @@ func open(p *player.Player, data []byte, answer func([]byte), cancel func()) (*F
 		if wasOpen {
 			_ = c.WritePacket(&packet.ClientBoundCloseForm{})
 		}
+	}
+	// While the container is still on top Bedrock refuses forms with
+	// UserBusy. Send after the close reaches the client. resend also
+	// checks the form has not been superseded during the round trip.
+	if afterClose {
+		sghook.AfterClientSync(p, func(*player.Player, *world.Tx) { f.resend() })
+		return f, nil
 	}
 	return f, c.WritePacket(&packet.ModalFormRequest{FormID: f.id, FormData: data})
 }

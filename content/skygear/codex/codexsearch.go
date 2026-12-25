@@ -12,6 +12,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/textsearch"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core"
@@ -277,8 +278,11 @@ func showCodexSearch(s *core.Session, p *player.Player, query string) {
 		query = strings.TrimSpace(query)
 		codexAt(s, p, func(p *player.Player) { showCodexSearch(s, p, query) })
 		found := Find(lang, query)
-		var slots []ui.ItemSlot
-		for _, e := range found {
+		// Keep the full match count, but skip tooltip and icon work for
+		// items outside the window's addressable grid.
+		visible := found[:min(len(found), invui.GridCells)]
+		slots := make([]ui.ItemSlot, 0, len(visible))
+		for _, e := range visible {
 			slots = append(slots, ui.ItemSlot{
 				Icon: formicon.Of(e.Stack), Tip: decor.TipName(lang, e.Stack) + "\n§7" + i18n.T(lang, "codex.search.tip"),
 				Run: func(p *player.Player, _ *world.Tx) {
