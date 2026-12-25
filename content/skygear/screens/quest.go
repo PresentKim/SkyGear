@@ -6,13 +6,16 @@ import (
 
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
+	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/hud"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/content/skygear/advancement"
+	"github.com/presentkim/skygear/content/skygear/codex"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/dimension"
 	"github.com/presentkim/skygear/content/skygear/island"
+	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
 	"github.com/presentkim/skygear/content/skygear/tinker"
@@ -32,7 +35,7 @@ const maxHintRows = 8
 
 // QuestPanel is the quest panel: the next advancement and what to do for it
 // now. While a research is to be done first that is the research and what it
-// costs, else the steps of the hint and how far a counted advancement is. Once
+// costs, then what crafting its item takes, else the steps of the hint and how far a counted advancement is. Once
 // every advancement is done it is the next research. The rows count what inv
 // holds of each item (nothing when inv is nil).
 func QuestPanel(s *core.Session, lang string, inv *inventory.Inventory) hud.Quest {
@@ -56,7 +59,7 @@ func QuestPanel(s *core.Session, lang string, inv *inventory.Inventory) hud.Ques
 	if r, ok := researchStep(s, a); ok {
 		q.Rows = append(q.Rows, headRows(i18n.T(lang, "sidebar.quest.research"), r.Title(lang))...)
 		addCost(&q, s, lang, r, inv)
-	} else {
+	} else if !addCraft(&q, lang, a, inv) {
 		q.Rows = hintRows(lang, a)
 		addCount(&q, s, lang, a, inv)
 	}
@@ -138,6 +141,86 @@ func addCost(q *hud.Quest, s *core.Session, lang string, r *progress.Research, i
 		have, need = have+h, need+n
 	}
 	setProgress(q, have, need)
+}
+
+// addCraft makes q's rows the item a is crafted for and what its recipe takes,
+// if a is done by crafting.
+func addCraft(q *hud.Quest, lang string, a *advancement.Advancement, inv *inventory.Inventory) bool {
+	step, ok := advancement.CraftStep(a)
+	if !ok {
+		return false
+	}
+	out, ok := advancement.Stack(a)
+	if !ok {
+		return false
+	}
+	cr, ok := craftRecipe(out.Item(), a.From, inv)
+	if !ok {
+		return false
+	}
+	q.Rows = headRows(i18n.T(lang, step), naming.ItemName(lang, out))
+	have, need := 0, 0
+	for _, req := range cr.Reqs {
+		st := reqStack(req)
+		h := min(countReq(inv, req), req.Count)
+		q.Rows = append(q.Rows, countRow(st.Item(), naming.ItemName(lang, st), h, req.Count))
+		have, need = have+h, need+req.Count
+	}
+	setProgress(q, have, need)
+	return true
+}
+
+// craftRecipe is the recipe to show for making it: one inv holds everything
+// for, else the first with the ingredient from, else the first.
+func craftRecipe(it world.Item, from string, inv *inventory.Inventory) (*machinerecipe.Crafter, bool) {
+	name, _ := it.EncodeItem()
+	var first *machinerecipe.Crafter
+	fits := false
+	for _, cr := range machinerecipe.Crafters() {
+		// By name: a recipe's result may be another variant of the item.
+		if out, _ := cr.Out.Item().EncodeItem(); out != name {
+			continue
+		}
+		ready, has := true, false
+		for _, req := range cr.Reqs {
+			ready = ready && countReq(inv, req) >= req.Count
+			n, _ := reqStack(req).Item().EncodeItem()
+			has = has || from != "" && n == naming.UnlockName(from)
+		}
+		if ready {
+			return cr, true
+		}
+		if first == nil || has && !fits {
+			first, fits = cr, has
+		}
+	}
+	return first, first != nil
+}
+
+// reqStack is the item an ingredient is shown by.
+func reqStack(req machinerecipe.CrafterReq) item.Stack {
+	if tag, ok := req.Need.(recipe.ItemTag); ok {
+		if st := codex.TagStack(tag); !st.Empty() {
+			return st
+		}
+	}
+	if st, ok := req.Need.(item.Stack); ok {
+		return item.NewStack(st.Item(), 1)
+	}
+	return item.NewStack(item.Paper{}, 1)
+}
+
+// countReq counts the items in inv that are the ingredient.
+func countReq(inv *inventory.Inventory, req machinerecipe.CrafterReq) int {
+	n := 0
+	if inv != nil {
+		for _, st := range inv.Slots() {
+			if machinerecipe.MatchReq(st, req) {
+				n += st.Count()
+			}
+		}
+	}
+	return n
 }
 
 // addCount adds how far a counted advancement is to q: the island's stars in

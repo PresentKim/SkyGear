@@ -76,9 +76,9 @@ func codexCell(s *core.Session, lang string, st item.Stack, count string, extra 
 
 var tagStacks sync.Map
 
-// tagStack is an item with the tag, shown for an ingredient that takes any
+// TagStack is an item with the tag, shown for an ingredient that takes any
 // of them.
-func tagStack(tag recipe.ItemTag) item.Stack {
+func TagStack(tag recipe.ItemTag) item.Stack {
 	if v, ok := tagStacks.Load(tag.Tag()); ok {
 		return v.(item.Stack)
 	}
@@ -95,9 +95,13 @@ func tagStack(tag recipe.ItemTag) item.Stack {
 	}
 	st := item.Stack{}
 	if len(names) > 0 {
-		// oak first, the most common of a tag's kinds (planks, logs)
+		// the most common of a tag's kinds first: oak (planks, logs) and
+		// cobblestone (stone tools, furnaces)
+		common := func(name string) bool {
+			return strings.HasPrefix(name, "minecraft:oak") || name == "minecraft:cobblestone"
+		}
 		sort.Slice(names, func(i, j int) bool {
-			oi, oj := strings.HasPrefix(names[i], "minecraft:oak"), strings.HasPrefix(names[j], "minecraft:oak")
+			oi, oj := common(names[i]), common(names[j])
 			if oi != oj {
 				return oi
 			}
@@ -115,7 +119,7 @@ func ingredientCell(s *core.Session, lang string, in recipe.Item) ui.BoardCell {
 	case item.Stack:
 		return codexCell(s, lang, in, countLabel(in.Count()))
 	case recipe.ItemTag:
-		return codexCell(s, lang, tagStack(in), countLabel(in.Count()), machinerecipe.ReqName(lang, machinerecipe.CrafterReq{Need: in}))
+		return codexCell(s, lang, TagStack(in), countLabel(in.Count()), machinerecipe.ReqName(lang, machinerecipe.CrafterReq{Need: in}))
 	}
 	return ui.Blank()
 }
