@@ -39,6 +39,18 @@ func sub(t *testing.T, name string) fs.FS {
 	return dir
 }
 
+func TestSilkwormLeavesSound(t *testing.T) {
+	var blocks struct {
+		Leaves struct {
+			Sound string `json:"sound"`
+		} `json:"skygear:infesting_leaves"`
+	}
+	readJSON(t, sub(t, "skygear"), "blocks.json", &blocks)
+	if blocks.Leaves.Sound != "grass" {
+		t.Errorf("silkworm leaves sound = %q, want grass like oak leaves", blocks.Leaves.Sound)
+	}
+}
+
 // TestPacks: every pack is embedded with its own UUIDs, and the UI files its
 // _ui_defs.json lists exist.
 func TestPacks(t *testing.T) {
@@ -121,7 +133,6 @@ func TestThemeStandsAlone(t *testing.T) {
 		}
 	}
 }
-
 
 // TestPNGNotGrayscale fails on grayscale PNGs (IHDR color type 0 or 4): the
 // client draws them translucent, so pack textures must be RGB or RGBA.
