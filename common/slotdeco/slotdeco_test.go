@@ -165,25 +165,22 @@ func TestPackMatchesMarks(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	var quick map[string]any
-	readJSON(t, "../inventoryui/ui/sg_quick.json", &quick)
-	if _, ok := quick["personal_sort@sg_quick.sort_button"]; !ok || quick["sort_button"] == nil {
-		t.Fatal("missing inventory sort button")
-	}
 	for _, f := range []string{"ui/ui_common.json", "ui/inventory_screen.json"} {
-		var mods map[string]struct {
-			Modifications []struct {
-				Value []map[string]any `json:"value"`
-			} `json:"modifications"`
-		}
-		readJSON(t, f, &mods)
-		for name, m := range mods {
+		var raw map[string]json.RawMessage
+		readJSON(t, f, &raw)
+		delete(raw, "namespace")
+		for name, data := range raw {
+			var m struct {
+				Modifications []struct {
+					Value []map[string]any `json:"value"`
+				} `json:"modifications"`
+			}
+			if err := json.Unmarshal(data, &m); err != nil {
+				t.Fatal(err)
+			}
 			for _, mod := range m.Modifications {
 				for _, ctl := range mod.Value {
 					for ref := range ctl {
-						if name == "inventory_panel" && ref == "backpack@sg_quick.personal_sort" {
-							continue
-						}
 						_, id, _ := strings.Cut(ref, "@sg_slot.")
 						if _, ok := ui[id]; !ok {
 							t.Errorf("%s: %s inserts %s, which slotdeco.json does not define", f, name, ref)
@@ -192,5 +189,37 @@ func TestPackMatchesMarks(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// A modifications-only inventory_panel left the entire backpack blank.
+func TestBackpackGrid(t *testing.T) {
+	var ui struct {
+		Namespace string
+		Panel     struct {
+			Type     string
+			Controls []map[string]struct {
+				Type       string
+				Dimensions [2]int `json:"grid_dimensions"`
+				Template   string `json:"grid_item_template"`
+				Collection string `json:"collection_name"`
+			}
+		} `json:"inventory_panel"`
+	}
+	readJSON(t, "ui/ui_common.json", &ui)
+	if ui.Namespace != "common" || ui.Panel.Type != "panel" || len(ui.Panel.Controls) != 2 {
+		t.Fatal("missing inventory panel controls")
+	}
+	grid := ui.Panel.Controls[0]["inventory_grid"]
+	if grid.Type != "grid" || grid.Dimensions != [2]int{9, 3} || grid.Template != "common.grid_item_for_inventory" || grid.Collection != "inventory_items" {
+		t.Fatalf("wrong backpack grid: %+v", grid)
+	}
+	if _, ok := ui.Panel.Controls[1]["backpack@sg_quick.personal_sort"]; !ok {
+		t.Fatal("missing separate backpack button")
+	}
+	var quick map[string]any
+	readJSON(t, "../inventoryui/ui/sg_quick.json", &quick)
+	if _, ok := quick["personal_sort@sg_quick.sort_button"]; !ok || quick["sort_button"] == nil {
+		t.Fatal("missing inventory sort button")
 	}
 }
