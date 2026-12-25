@@ -3,10 +3,11 @@ package resourcepack
 import (
 	"archive/zip"
 	"bytes"
+	"compress/flate"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"io"
+	"hash/crc32"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,8 +21,8 @@ import (
 // builderVersion is part of every cache key: raise it when the way a pack is
 // built (minify, encryption, zip layout) changes. It also changes the pack
 // version sent to clients. 3: content.zipe in place of contents.zip; 4: CSS minified too;
-// 5: an unencrypted pack carries no content.zipe.
-var builderVersion = 5
+// 5: an unencrypted pack carries no content.zipe. 6: sizes in local headers.
+var builderVersion = 6
 
 // cacheKey identifies a built pack: the content hash, the options, a hash of
 // the secret and the builder version.
@@ -106,6 +107,13 @@ func zipDir(dir string, encrypted bool, comment string) ([]byte, error) {
 	if err := zw.SetComment(comment); err != nil {
 		return nil, err
 	}
+	// Buffer one entry at a time so CRC and sizes fit in the local header.
+	// This saves a 16-byte data descriptor per file, including tiny textures.
+	var scratch bytes.Buffer
+	compressor, err := flate.NewWriter(&scratch, 5)
+	if err != nil {
+		return nil, err
+	}
 	for _, p := range paths {
 		rel, _ := filepath.Rel(dir, p)
 		rel = filepath.ToSlash(rel)
@@ -113,17 +121,33 @@ func zipDir(dir string, encrypted bool, comment string) ([]byte, error) {
 		if strings.HasSuffix(rel, ".png") || strings.HasSuffix(rel, ".jpg") || (encrypted && rel != "manifest.json") {
 			method = zip.Store
 		}
-		w, err := zw.CreateHeader(&zip.FileHeader{Name: rel, Method: method})
+		data, err := os.ReadFile(p)
 		if err != nil {
 			return nil, err
 		}
-		f, err := os.Open(p)
+		h := zip.FileHeader{Name: rel, Method: method, ReaderVersion: 20, CreatorVersion: 20,
+			CRC32: crc32.ChecksumIEEE(data), UncompressedSize64: uint64(len(data))}
+		if method == zip.Deflate {
+			scratch.Reset()
+			compressor.Reset(&scratch)
+			if _, err := compressor.Write(data); err != nil {
+				return nil, err
+			}
+			if err := compressor.Close(); err != nil {
+				return nil, err
+			}
+			if scratch.Len() < len(data) {
+				data = scratch.Bytes()
+			} else {
+				h.Method = zip.Store
+			}
+		}
+		h.CompressedSize64 = uint64(len(data))
+		w, err := zw.CreateRaw(&h)
 		if err != nil {
 			return nil, err
 		}
-		_, err = io.Copy(w, f)
-		f.Close()
-		if err != nil {
+		if _, err := w.Write(data); err != nil {
 			return nil, err
 		}
 	}
