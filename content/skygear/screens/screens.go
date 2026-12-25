@@ -9,14 +9,12 @@ import (
 	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/achievement"
-	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/codex"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/expand"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/island"
 	"github.com/presentkim/skygear/content/skygear/machine"
-	"github.com/presentkim/skygear/content/skygear/progress"
 	"github.com/presentkim/skygear/platform/instance"
 )
 
@@ -89,10 +87,7 @@ func MainMenu(s *core.Session, p *player.Player) []ui.Option {
 		badge(s.Opt(i18n.T(i18n.Of(p), "menu.lost"), formicon.Lost, func(p *player.Player, _ *world.Tx) { showLost(s, p) }), len(island.StateOf(s).Lost)),
 		badge(s.Opt(i18n.T(i18n.Of(p), "menu.friends"), formicon.Friends, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/friends") }), ui.Notices(p)),
 		s.Opt(i18n.T(i18n.Of(p), "menu.cosmetics"), formicon.Title, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/title") }),
-		s.Opt(i18n.T(i18n.Of(p), "monitor.menu"), formicon.Stats, func(p *player.Player, tx *world.Tx) {
-			progress.Advance(s, tx, advancement.Stats)
-			machine.ShowStats(s, p, machine.StatsItems)
-		}),
+		s.Opt(i18n.T(i18n.Of(p), "monitor.menu"), formicon.Stats, func(p *player.Player, _ *world.Tx) { machine.ShowStats(s, p, machine.StatsItems) }),
 		s.Opt(i18n.T(i18n.Of(p), "menu.settings"), formicon.Settings, func(p *player.Player, _ *world.Tx) { p.ExecuteCommand("/settings") }),
 		helpOption(s, p),
 		lobbyOption(s, i18n.Of(p)),

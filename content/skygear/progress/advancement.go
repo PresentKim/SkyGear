@@ -140,6 +140,17 @@ func CheckHeld(s *core.Session, tx *world.Tx, held []advancement.PlayerItems) {
 	}
 }
 
+// allAdvanced reports whether every advancement is done. A save may also hold
+// the IDs of advancements the tree no longer has, so their number says nothing.
+func allAdvanced(s *core.Session) bool {
+	for i := range advancement.Tree {
+		if !Advanced(s, advancement.Tree[i].ID) {
+			return false
+		}
+	}
+	return true
+}
+
 // CompleteAdvancements marks advancements done, whether their parents are
 // or not, and tells everyone on the island what they did, as each one's
 // settings say.
@@ -157,7 +168,7 @@ func CompleteAdvancements(s *core.Session, tx *world.Tx, as []*advancement.Advan
 	StateOf(s).Unseen = append(StateOf(s).Unseen, newly...)
 	grantAdvancementAchievements(s, tx, newly)
 	achievement.CountAll(tx, "adv_done", int64(len(newly)))
-	if len(StateOf(s).Advancements) >= len(advancement.Tree) {
+	if allAdvanced(s) {
 		for e := range tx.Players() {
 			account.Grant(e.(*player.Player), achievement.AllAdvancements)
 		}

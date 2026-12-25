@@ -4,9 +4,7 @@ import (
 	"github.com/df-mc/dragonfly/server/cmd"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
-	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
-	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
 // commands are the machines' commands: the production statistics.
@@ -25,6 +23,5 @@ func (statsCmd) Run(src cmd.Source, o *cmd.Output, tx *world.Tx) {
 	if !ok {
 		return
 	}
-	progress.Advance(s, tx, advancement.Stats)
 	ShowStats(s, p, StatsItems)
 }

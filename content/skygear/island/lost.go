@@ -14,10 +14,8 @@ import (
 	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/timed"
 	"github.com/presentkim/skygear/common/ui"
-	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/decor"
-	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
 // LostItem is a stack type in the lost-and-found box.
@@ -189,7 +187,6 @@ func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack)
 		return
 	}
 	if p, ok := ctx.Val().(*player.Player); ok {
-		before := l.Count
 		// Refill after the stack request commits or rolls back, so the
 		// replacement cannot be taken again in the same request.
 		p.Tx().Defer(func(tx *world.Tx) {
@@ -197,9 +194,6 @@ func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack)
 				return
 			}
 			h.w.refreshSlot(slot)
-			if l.Count < before {
-				progress.Advance(h.s, tx, advancement.Lost)
-			}
 		})
 	}
 }
