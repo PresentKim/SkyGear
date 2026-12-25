@@ -56,7 +56,7 @@ func TestWitchWater(t *testing.T) {
 		if farm.StateOf(s.Session).Barrels == nil {
 			farm.StateOf(s.Session).Barrels = map[string]*farm.BarrelRecord{}
 		}
-		rec := &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true}
+		rec := &farm.BarrelRecord{WaterParts: farm.MatterCapacity}
 		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = rec
 		farm.TickBarrels(s.Session, tx)
 		if rec.WitchAt == 0 || rec.Witch {
@@ -64,7 +64,7 @@ func TestWitchWater(t *testing.T) {
 		}
 		rec.WitchAt = -1 // the time is up
 		farm.TickBarrels(s.Session, tx)
-		if !rec.Witch || rec.Water || tx.Block(pos).(farm.Barrel).Stage != farm.BarrelWitch {
+		if !rec.Witch || rec.WaterParts != 0 || tx.Block(pos).(farm.Barrel).Stage != farm.BarrelWitch {
 			t.Fatalf("no witch water after the delay: %+v", rec)
 		}
 		// witch water + sand → soul sand
@@ -76,7 +76,7 @@ func TestWitchWater(t *testing.T) {
 			t.Fatalf("no soul sand, barrel %+v", farm.BarrelAt(s.Session, pos))
 		}
 		// witch water + lava bucket → netherrack, the bucket comes back empty
-		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Witch: true}
+		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Witch: true}
 		p.SetHeldItems(item.NewStack(farm.LavaBucket, 1), item.Stack{})
 		if !farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), item.NewStack(farm.LavaBucket, 1), &item.UseContext{}) {
 			t.Fatal("lava was not mixed")
@@ -85,7 +85,7 @@ func TestWitchWater(t *testing.T) {
 			t.Fatalf("lava mixing left %v in the hand", held)
 		}
 		// an empty bucket takes the witch water
-		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Witch: true}
+		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Witch: true}
 		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), item.NewStack(item.Bucket{}, 1), &item.UseContext{})
 		if held, _ := p.HeldItems(); naming.ItemKey(held.Item()) != naming.ItemKey(sgitem.WitchWaterBucket{}) || farm.BarrelAt(s.Session, pos) != nil {
 			t.Fatalf("the bucket took %v", held)
@@ -104,7 +104,7 @@ func TestWitchWater(t *testing.T) {
 		// water off mycelium stays water
 		tx.SetBlock(pos, barrel, nil)
 		tx.SetBlock(under, block.Dirt{}, nil)
-		rec = &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true}
+		rec = &farm.BarrelRecord{WaterParts: farm.MatterCapacity}
 		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = rec
 		farm.TickBarrels(s.Session, tx)
 		if rec.WitchAt != 0 || rec.Witch {
@@ -136,8 +136,8 @@ func TestBarrelLiquidIcon(t *testing.T) {
 		t.Fatal("an empty barrel shows a liquid")
 	}
 	for kind, rec := range map[string]*farm.BarrelRecord{
-		sgitem.LiquidWater:      {Count: farm.MatterCapacity, Water: true},
-		sgitem.LiquidWitchWater: {Count: farm.MatterCapacity, Witch: true},
+		sgitem.LiquidWater:      {WaterParts: farm.MatterCapacity},
+		sgitem.LiquidWitchWater: {Witch: true},
 		sgitem.LiquidLava:       {LavaMB: machine.BucketMB},
 	} {
 		farm.StateOf(s.Session).Barrels[farm.CropKey(pos)] = rec
