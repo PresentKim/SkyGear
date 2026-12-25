@@ -68,12 +68,16 @@ func (g *Game) Init(tx *world.Tx, inst *instance.Instance) {
 	buildIsland(tx)
 }
 
-// buildIsland builds a 3×3×3 sky island in the middle of the first chunk,
-// bedrock at the bottom, dirt, grass on top, with an oak tree in the middle.
+// buildIsland builds a 3×3×3 sky island in the middle of the first chunk:
+// dirt with bedrock in the middle 2×2 of the chunk, dirt, grass on top, with an oak tree in the middle.
 func buildIsland(tx *world.Tx) {
 	for x := island.Centre - 1; x <= island.Centre+1; x++ {
 		for z := island.Centre - 1; z <= island.Centre+1; z++ {
-			tx.SetBlock(cube.Pos{x, island.IslandY - 3, z}, block.Bedrock{}, nil)
+			var bottom world.Block = block.Dirt{}
+			if island.IsBedrock(x, z) {
+				bottom = block.Bedrock{}
+			}
+			tx.SetBlock(cube.Pos{x, island.BedrockY, z}, bottom, nil)
 			tx.SetBlock(cube.Pos{x, island.IslandY - 2, z}, block.Dirt{}, nil)
 			tx.SetBlock(cube.Pos{x, island.IslandY - 1, z}, block.Grass{}, nil)
 		}

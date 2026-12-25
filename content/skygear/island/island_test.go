@@ -56,6 +56,48 @@ func TestOldSaveKeepsItsChunks(t *testing.T) {
 	}
 }
 
+// TestCentreBedrock: the 3×3 bedrock of an older save is left only in the
+// middle 2×2 of the chunk, and what the players built stays.
+func TestCentreBedrock(t *testing.T) {
+	for _, low := range []int{7, 0} {
+		s := coretest.Session(t)
+		coretest.LoadAround(s)
+		s.World.Do(func(tx *world.Tx) {
+			for x := low; x < low+3; x++ {
+				for z := low; z < low+3; z++ {
+					tx.SetBlock(cube.Pos{x, island.BedrockY, z}, block.Bedrock{}, nil)
+				}
+			}
+			built := cube.Pos{10, island.BedrockY, 8}
+			tx.SetBlock(built, block.Planks{}, nil)
+			if low == 0 {
+				built = cube.Pos{8, island.BedrockY, 8}
+				tx.SetBlock(built, block.Planks{}, nil)
+			}
+			for range 2 { // the second run changes nothing
+				island.CentreBedrock(tx)
+				for x := range 16 {
+					for z := range 16 {
+						pos := cube.Pos{x, island.BedrockY, z}
+						_, got := tx.Block(pos).(block.Bedrock)
+						if want := island.IsBedrock(x, z) && pos != built; got != want {
+							t.Fatalf("island at %d: bedrock at %d,%d = %v, want %v", low, x, z, got, want)
+						}
+						if x >= low && x < low+3 && z >= low && z < low+3 && !got {
+							if _, ok := tx.Block(pos).(block.Dirt); !ok {
+								t.Fatalf("island at %d: %T at %d,%d, want dirt", low, tx.Block(pos), x, z)
+							}
+						}
+					}
+				}
+				if _, ok := tx.Block(built).(block.Planks); !ok {
+					t.Fatalf("island at %d: the built block became %T", low, tx.Block(built))
+				}
+			}
+		})
+	}
+}
+
 func TestLostAndFound(t *testing.T) {
 	s := coretest.Session(t)
 	s.World.Do(func(tx *world.Tx) {

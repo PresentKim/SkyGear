@@ -11,6 +11,7 @@ import (
 func subscribe() {
 	subscribeVoid()
 	subscribeLost()
+	subscribeBedrock()
 	subscribeGuard()
 	subscribeSide()
 }
@@ -51,6 +52,13 @@ func subscribeLost() {
 		if ib, ok := ent.Behaviour().(*entity.ItemBehaviour); ok {
 			AddLost(e.S, ib.Item())
 		}
+	})
+}
+
+// A save from before the bedrock was centred gets it moved when it starts.
+func subscribeBedrock() {
+	core.Start.On(core.Normal, "island.bedrock", func(e core.Tick) {
+		CentreBedrock(e.Tx)
 	})
 }
 
