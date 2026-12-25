@@ -7,6 +7,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/content/skygear/achievement"
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
@@ -162,6 +163,13 @@ func Do(s *core.Session, p *player.Player, tx *world.Tx, r *Research) (missing [
 	}
 	PourEssences(tx, p, r.Cost)
 	Complete(s, tx, r)
+	// Celebrate a player's unlock once per island member, not on recipe
+	// sync or bulk completion by an administrator.
+	if len(r.Unlocks) > 0 {
+		for e := range tx.Players() {
+			sghook.PlayLocalSound(e.(*player.Player), "skygear.recipe_discovery", false)
+		}
+	}
 	GiveReward(s, p, tx, r)
 	account.Grant(p, achievement.FirstResearch)
 	return nil, true

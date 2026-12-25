@@ -30,6 +30,16 @@
           "is3D": false
         }
       ]
+    },
+    "skygear.recipe_discovery": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/recipe_discovery",
+          "stream": false,
+          "is3D": false
+        }
+      ]
     }
   }
 }
