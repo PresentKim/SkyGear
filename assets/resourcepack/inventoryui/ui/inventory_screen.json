@@ -1,5 +1,14 @@
 {
   "namespace": "crafting",
+  "player_inventory": {
+    "$sg_backpack_at_root": true,
+    "modifications": [
+      {
+        "array_name": "controls", "operation": "insert_back",
+        "value": [ { "sort_anchor@sg_linked.sort_anchor": {} } ]
+      }
+    ]
+  },
   "recipe_inventory_screen_content": {
     "modifications": [
       {
@@ -13,7 +22,7 @@
       { "binding_name": "#is_creative_layout" },
       { "binding_type": "view", "source_control_name": "sg_link_capacity",
         "source_property_name": "#capacity", "target_property_name": "#linked" },
-      { "binding_type": "view", "source_property_name": "(326 + 94 * ((#linked > 0) and (not #is_creative_layout)))",
+      { "binding_type": "view", "source_property_name": "(326 + 76 * ((#linked > 0) and (not #is_creative_layout)))",
         "target_property_name": "#size_binding_x_absolute" }
     ],
     "modifications": [

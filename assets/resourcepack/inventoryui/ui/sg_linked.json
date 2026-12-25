@@ -27,8 +27,27 @@
       }
     ]
   },
+  "sort_anchor": {
+    "type": "panel", "size": [ 1, 1 ], "layer": 20,
+    "anchor_from": "bottom_right", "anchor_to": "top_left",
+    "controls": [
+      {
+        "backpack@sg_quick.personal_sort": {
+          "anchor_from": "top_left", "anchor_to": "top_left", "use_anchored_offset": true,
+          "bindings": [
+            { "binding_type": "view", "source_control_name": "sg_link_capacity",
+              "source_property_name": "(#capacity > 0)", "target_property_name": "#beside" },
+            { "binding_type": "view", "source_property_name": "(2 - (27 * #beside))",
+              "target_property_name": "#anchored_offset_value_x" },
+            { "binding_type": "view", "source_property_name": "(-80 + (82 * #beside))",
+              "target_property_name": "#anchored_offset_value_y" }
+          ]
+        }
+      }
+    ]
+  },
   "sidebar": {
-    "type": "panel", "size": [ 94, 166 ], "layer": 5,
+    "type": "panel", "size": [ 76, 166 ], "layer": 5,
     "bindings": [
       { "binding_name": "#is_creative_layout" },
       { "binding_type": "view", "source_control_name": "sg_link_capacity",
