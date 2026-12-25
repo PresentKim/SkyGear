@@ -63,7 +63,7 @@ BGM은 `volume`을 반영한 음량을 **-30 LUFS**에 맞춘다. 원본 파일�
 ```
 
 - 처음과 끝이 이어지는 ogg를 쓴다. 무손실 원본에서 Vorbis 품질 3(`-c:a libvorbis -q:a 3`)으로 압축한다. 반복은 클라이언트가 한다(`PlayLocalSound`의 `loop`).
-- 세이브 안의 곡은 `content/skygear/bgm`의 `bgm.Set`으로 바꾼다. 앞 곡을 멈추고 새 곡을 튼다. 섬 음악은 `bgm.Islands`에 이름을 더하면 셔플 목록에 들어간다. 로비 곡은 `platform/lobby.go`에 있다.
+- 세이브 안의 곡은 `content/skygear/bgm`의 `bgm.Set`으로 바꾼다. 앞 곡을 멈추고 새 곡을 튼다. 섬 음악은 `bgm.Islands`에 이름을 더하면 날마다 바뀌는 셔플 목록에 들어간다(목록이 바뀌면 기존 세이브의 순서도 바뀐다). 로비 곡은 `platform/lobby.go`에 있다.
 
 ## 바닐라 음악 끄기
 
