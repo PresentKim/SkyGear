@@ -20,10 +20,16 @@ func subscribe() {
 }
 
 // The save track follows each player's membership, including guests
-// joining a running island. Menus inside the save leave playback alone.
+// joining a running island, and each day moves it on to the next island loop.
+// Menus inside the save leave playback alone.
 func subscribeMusic() {
 	core.Join.On(core.Monitor, "screens.music", func(e core.Presence) {
-		bgm.Set(e.S, e.P, bgm.Island)
+		bgm.Set(e.S, e.P, bgm.Island(e.S, e.P))
+	})
+	core.NewDay.On(core.Monitor, "screens.music", func(e core.DayEvent) {
+		for p := range e.Tx.Players() {
+			bgm.NextDay(e.S, p.(*player.Player))
+		}
 	})
 	core.Leave.On(core.Monitor, "screens.music", func(e core.Presence) {
 		bgm.Set(e.S, e.P, "")
