@@ -131,6 +131,9 @@ Thanks for your interest. These are the rules the project follows.
   `creative.go`), or in the central runs of `content/skygear/catalog/creative.go`
   for shared items (the client recipe book only lists results that are in the
   creative inventory; `TestEveryGameRecipeResultIsCreative` checks this).
+- Background music uses the category `non_positional_music` and a `volume`
+  that brings it to -30 LUFS, so it is no louder than the players expect from
+  the vanilla music. Measure every new track and follow `docs/tech/sound.md`.
 
 ## Menu window
 

@@ -1,0 +1,68 @@
+# 사운드와 BGM
+
+커스텀 사운드를 더하거나 음량을 맞출 때 이 문서를 따른다. 소리 파일과 정의는 `assets/resourcepack/skygear/sounds/`에 있다. 한 플레이어에게만 들리는 소리는 `sghook.PlayLocalSound`로 재생한다.
+
+## 볼륨 슬라이더
+
+`PlaySound` 패킷에는 채널이 없다. `sound_definitions.json`의 `category`가 어느 슬라이더를 따를지 정한다.
+
+| 슬라이더 | `category` |
+|---|---|
+| 음악 | `non_positional_music` (`"is3D": false`도 적는다) |
+| 환경, 블록, 날씨 | `ambient`, `block`, `weather` |
+| 적대적인 몹, 우호적인 몹, 플레이어 | `hostile`, `neutral`, `player` |
+| 음악 블록 | `record` |
+| 음향 효과 | `ui`, 빈 값, 목록에 없는 값 |
+
+BGM에 `music`을 쓰지 않는다. 클라이언트가 음향 효과 볼륨으로 재생해서, 음악을 0으로 꺼 둔 사람에게도 들린다. `music`의 동작은 게임에서 확인했고 나머지는 Windows 클라이언트 1.26.70을 분석한 결과다.
+
+## BGM 음량
+
+BGM은 `volume`을 반영한 음량을 **-30 LUFS**에 맞춘다. 원본 파일은 대개 -15~-21 LUFS라서, 그대로 틀면 바닐라 음악에 슬라이더를 맞춰 둔 사람에게 너무 크다.
+
+1. 파일의 음량(`input_i`)을 잰다.
+
+   ```sh
+   ffmpeg -hide_banner -nostats -i assets/resourcepack/skygear/sounds/<곡>.ogg \
+     -af loudnorm=print_format=json -f null - 2>&1 | grep '"input_i"'
+   ```
+
+2. `volume = 10^((-30 - input_i) / 20)`을 소수 둘째 자리까지 구한다.
+3. 정의의 `sounds` 항목에 `volume`으로 적는다. ogg는 다시 인코딩하지 않고, `PlaySound` 패킷의 볼륨은 1로 둔다.
+4. 게임에서 바닐라 음악과 번갈아 듣고 확인한다.
+
+| 곡 | `input_i` | `volume` |
+|---|---|---|
+| `cloudmill` | -15.18 | 0.18 |
+| `iron_horde` | -20.18 | 0.32 |
+| `lantern_tree` | -21.29 | 0.37 |
+
+기준을 바꾸면 모든 곡의 `volume`을 함께 다시 구한다. -30은 두 무리로 갈리는 바닐라 음악의 가운데쯤이다. 아래는 1.26.71의 파일을 재고 정의의 `volume`을 반영한 중앙값이다.
+
+| 바닐라 음악 | 음량(LUFS) |
+|---|---|
+| 옛 오버월드 곡(calm, hal, piano, nuance) | -40.8 |
+| 크리에이티브 | -37.9 |
+| `music.game`의 나머지 곡 | -22.3 |
+| 오버월드 전체 | -24.7 |
+
+효과음에는 이 기준을 쓰지 않는다.
+
+## BGM 추가하기
+
+```json
+"skygear.<곡>": {
+  "category": "non_positional_music",
+  "sounds": [
+    { "name": "sounds/<곡>", "volume": 0.18, "stream": true, "is3D": false }
+  ]
+}
+```
+
+- 처음과 끝이 이어지는 ogg를 쓴다. 반복은 클라이언트가 한다(`PlayLocalSound`의 `loop`).
+- 세이브 안의 곡은 `content/skygear/bgm`의 `bgm.Set`으로 바꾼다. 앞 곡을 멈추고 새 곡을 튼다. 로비 곡은 `platform/lobby.go`에 있다.
+
+## 바닐라 음악 끄기
+
+- 로비 음악을 틀기 직전에 `sghook.StopAllSounds`로 모든 소리를 멈춘다. 접속 전부터 나오던 메인 메뉴 음악을 끊으려는 것이다.
+- `sound_definitions.json`에서 바닐라 음악 이벤트(`music.*`) 45개의 `sounds`를 비워, 플레이 중에 바닐라 음악이 새로 시작되지 않게 한다. 게임 버전을 올릴 때 바닐라 정의에 새 `music.*`가 있으면 더한다.
