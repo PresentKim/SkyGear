@@ -46,7 +46,8 @@ func (Mesh) Category() category.Category { return category.Items() }
 // MeshRecipes registers the recipes of the meshes: nine string in a 3×3 for
 // the string mesh; every better tier has two recipes, the string mesh with
 // one of its material (shapeless) and its material in the middle with string
-// all round (opened by the researches, research.go).
+// all round (opened by the researches, research.go). A better mesh alone goes
+// back to the string mesh; its material is lost.
 func MeshRecipes() {
 	str := item.NewStack(block.String{}, 1)
 	ring := func(centre recipe.Item) []recipe.Item {
@@ -63,5 +64,6 @@ func MeshRecipes() {
 		mat := item.NewStack(t.Material, 1)
 		recipe.Register(recipe.NewShapeless([]recipe.Item{item.NewStack(Mesh{Tier: "string"}, 1), mat}, out, "crafting_table"))
 		recipe.Register(recipe.NewShaped(ring(mat), out, recipe.NewShape(3, 3), "crafting_table").WithoutMirror())
+		recipe.Register(recipe.NewShapeless([]recipe.Item{out}, item.NewStack(Mesh{Tier: "string"}, 1), "crafting_table"))
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/presentkim/skygear/content/skygear/codex"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/machine"
+	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/sgitem"
 	"github.com/presentkim/skygear/content/skygear/sievetable"
@@ -53,6 +54,25 @@ func TestSieveTakesCrushedBlocks(t *testing.T) {
 		}
 		if machine.SieveContentOf(item.NewStack(in, 1)) == 0 {
 			t.Errorf("%s does not show on the mesh", naming.ItemKey(in))
+		}
+	}
+	// a better mesh goes back to the string mesh, and the codex still counts
+	// the string of each by the recipes that build it
+	for _, tier := range sgitem.MeshTiers {
+		str := 0
+		for _, l := range codex.Raw(item.NewStack(sgitem.Mesh{Tier: tier.Tier}, 1), 1) {
+			if l.Stack.Item() == (block.String{}) {
+				str = l.Count
+			}
+		}
+		if tier.Material != nil {
+			cr, ok := machinerecipe.MatchGrid([]item.Stack{{}, {}, {}, {}, item.NewStack(sgitem.Mesh{Tier: tier.Tier}, 1), {}, {}, {}, {}})
+			if !ok || cr.Out.Item() != (sgitem.Mesh{Tier: "string"}) || cr.Out.Count() != 1 {
+				t.Errorf("the %s mesh does not go back to one string mesh", tier.Tier)
+			}
+		}
+		if str != 9 {
+			t.Errorf("the %s mesh takes %d string down to the raw materials, want 9", tier.Tier, str)
 		}
 	}
 	for _, k := range sgitem.PebbleKinds {

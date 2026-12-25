@@ -34,14 +34,14 @@ type recipeStep struct {
 // codexRecipeOf returns the recipe that makes an item: a crafting table
 // recipe (an ingredient that takes any item of a tag counts as one of them),
 // an alloy or a lab recipe. Of the crafting recipes, one whose ingredient is
-// itself made from the item (a block of diamonds back into diamonds) is left
-// out, and the one that makes the most per ingredient is taken (sticks from
+// itself made from the item (a block of diamonds back into diamonds) or that
+// only strips one (a flint mesh back into a string mesh) is left out, and the one that makes the most per ingredient is taken (sticks from
 // planks before sticks from bamboo).
 func codexRecipeOf(it item.Stack) (recipeStep, bool) {
 	k := naming.ItemKey(it.Item())
 	best, bestRate := recipeStep{}, 0.0
 	for _, cr := range machinerecipe.Crafters() {
-		if cr.OutKey != k {
+		if cr.OutKey != k || codexStrips(cr) {
 			continue
 		}
 		step := recipeStep{out: max(1, cr.Out.Count())}
@@ -182,12 +182,32 @@ func codexReverses(step recipeStep, key string) bool {
 	for _, in := range step.ins {
 		ik := naming.ItemKey(in.Stack.Item())
 		for _, cr := range machinerecipe.Crafters() {
-			if cr.OutKey != ik || len(cr.Reqs) != 1 {
+			if cr.OutKey != ik || len(cr.Reqs) != 1 || codexStrips(cr) {
 				continue
 			}
 			if st, ok := cr.Reqs[0].Need.(item.Stack); ok && naming.ItemKey(st.Item()) == key {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// codexStrips reports whether a recipe only takes back what another put onto
+// its result: its one ingredient is made from the result and something else (a
+// flint mesh, made from a string mesh and flint, back into the string mesh).
+func codexStrips(cr *machinerecipe.Crafter) bool {
+	if len(cr.Reqs) != 1 {
+		return false
+	}
+	from, ok := cr.Reqs[0].Need.(item.Stack)
+	if !ok {
+		return false
+	}
+	k := naming.ItemKey(from.Item())
+	for _, made := range machinerecipe.Crafters() {
+		if made.OutKey == k && len(made.Reqs) > 1 && made.Wants(cr.Out) {
+			return true
 		}
 	}
 	return false
