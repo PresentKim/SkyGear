@@ -10,6 +10,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/machine"
 	"github.com/presentkim/skygear/content/skygear/machine/machinetest"
@@ -235,6 +236,42 @@ func TestEmptyHandTakesTheMeshOut(t *testing.T) {
 			t.Error("a filled sieve gave its mesh up")
 		}
 	})
+}
+
+// Use the player path: Dragonfly skips Activate when sneaking with an item.
+func TestTakeMeshWithHeldItem(t *testing.T) {
+	for _, kind := range []string{machine.KindSieve, machine.KindAutoSieve, machine.KindMagicSieve} {
+		t.Run(kind, func(t *testing.T) {
+			s := coretest.Session(t)
+			coretest.LoadAround(s)
+			pos := machinetest.Pos
+			st := machinetest.Place(s, pos, kind)
+			h := coretest.SpawnPlayer(s)
+			coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+				p.Handle(s.Handler(p))
+				p.StartSneaking()
+				for _, held := range []item.Stack{
+					item.NewStack(block.Gravel{}, 3),
+					item.NewStack(item.Stick{}, 2),
+					item.NewStack(sgitem.Mesh{Tier: "gold"}, 1),
+				} {
+					st.Mesh = "iron"
+					p.SetHeldItems(held, item.Stack{})
+					p.UseItemOnBlock(pos, cube.FaceUp, mgl64.Vec3{0.5, 1, 0.5})
+					got, _ := p.HeldItems()
+					if st.Mesh != "" || !got.Comparable(held) || got.Count() != held.Count() {
+						t.Fatalf("held %v: mesh %q, hand %v", held, st.Mesh, got)
+					}
+					if _, ok := tx.Block(pos.Side(cube.FaceUp)).(block.Air); !ok {
+						t.Fatal("placed held block")
+					}
+				}
+				if !p.Inventory().ContainsItem(item.NewStack(sgitem.Mesh{Tier: "iron"}, 3)) {
+					t.Fatal("missing returned meshes")
+				}
+			})
+		})
+	}
 }
 
 // TestSieveShowsItsMesh: each mesh tier has its own look, so a sieve shows the

@@ -281,15 +281,15 @@ func sievesAround(tx *world.Tx, pos cube.Pos, clicked *State) []sieveAt {
 // filled again with it.
 func useSieve(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, st *State) {
 	held, off := p.HeldItems()
-	group := sievesAround(tx, pos, st)
 	// Fitting and taking out a mesh work on the clicked sieve only.
+	if p.Sneaking() && takeMesh(s, p, tx, pos, st) {
+		return
+	}
 	if _, ok := held.Item().(sgitem.Mesh); ok {
 		equipMesh(s, p, tx, pos, st, held, off)
 		return
 	}
-	if held.Empty() && p.Sneaking() && takeMesh(s, p, tx, pos, st) {
-		return
-	}
+	group := sievesAround(tx, pos, st)
 	if st.Mesh == "" && sieveHolds(held) {
 		p.SendTip(i18n.T(i18n.Of(p), "sieve.needMesh"))
 		return

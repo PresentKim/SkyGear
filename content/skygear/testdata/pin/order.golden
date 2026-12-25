@@ -28,6 +28,7 @@ UseOnBlock NORMAL conduit.plate
 UseOnBlock NORMAL fairy.time
 UseOnBlock NORMAL handwork.gather
 UseOnBlock NORMAL handwork.stick
+UseOnBlock NORMAL machine.takeMesh
 UseOnBlock NORMAL storage.sneakUse
 UseOnBlock HIGH farm.composter
 UseOnBlock HIGH farm.crop
