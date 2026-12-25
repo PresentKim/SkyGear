@@ -197,7 +197,7 @@
       "textures": "textures/blocks/auto_miner_up_t3"
     },
     "skygear_auto_sieve": {
-      "textures": "textures/blocks/planks_big_oak"
+      "textures": "textures/blocks/auto_sieve"
     },
     "skygear_barrel_cobble": {
       "textures": "textures/blocks/barrel_cobble"
@@ -1031,7 +1031,7 @@
       "textures": "textures/blocks/lead_ore"
     },
     "skygear_magic_sieve": {
-      "textures": "textures/blocks/huge_fungus/crimson_planks"
+      "textures": "textures/blocks/magic_sieve"
     },
     "skygear_mob_simulator_back": {
       "textures": "textures/blocks/alloy_smelter_back"
@@ -1427,7 +1427,7 @@
       "textures": "textures/blocks/research_table_up"
     },
     "skygear_sieve": {
-      "textures": "textures/blocks/planks_oak"
+      "textures": "textures/blocks/sieve"
     },
     "skygear_sieve_mesh_diamond": {
       "textures": "textures/blocks/sieve_mesh_diamond"
