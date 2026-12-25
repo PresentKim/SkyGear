@@ -20,6 +20,9 @@ func ItemName(lang string, s item.Stack) string {
 	}
 	name, _ := s.Item().EncodeItem()
 	name = strings.TrimPrefix(name, "minecraft:")
+	if n, ok := VanillaName(lang, "item."+name); ok {
+		return n // the block of the same ID has another name (wheat)
+	}
 	if n, ok := VanillaName(lang, name); ok {
 		return n
 	}
@@ -39,6 +42,9 @@ func ItemNameKey(s item.Stack) string {
 		return "item." + name + ".name"
 	}
 	name = strings.TrimPrefix(name, "minecraft:")
+	if i18n.Has("vanilla.item." + name) {
+		return "item." + name + ".name"
+	}
 	if key, ok := vanillaKeys[name]; ok {
 		return key
 	}
