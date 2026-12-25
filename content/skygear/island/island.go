@@ -206,7 +206,7 @@ func ReturnFromVoid(s *core.Session, p *player.Player, tx *world.Tx) {
 		return
 	}
 	p.Teleport(mgl64.Vec3{float64(x) + 0.5, VoidReturnY, float64(z) + 0.5})
-	sghook.PlayLocalSound(p, "skygear.freefall_light", false)
+	sghook.PlayLocalSound(p, "skygear.freefall_glide", false)
 	p.SendTip(i18n.T(i18n.Of(p), "island.returnedFromVoid"))
 }
 

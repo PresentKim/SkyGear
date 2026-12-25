@@ -11,11 +11,11 @@
         }
       ]
     },
-    "skygear.freefall_light": {
+    "skygear.freefall_glide": {
       "category": "player",
       "sounds": [
         {
-          "name": "sounds/freefall_light",
+          "name": "sounds/freefall_glide",
           "stream": false,
           "is3D": false
         }
