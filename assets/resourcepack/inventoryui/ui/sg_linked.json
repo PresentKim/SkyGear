@@ -76,15 +76,11 @@
       }
     ]
   },
-  "cell": {
-    "type": "panel", "size": [ 18, 18 ], "anchor_from": "top_left", "anchor_to": "top_left",
+  "cell@common.container_item": {
+    "anchor_from": "top_left", "anchor_to": "top_left",
     "$item_collection_name": "combined_hotbar_and_inventory_items",
-    "$stack_count_required": true,
-    "controls": [
-      { "background@common.cell_image": { "size": [ 18, 18 ] } },
-      { "icon@common.item_renderer": { "size": [ 16, 16 ], "layer": 7 } },
-      { "count@common.stack_count_label": { "layer": 8 } }
-    ]
+    "$button_ref": "crafting.inventory_container_slot_button",
+    "$background_images": "crafting.container_cell_images"
   },
   "row": {
     "type": "collection_panel", "size": [ 54, 18 ],

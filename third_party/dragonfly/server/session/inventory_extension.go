@@ -78,7 +78,16 @@ func (s *Session) tailSlot(slot protocol.StackRequestSlotInfo) bool {
 	return false
 }
 
-// Only direct moves into the workbench grid may take from a linked slot.
+// skygear patch: only the live storage suffix accepts inventory movements.
+// Buttons, stale indices and slots beyond the cap are never writable.
+func (s *Session) blockedTail(slot protocol.StackRequestSlotInfo) bool {
+	if !s.tailSlot(slot) {
+		return false
+	}
+	e, ok := s.extended(int(slot.Slot))
+	return !ok || e.Inventory == nil
+}
+
 // Reject even valid button drops so the client undoes the predicted decrement.
 func (s *Session) rejectTail(req protocol.ItemStackRequest, tx *world.Tx, c Controllable) bool {
 	for _, action := range req.Actions {
@@ -100,10 +109,7 @@ func (s *Session) rejectTail(req protocol.ItemStackRequest, tx *world.Tx, c Cont
 		case *protocol.PlaceStackRequestAction:
 			from, to = a.Source, a.Destination
 		case *protocol.SwapStackRequestAction:
-			if s.tailSlot(a.Source) || s.tailSlot(a.Destination) {
-				return true
-			}
-			continue
+			from, to = a.Source, a.Destination
 		case *protocol.DestroyStackRequestAction:
 			if s.tailSlot(a.Source) {
 				return true
@@ -117,14 +123,8 @@ func (s *Session) rejectTail(req protocol.ItemStackRequest, tx *world.Tx, c Cont
 		default:
 			continue
 		}
-		if s.tailSlot(to) {
+		if s.blockedTail(from) || s.blockedTail(to) {
 			return true
-		}
-		if s.tailSlot(from) {
-			e, ok := s.extended(int(from.Slot))
-			if !ok || e.Inventory == nil || to.Container.ContainerID != protocol.ContainerCraftingInput || to.Slot < craftingGridLargeOffset || to.Slot >= craftingGridLargeOffset+craftingGridSizeLarge {
-				return true
-			}
 		}
 	}
 	return false
@@ -144,4 +144,56 @@ func (s *Session) physical(inv *inventory.Inventory, i int) (*inventory.Inventor
 		}
 	}
 	return inv, i
+}
+
+// skygear patch: the old map iteration could pick a different stack on each
+// craft. Keep the wire slot for responses and read its current contents at use.
+type craftSource struct {
+	slot  protocol.StackRequestSlotInfo
+	limit int
+}
+
+func (s *Session) autoCraftSources(following []protocol.StackRequestAction) []craftSource {
+	first := int(s.craftingOffset())
+	end := first + int(s.craftingSize())
+	sources := make([]craftSource, 0, end-first+s.inv.Size()+len(s.tail))
+	// Consume actions are hints, not permission to use a slot. Always scan
+	// the grid and inventory in stable order after these (some clients omit them).
+	for _, action := range following {
+		consume, ok := action.(*protocol.ConsumeStackRequestAction)
+		if !ok {
+			break
+		}
+		slot := consume.Source
+		switch slot.Container.ContainerID {
+		case protocol.ContainerCraftingInput:
+			if int(slot.Slot) < first || int(slot.Slot) >= end {
+				continue
+			}
+		case protocol.ContainerInventory, protocol.ContainerCombinedHotBarAndInventory, protocol.ContainerHotBar:
+			if s.blockedTail(slot) {
+				continue
+			}
+		default:
+			continue
+		}
+		if consume.Count > 0 {
+			sources = append(sources, craftSource{slot, int(consume.Count)})
+		}
+	}
+	add := func(id byte, index int) {
+		sources = append(sources, craftSource{protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: byte(index)}, 255})
+	}
+	for i := first; i < end; i++ {
+		add(protocol.ContainerCraftingInput, i)
+	}
+	for i := range s.inv.Size() {
+		add(protocol.ContainerCombinedHotBarAndInventory, i)
+	}
+	for i, e := range s.tail {
+		if e.Inventory != nil {
+			add(protocol.ContainerCombinedHotBarAndInventory, s.inv.Size()+i)
+		}
+	}
+	return sources
 }

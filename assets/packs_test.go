@@ -184,6 +184,9 @@ func TestLinkedChestRows(t *testing.T) {
 	}
 	dir := sub(t, "inventoryui")
 	text := readJSON(t, dir, "ui/sg_linked.json", &ui)
+	if !strings.Contains(text, `"cell@common.container_item"`) || !strings.Contains(text, `"$item_collection_name": "combined_hotbar_and_inventory_items"`) {
+		t.Fatal("linked storage must use interactive combined inventory slots")
+	}
 	if len(ui.Rows.Controls) != 42 {
 		t.Fatal("expected 42 full rows")
 	}
