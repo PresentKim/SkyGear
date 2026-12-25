@@ -13,7 +13,7 @@
 
 - 블록 타입 `Machine{Kind}` 하나가 종류(`crusher`, `sieve`, `auto_sieve`, `auto_miner`, `harvester`, `alloy_smelter` …)마다 따로 등록된다.
   식별자는 `skygear:<종류>` 다. 모델·텍스처는 리소스팩 `assets/resourcepack/skygear/`(`models/blocks/`, `textures/`)에 있고, Go 에는 식별자·재질 이름만 둔다(`blockmodel/models.go`).
-- 체 세 종류는 상태 하나(`skygear:look`, 끼운 메쉬 단계×내용물×높이의 번호 `000`~)가 있는 블록이라 메쉬(여섯 단계, 단계마다 색이 다른 `sieve_mesh_<단계>` 텍스처를 입힌 가로세로 막대 여덟 개)와 내용물·진행(8단계, 높이 6픽셀에서 1픽셀까지)이 모델에 보인다. 모델과 메쉬 텍스처는 Ex Nihilo Fabrico 의 체·메쉬 모델에서 `tools/fabricotex` 가 만든다(창 없음, [sieve.go](../../content/skygear/machine/sieve.go)). 상태를 하나로 둔 것은 클라이언트가 런타임 ID를 상태 순서대로 짝짓기 때문이다.
+- 체 세 종류는 상태 하나(`skygear:look`, 끼운 메쉬 단계×내용물×높이의 번호 `000`~)가 있는 블록이라 메쉬(여섯 단계, 단계마다 색이 다른 `sieve_mesh_<단계>` 텍스처를 입힌 양면 평면 한 장)와 내용물·진행(8단계, 높이 6픽셀에서 1픽셀까지)이 모델에 보인다. 나무 매듭·철제 구동부·자수정 장식이 있는 전용 틀 세 종류와 Ex Nihilo Fabrico 기반 메쉬는 `tools/fabricotex`가 만든다(창 없음, [sieve.go](../../content/skygear/machine/sieve.go)). 상태를 하나로 둔 것은 클라이언트가 런타임 ID를 상태 순서대로 짝짓기 때문이다.
 - 설치된 기계는 `machine.State`(포인터)를 가진다. Dragonfly 상자처럼 블록 값이 상태를 가리키고,
   블록 엔티티 NBT(`Items`, `Progress` …)로 월드와 함께 저장된다.
   설치할 때는 `HandleBlockPlace` → `machine.Place` 가 새 상태로 바꿔 놓는다.
