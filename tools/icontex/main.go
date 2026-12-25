@@ -323,7 +323,6 @@ func main() {
 	write(sguiUI, "icon_crown", bold(crown...))
 	write(sguiUI, "icon_cube", bold(cube...))
 	write(sguiUI, "icon_help", bold(help...))
-	write(sguiUI, "quest_locked", bold(blocked...))
 	write(sguiUI, "chevron_left", ctrl(chevron))
 	write(sguiUI, "chevron_right", ctrl(mirror(chevron)))
 	write(sguiUI, "arrow_left", ctrl(pageLeft))

@@ -9,6 +9,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
@@ -157,7 +158,7 @@ func TestAdvancementLayout(t *testing.T) {
 }
 
 // TestAdvancementTreeFits: with everything done every chapter's tree stays
-// within its bands' height.
+// within the quest canvas.
 func TestAdvancementTreeFits(t *testing.T) {
 	s := testSession(t)
 	progress.StateOf(s.Session).Advancements = map[string]bool{}
@@ -166,8 +167,8 @@ func TestAdvancementTreeFits(t *testing.T) {
 	}
 	for tab := advancement.Chapter(0); tab < advancement.ChapterCount; tab++ {
 		l := advancement.LayoutOf(tab)
-		if l.H > advancement.Rows {
-			t.Errorf("tab %s is %d rows high, more than %d", advancement.ChapterKeys[tab], l.H, advancement.Rows)
+		if l.H > invui.QuestRows || l.W > invui.QuestCols {
+			t.Errorf("tab %s is %dx%d, more than the canvas's %dx%d", advancement.ChapterKeys[tab], l.W, l.H, invui.QuestCols, invui.QuestRows)
 		}
 	}
 }

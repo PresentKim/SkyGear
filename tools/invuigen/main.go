@@ -1068,7 +1068,7 @@ func defs() obj {
 		},
 		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 	}
-	layout = invui.KeyQuest + "0"
+	layout = invui.KeyQuest
 	questDefs(d, gap)
 	layout = invui.KeyMenu
 	d["quest_window"] = window(questW, questH, []any{ref("quest", "quest_page", nil)})
@@ -1135,7 +1135,7 @@ func defs() obj {
 					"controls": []any{
 						obj{"esc": slots("vertical", []any{1, 1}, []any{at("b", "esc_button", invui.SlotEsc, nil)})},
 						obj{"sync": obj{"type": "grid", "size": []any{0, 0}, "maximum_grid_items": 27, "collection_name": "container_items", "grid_item_template": "sg_menu.empty"}},
-						layoutGate(d, "quest", "quest_window", full, numbered(invui.KeyQuest, 0, len(invui.QuestGrids)-1)...),
+						layoutGate(d, "quest", "quest_window", full, invui.KeyQuest),
 						layoutGate(d, "window", "window", full, invui.WindowLayouts...),
 						layoutGate(d, "home", "home_page", full, invui.KeyHome),
 						obj{"lobby": slots("vertical", full, []any{at("g", "lobby_gate", invui.SlotKey, nil)})},
@@ -1386,93 +1386,80 @@ const (
 	questW, questH         = 376, 166
 	questSideW             = 100
 	questCellW, questCellH = 23, 24
-	laneX                  = 20
+	// questNode is the size of a quest at the left of its cell, laneX where
+	// the lines run up and down in the gap right of it.
+	questNode = 18
+	laneX     = 20
 )
 
 func questDefs(d obj, gap func(int) obj) {
-	// A picture of a cell is the texture path at its place after the cell's
-	// face (invui.QuestCode): no picture is drawn hidden.
-	text := "(#hover_text - '§o' - '§f')"
-	path := func(k int) string {
-		at := invui.FaceBytes + invui.QuestPictureBytes*k
-		return fmt.Sprintf("(('%%.%ds' * %s) - ('%%.%ds' * %s))", at+invui.QuestPictureBytes, uncoloured, at, uncoloured)
+	// Every part of a cell is a picture of its own shown by its marker, as in
+	// the other cells.
+	// They fill their box: a picture keeps its own ratio otherwise, which
+	// drew the lines as dots.
+	marked := func(name, texture string, size, offset []any, layer int, cond string) obj {
+		return obj{name: image("textures/ui/sg/"+texture, size, layer, with(obj{"offset": offset, "keep_ratio": false, "bindings": shown(cond)}, top))}
 	}
-	pictured := func(name string, k int, size, offset []any, layer int) obj {
-		return obj{name: image("#texture", size, layer, with(obj{"offset": offset,
-			"bindings": []any{slotText(), view(path(k), "#texture"), view(filled, "#visible")}}, top))}
-	}
-	parts := []any{obj{"canvas": rect(canvasDark, []any{questCellW, questCellH}, nil, 0)}}
-	for p, ln := range []struct {
+	lines := []any{}
+	for p, ln := range [invui.QuestPieces]struct {
 		name         string
 		size, offset []any
 	}{
-		{"n", []any{2, 10}, []any{8, 0}},
-		{"s", []any{2, questCellH - 8}, []any{8, 8}},
-		{"w", []any{10, 2}, []any{0, 8}},
-		{"e", []any{10, 2}, []any{8, 8}},
-		{"gw", []any{laneX + 2 - 18, 2}, []any{18, 8}},
-		{"ge", []any{questCellW - laneX, 2}, []any{laneX, 8}},
-		{"gn", []any{2, 10}, []any{laneX, 0}},
-		{"gs", []any{2, questCellH - 8}, []any{laneX, 8}},
+		invui.QuestThrough: {"through", []any{questNode, 2}, []any{0, 8}},
+		invui.QuestOut:     {"out", []any{laneX + 2 - questNode, 2}, []any{questNode, 8}},
+		invui.QuestIn:      {"in", []any{questCellW - laneX, 2}, []any{laneX, 8}},
+		invui.QuestUp:      {"up", []any{2, 10}, []any{laneX, 0}},
+		invui.QuestDown:    {"down", []any{2, questCellH - 8}, []any{laneX, 8}},
 	} {
-		parts = append(parts, pictured(ln.name, p, ln.size, ln.offset, 1))
+		piece := invui.QuestPiece(p)
+		lines = append(lines,
+			marked(ln.name, "quest_line", ln.size, ln.offset, 1, has(invui.QuestLine(piece, false))),
+			marked(ln.name+"_done", "quest_line_done", ln.size, ln.offset, 2, has(invui.QuestLine(piece, true))))
 	}
-	fill := pictured("fill", len(invui.QuestPieces), []any{18, 18}, []any{0, 0}, 2)
-	fill["fill"].(obj)["color"] = rgb(0x31, 0x32, 0x33)
+	box := []any{questNode, questNode}
 	node := []any{
-		fill,
-		pictured("edge", len(invui.QuestPieces)+1, []any{18, 18}, []any{0, 0}, 3),
-	}
-	node = append(node,
-		obj{"icon": with(faceIcon([]any{12, 12}), obj{"layer": 4, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
-		obj{"locked": image("textures/ui/sg/quest_locked", []any{14, 14}, 6, with(obj{"offset": []any{2, 2}, "bindings": shown(has(invui.KindLocked))}, top))},
-		obj{"chosen": image("textures/ui/sg/slot_chosen", []any{18, 18}, 5, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
-		obj{"new": rect(highlight, []any{4, 4}, []any{14, 0}, 7)},
+		marked("frame", "quest_node", box, []any{0, 0}, 3, "((#hover_text - '"+invui.KindGate+"') = #hover_text)"),
+		marked("done", "quest_node_done", box, []any{0, 0}, 4, "(((#hover_text - '"+invui.KindGate+"') = #hover_text) and (not ((#hover_text - '"+invui.KindDone+"') = #hover_text)))"),
+		marked("chosen", "slot_chosen", box, []any{0, 0}, 5, has(invui.KindChosen)),
+		obj{"icon": with(faceIcon([]any{12, 12}), obj{"layer": 6, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
+		marked("locked", "quest_node_locked", box, []any{0, 0}, 8, has(invui.KindLocked)),
+		obj{"new": with(rect(highlight, []any{4, 4}, []any{14, 0}, 10), obj{"bindings": shown(has(invui.KindNew))})},
 		ref("b", "quest_button", obj{"anchor_from": "top_left", "anchor_to": "top_left"}),
-	)
-	node[len(node)-2].(obj)["new"].(obj)["bindings"] = shown(has(invui.KindNew))
-	questButton := button([]any{18, 18}, "", "", "", false)
+	}
+	questButton := button(box, "", "", "", false)
 	questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(
 		questButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
-		obj{"lit": image("textures/ui/White", []any{16, 16}, 4, obj{"alpha": 0.3})},
-		obj{"tip": tipOf(cleanOf("(" + text + " - " + fmt.Sprintf("('%%.%ds' * %s)", invui.FaceBytes+invui.QuestPictures*invui.QuestPictureBytes, uncoloured) + ")"))},
+		obj{"lit": image("textures/ui/White", []any{16, 16}, 9, obj{"alpha": 0.3})},
+		obj{"tip": cellTip()},
 	)
 	d["quest_button"] = questButton
 	d["quest_cell"] = panel([]any{questCellW, questCellH},
-		obj{"map": with(panel([]any{questCellW, questCellH}, parts...), top)},
-		obj{"node": with(panel([]any{18, 18}, node...), with(obj{"bindings": shown(has(invui.FamSlot))}, top))},
+		obj{"lines": with(panel([]any{questCellW, questCellH}, lines...), top)},
+		obj{"node": with(panel(box, node...), with(obj{"bindings": shown(has(invui.FamSlot))}, top))},
 	)
 
 	canvasW := questW - 12 - questSideW - 4
-	for g, size := range invui.QuestGrids {
-		cols, rows := size[0], size[1]
-		lines := []any{}
-		for r := 0; r < rows; r++ {
-			start := invui.Cell0 + r*cols
-			cells := []any{}
-			for c := 0; c < cols; c++ {
-				cells = append(cells, at(fmt.Sprintf("c%d", c), "quest_cell", start+c, nil))
-			}
-			name := fmt.Sprintf("quest_row_%d_%d", g, r)
-			d[name] = with(panel([]any{cols * questCellW, questCellH}, obj{"cells": slots("horizontal", []any{cols * questCellW, questCellH}, cells)}), obj{"bindings": shown(filled)})
-			lines = append(lines, at(fmt.Sprintf("r%d", r), name, start, nil))
+	rows := []any{}
+	for r := 0; r < invui.QuestRows; r++ {
+		start := invui.Cell0 + r*invui.QuestCols
+		cells := []any{}
+		for c := 0; c < invui.QuestCols; c++ {
+			cells = append(cells, at(fmt.Sprintf("c%d", c), "quest_cell", start+c, nil))
 		}
-		body := fmt.Sprintf("quest_canvas_%d", g)
-		d[body] = with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{canvasW - 6, "100%c"}, "controls": []any{
-			gap(4),
-			obj{"grid": panel([]any{"100%", "100%c"}, obj{"g": with(slots("vertical", []any{cols * questCellW, "100%c"}, lines), obj{"anchor_from": "top_middle", "anchor_to": "top_middle"})})},
-			gap(4),
-		}}, top)
-		d[fmt.Sprintf("quest_scroll_%d@common.scrolling_panel", g)] = obj{
-			"anchor_to": "top_left", "anchor_from": "top_left", "$show_background": false, "size": []any{"100%", "100%"},
-			"$scroll_size": []any{4, "100%"}, "$scrolling_pane_size": []any{"100%", "100%"}, "$scrolling_pane_offset": []any{0, 0},
-			"$scroll_bar_right_padding_size": []any{0, 0}, "$scrolling_content": "sg_menu." + body,
-		}
-		d[fmt.Sprintf("quest_grid_%d", g)] = panel([]any{"100%", "100%"}, ref("s", fmt.Sprintf("quest_scroll_%d", g), nil))
+		name := fmt.Sprintf("quest_row_%d", r)
+		size := []any{invui.QuestCols * questCellW, questCellH}
+		d[name] = with(panel(size, obj{"cells": slots("horizontal", size, cells)}), obj{"bindings": shown(filled)})
+		rows = append(rows, at(fmt.Sprintf("r%d", r), name, start, nil))
 	}
-	grids := []any{}
-	for g := range invui.QuestGrids {
-		grids = append(grids, layoutGate(d, fmt.Sprintf("g%d", g), fmt.Sprintf("quest_grid_%d", g), []any{"100%", "100%"}, invui.KeyQuest+fmt.Sprint(g)))
+	d["quest_canvas"] = with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{canvasW - 6, "100%c"}, "controls": []any{
+		gap(4),
+		obj{"grid": panel([]any{"100%", "100%c"}, obj{"g": with(slots("vertical", []any{invui.QuestCols * questCellW, "100%c"}, rows), obj{"anchor_from": "top_middle", "anchor_to": "top_middle"})})},
+		gap(4),
+	}}, top)
+	d["quest_scroll@common.scrolling_panel"] = obj{
+		"anchor_to": "top_left", "anchor_from": "top_left", "$show_background": false, "size": []any{"100%", "100%"},
+		"$scroll_size": []any{4, "100%"}, "$scrolling_pane_size": []any{"100%", "100%"}, "$scrolling_pane_offset": []any{0, 0},
+		"$scroll_bar_right_padding_size": []any{0, 0}, "$scrolling_content": "sg_menu.quest_canvas",
 	}
 
 	chapters := []any{}
@@ -1508,7 +1495,7 @@ func questDefs(d obj, gap func(int) obj) {
 		obj{"canvas": with(panel([]any{canvasW, questH - 24 - 14},
 			obj{"bg": rect(canvasDark, []any{"100%", "100%"}, nil, 0)},
 			obj{"edge": with(rect(cardEdge, []any{"100% + 2px", "100% + 2px"}, []any{-1, -1}, -1), top)},
-			obj{"grids": with(panel([]any{"100%", "100%"}, grids...), obj{"layer": 1})},
+			obj{"grid": with(panel([]any{"100%", "100%"}, ref("s", "quest_scroll", nil)), obj{"layer": 1})},
 		), with(obj{"offset": []any{questSideW + 4, 14}}, top))},
 	), obj{"bindings": shown(has(invui.KeyQuest))})
 }

@@ -2201,6 +2201,7 @@
  "advancement.sand.hint": "[망치로 자갈 파괴]\n돌 망치로 자갈을 캐서\n모래를 얻습니다",
  "advancement.diamond.name": "반짝이는 첫 보석",
  "advancement.diamond.hint": "[체에 자갈 사용]\n철 메쉬 이상을 끼운 체로\n자갈을 걸러 다이아몬드를\n얻습니다\n> 드물게 나오니 자갈을\n> 많이 걸러야 합니다",
+ "advancement.node.codex": "도감에서 보기: %s",
  "advancement.node.track": "추적",
  "advancement.node.untrack": "추적 해제",
  "look.detail.cycle": "주기 §f%d틱 §7· 남은 §f%d틱",

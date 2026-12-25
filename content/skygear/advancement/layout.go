@@ -8,7 +8,6 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
-	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/naming"
 )
@@ -61,14 +60,7 @@ type Pos struct{ X, Y int }
 
 // Rows is how many rows a band of a chapter's layout takes: a connected group
 // that would pass it starts a new band to the right.
-const Rows = 21
-
-// Frame letters of a node: the quest shape it is drawn with (Shapes).
-const (
-	FrameTask      = 't'
-	FrameGoal      = 'g'
-	FrameChallenge = 'c'
-)
+const Rows = 15
 
 // Layout is the placed tree of a chapter: where each node and each
 // entrance is, the parent in the column before each node's own (its line),
@@ -370,36 +362,11 @@ func (g advGraph) layoutGroup(keys []string) (pos map[string]Pos, w, h int) {
 	return pos, w, h
 }
 
-// advChallenges are the big milestones, drawn with the challenge frame; the
-// advancements of a research get the goal frame, the rest the task frame.
-var advChallenges = map[string]bool{
-	Dragon: true, Wave8: true, "chunks_16": true,
-	Tool5: true, "project_dragon": true, "gem_harvest": true,
-}
-
-// Frame is the frame letter of a node.
-func Frame(a *Advancement) byte {
-	switch {
-	case advChallenges[a.ID]:
-		return FrameChallenge
-	case a.Research != "":
-		return FrameGoal
-	}
-	return FrameTask
-}
-
 // GateTip is the tooltip of the entrance of an advancement of another
 // chapter: the chapter and the advancement.
 func GateTip(lang string, a *Advancement) string {
 	return "§7" + i18n.T(lang, "advancement.tab."+ChapterKeys[a.Chapter]) + " · §f" + a.Title(lang)
 }
-
-// Shapes are the quest shapes of the frames in the quest book.
-var Shapes = map[byte]string{FrameTask: ui.ShapeDiamond, FrameGoal: ui.ShapeSquare, FrameChallenge: ui.ShapeCircle}
-
-// QuestX is the place on the quest book's plane of a column: wider apart
-// than the rows, so the lines between columns have room to turn.
-func QuestX(x int) float64 { return float64(x) * 1.5 }
 
 // In lists a category in tree order. The list is shared: callers
 // only read it.

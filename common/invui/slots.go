@@ -34,15 +34,13 @@ var own = map[string][]int{
 	KeyHome:      concat(pages(), rows(HomeOverRow0+HomeOvers), cells(HomeSideBadge0+HomeSides)),
 	KeyLoading:   concat(rows(1), cells(1)),
 	KeySlotMenu:  concat(rows(SlotMenuRows), cells(SlotMenuCells)),
+	KeyQuest:     concat(span(RowIcon0, RowIcon0+QuestChapters), span(RowBtn0, RowBtn0+2*QuestChapters), cells(QuestCols*QuestRows)),
 	KeyPlane:     concat(rows(PlaneActions+1), cells(PlaneSize*PlaneSize)),
 }
 
 func init() {
 	for n := 1; n <= RadialItems; n++ {
 		own[KeyRadial+fmt.Sprint(n)] = concat(rows(RadialItems+1), cells(RadialItems))
-	}
-	for g := range QuestGrids {
-		own[KeyQuest+fmt.Sprint(g)] = concat(span(RowIcon0, RowIcon0+QuestChapters), span(RowBtn0, RowBtn0+2*QuestChapters), cells(QuestGrids[g][0]*QuestGrids[g][1]))
 	}
 	for layout, slots := range own {
 		places[layout] = map[int]int{}

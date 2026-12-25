@@ -232,6 +232,7 @@
  "conduitplate.colour.13": "White",
  "conduitplate.colour.14": "Black",
  "conduitplate.colour.15": "Red",
+ "advancement.node.codex": "See in the codex: %s",
  "advancement.node.before": "§7First: ",
  "barrel.lines.empty": "§7Empty",
  "barrel.lines.water": "§bMaking water §f%d:%02d",

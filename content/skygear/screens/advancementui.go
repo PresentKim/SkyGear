@@ -12,31 +12,29 @@ import (
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/codex"
 	"github.com/presentkim/skygear/content/skygear/core"
-	"github.com/presentkim/skygear/content/skygear/decor"
 	"github.com/presentkim/skygear/content/skygear/formicon"
+	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
 // The advancement screen: a quest book with a chapter per category and its
 // tree laid out left to right by the server (advancement.LayoutOf). A parent
 // in another chapter is an entrance that leads there; pressing a node opens
-// its quest panel.
+// what it asks for in the same window.
 
-// showAdvancements opens the advancement screen on the advancement done last
-// of those still tagged new, its chapter and the plane centred on it, so one
-// whose toast was missed is found there; with none tagged, on the chapter of
-// the advancement the quest panel follows.
+// showAdvancements opens the advancement screen on the chapter of the
+// advancement done last of those still tagged new, so one whose toast was
+// missed is found there; with none tagged, on the chapter of the advancement
+// the quest panel follows.
 func showAdvancements(s *core.Session, p *player.Player) {
 	achievement.Count(p, "adv_view", 1)
-	if a, ok := progress.LatestUnseen(s); ok {
-		questBook(s, p, a.Chapter, nil, a.ID)
-		return
-	}
 	tab := advancement.ChapterStart
-	if a, ok := progress.NextAdvancement(s); ok {
+	if a, ok := progress.LatestUnseen(s); ok {
+		tab = a.Chapter
+	} else if a, ok := progress.NextAdvancement(s); ok {
 		tab = a.Chapter
 	}
-	showQuestBook(s, p, tab, nil)
+	showQuestBook(s, p, tab)
 }
 
 // advancementTip is a node's tooltip: its name, coloured by its state, and
@@ -73,19 +71,29 @@ func advQuestState(s *core.Session, a *advancement.Advancement) string {
 	return ui.QuestLocked
 }
 
-// showQuestBook shows the advancement screen as a quest book: the categories
-// as chapters, the tab's tree on a plane and, when open is set, its quest
-// panel over it.
-func showQuestBook(s *core.Session, p *player.Player, tab advancement.Chapter, open *advancement.Advancement) {
-	questBook(s, p, tab, open, "")
+// showQuestBook shows the advancement screen on the chapter tab. The NEW tags
+// it draws are gone the next time.
+func showQuestBook(s *core.Session, p *player.Player, tab advancement.Chapter) {
+	b := questBook(s, i18n.Of(p), tab)
+	for _, a := range advancement.In(tab) {
+		progress.See(s, a.ID)
+	}
+	ui.QuestBookMenu(p, i18n.T(i18n.Of(p), "advancement.title"), b, s.BackOption(i18n.Of(p)))
 }
 
-// questBook is showQuestBook; a focus id centres the plane on that
-// advancement again, however it was dragged.
-func questBook(s *core.Session, p *player.Player, tab advancement.Chapter, open *advancement.Advancement, focus string) {
-	lang := i18n.Of(p)
-	b := ui.QuestBook{Key: "adv_" + advancement.ChapterKeys[tab]}
-	for t := advancement.Chapter(0); t < advancement.ChapterCount; t++ {
+// inSession is run for the presses made in s's own world.
+func inSession(s *core.Session, run func(p *player.Player, tx *world.Tx)) func(p *player.Player, tx *world.Tx) {
+	return func(p *player.Player, tx *world.Tx) {
+		if tx.World() == s.World {
+			run(p, tx)
+		}
+	}
+}
+
+// questBook is the chapters and the tree of the chapter tab.
+func questBook(s *core.Session, lang string, tab advancement.Chapter) ui.QuestBook {
+	var b ui.QuestBook
+	for t := range advancement.ChapterCount {
 		done, unseen, list := 0, false, advancement.In(t)
 		for _, a := range list {
 			if progress.Advanced(s, a.ID) {
@@ -93,37 +101,22 @@ func questBook(s *core.Session, p *player.Player, tab advancement.Chapter, open 
 			}
 			unseen = unseen || progress.Unseen(s, a.ID)
 		}
+		name := i18n.T(lang, "advancement.tab."+advancement.ChapterKeys[t])
 		b.Chapters = append(b.Chapters, ui.QuestChapter{
-			Name: i18n.T(lang, "advancement.tab."+advancement.ChapterKeys[t]), Icon: advancement.ChapterIcon(t), Count: fmt.Sprintf("%d/%d", done, len(list)), On: t == tab, New: unseen,
-			Run: func(p *player.Player, tx *world.Tx) {
-				if tx.World() == s.World {
-					showQuestBook(s, p, t, nil)
-				}
-			},
+			Name: name, Icon: advancement.ChapterIcon(t), Count: fmt.Sprintf("%d/%d", done, len(list)), On: t == tab, New: unseen && t != tab,
+			Run: inSession(s, func(p *player.Player, _ *world.Tx) { showQuestBook(s, p, t) }),
 		})
 		if t == tab {
-			b.Heading = fmt.Sprintf(i18n.T(lang, "advancement.progress"), i18n.T(lang, "advancement.tab."+advancement.ChapterKeys[t]), done, len(list))
+			b.Heading = fmt.Sprintf(i18n.T(lang, "advancement.progress"), name, done, len(list))
 		}
 	}
 	l := advancement.LayoutOf(tab)
-	if focus != "" {
-		b.Focus, b.Recenter = focus, true
-	} else if next, ok := progress.NextAdvancement(s); ok && next.Chapter == tab {
-		b.Focus = next.ID
-	} else if len(l.Order) > 0 {
-		b.Focus = l.Order[0].ID
-	}
 	for _, a := range l.Order {
 		pos := l.Pos[a.ID]
-		q := ui.QuestNode{ID: a.ID, X: advancement.QuestX(pos.X), Y: float64(pos.Y), Shape: advancement.Shapes[advancement.Frame(a)], Tracked: progress.StateOf(s).Tracked == a.ID}
-		q.Icon, q.Tip, q.State = advancement.Icon(a), advancementTip(s, lang, a), advQuestState(s, a)
-		if progress.Unseen(s, a.ID) {
-			q.New = true
-			q.Seen = func(_ *player.Player, tx *world.Tx) {
-				if tx.World() == s.World {
-					progress.See(s, a.ID)
-				}
-			}
+		q := ui.QuestNode{
+			ID: a.ID, Col: pos.X, Row: pos.Y, Icon: advancement.Icon(a), Tip: advancementTip(s, lang, a), State: advQuestState(s, a),
+			Tracked: progress.StateOf(s).Tracked == a.ID, New: progress.Unseen(s, a.ID),
+			Run: inSession(s, func(p *player.Player, _ *world.Tx) { showAdvancement(s, p, a) }),
 		}
 		for _, id := range a.Parents {
 			par, ok := advancement.ByID(id)
@@ -134,82 +127,58 @@ func questBook(s *core.Session, p *player.Player, tab advancement.Chapter, open 
 			if par.Chapter != tab {
 				from = advancement.GateID(id)
 			}
-			// A line past the next column goes through its vias, which take
-			// the state of the whole line.
-			viaState := ui.QuestOpen
-			switch pst := advQuestState(s, par); {
-			case pst == ui.QuestDone && q.State == ui.QuestDone:
-				viaState = ui.QuestDone
-			case q.State == ui.QuestLocked:
-				viaState = ui.QuestLocked
+			// A line past the next column goes through its vias, done when
+			// the whole line is.
+			state := ui.QuestOpen
+			if q.State == ui.QuestDone && progress.Advanced(s, id) {
+				state = ui.QuestDone
 			}
 			for _, v := range l.Vias[advancement.ViaKey(from, a.ID)] {
 				vp := l.Pos[v]
-				b.Nodes = append(b.Nodes, ui.QuestNode{ID: v, X: advancement.QuestX(vp.X), Y: float64(vp.Y), Shape: ui.ShapeVia, State: viaState, Deps: []string{from}})
+				b.Nodes = append(b.Nodes, ui.QuestNode{ID: v, Col: vp.X, Row: vp.Y, Via: true, State: state, Deps: []string{from}})
 				from = v
 			}
 			q.Deps = append(q.Deps, from)
-		}
-		q.Run = func(p *player.Player, tx *world.Tx) {
-			if tx.World() == s.World {
-				progress.See(s, a.ID)
-				showQuestBook(s, p, tab, a)
-			}
 		}
 		b.Nodes = append(b.Nodes, q)
 	}
 	for _, g := range l.Gates {
 		pos := l.Pos[advancement.GateID(g.ID)]
 		b.Nodes = append(b.Nodes, ui.QuestNode{
-			ID: advancement.GateID(g.ID), X: advancement.QuestX(pos.X), Y: float64(pos.Y), Shape: ui.ShapeGate,
+			ID: advancement.GateID(g.ID), Col: pos.X, Row: pos.Y, Gate: true,
 			Icon: advancement.Icon(g), Tip: advancement.GateTip(lang, g), State: advQuestState(s, g),
-			Run: func(p *player.Player, tx *world.Tx) {
-				if tx.World() == s.World {
-					showQuestBook(s, p, g.Chapter, g)
-				}
-			},
+			Run: inSession(s, func(p *player.Player, _ *world.Tx) { showQuestBook(s, p, g.Chapter) }),
 		})
 	}
-	if open != nil {
-		b.Panel = questPanel(s, p, tab, open)
-	}
-	ui.QuestBookMenu(p, i18n.T(lang, "advancement.title"), b, s.BackOption(lang))
+	return b
 }
 
-// questPanel is an advancement's quest panel: its state and hint, the item
-// it asks for (pressing it opens the codex) and the track button.
-func questPanel(s *core.Session, p *player.Player, tab advancement.Chapter, a *advancement.Advancement) *ui.QuestPanel {
+// showAdvancement shows an advancement: its state and hint, its item (its
+// codex page) and the track button. The back button returns to its chapter.
+func showAdvancement(s *core.Session, p *player.Player, a *advancement.Advancement) {
 	lang := i18n.Of(p)
-	back := func(p *player.Player, tx *world.Tx) {
-		if tx.World() == s.World {
-			showQuestBook(s, p, tab, nil)
-		}
-	}
-	again := func(p *player.Player) { showQuestBook(s, p, tab, a) }
-	pn := &ui.QuestPanel{Icon: advancement.Icon(a), Title: a.Title(lang), Close: back}
+	again := func(p *player.Player) { showAdvancement(s, p, a) }
+	var state string
 	switch {
 	case progress.Advanced(s, a.ID):
-		pn.Status = "§2" + i18n.T(lang, "advancement.node.done")
-		pn.Body = advancement.FlatHint(lang, a)
+		state = i18n.T(lang, "advancement.node.done")
 	case progress.AdvancementOpen(s, a):
-		pn.Status = "§1" + i18n.T(lang, "advancement.node.progress")
-		pn.Body = advancement.FlatHint(lang, a)
+		state = i18n.T(lang, "advancement.node.progress")
 	default:
-		pn.Status = advancementBefore(s, lang, a)
-		pn.Body = advancement.FlatHint(lang, a)
+		state = advancementBefore(s, lang, a) + "\n\n§f"
 	}
+	var opts []ui.Option
 	if it, ok := advancement.Stack(a); ok {
-		pn.Rows = []ui.SlotRow{{Slots: []ui.ItemSlot{{
-			Icon: formicon.Of(it), Tip: decor.TipName(lang, it),
-			Run: func(p *player.Player, _ *world.Tx) { codex.From(s, p, again, it) },
-		}}}}
+		opts = append(opts, s.Opt(fmt.Sprintf(i18n.T(lang, "advancement.node.codex"), naming.ItemName(lang, it)), formicon.Of(it), func(p *player.Player, _ *world.Tx) {
+			codex.From(s, p, again, it)
+		}))
 	}
 	if !progress.Advanced(s, a.ID) {
 		label := i18n.T(lang, "advancement.node.track")
 		if progress.StateOf(s).Tracked == a.ID {
 			label = i18n.T(lang, "advancement.node.untrack")
 		}
-		pn.Actions = append(pn.Actions, s.Opt(label, formicon.Mission, func(p *player.Player, tx *world.Tx) {
+		opts = append(opts, s.Opt(label, formicon.Mission, func(p *player.Player, tx *world.Tx) {
 			if progress.StateOf(s).Tracked != a.ID {
 				achievement.Count(p, "adv_track", 1)
 			}
@@ -217,5 +186,6 @@ func questPanel(s *core.Session, p *player.Player, tab advancement.Chapter, a *a
 			again(p)
 		}))
 	}
-	return pn
+	opts = append(opts, ui.Back(i18n.T(lang, "menu.back"), inSession(s, func(p *player.Player, _ *world.Tx) { showQuestBook(s, p, a.Chapter) })))
+	ui.Menu(p, a.Title(lang), state+advancement.FlatHint(lang, a), opts...)
 }
