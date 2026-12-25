@@ -6,6 +6,7 @@
       "sounds": [
         {
           "name": "sounds/lantern_tree",
+          "volume": 0.37,
           "stream": false,
           "is3D": false
         }
@@ -66,6 +67,7 @@
       "sounds": [
         {
           "name": "sounds/cloudmill",
+          "volume": 0.18,
           "stream": true,
           "is3D": false
         }
@@ -76,6 +78,7 @@
       "sounds": [
         {
           "name": "sounds/iron_horde",
+          "volume": 0.32,
           "stream": true,
           "is3D": false
         }
