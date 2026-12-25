@@ -84,12 +84,14 @@ Join NORMAL island.purgeLost
 Join NORMAL locator.join
 Join NORMAL progress.sendRecipes
 Join MONITOR screens.board
+Join MONITOR screens.music
 Leave NORMAL dimension.leave
 Leave NORMAL expand.stop
 Leave NORMAL locator.leave
 Leave HIGHEST look.clear
 Leave HIGHEST progress.recipes
 Leave HIGHEST screens.board
+Leave MONITOR screens.music
 NewDay NORMAL island.purgeLost
 Second LOW progress.checkHeld
 Second NORMAL climate.tick
