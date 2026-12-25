@@ -74,6 +74,7 @@ HeldSlot MONITOR achievement.heldSlot
 Command MONITOR achievement.command
 Load NORMAL farm.loadCrops
 Start NORMAL climate.apply
+Start NORMAL island.bedrock
 Start NORMAL island.keepLoaded
 Join LOWEST screens.menuItem
 Join LOW dimension.joined

@@ -13,8 +13,8 @@ import (
 	"github.com/presentkim/skygear/content/skygear/island"
 )
 
-// TestStartIsland: a new save is a 3×3×3 island, bedrock at the bottom,
-// with an oak tree in the middle.
+// TestStartIsland: a new save is a 3×3×3 island, bedrock at the bottom in the
+// middle 2×2 of the chunk, with an oak tree in the middle.
 func TestStartIsland(t *testing.T) {
 	s := testSession(t)
 	loadAround(s)
@@ -22,8 +22,8 @@ func TestStartIsland(t *testing.T) {
 		buildIsland(tx)
 		for x := island.Centre - 1; x <= island.Centre+1; x++ {
 			for z := island.Centre - 1; z <= island.Centre+1; z++ {
-				if _, ok := tx.Block(cube.Pos{x, island.IslandY - 3, z}).(block.Bedrock); !ok {
-					t.Fatalf("no bedrock at %d,%d", x, z)
+				if _, ok := tx.Block(cube.Pos{x, island.IslandY - 3, z}).(block.Bedrock); ok != (x <= 8 && z <= 8) {
+					t.Fatalf("bedrock at %d,%d: %v", x, z, ok)
 				}
 				if _, ok := tx.Block(cube.Pos{x, island.IslandY - 1, z}).(block.Grass); !ok && (x != island.Centre || z != island.Centre) {
 					t.Fatalf("no grass at %d,%d", x, z)

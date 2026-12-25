@@ -560,7 +560,7 @@ func TestPinLifecycle(t *testing.T) {
 // change.
 func pinStart(t *testing.T) string {
 	t.Helper()
-	startNames := map[string]bool{"farm.loadCrops": true, "island.keepLoaded": true, "climate.apply": true}
+	startNames := map[string]bool{"farm.loadCrops": true, "island.keepLoaded": true, "island.bedrock": true, "climate.apply": true}
 	var k pinSink
 	var mu sync.Mutex
 	core.Trace = func(name string) {
