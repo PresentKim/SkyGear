@@ -435,7 +435,7 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 		undressFromHunt(s, p)
 		plainCamera(p)
 		if how != endQuit {
-			bgm.Set(s, p, bgm.Island)
+			bgm.Set(s, p, bgm.Island(s, p))
 		}
 	}
 	releaseWatchers(s, tx)

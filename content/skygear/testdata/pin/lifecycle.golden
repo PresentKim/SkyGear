@@ -36,9 +36,9 @@ Leave/expanding: locator.leave dimension.leave expand.stop screens.inventory pro
 Leave/hunting: locator.leave dimension.leave island.lost expand.stop screens.inventory progress.recipes wand.clear look.clear screens.board screens.music core.shapes core.parts | hunting=false run=false inArena=false
 Leave/plain: locator.leave dimension.leave expand.stop screens.inventory progress.recipes wand.clear look.clear screens.board screens.music core.shapes core.parts | diedFood=0 players=1
 Leave/withOther: locator.leave dimension.leave expand.stop screens.inventory progress.recipes wand.clear look.clear screens.board screens.music core.shapes core.parts | diedFood=1 players=2
-NewDay/noPlayers: island.purgeLost game.newDay | lost=1 players=0
-NewDay/onePlayer: island.purgeLost game.newDay | lost=1 players=1
-NewDay/twoPlayers: island.purgeLost game.newDay | lost=0 players=2
+NewDay/noPlayers: island.purgeLost screens.music game.newDay | lost=1 players=0
+NewDay/onePlayer: island.purgeLost screens.music game.newDay | lost=1 players=1
+NewDay/twoPlayers: island.purgeLost screens.music game.newDay | lost=0 players=2
 Second/01: progress.checkHeld climate.tick locator.update tinker.effects machine.monitor farm.growCrops farm.barrels farm.plants fairy.tick dimension.second achievement.playSeconds progress.collection screens.boards | dirty=true>dirty=false
 Second/02: progress.checkHeld climate.tick locator.update tinker.effects machine.monitor farm.growCrops farm.barrels farm.plants fairy.tick dimension.second achievement.playSeconds progress.collection screens.boards | dirty=true>dirty=true
 Second/03: progress.checkHeld climate.tick locator.update tinker.effects machine.monitor farm.growCrops farm.barrels farm.plants fairy.tick dimension.second achievement.playSeconds progress.collection screens.boards | dirty=true>dirty=false

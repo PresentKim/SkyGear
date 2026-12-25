@@ -278,7 +278,7 @@ func TestWatch(t *testing.T) {
 			t.Fatalf("watcher: watching %v, mode %v, at %v", dimension.Watching(s.Session, w), w.GameMode(), w.Position())
 		}
 		dimension.Died(s.Session, tx, hunter)
-		if bgm.Current(s.Session, hunter) != bgm.Island || bgm.Current(s.Session, w) != bgm.Island {
+		if bgm.Current(s.Session, hunter) != bgm.Island(s.Session, hunter) || bgm.Current(s.Session, w) != bgm.Island(s.Session, w) {
 			t.Fatal("island music did not resume after the hunt")
 		}
 		if dimension.Watching(s.Session, w) || w.GameMode() == world.GameModeSpectator || w.Position() != from {

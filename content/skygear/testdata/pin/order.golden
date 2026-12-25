@@ -98,6 +98,7 @@ Leave HIGHEST screens.board
 Leave HIGHEST wand.clear
 Leave MONITOR screens.music
 NewDay NORMAL island.purgeLost
+NewDay MONITOR screens.music
 Second LOW progress.checkHeld
 Second NORMAL climate.tick
 Second NORMAL dimension.second
