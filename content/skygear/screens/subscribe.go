@@ -5,6 +5,7 @@ import (
 
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/dimension"
 )
@@ -13,7 +14,20 @@ import (
 func subscribe() {
 	subscribeBoards()
 	subscribePresence()
+	subscribeMusic()
 	subscribeUse()
+}
+
+// The save track follows each player's membership, including guests
+// joining a running island. Menus inside the save leave playback alone.
+func subscribeMusic() {
+	const track = "skygear.cloudmill"
+	core.Join.On(core.Monitor, "screens.music", func(e core.Presence) {
+		sghook.PlayLocalSound(e.P, track, true)
+	})
+	core.Leave.On(core.Monitor, "screens.music", func(e core.Presence) {
+		sghook.StopLocalSound(e.P, track)
+	})
 }
 
 // The scoreboards update every second, when the second's work is done: they

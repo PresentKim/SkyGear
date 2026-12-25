@@ -20,6 +20,16 @@
           "is3D": false
         }
       ]
+    },
+    "skygear.cloudmill": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/cloudmill",
+          "stream": true,
+          "is3D": false
+        }
+      ]
     }
   }
 }
