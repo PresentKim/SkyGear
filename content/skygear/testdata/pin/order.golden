@@ -94,6 +94,7 @@ Leave NORMAL screens.inventory
 Leave HIGHEST look.clear
 Leave HIGHEST progress.recipes
 Leave HIGHEST screens.board
+Leave HIGHEST wand.clear
 Leave MONITOR screens.music
 NewDay NORMAL island.purgeLost
 Second LOW progress.checkHeld

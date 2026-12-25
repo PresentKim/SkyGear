@@ -1,0 +1,22 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "skygear:block_ghost",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/skygear/block_ghost"
+      },
+      "geometry": {
+        "default": "geometry.skygear.block_ghost"
+      },
+      "render_controllers": [
+        "controller.render.skygear_block_ghost"
+      ],
+      "enable_attachables": true,
+      "held_item_scale": 2.678
+    }
+  }
+}

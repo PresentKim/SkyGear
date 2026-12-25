@@ -39,9 +39,14 @@ func subscribeUse() {
 	}
 }
 
-// The preview follows where a player holding a wand looks.
+// The preview follows where a player holding a wand looks. Its ghosts are
+// entities no world knows, so nothing else removes them from the client of a
+// player who leaves the save.
 func followLook() {
 	look.Follow("wand.preview", func(t look.Target) {
 		ShowPreview(t.S, t.P, t.Tx)
+	})
+	core.Leave.On(core.Highest, "wand.clear", func(e core.Presence) {
+		HidePreview(e.S, e.P)
 	})
 }

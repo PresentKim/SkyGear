@@ -9,6 +9,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
+	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/island"
 	"github.com/presentkim/skygear/content/skygear/machine"
@@ -140,9 +141,23 @@ func sentViews(t *testing.T, f func()) []preview.View {
 	return got
 }
 
-// TestWandPreview: on a floor of slabs, the preview sends each cell on top
-// of the floor the preview glass on layer 0 (the crosshair goes through it)
-// and the slab it would get on layer 1, and hiding it sends air on both.
+// sentGhosts records what preview.SendGhost sends while f runs, which must
+// send no blocks.
+func sentGhosts(t *testing.T, f func()) []preview.GhostView {
+	t.Helper()
+	var got []preview.GhostView
+	old := preview.SendGhost
+	preview.SendGhost = func(_ *player.Player, v preview.GhostView) { got = append(got, v) }
+	defer func() { preview.SendGhost = old }()
+	if views := sentViews(t, f); len(views) != 0 {
+		t.Fatalf("sent blocks %v, want ghosts only", views)
+	}
+	return got
+}
+
+// TestWandPreview: on a floor of slabs, the preview shows a ghost of the slab
+// in each cell on top of the floor and changes no block for the client, the
+// same preview sends nothing again, and hiding it removes every ghost.
 func TestWandPreview(t *testing.T) {
 	s := coretest.Session(t)
 	island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
@@ -162,52 +177,58 @@ func TestWandPreview(t *testing.T) {
 		// looking straight down at the middle of the floor
 		p.Teleport(mid.Vec3Centre().Add(mgl64.Vec3{0, 2, 0}))
 		p.Move(mgl64.Vec3{}, 0, 90-p.Rotation().Pitch())
-		views := sentViews(t, func() { wand.ShowPreview(s.Session, p, tx) })
-		if len(views) != 18 {
-			t.Fatalf("%d views, want 2 for each of 9 cells: %v", len(views), views)
+		ghosts := sentGhosts(t, func() { wand.ShowPreview(s.Session, p, tx) })
+		if len(ghosts) != 9 {
+			t.Fatalf("%d ghosts, want 1 for each of 9 cells: %v", len(ghosts), ghosts)
 		}
-		for _, v := range views {
+		ids := map[uint64]cube.Pos{}
+		for _, v := range ghosts {
 			if v.Pos[1] != floor[1]+1 || v.Pos[0] < floor[0] || v.Pos[0] > floor[0]+2 || v.Pos[2] < floor[2] || v.Pos[2] > floor[2]+2 {
-				t.Fatalf("view at %v, want on top of the floor", v.Pos)
+				t.Fatalf("ghost at %v, want on top of the floor", v.Pos)
 			}
-			var want world.Block = slab
-			if v.Layer == 0 {
-				want = preview.Glass{Colour: preview.WandColour}
+			if !v.New || v.Block == nil || world.BlockRuntimeID(v.Block) != world.BlockRuntimeID(slab) {
+				t.Fatalf("ghost %+v, want a new one of %v", v, slab)
 			}
-			if world.BlockRuntimeID(v.Block) != world.BlockRuntimeID(want) {
-				t.Fatalf("layer %d at %v shows %v, want %v", v.Layer, v.Pos, v.Block, want)
-			}
+			ids[v.ID] = v.Pos
 		}
-		// the same look sends nothing again
-		if again := sentViews(t, func() { wand.ShowPreview(s.Session, p, tx) }); len(again) != 0 {
-			t.Fatalf("the same preview sent %d views again", len(again))
+		if len(ids) != 9 {
+			t.Fatalf("%d ghost IDs for 9 ghosts", len(ids))
 		}
-		// hiding clears the liquid layer of a cell before its layer 0: the
-		// client would move the block on the liquid layer up to an empty
-		// layer 0 and keep it there
-		hidden := sentViews(t, func() { wand.HidePreview(s.Session, p) })
-		cleared := map[cube.Pos]bool{}
-		for _, v := range hidden {
-			if _, ok := v.Block.(block.Air); !ok {
-				t.Fatalf("hiding sent layer %d %v at %v, want air", v.Layer, v.Block, v.Pos)
-			}
-			switch v.Layer {
-			case 1:
-				cleared[v.Pos] = true
-			case 0:
-				if !cleared[v.Pos] {
-					t.Fatalf("hiding cleared layer 0 at %v before its liquid layer", v.Pos)
-				}
-			}
+		if again := sentGhosts(t, func() { wand.ShowPreview(s.Session, p, tx) }); len(again) != 0 {
+			t.Fatalf("the same preview sent %d ghosts again", len(again))
 		}
-		if len(hidden) != 18 {
-			t.Fatalf("hiding sent %d views, want 2 for each of 9 cells", len(hidden))
+		for _, v := range sentGhosts(t, func() { wand.HidePreview(s.Session, p) }) {
+			if pos, ok := ids[v.ID]; !ok || v.Block != nil || pos != v.Pos {
+				t.Fatalf("hiding sent %+v, want a shown ghost removed", v)
+			}
+			delete(ids, v.ID)
+		}
+		if len(ids) != 0 {
+			t.Fatalf("hiding left the ghosts %v", ids)
+		}
+	})
+}
+
+// TestWandPreviewLeave: a player who leaves the save with a preview has its
+// ghosts removed.
+func TestWandPreviewLeave(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	h := coretest.SpawnPlayer(s)
+	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+		cell := cube.Pos{2, island.IslandY + 3, 2}
+		sentGhosts(t, func() {
+			preview.Set(s.Session, p, tx, "wand", map[cube.Pos]preview.Look{cell: preview.Fill(block.Stone{})})
+		})
+		got := sentGhosts(t, func() { core.Leave.Emit(core.Presence{S: s.Session, P: p, Tx: tx}) })
+		if len(got) != 1 || got[0].Pos != cell || got[0].Block != nil {
+			t.Fatalf("leaving sent %v, want the ghost removed", got)
 		}
 	})
 }
 
 // TestPreviewOverlap: where two previews show the same cell, hiding one
-// shows the other's look again, and hiding both shows the real blocks; the
+// shows the other's look again, and hiding both removes the ghost; the
 // vein marks a block on layer 1 only, with the vanilla stained glass (the
 // client does not draw the custom preview glass there).
 func TestPreviewOverlap(t *testing.T) {
@@ -228,20 +249,28 @@ func TestPreviewOverlap(t *testing.T) {
 		}
 
 		plank := block.Planks{Wood: block.OakWood()}
-		preview.Set(s.Session, p, tx, "a", map[cube.Pos]preview.Look{cell: preview.Fill(preview.WandColour, block.Stone{})})
-		preview.Set(s.Session, p, tx, "b", map[cube.Pos]preview.Look{cell: preview.Fill(preview.WandColour, plank)})
-		got = sentViews(t, func() { preview.Clear(s.Session, p, tx, "b") })
-		if len(got) != 2 || got[1].Block != (block.Stone{}) || got[0].Block != (preview.Glass{Colour: preview.WandColour}) {
-			t.Fatalf("hiding b sent %v, want a's look again", got)
+		set := func(owner string, pos cube.Pos, b world.Block) []preview.GhostView {
+			return sentGhosts(t, func() {
+				preview.Set(s.Session, p, tx, owner, map[cube.Pos]preview.Look{pos: preview.Fill(b)})
+			})
 		}
-		got = sentViews(t, func() { preview.Clear(s.Session, p, tx, "a") })
-		if len(got) != 2 {
-			t.Fatalf("hiding a sent %v", got)
+		clear := func(owner string) []preview.GhostView {
+			return sentGhosts(t, func() { preview.Clear(s.Session, p, tx, owner) })
 		}
-		for _, v := range got {
-			if _, ok := v.Block.(block.Air); !ok {
-				t.Fatalf("hiding a sent %v, want air", v)
-			}
+		first := set("a", cell, block.Stone{})
+		if len(first) != 1 || !first[0].New {
+			t.Fatalf("a sent %v, want a new ghost", first)
+		}
+		// the one ghost of the cell changes what it holds
+		id := first[0].ID
+		if g := set("b", cell, plank); len(g) != 1 || g[0] != (preview.GhostView{ID: id, Pos: cell, Block: plank}) {
+			t.Fatalf("b sent %v, want a's ghost to hold planks", g)
+		}
+		if g := clear("b"); len(g) != 1 || g[0] != (preview.GhostView{ID: id, Pos: cell, Block: block.Stone{}}) {
+			t.Fatalf("hiding b sent %v, want a's look again", g)
+		}
+		if g := clear("a"); len(g) != 1 || g[0] != (preview.GhostView{ID: id, Pos: cell}) {
+			t.Fatalf("hiding a sent %v, want the ghost removed", g)
 		}
 		got = sentViews(t, func() { preview.Clear(s.Session, p, tx, "vein") })
 		if len(got) != 1 || got[0].Layer != 1 {

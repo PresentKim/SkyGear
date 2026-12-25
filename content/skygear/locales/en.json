@@ -73,7 +73,7 @@
  "wand.undo.info": "Take back the blocks of your last placement",
  "wand.nothing": "Nowhere to place or no blocks",
  "help.wand.title": "Construction Wand",
- "help.wand.text": "Right-click a face of a block to place blocks in front of every connected block of the same kind on that face.\nWhile you hold the wand, the blocks it would place show behind green glass.\nSneak + right-click the air: a radial menu. A press on restriction, matching, replacement or random changes it at once; undo is there too\nThe blocks come from your inventory (the hotbar last). Each block placed costs one durability.\nBlocks with state of their own, such as machines, conduits and drawers, are not placed.",
+ "help.wand.text": "Right-click a face of a block to place blocks in front of every connected block of the same kind on that face.\nWhile you hold the wand, the blocks it would place show tinted green.\nSneak + right-click the air: a radial menu. A press on restriction, matching, replacement or random changes it at once; undo is there too\nThe blocks come from your inventory (the hotbar last). Each block placed costs one durability.\nBlocks with state of their own, such as machines, conduits and drawers, are not placed.",
  "tier.name.0": "Basic",
  "tier.name.1": "Advanced",
  "tier.name.2": "Precision",
