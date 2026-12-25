@@ -21,6 +21,46 @@
         }
       ]
     },
+    "skygear.dimension_level_up": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_level_up",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_perk_select": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_perk_select",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_hunt_clear": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_hunt_clear",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_hunt_death": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_hunt_death",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
     "skygear.cloudmill": {
       "category": "music",
       "sounds": [
