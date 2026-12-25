@@ -114,10 +114,10 @@ func tickWitchWater(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *
 		}
 		return false
 	}
-	if !rec.Water {
+	if rec.WaterParts == 0 {
 		return false
 	}
-	if _, ok := tx.Block(pos.Side(cube.FaceDown)).(block.Mycelium); !ok || rec.Soaked > 0 {
+	if _, ok := tx.Block(pos.Side(cube.FaceDown)).(block.Mycelium); !ok || rec.WaterParts < MatterCapacity {
 		changed := rec.WitchAt != 0
 		rec.WitchAt = 0
 		return changed
@@ -129,7 +129,7 @@ func tickWitchWater(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *
 	if now < rec.WitchAt {
 		return false
 	}
-	rec.Water, rec.Witch, rec.WitchAt = false, true, 0
+	rec.WaterParts, rec.Witch, rec.WitchAt = 0, true, 0
 	showBarrel(s, tx, pos, b)
 	tx.PlaySound(pos.Vec3Centre(), sound.BucketFill{Liquid: block.Water{}})
 	return true

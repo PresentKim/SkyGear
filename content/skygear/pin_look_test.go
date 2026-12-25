@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
@@ -222,16 +223,16 @@ func TestPinLook(t *testing.T) {
 		pos = placed(farm.Barrel{Wood: "oak"})
 		rec("barrel/empty", pos, tx.Block(pos))
 		pos = placed(farm.Barrel{Wood: "oak"})
-		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: 3}
+		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: 3, MeltAt: time.Hour}
 		rec("barrel/plants", pos, tx.Block(pos))
 		pos = placed(farm.Barrel{Wood: "oak"})
-		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true}
+		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{WaterParts: farm.MatterCapacity}
 		rec("barrel/water", pos, tx.Block(pos))
 		pos = placed(farm.Barrel{Wood: "oak"})
-		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true, Clay: 2}
+		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{WaterParts: farm.MatterCapacity, Clay: 2}
 		rec("barrel/clay", pos, tx.Block(pos))
 		pos = placed(farm.Barrel{Wood: "oak"})
-		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Count: farm.MatterCapacity, Water: true, Witch: true}
+		fs.Barrels[farm.CropKey(pos)] = &farm.BarrelRecord{Witch: true}
 		rec("barrel/witch", pos, tx.Block(pos))
 		pos = placed(farm.Barrel{Wood: farm.StoneWood})
 		rec("barrel/stone", pos, tx.Block(pos))
