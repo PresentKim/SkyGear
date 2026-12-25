@@ -108,8 +108,13 @@ HUD·입력 폼처럼 게임과 상관없는 것은 `assets/resourcepack/sgui` �
 
 왼쪽 위(일차·플레이 시간, 운영자 부하 줄), 오른쪽 가운데 퀘스트 창(다음 발전과제)을 **사이드바 스코어보드 한 장**으로 보낸다(`common/hud`). 제목(title)은 WAILA 가 쓰고 한 번에 하나만 담겨서, 늘 떠 있어야 하는 글자를 같이 실으면 서로 덮는다. 사이드바 줄은 바꾸기 전까지 남아 있다.
 
-- 서버: 목표(objective) 이름 `§d§h§u§d`, 줄마다 부분 표시를 앞에 붙인다: `§d§1` 왼쪽 위, `§d§2` 오른쪽 위, `§d§3` 퀘스트 제목, `§d§4` 퀘스트 줄. 줄 순서는 부분 안에서 그대로. Dragonfly 의 앞 공백(padding)은 끈다. 같은 글자 줄은 클라이언트가 합치므로 뒤에 `§r` 를 붙여 구분한다. 최대 15줄.
+- 서버: 목표(objective) 이름 `§d§h§u§d`, 줄마다 부분 표시를 앞에 붙인다: `§d§1` 왼쪽 위, `§d§2` 오른쪽 위, `§d§3` 퀘스트 상자, `§d§4` 퀘스트 줄, `§d§5` 퀘스트 창의 아래 끝. 줄 순서는 부분 안에서 그대로. Dragonfly 의 앞 공백(padding)은 끈다. 같은 글자 줄은 클라이언트가 합치므로 뒤에 `§r` 를 붙여 구분한다. 최대 15줄.
 - 팩: `assets/resourcepack/sgui/ui/scoreboards.json` 이 바닐라 `scoreboard.scoreboard_sidebar` 를 화면 전체 패널로 바꾸고, 목표 이름에 표시가 있으면 `sg_hud`, 없으면 단순한 상자(`sg_plain_sidebar`, 다른 보드용)를 보인다. 부분마다 `scoreboard_players` 컬렉션 스택(`sg_row_stack`, 줄 라벨 `sg_row`)을 두는데, 길이(`#collection_length`)는 두 쪽 모두 `#scoreboard_sidebar_size` 를 바로 묶는다. 엔진은 숨겨진 스택에 길이 0 을 적용하므로 보이지 않는 쪽은 줄을 만들지 않는다. 길이를 view 바인딩으로 계산하면 안 된다: 값이 바뀔 때만 다시 적용하므로, 숨겨진 동안 적용된 0 이 보인 뒤에도 남아 빈 창이 된다. HUD 를 처음 보이게 하는 보드의 줄은 서버가 줄을 한 번 더 보낼 때까지 비어 있으므로(Windows 1.26.70.3 실측. `binding_condition: always` 로도 줄 글자는 채워지지 않는다), 섬에 들어온 뒤 3.5초 동안은 바뀐 것이 없어도 보드를 매초 다시 보낸다(`screens.boardRepeats`). 줄 글자 식은 식 전체를 변수(`$sg_row_text`)로 넘기고(식 일부에 넣은 변수는 풀리지 않는다), 줄 라벨은 `#player_name_sidebar` 에 그 표시가 있을 때만 보이며 표시를 뺀 글자를 쓴다. 바닐라 이름은 Mojang `bedrock-samples` `resource_pack/ui/scoreboards.json` 에서 확인했다. 라벨은 `localize: false`(번역을 거치면 `%` 가 사라진다).
+- 퀘스트 창(`sg_quest`, 폭 140)은 바닐라 발전과제 알림을 본뜬 상자(아이템 아이콘, 작은 줄, 제목)와 그 아래 줄들, 맨 아래 진행 막대다. 부분마다 스택 하나이고, 줄마다 자기 높이만큼 바탕을 그리므로 창 높이는 줄 수를 따라가고 줄이 없으면 창도 없다. 상자·아이콘 틀·막대 그림(`quest_toast`, `quest_frame`, `quest_track`, `quest_bar`)은 `tools/uitextures` 가 만든다.
+  - 줄은 표시 뒤에 바이트 수가 정해진 칸을 둔다(`common/hud/quest.go`, 팩과 맞는지는 `TestQuestPackFields` 가 본다): 상자는 아이템 12 + 작은 줄 60 + 제목, 퀘스트 줄은 종류 1(`t` 글, `i` 아이템) + 아이템 12 + 오른쪽 글 48 + 왼쪽 글, 끝 줄은 `n`(막대 없음) 또는 `c` + 막대의 빈 비율(%).
+  - 아이템 칸은 런타임 ID × 65536 을 왼쪽에 `x` 로 채운 것이다. 팩은 칸을 잘라 `x` 를 빼고 `- 0` 으로 정수로 만들어 `inventory_item_renderer` 의 `#item_id_aux` 에 묶는다(`property_bag` 기본값 0, `binding_condition: always`). 글자나 실수면 아이콘이 비고, `* 1` 은 숫자로 바꾸지 않는다(mcbe-dev wiki EXP-16·EXP-47).
+  - 막대는 `#clip_ratio`(잘라 낼 비율)로 그린다. 작은 그림을 늘려 쓰므로 `clip_pixelperfect: false` 와 `keep_ratio: false` 를 둔다(ANI-49·ANI-50). 문자열을 숫자로 나누는 식은 클라이언트를 멈추므로 `- 0` 뒤에 `.01` 을 곱한다(EXP-49).
+  - 글은 늘 색 코드로 시작한다. 숫자로 시작하는 글은 팩의 식에서 숫자가 되어 라벨에 보이지 않는다.
 - 숨겨진 줄은 스택에서 자리를 차지하지 않는다.
 - 터치 화면(`$touch`)은 채팅을 왼쪽 위에, 점프·웅크리기 버튼을 오른쪽 가운데에 그리므로, 왼쪽 위 줄을 오른쪽 위(오른쪽 맞춤, 오른쪽 위 줄 위)에 그리고(`top_left_touch`, `sg_row_stack` 에 `$sg_row_anchor: top_right`, 바깥 `top_right` 스택은 `use_child_anchors: true` 라 자식 앵커를 따른다) 퀘스트 창을 그 아래에 둔다(`quest_touch`).
 - 경험치 바는 바닐라 그대로다.

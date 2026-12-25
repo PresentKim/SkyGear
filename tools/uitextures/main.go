@@ -253,6 +253,51 @@ func write(name string, img image.Image) {
 	}
 }
 
+// toastBox is the box of the HUD's quest panel in 12×12, nine-sliced by 4, like
+// the advancement toast: a black outline with open corners, a grey line and a
+// dark face.
+func toastBox() image.Image {
+	const n = 12
+	img := image.NewNRGBA(image.Rect(0, 0, n, n))
+	for x := range n {
+		for y := range n {
+			edge := min(x, y, n-1-x, n-1-y)
+			switch {
+			case (x == 0 || x == n-1) && (y == 0 || y == n-1):
+			case edge == 0:
+				img.Set(x, y, color.NRGBA{0, 0, 0, 255})
+			case edge == 1:
+				img.Set(x, y, color.NRGBA{0x55, 0x55, 0x55, 255})
+			default:
+				img.Set(x, y, color.NRGBA{0x21, 0x21, 0x21, 255})
+			}
+		}
+	}
+	return img
+}
+
+// toastFrame is the frame of the quest panel's item: a black outline, a light
+// edge at the top and left, a dark one at the bottom and right, a grey face.
+func toastFrame() image.Image {
+	const n = 20
+	img := image.NewNRGBA(image.Rect(0, 0, n, n))
+	for x := range n {
+		for y := range n {
+			c := color.NRGBA{0x8b, 0x8b, 0x8b, 255}
+			switch {
+			case x == 0 || y == 0 || x == n-1 || y == n-1:
+				c = color.NRGBA{0, 0, 0, 255}
+			case x == n-2 || y == n-2:
+				c = color.NRGBA{0x6e, 0x6e, 0x6e, 255}
+			case x == 1 || y == 1:
+				c = color.NRGBA{0xc6, 0xc6, 0xc6, 255}
+			}
+			img.Set(x, y, c)
+		}
+	}
+	return img
+}
+
 // sliced writes the picture name with its nine-slice description: base is its
 // size and n the width of its edges.
 func sliced(name string, img image.Image, n int) {
@@ -281,6 +326,11 @@ func main() {
 		write("quest_"+s, questShape(s, false))
 		write("quest_"+s+"_edge", questShape(s, true))
 	}
+	// the HUD's quest panel (scoreboards.json sg_quest)
+	sliced("quest_toast", toastBox(), 4)
+	write("quest_frame", toastFrame())
+	write("quest_track", solid(color.NRGBA{0x1e, 0x28, 0x14, 255}))
+	write("quest_bar", solid(color.NRGBA{0x80, 0xff, 0x20, 255}))
 	// A quest canvas cell names its pictures from its code (invui.QuestCode):
 	// ql<flag><state> a line piece, qf<shape> a quest's fill, qe<shape><state>
 	// its edge. States are open, done and locked; shapes square, diamond and

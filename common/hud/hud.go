@@ -24,7 +24,8 @@ const (
 	TopLeft    = "§d§1"
 	TopRight   = "§d§2"
 	QuestTitle = "§d§3"
-	Quest      = "§d§4"
+	QuestRows  = "§d§4"
+	QuestEnd   = "§d§5"
 )
 
 // maxRows is the most rows a sidebar shows.
@@ -35,8 +36,8 @@ type Board struct {
 	rows []string
 }
 
-// Add adds a row of text to a part (TopLeft, TopRight, QuestTitle,
-// Quest).
+// Add adds a row of text to a part (TopLeft, TopRight); AddQuest adds the
+// quest panel's.
 // Rows past the sidebar's 15 are dropped.
 func (b *Board) Add(part, text string) {
 	if len(b.rows) < maxRows {
@@ -88,7 +89,7 @@ func (b *Board) Key() string {
 
 // Strip returns a row as the pack shows it: without its part marker.
 func Strip(row string) string {
-	for _, m := range []string{TopLeft, TopRight, QuestTitle, Quest} {
+	for _, m := range []string{TopLeft, TopRight, QuestTitle, QuestRows, QuestEnd} {
 		if strings.HasPrefix(row, m) {
 			row = strings.TrimPrefix(row, m)
 			for strings.HasSuffix(row, "§r") {
