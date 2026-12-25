@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.skygear.relic_crossbow.hold": {
+      "loop": true,
+      "bones": {
+        "grip_root": {
+          "position": [
+            "c.is_first_person ? 0 : -2",
+            "c.is_first_person ? 14 : 17",
+            "c.is_first_person ? 3 : -4"
+          ],
+          "rotation": [
+            "c.is_first_person ? 90 : 0",
+            "c.is_first_person ? 0 : 180",
+            0
+          ],
+          "scale": "c.is_first_person ? 0.683 : 0.632"
+        }
+      }
+    }
+  }
+}
