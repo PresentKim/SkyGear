@@ -34,7 +34,7 @@ func (r *Run) Paused() bool { return r.paused }
 func (r *Run) Ticks() int   { return r.ticks }
 
 // ChooseFirst takes the first upgrade offered.
-func ChooseFirst(r *Run, tx *world.Tx, p *player.Player) { r.choose(tx, p, r.choices[0]) }
+func ChooseFirst(r *Run, tx *world.Tx, p *player.Player) { r.choose(p, r.choices[0]) }
 
 // KitAccepts reports whether slot i of a kit takes it.
 func KitAccepts(i int, it item.Stack) bool { return kitAccepts(i, it) }

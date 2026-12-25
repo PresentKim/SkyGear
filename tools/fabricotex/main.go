@@ -2,16 +2,15 @@
 // Nihilo Fabrico (https://github.com/SirLyle/ExNihiloFabrico, MIT, see
 // third_party/licenses/ExNihiloFabrico-MIT.txt):
 //
-//   - models/blocks/sieve.geo.json: Fabrico's sieve and mesh models (bone
+//   - models/blocks/sieve.geo.json: SkyGear frames and a flat mesh (bone
 //     root) and a content cube per fill height (bones content_1 to
 //     content_8), as geometry.skygear_sieve with material instances "*",
 //     "mesh" and "content". Every sieve kind uses it and shows the content
 //     of its fill with bone_visibility (content/skygear/machine/sieve.go).
-//   - textures/blocks/sieve_mesh*.png and textures/items/mesh_*.png: Fabrico
-//     tints white wool per mesh, so its rods are drawn top-down as a 16×16
-//     picture in each mesh's colour.
+//   - textures/blocks/sieve_mesh*.png and textures/items/mesh_*.png:
+//     original SkyGear pixel art with a shared weave and item-only edges.
 //
-// The sieve frame keeps the vanilla planks textures.
+// Use -local in place of the clone to rebuild from the pinned rod coordinates.
 //
 //	git clone --depth 1 -b 1.14.4-Fabric https://github.com/SirLyle/ExNihiloFabrico <dir>
 //	go run ./tools/fabricotex <dir> assets/resourcepack/skygear
@@ -20,30 +19,13 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"image"
 	"image/color"
 	"math"
 	"os"
 	"path/filepath"
-
-	"github.com/presentkim/skygear/tools/internal/imgio"
 )
 
 const assets = "src/main/resources/assets/exnihilofabrico"
-
-// meshes are the mesh tiers (skygear/sgitem) with Fabrico's colour for
-// each; netherite is ours.
-var meshes = []struct {
-	tier string
-	col  color.RGBA
-}{
-	{"string", rgb(0xFFFFFF)},    // Color.WHITE
-	{"flint", rgb(0x555555)},     // Color.DARK_GRAY
-	{"iron", rgb(0x777777)},      // Color("777777")
-	{"gold", rgb(0xFFAA00)},      // Color.GOLD
-	{"diamond", rgb(0x00AAAA)},   // Color.DARK_AQUA
-	{"netherite", rgb(0x524248)}, // not in Fabrico
-}
 
 func rgb(v uint32) color.RGBA { return color.RGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255} }
 
@@ -51,9 +33,8 @@ func rgb(v uint32) color.RGBA { return color.RGBA{uint8(v >> 16), uint8(v >> 8),
 const sieveStages = 8
 
 type element struct {
-	From  [3]float64     `json:"from"`
-	To    [3]float64     `json:"to"`
-	Faces map[string]any `json:"faces"`
+	From [3]float64 `json:"from"`
+	To   [3]float64 `json:"to"`
 }
 
 func loadModel(path string) []element {
@@ -76,10 +57,20 @@ func main() {
 		os.Exit(2)
 	}
 	src, pack := os.Args[1], os.Args[2]
-	frame := loadModel(filepath.Join(src, assets, "models/block/sieve.json"))
-	rods := loadModel(filepath.Join(src, assets, "models/item/mesh.json"))
+	var rods []element
+	if src == "-local" {
+		for _, p := range []float64{3, 6, 9, 12} {
+			rods = append(rods, element{From: [3]float64{p, 9.5, .5}, To: [3]float64{p + 1, 10.5, 15.5}})
+		}
+		for _, p := range []float64{3, 6, 9, 12} {
+			rods = append(rods, element{From: [3]float64{.5, 9.5, p}, To: [3]float64{15.5, 10.5, p + 1}})
+		}
+	} else {
+		rods = loadModel(filepath.Join(src, assets, "models/item/mesh.json"))
+	}
+	writeFrames(pack)
 	writeTextures(pack, rods)
-	writeGeometry(pack, frame, rods)
+	writeGeometry(pack)
 }
 
 // along tells a rod along z (true) from one along x.
@@ -100,56 +91,6 @@ func rodSpan(e element) (int, int) {
 		i = 2
 	}
 	return int(math.Ceil(e.From[i])), int(math.Floor(e.To[i])) - 1
-}
-
-// meshBase is the rods seen from above, white; the rods along z are a little
-// darker so the crossings read as woven.
-func meshBase(rods []element) *image.RGBA {
-	img := image.NewRGBA(image.Rect(0, 0, 16, 16))
-	for pass, z := range []bool{true, false} {
-		lum := uint8(216 + 39*pass)
-		for _, r := range rods {
-			if along(r) != z {
-				continue
-			}
-			p := rodPixel(r)
-			lo, hi := rodSpan(r)
-			for i := lo; i <= hi; i++ {
-				x, y := p, i
-				if !z {
-					x, y = i, p
-				}
-				img.SetRGBA(x, y, color.RGBA{lum, lum, lum, 255})
-			}
-		}
-	}
-	return img
-}
-
-func tint(base *image.RGBA, c color.RGBA) *image.RGBA {
-	out := image.NewRGBA(base.Bounds())
-	for i := 0; i < len(base.Pix); i += 4 {
-		if base.Pix[i+3] == 0 {
-			continue
-		}
-		l := int(base.Pix[i])
-		out.Pix[i] = uint8(l * int(c.R) / 255)
-		out.Pix[i+1] = uint8(l * int(c.G) / 255)
-		out.Pix[i+2] = uint8(l * int(c.B) / 255)
-		out.Pix[i+3] = 255
-	}
-	return out
-}
-
-func writeTextures(pack string, rods []element) {
-	base := meshBase(rods)
-	tex := filepath.Join(pack, "textures")
-	imgio.Save(filepath.Join(tex, "blocks/sieve_nomesh.png"), image.NewRGBA(base.Bounds()))
-	for _, m := range meshes {
-		img := tint(base, m.col)
-		imgio.Save(filepath.Join(tex, "blocks/sieve_mesh_"+m.tier+".png"), img)
-		imgio.Save(filepath.Join(tex, "items/mesh_"+m.tier+".png"), img)
-	}
 }
 
 type face struct {
@@ -198,39 +139,17 @@ func autoUV(from, to [3]float64) func(string) face {
 	}
 }
 
-func faceNames(e element) []string {
-	var out []string
-	for _, f := range []string{"down", "east", "north", "south", "up", "west"} {
-		if _, ok := e.Faces[f]; ok {
-			out = append(out, f)
-		}
+// meshPlane spans the opening just below the load at Y=10. Reverse V
+// underneath so the two faces show the same knots at the same positions.
+func meshPlane() cubeJSON {
+	return cubeJSON{
+		Origin: [3]float64{-7, 9.98, -7},
+		Size:   [3]float64{14, 0, 14},
+		UV: map[string]face{
+			"up":   {UV: [2]float64{1, 1}, Size: [2]float64{14, 14}, Material: "mesh"},
+			"down": {UV: [2]float64{1, 15}, Size: [2]float64{14, -14}, Material: "mesh"},
+		},
 	}
-	return out
-}
-
-// rodCube draws a mesh rod with the mesh texture: the top and bottom sample
-// the rod's own line of the top-down picture, the one-pixel sides a pixel of
-// it away from the crossings. The rods along x are 0.01 pixel thicker so no
-// faces at the crossings are coplanar.
-func rodCube(r element) cubeJSON {
-	from, to := r.From, r.To
-	p := float64(rodPixel(r))
-	lo, hi := rodSpan(r)
-	n := float64(hi - lo + 1)
-	line := face{UV: [2]float64{p, float64(lo)}, Size: [2]float64{1, n}, Material: "mesh"}
-	side := face{UV: [2]float64{p, float64(lo)}, Size: [2]float64{1, 1}, Material: "mesh"}
-	if !along(r) {
-		from[1] -= 0.01
-		to[1] += 0.01
-		line = face{UV: [2]float64{float64(lo), p}, Size: [2]float64{n, 1}, Material: "mesh"}
-		side = face{UV: [2]float64{float64(lo), p}, Size: [2]float64{1, 1}, Material: "mesh"}
-	}
-	return cube(from, to, faceNames(r), func(f string) face {
-		if f == "up" || f == "down" {
-			return line
-		}
-		return side
-	})
 }
 
 // contentCube is the block on the mesh at a fill (1 nearly sifted, 8 fresh):
@@ -248,14 +167,8 @@ func contentCube(fill int) cubeJSON {
 	return c
 }
 
-func writeGeometry(pack string, frame, rods []element) {
-	var root []cubeJSON
-	for _, e := range frame {
-		root = append(root, cube(e.From, e.To, faceNames(e), autoUV(e.From, e.To)))
-	}
-	for _, r := range rods {
-		root = append(root, rodCube(r))
-	}
+func writeGeometry(pack string) {
+	root := append(frameCubes(), meshPlane())
 	bones := []any{map[string]any{"name": "root", "pivot": []float64{0, 0, 0}, "cubes": root}}
 	for fill := 1; fill <= sieveStages; fill++ {
 		bones = append(bones, map[string]any{"name": fmt.Sprintf("content_%d", fill), "pivot": []float64{0, 0, 0}, "cubes": []cubeJSON{contentCube(fill)}})

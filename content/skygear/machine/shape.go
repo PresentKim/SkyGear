@@ -48,6 +48,9 @@ var (
 
 // cubeProperties are the base properties of a cube kind.
 func cubeProperties(kind string) customblock.Properties {
+	if kind == KindLab || hasFieldModel(kind) || hasWorkshopFront(kind) {
+		return lookProperties(kind, 0, false)
+	}
 	if tex, ok := plainCubes[kind]; ok {
 		return customblock.Properties{Cube: true, Textures: map[string]customblock.Material{"*": blockmodel.AlphaMaterial(tex)}}
 	}

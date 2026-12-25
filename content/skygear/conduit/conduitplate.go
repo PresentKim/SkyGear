@@ -8,6 +8,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/energy"
+	"github.com/presentkim/skygear/common/itemnet"
 	"github.com/presentkim/skygear/content/skygear/core"
 )
 
@@ -44,7 +45,8 @@ func FaceIndex(f cube.Face) int {
 // plugsOf returns the connectors a bundle should have: for each kind of conduit
 // in it and side where the kind meets a block that is not a conduit of its
 // kind, the tier of the conduit. An item conduit also has its connector where
-// the side is switched off (the plate is how it is switched on again).
+// the side is switched off (a click on its square is how it is switched on
+// again), though no plate entity is drawn there (plateShown).
 func plugsOf(tx *world.Tx, pos cube.Pos, b Bundle) plugs {
 	return b.plugsFrom(b.sides(tx, pos))
 }
@@ -88,17 +90,27 @@ func PlateKinds(tx *world.Tx, pos cube.Pos, b Bundle, side int) []int {
 	return out
 }
 
+// plateShown reports whether the plate on a side of a bundle draws anything.
+// The pack draws only the item conduit's collar and arrows, and nothing on a
+// side switched off (conduit_plate.render_controllers.json), so a side with
+// only an energy or fluid connector, or an item side that is off, gets no
+// entity. Its connector is still there: clicks find it from the plugs
+// (PlateHit, Bundle.Activate), not from the entity, which has no hitbox.
+func plateShown(plugs plugs, b Bundle, side int) bool {
+	return plugs[side][1] != 0 && b.Modes[Faces[side]] != itemnet.Off
+}
+
 // plateLook returns the two numbers of the plate on a side of a bundle, and
-// whether it needs a plate at all.
+// whether it needs a plate entity at all (plateShown).
 func plateLook(plugs plugs, b Bundle, side int) (variant, mark int32, any bool) {
+	if !plateShown(plugs, b, side) {
+		return 0, 0, false
+	}
 	kinds := 0
 	for k := range 3 {
 		if plugs[side][k] != 0 {
 			kinds |= 1 << k
 		}
-	}
-	if kinds == 0 {
-		return 0, 0, false
 	}
 	f := Faces[side]
 	variant = int32(side + 6*kinds + 48*int(b.Modes[f]) + 192*b.Extract[f] + 3072*b.Insert[f])
@@ -181,30 +193,49 @@ func (plateType) EncodeNBT(*world.EntityData) map[string]any { return nil }
 // syncPlates makes the plates of the bundle at pos what its plugs say.
 // Unless verify is set, a plate whose look is as remembered is taken as alive.
 func syncPlates(s *core.Session, tx *world.Tx, pos cube.Pos, b Bundle, plugs plugs, verify bool) {
+	l := LocalOf(s)
 	for side := range Faces {
 		key := PlateKey{pos, side}
 		variant, mark, need := plateLook(plugs, b, side)
-		if h, ok := LocalOf(s).Plates[key]; ok {
-			if !verify && need && LocalOf(s).looks[h] == [2]int32{variant, mark} {
+		replaced := false
+		if h, ok := l.Plates[key]; ok {
+			if !verify && need && l.looks[h] == [2]int32{variant, mark} {
 				continue
 			}
-			delete(LocalOf(s).looks, h)
+			delete(l.looks, h)
 			if e, alive := h.Entity(tx); alive {
 				d := e.(*Plate).data.Data.(*plateData)
 				if need && d.variant == variant && d.mark == mark {
+					l.looks[h] = [2]int32{variant, mark}
 					continue
 				}
 				_ = e.Close()
 			}
-			delete(LocalOf(s).Plates, key)
+			delete(l.Plates, key)
+			if need {
+				replaced = true
+			} else {
+				l.plateCounts.Removed++
+			}
 		}
 		if !need {
+			if plugs[side] != ([3]int{}) {
+				l.hidden[key] = struct{}{}
+			} else {
+				delete(l.hidden, key)
+			}
 			continue
+		}
+		delete(l.hidden, key)
+		if replaced {
+			l.plateCounts.Replaced++
+		} else {
+			l.plateCounts.Spawned++
 		}
 		h := world.EntitySpawnOpts{Position: mgl64.Vec3{float64(pos[0]) + 0.5, float64(pos[1]), float64(pos[2]) + 0.5}}.
 			New(PlateType, plateConfig{key: key, variant: variant, mark: mark})
-		LocalOf(s).Plates[key] = h
-		LocalOf(s).looks[h] = [2]int32{variant, mark}
+		l.Plates[key] = h
+		l.looks[h] = [2]int32{variant, mark}
 		tx.AddEntity(h)
 	}
 }
@@ -214,12 +245,14 @@ func removePlates(s *core.Session, tx *world.Tx, pos cube.Pos) {
 	plates := LocalOf(s).Plates
 	for side := range Faces {
 		k := PlateKey{pos, side}
+		delete(LocalOf(s).hidden, k)
 		h, ok := plates[k]
 		if !ok {
 			continue
 		}
 		delete(plates, k)
 		delete(LocalOf(s).looks, h)
+		LocalOf(s).plateCounts.Removed++
 		if e, ok := h.Entity(tx); ok {
 			_ = e.Close()
 		}
@@ -346,4 +379,49 @@ func bundleHasPlate(tx *world.Tx, pos cube.Pos, b Bundle) bool {
 		}
 	}
 	return false
+}
+
+// PlateCounts are what syncPlates and removePlates did since the save started:
+// plate entities made for a side that had none, made again over one with
+// other numbers, and taken away.
+type PlateCounts struct {
+	Spawned, Replaced, Removed int
+}
+
+// PlateStats is a look at the connector plates of a save, for measuring the
+// rendering plan (docs/plans/2026-12-17-conduit-ports.spec.md).
+type PlateStats struct {
+	PlateCounts
+	// Live is the number of plate entities; Hidden the number of sides with a
+	// connector that draw nothing and so have none.
+	Live, Hidden int
+	// PerBundle[n] is the number of bundle positions with n plate entities,
+	// n from 1 to 6 (PerBundle[0] stays 0: a bundle with none is not seen).
+	PerBundle [7]int
+	// Grouped is how many entities the plan's way A (up to four sides of a
+	// position in one entity) would need for the same plates, and SingleFree
+	// how many positions have one plate and an empty second layer, where way B
+	// could draw it as a block instead.
+	Grouped, SingleFree int
+}
+
+// PlateStatsOf returns the plate counts of the save of s; tx, if not nil,
+// is used to read the bundles for SingleFree.
+func PlateStatsOf(s *core.Session, tx *world.Tx) PlateStats {
+	l := LocalOf(s)
+	st := PlateStats{PlateCounts: l.plateCounts, Live: len(l.Plates), Hidden: len(l.hidden)}
+	per := map[cube.Pos]int{}
+	for k := range l.Plates {
+		per[k.Pos]++
+	}
+	for pos, n := range per {
+		st.PerBundle[n]++
+		st.Grouped += (n + 3) / 4
+		if n == 1 && tx != nil {
+			if b, ok := tx.Block(pos).(Bundle); ok && b.secondLayer() == nil {
+				st.SingleFree++
+			}
+		}
+	}
+	return st
 }

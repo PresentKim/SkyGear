@@ -1231,6 +1231,7 @@ func (s *Session) OpenBlockContainer(pos cube.Pos, tx *world.Tx) {
 	}
 
 	s.openedContainerID.Store(uint32(containerType))
+	s.refreshTail(tx) // skygear patch: extend before opening the recipe book.
 	s.writePacket(&packet.ContainerOpen{
 		WindowID:                nextID,
 		ContainerType:           containerType,
@@ -1419,6 +1420,11 @@ func (s *Session) closeWindow(clientRequested bool) bool {
 	containerType := byte(s.openedContainerID.Load())
 	windowID := byte(s.openedWindowID.Load())
 
+	// skygear patch: detach workbench sources on both client and server closes.
+	if containerType == protocol.ContainerTypeWorkbench && s.extension != nil {
+		s.tail = s.extension(nil, nil)
+		s.sendInv(s.inv, protocol.WindowIDInventory)
+	}
 	s.openedContainerID.Store(0)
 	s.openedWindow.Store(inventory.New(1, nil))
 	if !clientRequested {

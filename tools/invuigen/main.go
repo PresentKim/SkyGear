@@ -246,7 +246,13 @@ func button(size any, def, hover, pressed string, tip bool) obj {
 	state := func(texture string, withTip bool) obj {
 		c := []any{}
 		if texture != "" {
-			c = append(c, obj{"bg": image(texture, []any{"100%", "100%"}, 1, nil)})
+			bg := image(texture, []any{"100%", "100%"}, 1, nil)
+			// These flat 4x4 swatches must cover rectangular buttons too.
+			if texture == "textures/ui/sg/hover_flat" || texture == "textures/ui/sg/press_flat" {
+				bg["keep_ratio"] = false
+				bg["nineslice_size"] = []any{1, 1, 1, 1}
+			}
+			c = append(c, obj{"bg": bg})
 		}
 		if withTip {
 			c = append(c, obj{"tip": obj{"type": "custom", "renderer": "hover_text_renderer", "allow_clipping": false, "layer": 30}})
@@ -327,6 +333,9 @@ const (
 	btnTex   = "textures/ui/sg/button"
 	btnHover = "textures/ui/sg/button_hover"
 	btnPress = "textures/ui/sg/button_pressed"
+	// rowChosen is the chosen row of a list: a white frame and bar on a
+	// lighter face (tools/uitextures)
+	rowChosen = "textures/ui/sg/row_chosen"
 
 	plateTex   = "textures/ui/sg/plate"
 	plateHover = "textures/ui/sg/plate_hover"
@@ -859,7 +868,7 @@ func defs() obj {
 	d["info_slot"] = panel([]any{"100%", 8}, obj{"l": label(dim, 0.7, []any{"100%", "default"}, top)})
 	d["list_cell"] = with(panel([]any{"100%", 32},
 		obj{"b": press(button([]any{"100%", 30}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
-		obj{"chosen": image(btnHover, []any{"100%", 30}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
+		obj{"chosen": image(rowChosen, []any{"100%", 30}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
 		obj{"i": with(panel([]any{20, 20}, obj{"i": icon(20)}), obj{"layer": 3, "offset": []any{5, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		obj{"name": faceLabel(light, 1.0, []any{"100% - 30px", 9}, with(obj{"layer": 4, "shadow": true, "offset": []any{27, 5}}, top))},
 		obj{"info": with(infoLine, with(obj{"offset": []any{27, 16}, "layer": 4}, top))},
@@ -1369,11 +1378,15 @@ func planeDefs(d obj, keyButton func(string) obj) {
 // quest is an 18 pixel shape at a cell's top left, the rest of the cell the
 // gaps a line runs through, its lane at laneX. The window is as tall as the
 // other menu windows, so with the toolbar over it it fits the same screens.
+// It is at most 376 wide, the narrowest GUI a desktop client draws (the
+// wiki's JSON UI rules LAY-47 and LAY-78): a wider window lost its right edge
+// on a 1128x750 window. The widest chapter takes all 11 columns, so the cells
+// and the chapter list are narrower instead of the canvas.
 const (
-	questW, questH         = 410, 166
-	questSideW             = 116
-	questCellW, questCellH = 24, 24
-	laneX                  = 21
+	questW, questH         = 376, 166
+	questSideW             = 100
+	questCellW, questCellH = 23, 24
+	laneX                  = 20
 )
 
 func questDefs(d obj, gap func(int) obj) {
@@ -1469,7 +1482,7 @@ func questDefs(d obj, gap func(int) obj) {
 	d["quest_count"] = panel([]any{30, 10}, obj{"l": label(dim, 0.7, []any{"100%", "default"}, obj{"text_alignment": "right", "anchor_from": "right_middle", "anchor_to": "right_middle"})})
 	d["quest_chapter"] = with(panel([]any{"100%", 22},
 		obj{"b": press(with(button([]any{"100%", 20}, btnTex, btnHover, btnPress, false), top), has(invui.KindRow))},
-		obj{"on": image(btnHover, []any{"100%", 20}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
+		obj{"on": image(rowChosen, []any{"100%", 20}, 1, with(obj{"bindings": shown(has(invui.KindChosen))}, top))},
 		obj{"i": with(panel([]any{14, 14}, obj{"i": icon(14)}), obj{"layer": 3, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"l": faceLabel(light, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 4, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		obj{"lon": faceLabel(highlight, 0.75, []any{"100% - 46px", "default"}, obj{"layer": 5, "shadow": true, "offset": []any{20, 6}, "anchor_from": "top_left", "anchor_to": "top_left"})},
@@ -1542,7 +1555,7 @@ func homeDefs(d obj) {
 			obj{"bg": rect(lobbyDark, []any{96, 4}, nil, 1)},
 			obj{"fill": with(slots("vertical", []any{94, 2}, []any{at("f", "home_fill", cellSlot(invui.HomeFillCell), nil)}), with(obj{"offset": []any{1, 1}, "layer": 2}, top))},
 		), with(obj{"layer": 4, "offset": []any{33, 21}}, top))},
-		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 27}}, top)),
+		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 26}}, top)),
 	), pos("top_left", 8, 7))
 
 	// The square buttons at the top right, the label as the tooltip, the
@@ -1564,19 +1577,21 @@ func homeDefs(d obj) {
 	), obj{"bindings": shown(filled)})
 	corner := with(slots("horizontal", []any{"100%c", 22}, corners), pos("top_right", -8, 9))
 
-	// The tiles down the left.
+	// Keep the caption above the bottom bevel, including the Korean
+	// font's baseline gap. Allow one line for "Titles & Looks" too.
+	const tileW = 58
 	sides := []any{}
 	for i := 0; i < invui.HomeSides; i++ {
 		si, sb := row(invui.HomeSideRow0 + i)
 		sides = append(sides, at(fmt.Sprintf("s%d", i), "home_tile", si, with(face(si, sb), obj{"$badge_index": ix(cellSlot(invui.HomeSideBadge0 + i))})))
 	}
-	d["home_tile"] = with(panel([]any{38, 32},
-		obj{"b": press(with(flatButton([]any{38, 28}, "lobby", false), top), "")},
-		obj{"i": with(icon(14), obj{"layer": 3, "offset": []any{0, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-		obj{"l": faceLabel(white, 0.79, []any{36, "default"}, obj{"layer": 4, "offset": []any{0, 19}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+	d["home_tile"] = with(panel([]any{tileW, 32},
+		obj{"b": press(with(flatButton([]any{tileW, 28}, "lobby", false), top), "")},
+		obj{"i": with(icon(14), obj{"layer": 3, "offset": []any{0, 2}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+		obj{"l": faceLabel(white, 0.79, []any{tileW - 6, "default"}, obj{"layer": 4, "offset": []any{0, 16}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "offset": []any{4, -3}, "anchor_from": "top_right", "anchor_to": "top_right"})},
 	), obj{"bindings": shown(filled)})
-	side := with(slots("vertical", []any{38, "100%c"}, sides), pos("top_left", 8, 53))
+	side := with(slots("vertical", []any{tileW, "100%c"}, sides), pos("top_left", 8, 53))
 
 	// The feed at the bottom left.
 	feeds := []any{}
@@ -1630,7 +1645,7 @@ func homeDefs(d obj) {
 	d["home_play_sub"] = panel([]any{150, 6}, obj{"l": label(rgb(0xe3, 0xf5, 0xda), 0.79, []any{"100%", "default"}, obj{"text_alignment": "center"})})
 	play := panel([]any{156, 30},
 		obj{"b": slots("vertical", []any{156, 30}, []any{at("p", "home_play", playI, face(playI, playB))})},
-		obj{"sub": with(slots("vertical", []any{150, 6}, []any{at("s", "home_play_sub", cellSlot(invui.HomeSubCell), nil)}), obj{"layer": 5, "offset": []any{0, -5}, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle"})},
+		obj{"sub": with(slots("vertical", []any{150, 6}, []any{at("s", "home_play_sub", cellSlot(invui.HomeSubCell), nil)}), obj{"layer": 5, "offset": []any{0, -6}, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle"})},
 	)
 	manageI, manageB := row(invui.HomeManageRow)
 	lightButton := func(w, h int) obj {

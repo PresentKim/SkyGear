@@ -66,6 +66,27 @@ func TestSubChunkCacheInvalidatedOnSetBlock(t *testing.T) {
 	})
 }
 
+func TestSubChunkCacheKeptOnSetBlockEntity(t *testing.T) {
+	w := subCacheWorld(t)
+	w.Do(func(tx *world.Tx) {
+		col := loadedColumn(tx)
+		pos := cube.Pos{1, 64, 1}
+		tx.SetBlock(pos, block.NewChest(), nil)
+		ind := int16(col.SubIndex(64))
+		a := subChunkNetData(col, ind, true)
+		// Same block, new block entity data: only the per-request NBT changes.
+		c := block.NewChest()
+		c.CustomName = "renamed"
+		tx.SetBlockEntity(pos, c)
+		if b := subChunkNetData(col, ind, true); b != a {
+			t.Fatal("block entity update dropped the cached sub chunk")
+		}
+		if col.BlockEntities[pos].(block.Chest).CustomName != "renamed" {
+			t.Fatal("block entity was not stored")
+		}
+	})
+}
+
 func BenchmarkSubChunkEntry(b *testing.B) {
 	registerTestRecipes()
 	w := world.Config{Synchronous: true}.New()

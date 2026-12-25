@@ -49,7 +49,7 @@ func UseStickOnChest(s *core.Session, p *player.Player, tx *world.Tx, pos cube.P
 	depositMatching(p.Inventory(), inv)
 	if countChestUse(s, p, pos) >= chestSortUses {
 		delete(chestStreaks.Of(s), p.H())
-		sortInventory(inv)
+		SortInventory(inv)
 	}
 	return true
 }
@@ -94,15 +94,24 @@ func holdsLike(inv *inventory.Inventory, it item.Stack) bool {
 	return false
 }
 
-// sortInventory merges the stacks of inv that stack together and lays them
+// SortInventory merges the stacks of inv that stack together and lays them
 // out from the first slot, ordered by item identifier.
-func sortInventory(inv *inventory.Inventory) {
+func SortInventory(inv *inventory.Inventory) {
+	sortFrom(inv, 0)
+}
+
+// SortBackpack sorts only the three rows above the hotbar.
+func SortBackpack(p *player.Player) { sortFrom(p.Inventory(), hotbarSize) }
+
+func sortFrom(inv *inventory.Inventory, start int) {
 	var merged []item.Stack
-	for _, it := range inv.Slots() {
+	for _, it := range inv.Slots()[start:] {
 		if it.Empty() {
 			continue
 		}
-		if i := slices.IndexFunc(merged, it.Comparable); i >= 0 {
+		if i := slices.IndexFunc(merged, func(other item.Stack) bool {
+			return it.MaxCount() > 1 && it.MaxCount() == other.MaxCount() && it.Unbreakable() == other.Unbreakable() && it.Durability() == other.Durability() && it.Comparable(other)
+		}); i >= 0 {
 			merged[i] = merged[i].Grow(it.Count())
 		} else {
 			merged = append(merged, it)
@@ -117,11 +126,14 @@ func sortInventory(inv *inventory.Inventory) {
 			stacks = append(stacks, it.Grow(min(left, it.MaxCount())-it.Count()))
 		}
 	}
-	for slot := range inv.Size() {
+	if len(stacks) > inv.Size()-start {
+		return
+	}
+	for slot := range inv.Size() - start {
 		var it item.Stack
 		if slot < len(stacks) {
 			it = stacks[slot]
 		}
-		_ = inv.SetItem(slot, it)
+		_ = inv.SetItem(start+slot, it)
 	}
 }

@@ -2,3 +2,6 @@ sgquick.takeAll=모두 꺼내기
 sgquick.putAll=모두 넣기
 sgquick.putMatching=있는 것만 넣기
 sg.search.placeholder=검색
+sgquick.sortInventory=내 가방 정렬 (단축바 제외)
+sgquick.sortContainer=보관함 정렬
+sgquick.linked=연결 상자

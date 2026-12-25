@@ -93,6 +93,11 @@ type Session struct {
 	// (skygear patch)
 	recipeFilter func(recipe.Recipe) bool
 
+	// skygear patch: transaction-local inventory extension.
+	extension InventoryExtension
+	tail      []ExtendedSlot
+	tailIDs   []int32
+
 	blobMu                sync.Mutex
 	blobs                 map[uint64][]byte
 	openChunkTransactions []map[uint64]struct{}
@@ -474,6 +479,7 @@ func (s *Session) background() {
 						enums, enumValues = s.enums(c)
 					}
 				}
+				s.refreshTail(tx) // skygear patch
 				s.sendChunks(tx, c)
 				return nil
 			}); err != nil {

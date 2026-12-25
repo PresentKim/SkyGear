@@ -78,6 +78,8 @@ const lobbyLocks = packet.ClientInputLockCamera | packet.ClientInputLockMovement
 	packet.ClientInputLockMoveForward | packet.ClientInputLockMoveBackward |
 	packet.ClientInputLockMoveLeft | packet.ClientInputLockMoveRight
 
+const lobbyTrack = "skygear.lantern_tree"
+
 // showLobbyScene sets p's lobby view: the camera on the lobby island, the
 // vanilla HUD hidden, the inputs locked but jumping and sneaking, and the
 // other players hidden both ways. It runs in the lobby transaction.
@@ -90,7 +92,14 @@ func showLobbyScene(p *player.Player, tx *world.Tx) {
 	// faces the camera. The body is hidden, the model is shown once the
 	// client has the island's chunks.
 	p.SetInvisible()
-	sghook.AfterClientReady(p, func(p *player.Player, _ *world.Tx) { showLobbyModel(p) })
+	lobbyWorld := tx.World()
+	sghook.AfterClientReady(p, func(p *player.Player, ready *world.Tx) {
+		if ready.World() != lobbyWorld {
+			return
+		}
+		showLobbyModel(p)
+		sghook.PlayLocalSound(p, lobbyTrack, true)
+	})
 	for e := range tx.Players() {
 		if o := e.(*player.Player); o.H() != p.H() {
 			p.HideEntity(o)
@@ -102,6 +111,7 @@ func showLobbyScene(p *player.Player, tx *world.Tx) {
 // leaveLobbyScene undoes showLobbyScene for p going into a save: the save
 // shows its players as its chunks arrive.
 func leaveLobbyScene(p *player.Player) {
+	sghook.StopLocalSound(p, lobbyTrack)
 	stopLobbyMotion(p)
 	sghook.RemoveFakeEntity(p, lobbyModelID)
 	p.SetVisible()

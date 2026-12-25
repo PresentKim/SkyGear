@@ -144,7 +144,10 @@
   // (slot 8, machine.StatusSlot) that holds a barrier while the machine is
   // stopped. Both are read by the format codes their names end with
   // (machine.GaugeMark, machine.StopMark); a machine without energy fills the
-  // gauge slot with the filler, which hides the whole column.
+  // gauge slot with the filler, which hides the whole column. The names are
+  // read through latches (sg_machine.slot_latch): the client empties every
+  // slot's #hover_text for a moment on each slot press, which made the
+  // battery and the stop mark blink.
   "power_column": {
     "type": "collection_panel",
     "collection_name": "container_items",
@@ -152,22 +155,39 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "controls": [
+      { "sg_gauge_latch@sg_machine.slot_latch": { "collection_index": 17 } },
+      { "sg_stop_latch@sg_machine.slot_latch": { "collection_index": 8 } },
       { "battery@sg_machine.battery": { "collection_index": 17 } },
-      { "stop_bg@sg_machine.when_marked": { "collection_index": 17, "$marked": "(not ((#hover_text - '§g§') = #hover_text))", "offset": [ 0, 36 ], "controls": [ { "bg@sg_machine.slot_bg": {} } ] } },
-      { "stop@sg_machine.when_marked": { "collection_index": 8, "$marked": "(not ((#hover_text - '§g§b') = #hover_text))", "offset": [ 0, 36 ], "layer": 2, "controls": [ { "slot@sg_machine.indicator": {} } ] } }
+      { "stop_bg@sg_machine.when_marked": { "collection_index": 17, "$latch": "sg_gauge_latch", "$marked": "(not ((#saved - '§g§') = #saved))", "offset": [ 0, 36 ], "controls": [ { "bg@sg_machine.slot_bg": {} } ] } },
+      { "stop@sg_machine.when_marked": { "collection_index": 8, "$latch": "sg_stop_latch", "$marked": "(not ((#saved - '§g§b') = #saved))", "offset": [ 0, 36 ], "layer": 2, "controls": [ { "slot@sg_machine.indicator": {} } ] } }
     ]
   },
-  // A panel of one slot's size, shown while the name of the item in its slot
-  // has a mark in it ($marked, an expression on #hover_text: the client does
-  // not put a variable inside an expression).
+  // The last name of the item in a slot (the wiki's JSON UI rule BND-18, the
+  // form that keeps reading under a hidden page). It is shown, and copies the
+  // name, except while the name is empty with an item in the slot: the moment
+  // of a press (HOST-50). An empty slot copies the empty name. Its name must be
+  // unique in the screen: readers find it by name from the screen's root.
+  "slot_latch": {
+    "type": "panel",
+    "size": [ 0, 0 ],
+    "property_bag": { "#saved": "" },
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux" },
+      { "binding_type": "view", "source_property_name": "(not ((#hover_text = '') and (#item_id_aux > 0)))", "target_property_name": "#visible" },
+      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visible" }
+    ]
+  },
+  // A panel of one slot's size, shown while the name its latch ($latch) keeps
+  // has a mark in it ($marked, an expression on #saved: the client does not
+  // put a variable inside an expression).
   "when_marked": {
     "type": "panel",
     "size": [ 18, 18 ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "bindings": [
-      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
-      { "binding_type": "view", "source_property_name": "$marked", "target_property_name": "#visible" }
+      { "binding_type": "view", "source_control_name": "$latch", "source_property_name": "$marked", "target_property_name": "#visible" }
     ]
   },
   // The gauge item is drawn twice under the battery so its tooltip shows over
@@ -178,8 +198,7 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "bindings": [
-      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
-      { "binding_type": "view", "source_property_name": "(not ((#hover_text - '§g§') = #hover_text))", "target_property_name": "#visible" }
+      { "binding_type": "view", "source_control_name": "sg_gauge_latch", "source_property_name": "(not ((#saved - '§g§') = #saved))", "target_property_name": "#visible" }
     ],
     "controls": [
       { "hover_top@sg_machine.indicator": { "layer": 1, "anchor_from": "top_left", "anchor_to": "top_left" } },
@@ -192,16 +211,16 @@
           "layer": 20
         }
       },
-      { "f1@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§1') = #hover_text))", "$fill_size": [ 10, 3 ] } },
-      { "f2@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§2') = #hover_text))", "$fill_size": [ 10, 6 ] } },
-      { "f3@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§3') = #hover_text))", "$fill_size": [ 10, 9 ] } },
-      { "f4@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§4') = #hover_text))", "$fill_size": [ 10, 12 ] } },
-      { "f5@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§5') = #hover_text))", "$fill_size": [ 10, 15 ] } },
-      { "f6@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§6') = #hover_text))", "$fill_size": [ 10, 18 ] } },
-      { "f7@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§7') = #hover_text))", "$fill_size": [ 10, 21 ] } },
-      { "f8@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§8') = #hover_text))", "$fill_size": [ 10, 24 ] } },
-      { "f9@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§9') = #hover_text))", "$fill_size": [ 10, 27 ] } },
-      { "f10@sg_machine.battery_fill": { "$marked": "(not ((#hover_text - '§g§a') = #hover_text))", "$fill_size": [ 10, 30 ] } }
+      { "f1@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§1') = #saved))", "$fill_size": [ 10, 3 ] } },
+      { "f2@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§2') = #saved))", "$fill_size": [ 10, 6 ] } },
+      { "f3@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§3') = #saved))", "$fill_size": [ 10, 9 ] } },
+      { "f4@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§4') = #saved))", "$fill_size": [ 10, 12 ] } },
+      { "f5@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§5') = #saved))", "$fill_size": [ 10, 15 ] } },
+      { "f6@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§6') = #saved))", "$fill_size": [ 10, 18 ] } },
+      { "f7@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§7') = #saved))", "$fill_size": [ 10, 21 ] } },
+      { "f8@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§8') = #saved))", "$fill_size": [ 10, 24 ] } },
+      { "f9@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§9') = #saved))", "$fill_size": [ 10, 27 ] } },
+      { "f10@sg_machine.battery_fill": { "$marked": "(not ((#saved - '§g§a') = #saved))", "$fill_size": [ 10, 30 ] } }
     ]
   },
   "battery_fill": {
@@ -214,8 +233,7 @@
     "anchor_to": "bottom_middle",
     "layer": 21,
     "bindings": [
-      { "binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text" },
-      { "binding_type": "view", "source_property_name": "$marked", "target_property_name": "#visible" }
+      { "binding_type": "view", "source_control_name": "sg_gauge_latch", "source_property_name": "$marked", "target_property_name": "#visible" }
     ]
   },
   // The machine's slots fill the three rows of a chest, so the shared
@@ -354,6 +372,7 @@
       },
       {
         "root_panel@common.root_panel": {
+          "$sg_backpack_at_root": true,
           "layer": 1,
           "size": "$sg_machine_root_size",
           "controls": [
@@ -622,6 +641,20 @@
   // a count over 64 does not fit the stack. Taking out the format signs from
   // a text that reads as a number gives an empty text, so the reset code's
   // letter stays in front and the clip box cuts it off with the blanks.
+  "lost_panel@sg_machine.machine_panel": {
+    "$sg_machine_slots": "sg_terminal.lost_list",
+    "$sg_machine_outputs": "(#collection_index < 54)",
+    "$sg_machine_root_size": [ 176, 220 ],
+    "$sg_machine_top_size": [ "100%", 132 ],
+    "$sg_machine_bar": "sg_machine.lost_bar"
+  },
+  "lost_bar": {
+    "type": "image", "texture": "textures/ui/toolbar_background", "size": [ 30, 22 ],
+    "offset": [ 0, -22 ], "anchor_from": "top_right", "anchor_to": "top_right", "layer": 3,
+    "controls": [
+      { "close@common.light_close_button": { "$close_button_offset": [ 0, 0 ], "size": [ 15, 15 ], "anchor_from": "center", "anchor_to": "center" } }
+    ]
+  },
   "terminal_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_terminal.slots",
     "$sg_machine_outputs": "(#collection_index = -1)",

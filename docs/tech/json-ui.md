@@ -76,6 +76,7 @@ HUD·입력 폼처럼 게임과 상관없는 것은 `assets/resourcepack/sgui` �
 글을 받는 곳(`ui.Input`)은 커스텀 폼(`ModalFormRequest`) 하나다(`common/formui`, `common/ui` `openInput`). 메뉴 창은 글을 받을 수 없어서, 입력을 열면 메뉴 창을 닫고 폼을 연다.
 
 - 제목은 `sg:in:` 과 화면 제목이다. `server_form.json` 이 제목이 이 접두어로 시작하는 커스텀 폼을 `sg_form.input_screen`(326×166 창, 제목, 닫기 버튼, 라벨, 입력칸, 확인 버튼)으로 그리고, 다른 커스텀 폼은 바닐라대로 둔다.
+- 폼 화면(`third_party_server_screen`)은 열고 닫을 때 화면 애니메이션이 없다(`server_form.json` 이 `$screen_animations`·`$background_animations` 를 비운다). 메뉴 창처럼 바로 나타나고 사라지며, 창이 움직이는 동안 다음 폼이 와도 두 창이 겹쳐 보이지 않는다(mcbe-dev wiki HOST-43). 모든 서버 폼에 걸린다.
 - 확인은 입력한 글로 화면의 동작을 돌리고, 새 화면이 없으면 `ui.Idle` 을 부른다. 제목에 `ui.CreateToken` 이 있으면 확인 버튼이 `생성하기` 다.
 - 폼을 닫으면 돌아갈 화면(`ui.Input` 의 `back`)이 있으면 그것을, 없으면 화면의 닫기 동작이나 `ui.Idle` 을 돈다.
 - 검색(`ui.SearchGrid`)과 콘솔은 검색·실행 버튼이 입력 폼을 열고, 확인하면 결과를 담은 화면을 메뉴 창에 다시 그린다.

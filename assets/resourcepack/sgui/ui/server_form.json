@@ -1,6 +1,11 @@
 {
   "namespace": "server_form",
 
+  "third_party_server_screen": {
+    "$screen_animations": [],
+    "$background_animations": []
+  },
+
   "sg_custom_form": {
     "type": "panel",
     "size": [ "100%", "100%" ],

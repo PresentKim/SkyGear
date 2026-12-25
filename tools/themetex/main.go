@@ -54,8 +54,6 @@ var (
 	offEdge     = hex(0xA3A4A6)
 	invalidRing = hex(0xC93636)
 	muted       = hex(0x5A5B5C)
-	pastelOr    = hex(0xFFB98A)
-	pastelYel   = hex(0xFFEC72)
 	arrowOn     = hex(0xE6E8EB)
 )
 
@@ -304,22 +302,6 @@ func arrow(w, h int, col, hi color.NRGBA) canvas {
 	return c
 }
 
-var flameRows = []string{
-	"......#......",
-	".....##......",
-	"..#..###..#..",
-	"..##.###..##.",
-	".###.####.##.",
-	".####*###.###",
-	".##*##**#####",
-	"####**##*####",
-	"###*****##*##",
-	"####*****####",
-	".###*****###.",
-	"..#########..",
-	"...#######...",
-}
-
 var armorIcons = map[string][]string{
 	"helmet": {
 		"................",
@@ -502,8 +484,6 @@ func main() {
 	save("arrow_large", arrow(22, 15, cardOutline, offFace), "")
 	save("arrow_inactive", arrow(22, 15, cardOutline, offFace), "")
 	save("arrow_active", arrow(22, 15, arrowOn, white), "")
-	save("flame_empty_image", rows(13, 13, 0, flameRows, card, card), "")
-	save("flame_full_image", rows(13, 13, 0, flameRows, pastelOr, pastelYel), "")
 	for name, lines := range armorIcons {
 		save("empty_armor_slot_"+name, rows(16, 16, 2, lines, muted, muted), "")
 	}

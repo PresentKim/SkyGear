@@ -21,7 +21,7 @@ Dragonfly 자체를 확장하는 방법은 [dragonfly.md](dragonfly.md) 에 있�
 `content/skygear` 안의 패키지는 `content/skygear/layers_test.go` 의 `layers` 에 아래에서 위로 적혀 있다.
 
 - 데이터: `locales`, `naming`, `textfmt`, `formicon`, `blockmodel`, `netshape`, `sgitem`, `sievetable`, `wintext`, `machinerecipe`, `advancement`, `hopper`, `migrate`, `wire`
-- 핵심: `core`, `network`, `achievement`, `preview`, `look`, `autofill`, `decor`
+- 핵심: `core`, `network`, `achievement`, `preview`, `look`, `autofill`, `decor`, `bgm`
 - 진행: `progress`, `island`, `climate`
 - 기능: `machine`, `tinker`, `conduit`, `storage`, `farm`, `fairy`, `dimension`, `handwork`, `expand`, `copier`, `wand`, `netstore`, `elevator`
 - 내용 목록: `catalog`

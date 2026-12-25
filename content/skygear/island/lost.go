@@ -1,14 +1,23 @@
 package island
 
 import (
+	"fmt"
+	"slices"
 	"time"
 
 	"github.com/df-mc/dragonfly/server/item"
+	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/player"
+	"github.com/df-mc/dragonfly/server/world"
+	"github.com/presentkim/skygear/common/chestui"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/timed"
 	"github.com/presentkim/skygear/common/ui"
+	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
+	"github.com/presentkim/skygear/content/skygear/decor"
+	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
 // LostItem is a stack type in the lost-and-found box.
@@ -49,6 +58,7 @@ func AddLost(s *core.Session, it item.Stack) {
 	entry.Count += it.Count()
 	entry.LastDropped = now
 	StateOf(s).Lost = append([]*LostItem{entry}, StateOf(s).Lost...)
+	refreshLost(s)
 }
 
 // PurgeLost removes entries whose last drop is older than one instance day
@@ -61,29 +71,135 @@ func PurgeLost(s *core.Session) {
 			keep = append(keep, l)
 		}
 	}
-	StateOf(s).Lost = keep
+	if len(keep) != len(StateOf(s).Lost) {
+		StateOf(s).Lost = keep
+		refreshLost(s)
+	}
 }
 
-// TakeLost moves as much of l as fits into p's inventory and reports
-// whether any did.
-func TakeLost(s *core.Session, p *player.Player, l *LostItem) bool {
-	it, before := l.Decoded(), l.Count
-	for l.Count > 0 {
-		n := min(l.Count, it.MaxCount())
-		added, _ := p.Inventory().AddItem(it.Grow(n - it.Count()))
-		l.Count -= added
-		if added < n {
-			ui.Notify(p, "%s", i18n.T(i18n.Of(p), "lost.inventoryFull"))
+// All viewers use the same slots. The save keeps merged counts, including
+// overflow that becomes visible when the chest is reopened.
+var lostWindows = core.NewPart[lostWindow](nil)
+
+type lostWindow struct {
+	chest   *chestui.Storage
+	lang    string
+	entries [54]*LostItem
+	filling bool
+}
+
+func LostChest(s *core.Session, lang string) *chestui.Storage {
+	PurgeLost(s)
+	w := lostWindows.Of(s)
+	w.lang = lang
+	title := "§d§m§l§r" + i18n.T(lang, "lost.title")
+	if w.chest == nil {
+		w.chest = chestui.NewStorage(2*len(w.entries), title)
+		w.chest.Inventory().Handle(lostHandler{s, w})
+		w.chest.OnChange(func(slot int, before, after item.Stack) {
+			if w.filling || slot >= len(w.entries) {
+				return
+			}
+			l := w.entries[slot]
+			if l == nil {
+				return
+			}
+			// A rejected multi-action request restores its previous stacks
+			// through SetItem too. Apply both directions of the delta.
+			state := StateOf(s)
+			if l.Count == 0 && after.Count() > before.Count() {
+				state.Lost = append([]*LostItem{l}, state.Lost...)
+			}
+			l.Count += after.Count() - before.Count()
+			if l.Count == 0 {
+				state.Lost = slices.DeleteFunc(state.Lost, func(e *LostItem) bool { return e == l })
+			}
+		})
+	}
+	w.chest.SetTitle(title)
+	w.fill(s)
+	return w.chest
+}
+
+func refreshLost(s *core.Session) {
+	if w := lostWindows.Of(s); w.chest != nil && w.chest.HasViewers() {
+		w.fill(s)
+	}
+}
+
+func (w *lostWindow) fill(s *core.Session) {
+	clear(w.entries[:])
+	slot := 0
+	for _, l := range StateOf(s).Lost {
+		if slot == len(w.entries) {
 			break
 		}
-	}
-	if l.Count <= 0 {
-		for i, e := range StateOf(s).Lost {
-			if e == l {
-				StateOf(s).Lost = append(StateOf(s).Lost[:i], StateOf(s).Lost[i+1:]...)
-				break
-			}
+		if l.Count > 0 && !l.Decoded().Empty() {
+			w.entries[slot] = l
+			slot++
 		}
 	}
-	return l.Count < before
+	w.chest.Batch(func() {
+		for i := range w.entries {
+			w.refreshSlot(i)
+		}
+	})
+}
+
+// The real stack stays unmodified. Its non-interactive twin supplies
+// the aggregate count and tooltip to the terminal's renderer.
+func (w *lostWindow) refreshSlot(slot int) {
+	w.filling = true
+	defer func() { w.filling = false }()
+	var take, show item.Stack
+	if l := w.entries[slot]; l != nil && l.Count > 0 {
+		it := l.Decoded()
+		take = it.Grow(min(l.Count, it.MaxCount()) - it.Count())
+		show = it.Grow(1 - it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count)) + "§r" + i18n.Plain(decor.TipName(w.lang, it))).WithLore(fmt.Sprintf(i18n.T(w.lang, "storage.tip"), l.Count))
+	}
+	inv := w.chest.Inventory()
+	_ = inv.SetItem(slot, take)
+	_ = inv.SetItem(slot+len(w.entries), show)
+}
+
+type lostHandler struct {
+	s *core.Session
+	w *lostWindow
+}
+
+func (h lostHandler) HandlePlace(ctx *inventory.Context, _ int, it item.Stack) {
+	if !it.Empty() {
+		ctx.Cancel()
+	}
+}
+func (h lostHandler) HandleDrop(ctx *inventory.Context, slot int, it item.Stack) {
+	h.HandleTake(ctx, slot, it)
+}
+func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack) {
+	if slot < 0 || slot >= len(h.w.entries) {
+		ctx.Cancel()
+		return
+	}
+	if it.Empty() {
+		return
+	}
+	l := h.w.entries[slot]
+	if l == nil || timed.Expired(it) || l.Count < it.Count() {
+		ctx.Cancel()
+		return
+	}
+	if p, ok := ctx.Val().(*player.Player); ok {
+		before := l.Count
+		// Refill after the stack request commits or rolls back, so the
+		// replacement cannot be taken again in the same request.
+		p.Tx().Defer(func(tx *world.Tx) {
+			if h.w.entries[slot] != l {
+				return
+			}
+			h.w.refreshSlot(slot)
+			if l.Count < before {
+				progress.Advance(h.s, tx, advancement.Lost)
+			}
+		})
+	}
 }

@@ -200,6 +200,20 @@ func ContainerOpen(s *session.Session) bool {
 	return field[atomic.Bool](s, "containerOpened").Load()
 }
 
+// Breaking returns the current continuous break, including the start time
+// Dragonfly preserves across repeated client start packets. Call in p's tx.
+func Breaking(p *player.Player) (cube.Pos, time.Time, bool) {
+	return *field[cube.Pos](p, "breakingPos"), *field[time.Time](p, "breakStarted"), *field[bool](p, "breaking")
+}
+
+// OpenInventory returns the current window and its block position.
+func OpenInventory(s *session.Session) (*inventory.Inventory, cube.Pos) {
+	if !ContainerOpen(s) {
+		return nil, cube.Pos{}
+	}
+	return field[atomic.Pointer[inventory.Inventory]](s, "openedWindow").Load(), *field[atomic.Pointer[cube.Pos]](s, "openedPos").Load()
+}
+
 // OpenWindow takes the next window ID of s and makes inv the open
 // container window there, so Dragonfly moves items in and out of it
 // (ContainerLevelEntity). The caller sends ContainerOpen. pos is where

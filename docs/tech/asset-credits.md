@@ -8,20 +8,20 @@
 
 | 모드 | 저장소 | 확인한 커밋 | 라이선스 | 쓴 곳 |
 |---|---|---|---|---|
-| Mekanism | https://github.com/mekanism/Mekanism | `90bb3de4c7` | MIT (README: 모드 전체) | 합금(인퓨즈·강화·원자), 제어 회로 I~IV, 강화 키트(티어 인스톨러), 설정 복사기, 주괴·가루·덩어리(주석·납·청동·강철·구리·금·철), 전기 화로·전기 도가니·유체 탱크 면 |
-| Ender IO | https://github.com/Team-EnderIO/EnderIO | `a25cd60d65` | Unlicense, 외부 기여 그림은 CC0(`third_party/licenses/`) | 합금로·자동 제작기·몬스터 시뮬레이터·광석 세척기·정수 추출기·발전기류·흡수기·벌목기·에너지 셀 면, 도관 접합제, 도관 텍스처(기존) |
-| Tinkers' Construct | https://github.com/SlimeKnights/TinkersConstruct | `f4e77d43f3` | MIT (README: 코드와 텍스처 모두) | 장비 제작대 |
+| Mekanism | https://github.com/mekanism/Mekanism | `90bb3de4c7` | MIT (README: 모드 전체) | 합금(인퓨즈·강화·원자), 제어 회로 I~IV, 강화 키트(티어 인스톨러), 설정 복사기, 주괴·가루·덩어리(주석·납·청동·강철·구리·금·철), 전기 화로·전기 도가니 면 |
+| Ender IO | https://github.com/Team-EnderIO/EnderIO | `a25cd60d65` | Unlicense, 외부 기여 그림은 CC0(`third_party/licenses/`) | 합금로 면, 도관 접합제, 도관 텍스처(기존) |
+| Tinkers' Construct | https://github.com/SlimeKnights/TinkersConstruct | `f4e77d43f3` | MIT (README: 코드와 텍스처 모두) | 장비 제작대 구형 텍스처 출처 |
 | Storage Drawers | https://github.com/jaquadro/StorageDrawers | `62a33ab1aa` | MIT | 스토리지 관리 블록, 서랍 인터페이스 |
 | Refined Storage | https://github.com/refinedmods/refinedstorage | `60ce906c16` | MIT | 입력기·출력기·외부 저장공간의 한국어 이름과 창 글(화이트리스트·블랙리스트, 우선 순위), `lang/ko_kr.json` |
 | Refined Storage 2 | https://github.com/refinedmods/refinedstorage2 | `d33a173017` | MIT | 스토리지 망의 컨트롤러·디스크 드라이브·단말·패턴 인코더·자동 제작 장치 면(구멍은 `cutouts/light_blue` 을 밑에 깐다), 케이블·머리 테두리 텍스처(머리는 가장자리 1픽셀에만 입력기 파랑·출력기 주황·외부 저장공간 보라를 옅게 섞음), 저장 디스크 1k~64k, 패턴, 속도·세트 업그레이드 (`MODTEX_ONLY=rs go run ./tools/modtex`). 케이블·입력기·출력기·외부 저장공간의 모양은 `models/block/cable/core`·`cable/extension`·`importer`·`exporter`·`external_storage` 의 상자를 옮긴 것이다(`content/skygear/netshape`, `tools/netgeo`) |
-| Ex Nihilo Fabrico | https://github.com/SirLyle/ExNihiloFabrico (기본 브랜치 `1.14.4-Fabric`) | `5224a14b7b` | MIT (`LICENSE`: 원작 MikeLydeamore, 이식·텍스처 기여자 포함) | 체 세 종류의 모델(다리·틀, 메쉬 막대 여덟 개, 내용물 높이)과 메쉬 텍스처(블록 `sieve_mesh*`, 아이템 `mesh_*`). `tools/fabricotex` 가 모델 JSON(`models/block/sieve.json`, `models/item/mesh.json`)에서 만든다. 크룩 네 개 아이템 그림(`items/{wooden,stone,iron,diamond}_crook` ← `item/tools/crook/crook_{wood,stone,iron,diamond}`)과 누에·익힌 누에(`items/silkworm` ← `item/silkworm_raw`, `items/cooked_silkworm` ← `item/silkworm_cooked`)는 그대로 옮겼다(`MODTEX_ONLY=fab go run ./tools/modtex`). 크룩 드롭과 누에 감염 로직도 이 모드에서 옮겼다(`sgitem/crook.go`, `farm/infest.go`: `CrookTool`·`InfestedHelper`·`InfestingLeavesBlockEntity`·`SilkWormItem`, 드롭 표는 `compatibility/modules/ExNihiloFabrico.kt` 의 `registerCrook`) |
+| Ex Nihilo Fabrico | https://github.com/SirLyle/ExNihiloFabrico (기본 브랜치 `1.14.4-Fabric`) | `5224a14b7b` | MIT (`LICENSE`: 원작 MikeLydeamore, 이식·텍스처 기여자 포함) | 체 공통 모델의 망의 격자 배치와 내용물 높이. `tools/fabricotex` 가 모델 JSON(`models/item/mesh.json`)에서 만든다. 크룩 네 개 아이템 그림(`items/{wooden,stone,iron,diamond}_crook` ← `item/tools/crook/crook_{wood,stone,iron,diamond}`)과 누에·익힌 누에(`items/silkworm` ← `item/silkworm_raw`, `items/cooked_silkworm` ← `item/silkworm_cooked`)는 그대로 옮겼다(`MODTEX_ONLY=fab go run ./tools/modtex`). 크룩 드롭과 누에 감염 로직도 이 모드에서 옮겼다(`sgitem/crook.go`, `farm/infest.go`: `CrookTool`·`InfestedHelper`·`InfestingLeavesBlockEntity`·`SilkWormItem`, 드롭 표는 `compatibility/modules/ExNihiloFabrico.kt` 의 `registerCrook`) |
 | ConstructionWand | https://github.com/Theta-Dev/ConstructionWand | `15089d9` | MIT (`LICENSE`) | 건축 지팡이 네 개(돌·철·다이아몬드·무한) 아이템 그림(`MODTEX_ONLY=cw go run ./tools/modtex`). 지팡이 로직도 이 모드에서 옮겼다(`content/skygear/wand`, [19-construction-wand.md](../design/19-construction-wand.md)) |
 
 이차원 무기 이펙트의 파티클 그림(`textures/particle/fx_*.png`)은 [pixelfx](https://github.com/patch-gg/pixelfx)(커밋 `a84159688a`, MIT, Patch·Hugo Duprez)의 이펙트를 `tools/pixelfx/export.mjs` 로 렌더해 잘라 붙이고, 게임에서 한 픽셀이 바닐라처럼 약 1/16블록이 되게 줄인 것이다: 불꽃 `fire/torch`, 원반 `projectiles/energy-disc`, 번개 `lightning/lightning-strike`, 명중 `impacts/hit-spark`, 연기 `spawn/poof`, 칼날 `melee/sword-slash`, 석궁 탄도 `projectiles/bullet-tracer`, 몬스터 폭발 `explosions/small-explosion`, 순간이동 `arcane/blink-out`, 회복 `holy/heal-aoe`. 라이선스 전문은 `third_party/licenses/pixelfx-MIT.txt`.
 
 주석: 은·니켈·인바·일렉트럼 주괴·가루·덩어리는 Mekanism의 회색 바탕 그림(`ingot`, `dust`, `clump`)에 색만 곱해 만든 파생물이다.
 
-주석: Ex Nihilo Fabrico 에는 메쉬 그림 파일이 없다(메쉬 모델이 바닐라 흰 양털에 메쉬마다 색을 입혀 그린다). 그래서 메쉬 모델의 막대 배치를 위에서 본 16×16 흰 바탕 그림(`sieve_mesh`)으로 옮기고 Fabrico 가 메쉬마다 주는 색(실 `FFFFFF`, 부싯돌 `555555`, 철 `777777`, 금 `FFAA00`, 다이아몬드 `00AAAA`)을 곱했다. 네더라이트 메쉬는 Fabrico 에 없어 같은 바탕에 우리 색(`524248`)을 곱했다. 체 틀은 Fabrico 처럼 바닐라 판자를 경로로 가리킨다.
+체의 틀과 망 텍스처는 SkyGear 전용으로 그린다. `tools/fabricotex/mesh.go`의 16×16 아이템 그림에서 격자 픽셀만 뽑아 두께가 없는 양면 평면에 입힌다. 아이템 전용 테두리는 장착하면 체 틀에 가려진다.
 
 ## 쓰지 않는 모드
 
@@ -35,7 +35,7 @@
 | Botania, Immersive Engineering | 에셋 조건이 단순 허용형이 아니어서 쓰지 않음 |
 | Industrial Foregoing | 저장소는 MIT 이지만 그림이 외부 텍스처 팩(Unity)의 것이라 그 팩의 허락이 확인되지 않음 |
 
-그래서 통(배럴)처럼 그런 모드의 요소는 가져오지 않고 바닐라 텍스처를 경로로 가리킨다(아래 "바닐라 텍스처"). 체의 모델과 메쉬는 Ex Nihilo Fabrico 의 것이다.
+그래서 통(배럴)처럼 그런 모드의 요소는 가져오지 않고 바닐라 텍스처를 경로로 가리킨다(아래 "바닐라 텍스처"). 체의 망의 격자 배치와 내용물 높이는 Ex Nihilo Fabrico를 따른다.
 
 ## 가져온 UI
 
@@ -48,7 +48,7 @@
 
 마인크래프트 바닐라 텍스처는 팩에 복사하지 않는다. 클라이언트가 가진 그림을 경로로 가리킨다.
 
-- 스카이기어 아틀라스(`textures/terrain_texture.json`)의 일부 키는 `textures/blocks/<바닐라>` 를 가리킨다: 체·나무 깔때기·참나무 배럴(`planks_oak`), 철 깔때기(`hopper_outside`), 자동 체(`planks_big_oak`), 마법 체(`huge_fungus/crimson_planks`), 연구대 옆면(`bookshelf`), 통의 물과 마녀의 물(`water_placeholder`), 미리보기 유리 16색(`glass_<색>`, 연회색은 `glass_silver`). `pack_test.go` 의 `vanillaTerrain` 이 이 목록이다.
+- 스카이기어 아틀라스(`textures/terrain_texture.json`)의 일부 키는 `textures/blocks/<바닐라>` 를 가리킨다: 나무 깔때기·참나무 배럴(`planks_oak`), 철 깔때기(`hopper_outside`), 통의 물과 마녀의 물(`water_placeholder`), 미리보기 유리 16색(`glass_<색>`, 연회색은 `glass_silver`). `pack_test.go` 의 `vanillaTerrain` 이 이 목록이다.
 - WAILA 팩의 도구 아이콘·하트·갑옷·물방울·테두리는 `textures/items/*`, `textures/ui/*` 바닐라 경로를 쓴다(`assets/resourcepack/waila/ui/waila/tile.json` 의 `block_tags`, `common.json` 의 `icon_renderer`).
 
 ## 생성한 그림
@@ -74,6 +74,7 @@ go run ./tools/animtex assets/resourcepack/skygear          # 작동 띠
 rm assets/resourcepack/skygear/textures/blocks/*_t[123].png
 go run ./tools/tierblocks assets/resourcepack/skygear       # 단계 텍스처
 go run ./tools/texdedup assets/resourcepack/skygear        # 같은 그림인 블록 텍스처를 한 파일로
+go run ./tools/fabricotex -local assets/resourcepack/skygear  # 전용 틀 3종, 공통 모델, 장착용·아이템용 메쉬 각 6종
 go run ./tools/fabricotex <ExNihiloFabrico 클론> assets/resourcepack/skygear  # 체 모델·메쉬
 go run ./tools/infestedtex assets/resourcepack/skygear     # 누에 나뭇잎 고치 단계
 ```
