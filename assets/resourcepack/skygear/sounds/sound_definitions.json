@@ -73,6 +73,39 @@
         }
       ]
     },
+    "skygear.sailwind_morning": {
+      "category": "non_positional_music",
+      "sounds": [
+        {
+          "name": "sounds/sailwind_morning",
+          "volume": 0.32,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.sky_conveyor": {
+      "category": "non_positional_music",
+      "sounds": [
+        {
+          "name": "sounds/sky_conveyor",
+          "volume": 0.32,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.gear_garden": {
+      "category": "non_positional_music",
+      "sounds": [
+        {
+          "name": "sounds/gear_garden",
+          "volume": 0.33,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
     "skygear.iron_horde": {
       "category": "non_positional_music",
       "sounds": [
