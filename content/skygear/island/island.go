@@ -16,6 +16,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/achievement"
 	"github.com/presentkim/skygear/content/skygear/advancement"
@@ -205,6 +206,7 @@ func ReturnFromVoid(s *core.Session, p *player.Player, tx *world.Tx) {
 		return
 	}
 	p.Teleport(mgl64.Vec3{float64(x) + 0.5, VoidReturnY, float64(z) + 0.5})
+	sghook.PlayLocalSound(p, "skygear.freefall_light", false)
 	p.SendTip(i18n.T(i18n.Of(p), "island.returnedFromVoid"))
 }
 

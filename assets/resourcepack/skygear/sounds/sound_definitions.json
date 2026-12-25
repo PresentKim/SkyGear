@@ -1,0 +1,25 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "skygear.lantern_tree": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/lantern_tree",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.freefall_light": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/freefall_light",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    }
+  }
+}
