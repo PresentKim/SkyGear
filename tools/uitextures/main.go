@@ -17,7 +17,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/tools/internal/imgio"
 )
 
@@ -74,19 +73,6 @@ func solid(c color.NRGBA) image.Image {
 	for x := range 2 {
 		for y := range 2 {
 			img.SetNRGBA(x, y, c)
-		}
-	}
-	return img
-}
-
-// tint is a white picture in colour c, its alpha kept.
-func tint(src image.Image, c color.NRGBA) image.Image {
-	b := src.Bounds()
-	img := image.NewNRGBA(b)
-	for x := b.Min.X; x < b.Max.X; x++ {
-		for y := b.Min.Y; y < b.Max.Y; y++ {
-			_, _, _, a := src.At(x, y).RGBA()
-			img.SetNRGBA(x, y, color.NRGBA{c.R, c.G, c.B, uint8(a >> 8)})
 		}
 	}
 	return img
@@ -201,37 +187,25 @@ func disc(size, hub int) image.Image {
 	return img
 }
 
-// questShape is a quest's shape on the quest canvas, white so the pack tints
-// it: the whole shape (edge false) or its edge two pixels thick, drawn at
-// 4x and averaged so the slopes are smooth.
-func questShape(shape string, edge bool) image.Image {
-	const size, ss = 18, 4
-	inside := func(x, y, shrink float64) bool {
-		r := float64(size)/2 - shrink
-		switch shape {
-		case "diamond":
-			return math.Abs(x)+math.Abs(y) <= r
-		case "circle":
-			return math.Hypot(x, y) <= r-0.3
-		}
-		return math.Abs(x) <= r && math.Abs(y) <= r
-	}
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	for px := range size {
-		for py := range size {
-			hits := 0
-			for sx := range ss {
-				for sy := range ss {
-					x := float64(px) + (float64(sx)+0.5)/ss - float64(size)/2
-					y := float64(py) + (float64(sy)+0.5)/ss - float64(size)/2
-					if inside(x, y, 0) && (!edge || !inside(x, y, 2)) {
-						hits++
-					}
-				}
+// questNode is the frame of a quest on the quest canvas in 18×18: the item
+// frame of the HUD's quest panel, dark inside, its edge lit from the top left.
+func questNode(light, mid, dark color.NRGBA) image.Image {
+	const n = 18
+	img := image.NewNRGBA(image.Rect(0, 0, n, n))
+	for x := range n {
+		for y := range n {
+			c := color.NRGBA{0x31, 0x32, 0x33, 255}
+			switch edge := min(x, y, n-1-x, n-1-y); {
+			case edge == 0:
+				c = color.NRGBA{0, 0, 0, 255}
+			case edge == 1 && (x == n-2) != (y == 1) && (x == 1) != (y == n-2) && (x == n-2 || y == n-2):
+				c = dark
+			case edge == 1 && (x == 1 || y == 1) && x != n-2 && y != n-2:
+				c = light
+			case edge == 1:
+				c = mid
 			}
-			if hits > 0 {
-				img.SetNRGBA(px, py, color.NRGBA{255, 255, 255, uint8(255 * hits / (ss * ss))})
-			}
+			img.SetNRGBA(x, y, c)
 		}
 	}
 	return img
@@ -322,32 +296,18 @@ func main() {
 	write("hover_flat", flat(0x58))
 	write("press_flat", flat(0x2b))
 	write("radial_disc", disc(320, 72))
-	for _, s := range []string{"square", "diamond", "circle"} {
-		write("quest_"+s, questShape(s, false))
-		write("quest_"+s+"_edge", questShape(s, true))
-	}
 	// the HUD's quest panel (scoreboards.json sg_quest)
 	sliced("quest_toast", toastBox(), 4)
 	write("quest_frame", toastFrame())
 	write("quest_track", solid(color.NRGBA{0x1e, 0x28, 0x14, 255}))
 	write("quest_bar", solid(color.NRGBA{0x80, 0xff, 0x20, 255}))
-	// A quest canvas cell names its pictures from its code (invui.QuestCode):
-	// ql<flag><state> a line piece, qf<shape> a quest's fill, qe<shape><state>
-	// its edge. States are open, done and locked; shapes square, diamond and
-	// circle.
-	lines := []color.NRGBA{{0x8c, 0x8d, 0x90, 255}, {0x9d, 0xdf, 0x77, 255}, {0x48, 0x49, 0x4a, 255}}
-	edges := []color.NRGBA{{0xe6, 0xe8, 0xeb, 255}, {0x9d, 0xdf, 0x77, 255}, {0x6d, 0x6d, 0x6e, 255}}
-	letter := func(n int) string { return invui.QuestDigits[n : n+1] }
-	for st, c := range lines {
-		write("ql"+letter(1)+letter(st), solid(c))
-		write("ql"+letter(0)+letter(st), solid(color.NRGBA{}))
-	}
-	for sh, name := range []string{"square", "diamond", "circle"} {
-		write("qf"+letter(sh)+"g", questShape(name, false))
-		for st, c := range edges {
-			write("qe"+letter(sh)+letter(st), tint(questShape(name, true), c))
-		}
-	}
+	// the quest canvas: a quest's frame open and done, the shade over a
+	// locked one, and the lines between them
+	write("quest_node", questNode(color.NRGBA{0xc6, 0xc6, 0xc6, 255}, color.NRGBA{0x8b, 0x8b, 0x8b, 255}, color.NRGBA{0x6e, 0x6e, 0x6e, 255}))
+	write("quest_node_done", questNode(color.NRGBA{0x9d, 0xdf, 0x77, 255}, color.NRGBA{0x6c, 0xc3, 0x49, 255}, color.NRGBA{0x3c, 0x85, 0x27, 255}))
+	write("quest_node_locked", solid(color.NRGBA{0x18, 0x19, 0x19, 0xa0}))
+	write("quest_line", solid(color.NRGBA{0x6d, 0x6d, 0x6e, 255}))
+	write("quest_line_done", solid(color.NRGBA{0x6c, 0xc3, 0x49, 255}))
 	sliced("frame1", frame(1), 1)
 	sliced("frame2", frame(2), 2)
 	sliced("frame3", frame(3), 3)

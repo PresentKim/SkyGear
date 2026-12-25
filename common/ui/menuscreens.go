@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -428,79 +427,14 @@ func planePage(v planeData) *menuPage {
 	return pg
 }
 
-// questPage draws the open quest's panel, or the chapters as tabs over the
-// quests as cells at their places.
+// questPage draws the quest book on its own page: the chapters down the left
+// and the chapter's quests on a dark canvas, a quest a cell, with the lines
+// between them through the gaps right of the quests.
 func questPage(v questData) *menuPage {
-	c := dChrome{Title: v.Heading, Bar: v.Bar}
-	if pn := v.Panel; pn != nil {
-		c.Title = pn.Title
-		back := oreIcon("textures/ui/sg/chevron_left")
-		c.Bar = []dBarButton{{ID: pn.Close, Icon: back}}
-		for _, b := range v.Bar {
-			if b.Icon != back {
-				c.Bar = append(c.Bar, b)
-			}
-		}
-		pg := listPage(invui.KeyGrid+invui.KeyRows, c, pn.Status+"\n"+pn.Body)
-		newBoard(pg, invui.GridColumns).sections(pn.Rows)
-		items := make([]dItem, 0, len(pn.Actions))
-		for _, a := range pn.Actions {
-			items = append(items, dItem{dButton: a})
-		}
-		pg.rows(0, items)
-		return pg
-	}
-	if pg := questCanvas(v, c); pg != nil {
-		return pg
-	}
-	for _, ch := range v.Chapters {
-		c.Tabs = append(c.Tabs, dTab{ID: ch.ID, Tip: ch.Name + "§r  " + ch.Count, Icon: ch.Icon, On: ch.On})
-	}
-	pg := listPage(invui.KeyMenu+invui.KeyRows, c, v.Progress)
-	items := make([]dItem, 0, len(v.Nodes))
-	for _, n := range v.Nodes {
-		if n.Shape == ShapeVia {
-			continue
-		}
-		items = append(items, dItem{dButton: dButton{ID: n.ID, Label: strings.ReplaceAll(n.Tip, "\n", "  "), Icon: n.Icon}})
-	}
-	pg.rows(0, items)
-	return pg
-}
-
-// questCanvas draws the quest book on its own page: the chapters down the
-// left and the chapter's quests on a dark canvas, a quest a cell, with the
-// lines between them through the gaps right of the quests. It is nil when
-// the chapter does not fit any canvas (invui.QuestGrids).
-func questCanvas(v questData, c dChrome) *menuPage {
-	var xs, ys []float64
-	for _, n := range v.Nodes {
-		xs, ys = append(xs, n.X), append(ys, n.Y)
-	}
-	slices.Sort(xs)
-	slices.Sort(ys)
-	xs, ys = slices.Compact(xs), slices.Compact(ys)
-	grid := -1
-	for i, g := range invui.QuestGrids {
-		if len(xs) <= g[0] && len(ys) <= g[1] {
-			grid = i
-			break
-		}
-	}
-	if grid < 0 || len(v.Chapters) > invui.QuestChapters {
-		return nil
-	}
-	cols := invui.QuestGrids[grid][0]
-	left := (cols - len(xs)) / 2
-
-	pg := newMenuPage(invui.KeyQuest + strconv.Itoa(grid))
-	pg.chrome(dChrome{Title: v.Title, Bar: c.Bar})
-	heading := v.Heading
-	if v.Progress != "" {
-		heading += "  " + v.Progress
-	}
-	pg.text(invui.SlotInfo, "§r"+ink(heading))
-	for i, ch := range v.Chapters {
+	pg := newMenuPage(invui.KeyQuest)
+	pg.chrome(dChrome{Title: v.Title, Bar: v.Bar})
+	pg.text(invui.SlotInfo, "§r"+ink(v.Heading))
+	for i, ch := range v.Chapters[:min(len(v.Chapters), invui.QuestChapters)] {
 		kind := invui.KindRow
 		if ch.On {
 			kind = invui.KindChosen
@@ -513,121 +447,174 @@ func questCanvas(v questData, c dChrome) *menuPage {
 		pg.button(invui.RowBtn0+invui.QuestChapters+i, ch.Count, invui.KindText, "")
 	}
 
-	// A place on the canvas a line passes: 2c is the middle of column c, 2c+1
-	// the lane in the gap right of it.
-	place := func(vs []float64, v float64) int {
-		i, found := slices.BinarySearchFunc(vs, v, func(a, b float64) int {
-			if math.Abs(a-b) < 0.01 {
-				return 0
-			}
-			return cmp.Compare(a, b)
-		})
-		if found {
-			return 2 * i
-		}
-		return 2*i - 1
+	w, h := 0, 0
+	for _, n := range v.Nodes {
+		w, h = max(w, n.Col+1), max(h, n.Row+1)
 	}
-	row := func(y float64) int {
-		best := 0
-		for i, r := range ys {
-			if math.Abs(r-y) < math.Abs(ys[best]-y) {
-				best = i
-			}
-		}
-		return best
+	// A chapter with room for it leaves a column free between the quests, so
+	// lines from different quests take lanes of their own.
+	step := 1
+	if 2*w-1 <= invui.QuestCols {
+		step = 2
 	}
-	type at struct{ c, r int }
-	kinds := map[at]string{}
-	rank := map[at]int{}
-	mark := func(c, r int, kind string, k int) {
-		if c < 0 || c >= len(xs) {
+	left := max(0, (invui.QuestCols-step*(w-1)-1)/2)
+	// cell is the canvas cell of a place, false for one that does not fit.
+	cell := func(col, row int) (int, bool) {
+		col = left + col
+		return row*invui.QuestCols + col, col >= 0 && col < invui.QuestCols && row >= 0 && row < invui.QuestRows
+	}
+	// pieces are the pieces of the lines in a cell: a done line lies over
+	// the others.
+	type pieces [invui.QuestPieces]struct{ drawn, done bool }
+	lines := map[int]*pieces{}
+	draw := func(pt questPart, done bool) {
+		i, ok := cell(pt.col, pt.row)
+		if !ok {
 			return
 		}
-		p := at{c, r}
-		if !strings.Contains(kinds[p], kind) {
-			kinds[p] += kind
+		if lines[i] == nil {
+			lines[i] = &pieces{}
 		}
-		if old, ok := rank[p]; !ok || k > old {
-			rank[p] = k
+		st := &lines[i][pt.piece]
+		st.drawn, st.done = true, st.done || done
+	}
+	lanes := questLanes(v.Lines, step)
+	for i, ln := range v.Lines {
+		for _, pt := range questPath(ln, step, lanes[i]) {
+			draw(pt, ln.Done)
 		}
 	}
-	for _, ln := range v.Lines {
-		k := 1
-		switch {
-		case strings.HasSuffix(ln.Cls, " done"):
-			k = 2
-		case strings.HasSuffix(ln.Cls, " locked"):
-			k = 0
-		}
-		x1, x2 := place(xs, ln.X1), place(xs, ln.X2)
-		if x1 < 0 || x2 < 0 {
-			continue
-		}
-		if x1 != x2 {
-			r := row(ln.Y1)
-			for x := min(x1, x2); x < max(x1, x2); x++ {
-				if x%2 == 0 {
-					mark(x/2, r, invui.KindLineE+invui.KindGapW, k)
-				} else {
-					mark(x/2, r, invui.KindGapE, k)
-					mark(x/2+1, r, invui.KindLineW, k)
-				}
-			}
-			continue
-		}
-		up, down := invui.KindLineN, invui.KindLineS
-		if x1%2 == 1 {
-			up, down = invui.KindGapN, invui.KindGapS
-		}
-		r1, r2 := row(ln.Y1), row(ln.Y2)
-		for r := min(r1, r2); r < max(r1, r2); r++ {
-			mark(x1/2, r, down, k)
-			mark(x1/2, r+1, up, k)
-		}
-	}
-	lineState := map[int]int{0: invui.QuestLocked, 1: invui.QuestOpen, 2: invui.QuestDone}
-	code := func(p at, shape, state int) string {
-		lines := invui.QuestOpen
-		if k, ok := rank[p]; ok {
-			lines = lineState[k]
-		}
-		return invui.QuestCode(lines, kinds[p], shape, state)
-	}
-	for r := range ys {
-		for c := -left; c < cols-left; c++ {
-			p := at{c, r}
-			pg.items[invui.Cell0+r*cols+left+c] = item.NewStack(item.Paper{}, 1).WithCustomName(invui.CellFace("", "") + code(p, invui.QuestSquare, invui.QuestOpen) + invui.KindCanvas)
-		}
+	// The first cell of a row keeps the row on the page.
+	names := map[int]string{}
+	for r := range min(h, invui.QuestRows) {
+		names[r*invui.QuestCols] = invui.CellFace("", "")
 	}
 	for _, n := range v.Nodes {
-		if n.Shape == ShapeVia {
+		i, ok := cell(step*n.Col, n.Row)
+		if !ok {
 			continue
 		}
-		p := at{place(xs, n.X) / 2, row(n.Y)}
-		i := p.r*cols + left + p.c
-		pg.cell(i, dSlot{ID: n.ID, Icon: n.Icon, Tip: n.Tip, Selected: n.Tracked}, invui.KindRow, invui.KindStatic)
-		extra := invui.KindCanvas
-		shape, state := invui.QuestSquare, invui.QuestOpen
-		switch n.Shape {
-		case ShapeDiamond:
-			shape = invui.QuestDiamond
-		case ShapeCircle:
-			shape = invui.QuestCircle
+		if n.Via {
+			draw(questPart{step * n.Col, n.Row, invui.QuestThrough}, n.State == QuestDone)
+			continue
 		}
+		pg.cell(i, dSlot{ID: n.ID, Icon: n.Icon, Tip: n.Tip, Selected: n.Tracked}, invui.KindRow, invui.KindStatic)
+		if n.Tracked {
+			pg.ids[invui.Cell0+i] = n.ID // other screens do not press a chosen cell
+		}
+		name := pg.items[invui.Cell0+i].CustomName()
+		if name == "" {
+			continue
+		}
+		extra := ""
 		switch n.State {
 		case QuestDone:
-			state, extra = invui.QuestDone, extra+invui.KindDone
+			extra = invui.KindDone
 		case QuestLocked:
-			state, extra = invui.QuestLocked, extra+invui.KindLocked
+			extra = invui.KindLocked
+		}
+		if n.Gate {
+			extra = invui.KindGate
 		}
 		if n.New {
 			extra += invui.KindNew
 		}
-		slot := invui.Cell0 + i
-		if !pg.items[slot].Empty() {
-			name := pg.items[slot].CustomName()
-			pg.items[slot] = pg.items[slot].WithCustomName(name[:invui.FaceBytes] + code(p, shape, state) + extra + name[invui.FaceBytes:])
+		names[i] = name[:invui.FaceBytes] + extra + name[invui.FaceBytes:]
+	}
+	for i, ps := range lines {
+		name := names[i]
+		if name == "" {
+			name = invui.CellFace("", "")
 		}
+		marks := ""
+		for p, st := range ps {
+			if st.drawn {
+				marks += invui.QuestLine(invui.QuestPiece(p), st.done)
+			}
+		}
+		names[i] = name[:invui.FaceBytes] + marks + name[invui.FaceBytes:]
+	}
+	for i, name := range names {
+		it := pg.items[invui.Cell0+i]
+		if it.Empty() {
+			it = item.NewStack(item.Paper{}, 1)
+		}
+		pg.items[invui.Cell0+i] = it.WithCustomName(name)
 	}
 	return pg
+}
+
+// questPart is a piece of a line in the canvas cell at a column and row.
+type questPart struct {
+	col, row int
+	piece    invui.QuestPiece
+}
+
+// questPath is the pieces of a line whose upright part runs in the lane of
+// the given one of the step cells between its columns.
+func questPath(ln questLine, step, lane int) []questPart {
+	var out []questPart
+	for i := range step {
+		c, row := step*ln.Col+i, ln.From
+		if i > lane {
+			row = ln.To
+		}
+		if i > 0 {
+			out = append(out, questPart{c, row, invui.QuestThrough})
+		}
+		out = append(out, questPart{c, row, invui.QuestOut})
+		if i == lane {
+			for r := min(ln.From, ln.To); r < max(ln.From, ln.To); r++ {
+				out = append(out, questPart{c, r, invui.QuestDown}, questPart{c, r + 1, invui.QuestUp})
+			}
+			row = ln.To
+		}
+		out = append(out, questPart{c, row, invui.QuestIn})
+	}
+	return out
+}
+
+// questLanes picks the lane of each line (questPath). The lines of a quest
+// share one, and a quest moves to another lane while that puts fewer pieces on
+// those of lines it has no end in common with.
+func questLanes(lines []questLine, step int) []int {
+	lanes := make([]int, len(lines))
+	overlap := func(at questLine, lane int) int {
+		mine := map[questPart][]int{}
+		for i, ln := range lines {
+			if ln.Col == at.Col && ln.From == at.From {
+				for _, pt := range questPath(ln, step, lane) {
+					mine[pt] = append(mine[pt], lines[i].To)
+				}
+			}
+		}
+		n := 0
+		for i, ln := range lines {
+			if ln.Col != at.Col || ln.From == at.From {
+				continue
+			}
+			for _, pt := range questPath(ln, step, lanes[i]) {
+				if tos, ok := mine[pt]; ok && !slices.Contains(tos, ln.To) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	for range 4 {
+		for i, ln := range lines {
+			best, least := lanes[i], overlap(ln, lanes[i])
+			for lane := range step {
+				if n := overlap(ln, lane); n < least {
+					best, least = lane, n
+				}
+			}
+			for j, o := range lines {
+				if o.Col == ln.Col && o.From == ln.From {
+					lanes[j] = best
+				}
+			}
+		}
+	}
+	return lanes
 }

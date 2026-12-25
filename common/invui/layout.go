@@ -219,10 +219,10 @@ const (
 	// over the ring and the info under it are SlotTitle, SlotBody and
 	// SlotInfo.
 	KeyRadial = "rd"
-	// KeyQuest and a QuestGrids index draw a quest book in a wide window:
-	// the chapters as rows down the left (row i its icon and name, the
-	// count in row QuestChapters+i), the chapter's heading in SlotInfo and
-	// its quests and lines on a dark canvas of cells, QuestGrids[n] wide.
+	// KeyQuest draws a quest book in a wide window: the chapters as rows
+	// down the left (row i its icon and name, the count in row
+	// QuestChapters+i), the chapter's heading in SlotInfo and its quests
+	// and lines on a dark canvas of cells, QuestCols wide.
 	KeyQuest = "qk"
 	KeyRows  = "Q"
 	// KeyLobby after a key draws the lobby's logo and name over the screen.
@@ -244,7 +244,7 @@ func LayoutOf(key string) string {
 	if len(key) < 2 {
 		return key
 	}
-	if (key[:2] == KeyQuest || key[:2] == KeyRadial) && len(key) > 2 {
+	if key[:2] == KeyRadial && len(key) > 2 {
 		return key[:3]
 	}
 	return key[:2]
@@ -255,8 +255,8 @@ func LayoutOf(key string) string {
 // main screen and the screens of its buttons, a quest book and the details of
 // its quests.
 var Shared = map[string][]string{
-	KeyHome:        {KeyHome, KeyMenu, KeyCards, KeyListSplit},
-	KeyQuest + "0": {KeyQuest + "0", KeyMenu},
+	KeyHome:  {KeyHome, KeyMenu, KeyCards, KeyListSplit},
+	KeyQuest: {KeyQuest, KeyMenu},
 }
 
 // LayoutsFor returns the layouts a window opened for layout draws.
@@ -327,9 +327,11 @@ const (
 	QuestChapters = 13
 )
 
-// QuestGrids are the canvases of a quest book, columns by rows, each within
-// Cells.
-var QuestGrids = [...][2]int{{11, 15}}
+// QuestCols and QuestRows are the canvas of a quest book, within Cells.
+const (
+	QuestCols = 11
+	QuestRows = 15
+)
 
 // Kind markers end a slot's name and say what the slot draws. They are
 // invisible format codes the pack takes off the text.
@@ -354,29 +356,12 @@ const (
 	KindBlank     = "§z§e"
 	KindRare      = "§z§j"
 	KindEpic      = "§z§p"
-	// A cell of a quest map: the dark canvas, the half lines from its middle
-	// to its top, bottom, left and right edge, and the state of a quest or a
-	// line through it (open without one).
-	KindCanvas = "§z§8"
-	KindLineN  = "§z§1"
-	KindLineS  = "§z§2"
-	KindLineW  = "§z§3"
-	KindLineE  = "§z§4"
+	// The state of a quest (open without one), a tag for what is new, and an
+	// entrance of a quest of another chapter, drawn without a frame.
 	KindDone   = "§z§5"
 	KindLocked = "§z§6"
-	// A quest canvas cell also draws the lane in the gap right of its quest:
-	// the piece from the quest's edge to the lane, from the lane to the next
-	// cell, and the lane from the middle height up and down. A quest's shape
-	// other than a square, and a NEW tag on a quest or a chapter.
-	KindGapW    = "§z§7§1"
-	KindGapE    = "§z§7§2"
-	KindGapN    = "§z§7§3"
-	KindGapS    = "§z§7§4"
-	KindDiamond = "§z§7§5"
-	KindCircle  = "§z§7§6"
-	KindGate    = "§z§7§8"
-	KindSquare  = "§z§7§9"
-	KindNew     = "§z§9"
+	KindNew    = "§z§9"
+	KindGate   = "§z§8"
 	// KindField is the row RowField drawn as a text field over the page's
 	// content: a search box.
 	KindField = "§z§0"
@@ -480,52 +465,33 @@ const FaceBytes = 3*CountChars + FacePathBytes
 // stays drawn meanwhile.
 var Faces = [][3]int{{TabIcon0, TabBtn0, Tabs}, {BarIcon0, BarBtn0, Bars}, {RowIcon0, RowBtn0, Rows}}
 
-// QuestPieces are the line pieces of a quest canvas cell, in the order of
-// their flags in QuestCode.
-var QuestPieces = []string{KindLineN, KindLineS, KindLineW, KindLineE, KindGapW, KindGapE, KindGapN, KindGapS}
-
-// The states and shapes of QuestCode.
-const (
-	QuestOpen = iota
-	QuestDone
-	QuestLocked
-)
+// QuestPiece is a piece of the lines in a cell of a quest canvas. A quest
+// stands at the left of its cell; the lines run in the gap right of it.
+type QuestPiece int
 
 const (
-	QuestSquare = iota
-	QuestDiamond
-	QuestCircle
+	// QuestThrough runs over the place of a quest, for a line that passes.
+	QuestThrough QuestPiece = iota
+	// QuestOut goes from the quest to the lane, QuestIn from the lane to
+	// the quest in the next column.
+	QuestOut
+	QuestIn
+	// QuestUp and QuestDown are the lane above and below the middle.
+	QuestUp
+	QuestDown
+	QuestPieces
 )
 
-// QuestDigits are the letters of 0, 1 and 2 in the names of a quest canvas
-// cell's pictures (tools/uitextures).
-const QuestDigits = "ghi"
-
-// QuestPictures is how many pictures a quest canvas cell names (QuestCode):
-// a line piece each of QuestPieces, its quest's fill and its quest's edge.
-// QuestPictureBytes is the length of each name.
-const (
-	QuestPictures     = 8 + 2
-	QuestPictureBytes = len("textures/ui/sg/qlgg")
-)
-
-// QuestCode follows the face (CellFace) of a quest canvas cell: the texture
-// path of each of its pictures (QuestPictures), the line pieces in the
-// state of its lines or a clear one, then its quest's fill and edge. The
-// pack cuts each path at its fixed place.
-func QuestCode(lines int, pieces string, shape, state int) string {
-	digit := func(n int) string { return QuestDigits[n : n+1] }
-	var b strings.Builder
-	for _, p := range QuestPieces {
-		flag := 0
-		if strings.Contains(pieces, p) {
-			flag = 1
-		}
-		b.WriteString("textures/ui/sg/ql" + digit(flag) + digit(lines))
+// QuestLine is the kind marker of a piece, green when done. The pack has a
+// picture for each and shows it by its marker, as it does every other part
+// of a cell: a picture named by the server (#texture) stayed blank here after
+// going to another chapter.
+func QuestLine(p QuestPiece, done bool) string {
+	n := 2 * int(p)
+	if done {
+		n++
 	}
-	b.WriteString("textures/ui/sg/qf" + digit(shape) + "g")
-	b.WriteString("textures/ui/sg/qe" + digit(shape) + digit(state))
-	return b.String()
+	return "§z§7§" + string(rune('0'+n))
 }
 
 // FaceKindBytes and FaceTextBytes are the lengths of the kinds and of the
@@ -566,4 +532,10 @@ func fit(s string, n int) string {
 }
 
 // Kinds are the kind markers in the order the pack strips them.
-var Kinds = []string{KindGapW, KindGapE, KindGapN, KindGapS, KindDiamond, KindCircle, KindGate, KindSquare, KindNew, KindRow, KindStatic, KindChosen, KindHeading, KindDivider, KindToggleOff, KindToggleOn, KindTab, KindTabOn, KindBar, KindHelp, KindIcon, KindFrame, KindArrow, KindText, KindMini, KindMiniView, KindBlank, KindRare, KindEpic, KindCanvas, KindLineN, KindLineS, KindLineW, KindLineE, KindDone, KindLocked, KindField, FamRow, FamSlot, FamMini}
+var Kinds = func() []string {
+	kinds := []string{KindRow, KindStatic, KindChosen, KindHeading, KindDivider, KindToggleOff, KindToggleOn, KindTab, KindTabOn, KindBar, KindHelp, KindIcon, KindFrame, KindArrow, KindText, KindMini, KindMiniView, KindBlank, KindRare, KindEpic, KindDone, KindLocked, KindNew, KindGate, KindField, FamRow, FamSlot, FamMini}
+	for p := range QuestPieces {
+		kinds = append(kinds, QuestLine(p, false), QuestLine(p, true))
+	}
+	return kinds
+}()

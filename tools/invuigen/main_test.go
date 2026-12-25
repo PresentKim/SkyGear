@@ -20,14 +20,12 @@ func TestQuestWindowFitsTheDesktopGUI(t *testing.T) {
 
 func TestQuestCanvasHoldsItsColumns(t *testing.T) {
 	canvasW := questW - 12 - questSideW - 4
-	for _, g := range invui.QuestGrids {
-		// The scroll bar takes 6 pixels of the canvas.
-		if w := g[0] * questCellW; w > canvasW-6 {
-			t.Errorf("%d columns need %d pixels, the canvas has %d", g[0], w, canvasW-6)
-		}
+	// The scroll bar takes 6 pixels of the canvas.
+	if w := invui.QuestCols * questCellW; w > canvasW-6 {
+		t.Errorf("%d columns need %d pixels, the canvas has %d", invui.QuestCols, w, canvasW-6)
 	}
-	if laneX+2 > questCellW || laneX < 18 {
-		t.Errorf("lane at %d does not fit between an 18 pixel quest and the cell edge %d", laneX, questCellW)
+	if laneX+2 > questCellW || laneX < questNode {
+		t.Errorf("lane at %d does not fit between a quest and the cell edge %d", laneX, questCellW)
 	}
 }
 

@@ -9,7 +9,7 @@ import (
 // FixtureNames are the screens of Fixtures.
 var FixtureNames = []string{
 	"menu", "confirm", "cards", "pick", "result", "equip", "grid", "sections", "board", "sieve", "split", "search", "listsplit", "input",
-	"slotmenu", "slotmenu-small", "choice", "sides", "sides-open", "plane", "quest", "quest-panel", "home", "home-overlay",
+	"slotmenu", "slotmenu-small", "choice", "sides", "sides-open", "plane", "quest", "home", "home-overlay",
 	"lobby-menu", "loading", "console", "radial", "radial-group", "range",
 }
 
@@ -119,23 +119,21 @@ func Fixtures(p *player.Player) map[string]func() {
 			Overlay: overlay, Close: nop,
 		}
 	}
-	quest := func(panel *QuestPanel) QuestBook {
-		return QuestBook{
-			Chapters: []QuestChapter{
-				{Name: "§l시작하기", Icon: "textures/ui/confirm", Count: "3/5", On: true, Run: nop},
-				{Name: "광산", Icon: "textures/ui/cancel", Count: "0/8", Run: nop},
-				{Name: "농사", Icon: "textures/ui/confirm", Count: "1/4", Run: nop},
-			},
-			Heading: "시작하기", Progress: "3/5", Focus: "c", Key: "start", Panel: panel,
-			Nodes: []QuestNode{
-				{ID: "a", X: 0, Y: 1, Icon: "textures/ui/confirm", Shape: ShapeSquare, State: QuestDone, Tip: "§a완료\n첫 퀘스트", Run: nop},
-				{ID: "b", X: 1, Y: 0, Icon: "textures/ui/cancel", Shape: ShapeDiamond, State: QuestDone, Tip: "둘", Deps: []string{"a"}, Run: nop},
-				{ID: "c", X: 1, Y: 2, Icon: "textures/ui/confirm", Shape: ShapeCircle, State: QuestOpen, Tracked: true, Tip: "§e진행 중", Deps: []string{"a"}, Run: nop},
-				{ID: "d", X: 2, Y: 1, Icon: "textures/ui/confirm", Shape: ShapeSquare, State: QuestOpen, Tip: "넷", Deps: []string{"b", "c"}, Run: nop},
-				{ID: "e", X: 3, Y: 0, Icon: "textures/ui/cancel", Shape: ShapeSquare, State: QuestLocked, Tip: "잠김", Deps: []string{"d"}, Run: nop},
-				{ID: "f", X: 3, Y: 2, Icon: "textures/ui/confirm", Shape: ShapeGate, State: QuestLocked, Tip: "다른 장으로", Deps: []string{"d"}, Run: nop},
-			},
-		}
+	quest := QuestBook{
+		Chapters: []QuestChapter{
+			{Name: "§l시작하기", Icon: "textures/ui/confirm", Count: "3/5", On: true, Run: nop},
+			{Name: "광산", Icon: "textures/ui/cancel", Count: "0/8", Run: nop},
+			{Name: "농사", Icon: "textures/ui/confirm", Count: "1/4", Run: nop},
+		},
+		Heading: "시작하기 3/5",
+		Nodes: []QuestNode{
+			{ID: "a", Col: 0, Row: 1, Icon: "textures/ui/confirm", State: QuestDone, Tip: "§a완료\n첫 퀘스트", Run: nop},
+			{ID: "b", Col: 1, Row: 0, Icon: "textures/ui/cancel", State: QuestDone, Tip: "둘", Deps: []string{"a"}, Run: nop},
+			{ID: "c", Col: 1, Row: 2, Icon: "textures/ui/confirm", State: QuestOpen, Tracked: true, Tip: "§e진행 중", Deps: []string{"a"}, Run: nop},
+			{ID: "d", Col: 2, Row: 1, Icon: "textures/ui/confirm", State: QuestOpen, Tip: "넷", Deps: []string{"b", "c"}, Run: nop},
+			{ID: "e", Col: 3, Row: 0, Icon: "textures/ui/cancel", State: QuestLocked, Tip: "잠김", Deps: []string{"d"}, Run: nop},
+			{ID: "f", Col: 3, Row: 2, Icon: "textures/ui/confirm", Gate: true, State: QuestLocked, Tip: "다른 장으로", Deps: []string{"d"}, Run: nop},
+		},
 	}
 	return map[string]func(){
 		"menu": func() { Menu(p, "§l메뉴", "본문 §e강조§r 글자\n둘째 줄", append(chrome(), opts...)...) },
@@ -261,16 +259,7 @@ func Fixtures(p *player.Player) map[string]func() {
 			})
 		},
 		"quest": func() {
-			QuestBookMenu(p, "퀘스트", quest(nil), Help("도움말", nop), Back("뒤로", nop))
-		},
-		"quest-panel": func() {
-			QuestBookMenu(p, "퀘스트", quest(&QuestPanel{
-				Icon: "textures/ui/confirm", Title: "§e진행 중인 퀘스트", Status: "§7진행 1/3",
-				Body:    "철 곡괭이를 만들어 오세요.\n§7광산에서 쓸 수 있습니다.",
-				Rows:    []SlotRow{{Heading: "가져올 것", Slots: slots(3)}, {Heading: "보상", Slots: slots(2)}},
-				Actions: []Option{{Label: "제출", Icon: "textures/ui/confirm", Run: nop}, {Label: "추적", Run: nop}},
-				Close:   nop,
-			}), Help("도움말", nop), Back("뒤로", nop))
+			QuestBookMenu(p, "퀘스트", quest, Help("도움말", nop), Back("뒤로", nop))
 		},
 		"home": lobby(func() { HomeScreen(p, home(nil)) }),
 		"home-overlay": lobby(func() {
