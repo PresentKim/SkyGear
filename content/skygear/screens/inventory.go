@@ -1,6 +1,8 @@
 package screens
 
 import (
+	"strconv"
+
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -21,14 +23,39 @@ func inventoryLayout() *invext.Layout {
 	icon := machine.Button{Icon: "sort"}
 	l.Button(36, icon, func(_ *world.Tx, c session.Controllable) { handwork.SortBackpack(c.(*player.Player)) })
 	l.Button(37, icon, sortOpen)
-	l.Crafting(l.Next(), 128, adjacentChests)
+	l.Crafting(l.Next(), 126, adjacentChests)
 	return &l
+}
+
+// The container sort button is unused at a workbench. Publish the live
+// capacity there so empty slots still render, without reserving another slot.
+// A change in tail length already triggers a full inventory update.
+func linkedInventory(layout *invext.Layout) session.InventoryExtension {
+	base := layout.New()
+	const marker = 37 - invext.First
+	buttons := base(nil, nil)
+	original := buttons[marker].Icon
+	icon := original
+	last := 0
+	return func(tx *world.Tx, table *cube.Pos) []session.ExtendedSlot {
+		slots := base(tx, table)
+		n := len(slots) - len(buttons)
+		if n != last {
+			icon = original
+			if n > 0 {
+				icon = original.WithCustomName("sg_linked_" + strconv.Itoa(n))
+			}
+			last = n
+		}
+		slots[marker].Icon = icon
+		return slots
+	}
 }
 
 func subscribeInventory() {
 	layout := inventoryLayout()
 	core.Join.On(core.Normal, "screens.inventory", func(e core.Presence) {
-		sghook.Session(e.P).SetInventoryExtension(e.Tx, layout.New())
+		sghook.Session(e.P).SetInventoryExtension(e.Tx, linkedInventory(layout))
 	})
 	core.Leave.On(core.Normal, "screens.inventory", func(e core.Presence) {
 		sghook.Session(e.P).SetInventoryExtension(e.Tx, nil)

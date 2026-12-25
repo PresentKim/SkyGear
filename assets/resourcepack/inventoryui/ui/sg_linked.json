@@ -1,0 +1,125 @@
+{
+  "namespace": "sg_linked",
+  "reader": {
+    "type": "collection_panel", "size": [ 0, 0 ],
+    "collection_name": "combined_hotbar_and_inventory_items",
+    "controls": [
+      {
+        "sg_link_capacity": {
+          "type": "panel", "size": [ 0, 0 ], "collection_index": 37,
+          "property_bag": { "#hover_text": "", "#saved": "", "#capacity": 0 },
+          "bindings": [
+            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
+              "binding_name": "#hover_text", "binding_condition": "always" },
+            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
+              "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visibility_changed" },
+            { "binding_type": "view", "source_property_name": "((not (#hover_text = '')) and (not (#hover_text = #saved)))",
+              "target_property_name": "#visible" },
+            { "binding_type": "view", "binding_condition": "always", "source_property_name": "((not ((#saved - 'sg_linked_27') = #saved)) * 27 + (not ((#saved - 'sg_linked_54') = #saved)) * 54 + (not ((#saved - 'sg_linked_81') = #saved)) * 81 + (not ((#saved - 'sg_linked_108') = #saved)) * 108 + (not ((#saved - 'sg_linked_126') = #saved)) * 126)",
+              "target_property_name": "#capacity" }
+          ]
+        }
+      }
+    ]
+  },
+  "sidebar": {
+    "type": "panel", "size": [ 94, 166 ], "layer": 5,
+    "bindings": [
+      { "binding_name": "#is_creative_layout" },
+      { "binding_type": "view", "source_control_name": "sg_link_capacity",
+        "source_property_name": "#capacity", "target_property_name": "#linked" },
+      { "binding_type": "view", "source_property_name": "((#linked > 0) and (not #is_creative_layout))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      {
+        "window": {
+          "type": "image", "texture": "textures/ui/sg/window",
+          "size": [ 72, 166 ], "anchor_from": "right_middle", "anchor_to": "right_middle",
+          "controls": [
+            { "title": {
+              "type": "label", "text": "sgquick.linked", "color": [ 1, 1, 1 ],
+              "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [ 0, 5 ]
+            } },
+            { "scroll@common.container_scroll_panel": {
+              "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 16 ],
+              "size": [ 62, 144 ], "$touch": false,
+              "$scroll_view_port_size": [ 54, 144 ], "$scroll_view_port_offset": [ 0, 0 ],
+              "$scroll_view_port_size_touch": [ 54, 144 ], "$scroll_view_port_offset_touch": [ 0, 0 ],
+              "$scrolling_content": "sg_linked.rows"
+            } }
+          ]
+        }
+      }
+    ]
+  },
+  "cell": {
+    "type": "panel", "size": [ 18, 18 ], "anchor_from": "top_left", "anchor_to": "top_left",
+    "$item_collection_name": "combined_hotbar_and_inventory_items",
+    "$stack_count_required": true,
+    "controls": [
+      { "background@common.cell_image": { "size": [ 18, 18 ] } },
+      { "icon@common.item_renderer": { "size": [ 16, 16 ], "layer": 7 } },
+      { "count@common.stack_count_label": { "layer": 8 } }
+    ]
+  },
+  "row": {
+    "type": "collection_panel", "size": [ 54, 18 ],
+    "collection_name": "combined_hotbar_and_inventory_items",
+    "bindings": [
+      { "binding_type": "view", "source_control_name": "sg_link_capacity",
+        "source_property_name": "$show", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      { "a@sg_linked.cell": { "collection_index": "$a" } },
+      { "b@sg_linked.cell": { "collection_index": "$b", "offset": [ 18, 0 ] } },
+      { "c@sg_linked.cell": { "collection_index": "$c", "offset": [ 36, 0 ] } }
+    ]
+  },
+  "rows": {
+    "type": "stack_panel", "orientation": "vertical", "size": [ 54, "100%c" ],
+    "controls": [
+      { "r0@sg_linked.row": { "$show": "(#capacity > 0)", "$a": 38, "$b": 39, "$c": 40 } },
+      { "r1@sg_linked.row": { "$show": "(#capacity > 3)", "$a": 41, "$b": 42, "$c": 43 } },
+      { "r2@sg_linked.row": { "$show": "(#capacity > 6)", "$a": 44, "$b": 45, "$c": 46 } },
+      { "r3@sg_linked.row": { "$show": "(#capacity > 9)", "$a": 47, "$b": 48, "$c": 49 } },
+      { "r4@sg_linked.row": { "$show": "(#capacity > 12)", "$a": 50, "$b": 51, "$c": 52 } },
+      { "r5@sg_linked.row": { "$show": "(#capacity > 15)", "$a": 53, "$b": 54, "$c": 55 } },
+      { "r6@sg_linked.row": { "$show": "(#capacity > 18)", "$a": 56, "$b": 57, "$c": 58 } },
+      { "r7@sg_linked.row": { "$show": "(#capacity > 21)", "$a": 59, "$b": 60, "$c": 61 } },
+      { "r8@sg_linked.row": { "$show": "(#capacity > 24)", "$a": 62, "$b": 63, "$c": 64 } },
+      { "r9@sg_linked.row": { "$show": "(#capacity > 27)", "$a": 65, "$b": 66, "$c": 67 } },
+      { "r10@sg_linked.row": { "$show": "(#capacity > 30)", "$a": 68, "$b": 69, "$c": 70 } },
+      { "r11@sg_linked.row": { "$show": "(#capacity > 33)", "$a": 71, "$b": 72, "$c": 73 } },
+      { "r12@sg_linked.row": { "$show": "(#capacity > 36)", "$a": 74, "$b": 75, "$c": 76 } },
+      { "r13@sg_linked.row": { "$show": "(#capacity > 39)", "$a": 77, "$b": 78, "$c": 79 } },
+      { "r14@sg_linked.row": { "$show": "(#capacity > 42)", "$a": 80, "$b": 81, "$c": 82 } },
+      { "r15@sg_linked.row": { "$show": "(#capacity > 45)", "$a": 83, "$b": 84, "$c": 85 } },
+      { "r16@sg_linked.row": { "$show": "(#capacity > 48)", "$a": 86, "$b": 87, "$c": 88 } },
+      { "r17@sg_linked.row": { "$show": "(#capacity > 51)", "$a": 89, "$b": 90, "$c": 91 } },
+      { "r18@sg_linked.row": { "$show": "(#capacity > 54)", "$a": 92, "$b": 93, "$c": 94 } },
+      { "r19@sg_linked.row": { "$show": "(#capacity > 57)", "$a": 95, "$b": 96, "$c": 97 } },
+      { "r20@sg_linked.row": { "$show": "(#capacity > 60)", "$a": 98, "$b": 99, "$c": 100 } },
+      { "r21@sg_linked.row": { "$show": "(#capacity > 63)", "$a": 101, "$b": 102, "$c": 103 } },
+      { "r22@sg_linked.row": { "$show": "(#capacity > 66)", "$a": 104, "$b": 105, "$c": 106 } },
+      { "r23@sg_linked.row": { "$show": "(#capacity > 69)", "$a": 107, "$b": 108, "$c": 109 } },
+      { "r24@sg_linked.row": { "$show": "(#capacity > 72)", "$a": 110, "$b": 111, "$c": 112 } },
+      { "r25@sg_linked.row": { "$show": "(#capacity > 75)", "$a": 113, "$b": 114, "$c": 115 } },
+      { "r26@sg_linked.row": { "$show": "(#capacity > 78)", "$a": 116, "$b": 117, "$c": 118 } },
+      { "r27@sg_linked.row": { "$show": "(#capacity > 81)", "$a": 119, "$b": 120, "$c": 121 } },
+      { "r28@sg_linked.row": { "$show": "(#capacity > 84)", "$a": 122, "$b": 123, "$c": 124 } },
+      { "r29@sg_linked.row": { "$show": "(#capacity > 87)", "$a": 125, "$b": 126, "$c": 127 } },
+      { "r30@sg_linked.row": { "$show": "(#capacity > 90)", "$a": 128, "$b": 129, "$c": 130 } },
+      { "r31@sg_linked.row": { "$show": "(#capacity > 93)", "$a": 131, "$b": 132, "$c": 133 } },
+      { "r32@sg_linked.row": { "$show": "(#capacity > 96)", "$a": 134, "$b": 135, "$c": 136 } },
+      { "r33@sg_linked.row": { "$show": "(#capacity > 99)", "$a": 137, "$b": 138, "$c": 139 } },
+      { "r34@sg_linked.row": { "$show": "(#capacity > 102)", "$a": 140, "$b": 141, "$c": 142 } },
+      { "r35@sg_linked.row": { "$show": "(#capacity > 105)", "$a": 143, "$b": 144, "$c": 145 } },
+      { "r36@sg_linked.row": { "$show": "(#capacity > 108)", "$a": 146, "$b": 147, "$c": 148 } },
+      { "r37@sg_linked.row": { "$show": "(#capacity > 111)", "$a": 149, "$b": 150, "$c": 151 } },
+      { "r38@sg_linked.row": { "$show": "(#capacity > 114)", "$a": 152, "$b": 153, "$c": 154 } },
+      { "r39@sg_linked.row": { "$show": "(#capacity > 117)", "$a": 155, "$b": 156, "$c": 157 } },
+      { "r40@sg_linked.row": { "$show": "(#capacity > 120)", "$a": 158, "$b": 159, "$c": 160 } },
+      { "r41@sg_linked.row": { "$show": "(#capacity > 123)", "$a": 161, "$b": 162, "$c": 163 } }
+    ]
+  }
+}
