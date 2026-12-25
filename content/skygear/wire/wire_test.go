@@ -21,6 +21,7 @@ import (
 	"github.com/presentkim/skygear/common/sghook/hooktest"
 	"github.com/presentkim/skygear/content/skygear"
 	"github.com/presentkim/skygear/content/skygear/core"
+	"github.com/presentkim/skygear/content/skygear/progress"
 	"github.com/presentkim/skygear/platform/db"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
@@ -64,6 +65,7 @@ func join(t *testing.T) (*hooktest.Client, *packet.ItemRegistry, *packet.Craftin
 func TestWire(t *testing.T) {
 	c, reg, cd, cc := join(t)
 	data := c.GameData()
+	t.Run("masonry", func(t *testing.T) { checkMasonry(t, cd) })
 
 	t.Run("blocks", func(t *testing.T) {
 		entries := blockEntries(t, data.CustomBlocks)
@@ -624,5 +626,60 @@ func TestCheckEntries(t *testing.T) {
 	}
 	if n := len(world.CustomBlocks()); n == 0 {
 		t.Fatal("no custom block is registered: the check covers nothing")
+	}
+}
+
+// A stonecutter entry alone will never appear in the workbench book.
+func checkMasonry(t *testing.T, cd *packet.CraftingData) {
+	s := core.New(core.Config{})
+	before := progress.RecipeFilter(s)
+	progress.StateOf(s).Researched = map[string]bool{"masonry": true}
+	after := progress.RecipeFilter(s)
+	all := recipe.Recipes()
+	for name, want := range map[string]struct {
+		count             uint16
+		material, pattern string
+	}{
+		"cobblestone_slab":    {6, "cobblestone", "###"},
+		"stone_stairs":        {4, "cobblestone", "#../##./###"},
+		"cobblestone_wall":    {6, "cobblestone", "###/###"},
+		"normal_stone_slab":   {6, "stone", "###"},
+		"normal_stone_stairs": {4, "stone", "#../##./###"},
+		"stone_bricks":        {4, "stone", "##/##"},
+	} {
+		it, _ := world.ItemByName("minecraft:"+name, 0)
+		id, _, _ := world.ItemRuntimeID(it)
+		found := 0
+		for _, r := range cd.ShapedRecipes {
+			if r.Block != "crafting_table" || len(r.Output) != 1 || r.Output[0].NetworkID != id {
+				continue
+			}
+			found++
+			registered := all[r.RecipeNetworkID-1]
+			if before(registered) || !after(registered) || r.Output[0].Count != want.count {
+				t.Errorf("%s: wrong unlock or result count", name)
+			}
+			var pattern strings.Builder
+			for i, in := range r.Input {
+				if i > 0 && i%int(r.Width) == 0 {
+					pattern.WriteByte('/')
+				}
+				if in.Count == 0 {
+					pattern.WriteByte('.')
+					continue
+				}
+				d, ok := in.Descriptor.(*protocol.DefaultItemDescriptor)
+				if !ok || d.Name != "minecraft:"+want.material || in.Count != 1 {
+					t.Errorf("%s: wrong ingredient in slot %d", name, i)
+				}
+				pattern.WriteByte('#')
+			}
+			if pattern.String() != want.pattern {
+				t.Errorf("%s: pattern %s, want %s", name, pattern.String(), want.pattern)
+			}
+		}
+		if found != 1 {
+			t.Errorf("%s: got %d workbench recipes, want 1", name, found)
+		}
 	}
 }
