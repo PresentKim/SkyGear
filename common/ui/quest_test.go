@@ -104,3 +104,13 @@ func TestQuestLanes(t *testing.T) {
 		t.Errorf("both lines in lane %d", l[0])
 	}
 }
+
+// TestCellNameEnds: a cell's name ends in a zero character, before what the
+// client adds of the item itself.
+func TestCellNameEnds(t *testing.T) {
+	pg := newMenuPage(invui.KeyGrid)
+	pg.cell(0, dSlot{ID: "a", Icon: "tex:x", Tip: "tip"}, invui.KindRow, invui.KindStatic)
+	if name := pg.items[invui.Cell0].CustomName(); !strings.HasSuffix(name, "tip\x00") {
+		t.Errorf("name %q", name)
+	}
+}
