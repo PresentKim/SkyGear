@@ -294,3 +294,34 @@ func dyeUnlocks() []string {
 }
 
 func init() { gameRecipes() }
+
+// RegisterMasonryRecipes fills gaps in Dragonfly's vanilla crafting data.
+// Run after server creation so existing network IDs stay stable and future
+// vanilla workbench recipes take precedence over these fallbacks.
+func RegisterMasonryRecipes() {
+	existing := map[string]bool{}
+	for _, r := range recipe.Recipes() {
+		if r.Block() != "crafting_table" {
+			continue
+		}
+		for _, out := range r.Output() {
+			if !out.Empty() {
+				name, _ := out.Item().EncodeItem()
+				existing[name] = true
+			}
+		}
+	}
+	add := func(out world.Item, count, width int, cells ...recipe.Item) {
+		name, _ := out.EncodeItem()
+		if !existing[name] {
+			recipe.Register(recipe.NewShaped(cells, item.NewStack(out, count), recipe.NewShape(width, len(cells)/width), "crafting_table"))
+		}
+	}
+	cobble := item.NewStack(block.Cobblestone{}, 1)
+	stone := item.NewStack(block.Stone{}, 1)
+	empty := item.Stack{}
+	add(block.Slab{Block: block.Cobblestone{}}, 6, 3, cobble, cobble, cobble)
+	add(block.Slab{Block: block.Stone{}}, 6, 3, stone, stone, stone)
+	add(block.Stairs{Block: block.Stone{}}, 4, 3, stone, empty, empty, stone, stone, empty, stone, stone, stone)
+	add(block.StoneBricks{}, 4, 2, stone, stone, stone, stone)
+}

@@ -52,6 +52,7 @@ func New(log *slog.Logger, d *db.DB, isOperator func(*player.Player) bool, relea
 		cmd.Register(c)
 	}
 	catalog.RegisterCreativeItems()
+	catalog.RegisterMasonryRecipes()
 	registerAdmin(g)
 	registerDebug(g)
 	go codex.Index(i18n.Default)
