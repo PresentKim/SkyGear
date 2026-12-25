@@ -1025,7 +1025,27 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  	consumed := make([]bool, size)
  	for _, expected := range craft.Input() {
  		var processed bool
-@@ -245,6 +260,11 @@
+@@ -111,7 +126,18 @@
+ 			protocol.ContainerCraftingInput:              s.ui,
+ 			protocol.ContainerCombinedHotBarAndInventory: s.inv,
+ 		} {
+-			for slot, has := range inv.Slots() {
++			slots := inv.Slots()
++			// skygear patch: buttons never count as ingredients.
++			if inv == s.inv {
++				for _, e := range s.tail {
++					var it item.Stack
++					if e.Inventory != nil {
++						it = e.stack()
++					}
++					slots = append(slots, it)
++				}
++			}
++			for slot, has := range slots {
+ 				if has.Empty() {
+ 					// We don't have this item, skip it.
+ 					continue
+@@ -245,6 +271,11 @@
  	if timesCrafted < 1 {
  		return fmt.Errorf("times crafted must be at least 1")
  	}
@@ -1037,7 +1057,7 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  
  	size := s.craftingSize()
  	offset := s.craftingOffset()
-@@ -310,3 +330,42 @@
+@@ -310,3 +341,42 @@
  
  	return fmt.Errorf("no matching recipe found for crafting grid")
  }
@@ -1079,6 +1099,396 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
 +		return true
 +	}
 +	return match(false) || (!r.NoMirror() && match(true))
++}
+diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handler_item_stack_request.go
+--- a/server/session/handler_item_stack_request.go
++++ b/server/session/handler_item_stack_request.go
+@@ -22,6 +22,8 @@
+ 	changes         map[byte]map[byte]changeInfo
+ 	responseChanges map[int32]map[*inventory.Inventory]map[byte]responseChange
+ 
++	// skygear patch: one original per physical slot, even through aliases.
++	originals      map[physicalSlot]item.Stack
+ 	pendingResults []item.Stack
+ 
+ 	current       time.Time
+@@ -35,11 +37,9 @@
+ 	timestamp time.Time
+ }
+ 
+-// changeInfo holds information on a slot change initiated by an item stack request. It holds both the new and the old
+-// item information and is used for reverting and verifying.
++// changeInfo holds information on a slot change initiated by an item stack request. Originals are keyed separately by physical slot.
+ type changeInfo struct {
+-	after  protocol.StackResponseSlotInfo
+-	before item.Stack
++	after protocol.StackResponseSlotInfo
+ }
+ 
+ // Handle ...
+@@ -72,6 +72,13 @@
+ 		h.ignoreDestroy = false
+ 	}()
+ 
++	// skygear patch: shared by standalone and PlayerAuthInput requests.
++	if s.extension != nil {
++		s.refreshTail(tx)
++		if s.rejectTail(req, tx, c) {
++			return fmt.Errorf("inventory extension input")
++		}
++	}
+ 	for _, action := range req.Actions {
+ 		switch a := action.(type) {
+ 		case *protocol.TakeStackRequestAction:
+@@ -166,7 +173,8 @@
+ 	invB, _ := s.invByID(int32(to.Container.ContainerID), tx)
+ 
+ 	ctx := event.C(inventory.Holder(c))
+-	_ = call(ctx, int(from.Slot), i.Grow(int(count)-i.Count()), invA.Handler().HandleTake)
++	source, index := s.physical(invA, int(from.Slot)) // skygear patch
++	_ = call(ctx, index, i.Grow(int(count)-i.Count()), source.Handler().HandleTake)
+ 	err := call(ctx, int(to.Slot), i.Grow(int(count)-i.Count()), invB.Handler().HandlePlace)
+ 	if err != nil {
+ 		return err
+@@ -408,6 +416,7 @@
+ 		sl = 0
+ 	}
+ 
++	inv, sl = s.physical(inv, sl) // skygear patch
+ 	i, err := inv.Item(sl)
+ 	if err != nil {
+ 		return i, err
+@@ -424,8 +433,15 @@
+ 		sl = 0
+ 	}
+ 
+-	before, _ := inv.Item(sl)
+-	_ = inv.SetItem(sl, i)
++	physical, index := s.physical(inv, sl) // skygear patch
++	if h.originals == nil {
++		h.originals = make(map[physicalSlot]item.Stack)
++	}
++	key := physicalSlot{physical, index}
++	if _, ok := h.originals[key]; !ok {
++		h.originals[key], _ = physical.Item(index)
++	}
++	_ = physical.SetItem(index, i)
+ 
+ 	respSlot := protocol.StackResponseSlotInfo{
+ 		Slot:                 slot.Slot,
+@@ -438,10 +454,7 @@
+ 	if h.changes[slot.Container.ContainerID] == nil {
+ 		h.changes[slot.Container.ContainerID] = map[byte]changeInfo{}
+ 	}
+-	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{
+-		after:  respSlot,
+-		before: before,
+-	}
++	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{after: respSlot}
+ 
+ 	if h.responseChanges[h.currentRequest] == nil {
+ 		h.responseChanges[h.currentRequest] = map[*inventory.Inventory]map[byte]responseChange{}
+@@ -474,6 +487,7 @@
+ 		ContainerInfo: info,
+ 	}}})
+ 
++	clear(h.originals)
+ 	h.changes = map[byte]map[byte]changeInfo{}
+ 	h.pendingResults = nil
+ }
+@@ -487,14 +501,13 @@
+ 		}},
+ 	})
+ 
+-	// Revert changes that we already made for valid actions.
+-	for container, slots := range h.changes {
+-		for slot, info := range slots {
+-			inv, _ := s.invByID(int32(container), tx)
+-			_ = inv.SetItem(int(slot), info.before)
+-		}
++	delete(h.responseChanges, id) // skygear patch: discard rejected predictions.
++	// skygear patch: restore each physical slot exactly once.
++	for key, before := range h.originals {
++		_ = key.inv.SetItem(key.index, before)
+ 	}
+ 
++	clear(h.originals)
+ 	h.changes = map[byte]map[byte]changeInfo{}
+ 	h.pendingResults = nil
+ }
+diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_extension.go
+--- a/server/session/inventory_extension.go	1970-01-01 09:00:00.000000000 +0900
++++ b/server/session/inventory_extension.go	2026-12-25 17:14:32.428262700 +0900
+@@ -0,0 +1,147 @@
++package session
++
++// skygear patch: a client-only tail on window zero. Never grow the player's
++// real inventory, which is also used by pickups, death drops and persistence.
++import (
++	"github.com/df-mc/dragonfly/server/block/cube"
++	"github.com/df-mc/dragonfly/server/item"
++	"github.com/df-mc/dragonfly/server/item/inventory"
++	"github.com/df-mc/dragonfly/server/world"
++	"github.com/sandertv/gophertunnel/minecraft/protocol"
++)
++
++// InventoryExtension builds a tail for the current world transaction.
++// The position is non-nil only at an open workbench.
++type InventoryExtension func(*world.Tx, *cube.Pos) []ExtendedSlot
++
++// ExtendedSlot is either a button, or a live crafting source.
++type ExtendedSlot struct {
++	Icon      item.Stack
++	Press     func(*world.Tx, Controllable)
++	Inventory *inventory.Inventory
++	Slot      int
++}
++
++func (e ExtendedSlot) stack() item.Stack {
++	if e.Inventory == nil {
++		return e.Icon
++	}
++	it, _ := e.Inventory.Item(e.Slot)
++	return it
++}
++
++// SetInventoryExtension installs or clears the player's extension.
++func (s *Session) SetInventoryExtension(tx *world.Tx, f InventoryExtension) {
++	if s == Nop {
++		return
++	}
++	s.extension = f
++	s.tail = nil
++	s.tailIDs = nil
++	if f != nil {
++		s.tail = f(tx, nil)
++	}
++	s.sendInv(s.inv, protocol.WindowIDInventory)
++}
++
++func (s *Session) refreshTail(tx *world.Tx) {
++	if s.extension == nil || !s.containerOpened.Load() || s.openedContainerID.Load() != protocol.ContainerTypeWorkbench {
++		return
++	}
++	s.tail = s.extension(tx, s.openedPos.Load())
++	if len(s.tail) != len(s.tailIDs) {
++		s.sendInv(s.inv, protocol.WindowIDInventory)
++		return
++	}
++	for i, slot := range s.tail {
++		it := slot.stack()
++		if id := item_id(it); id != s.tailIDs[i] {
++			s.tailIDs[i] = id
++			s.sendItem(it, s.inv.Size()+i, protocol.WindowIDInventory)
++		}
++	}
++}
++
++func (s *Session) extended(index int) (ExtendedSlot, bool) {
++	i := index - s.inv.Size()
++	if i < 0 || i >= len(s.tail) {
++		return ExtendedSlot{}, false
++	}
++	return s.tail[i], true
++}
++
++func (s *Session) tailSlot(slot protocol.StackRequestSlotInfo) bool {
++	switch slot.Container.ContainerID {
++	case protocol.ContainerHotBar, protocol.ContainerInventory, protocol.ContainerCombinedHotBarAndInventory:
++		return int(slot.Slot) >= s.inv.Size()
++	}
++	return false
++}
++
++// Only direct moves into the workbench grid may take from a linked slot.
++// Reject even valid button drops so the client undoes the predicted decrement.
++func (s *Session) rejectTail(req protocol.ItemStackRequest, tx *world.Tx, c Controllable) bool {
++	for _, action := range req.Actions {
++		var from, to protocol.StackRequestSlotInfo
++		switch a := action.(type) {
++		case *protocol.DropStackRequestAction:
++			if !s.tailSlot(a.Source) {
++				continue
++			}
++			e, ok := s.extended(int(a.Source.Slot))
++			if ok && e.Press != nil && len(req.Actions) == 1 && a.Count == 1 && a.Source.StackNetworkID == item_id(e.Icon) {
++				s.inTransaction.Store(false)
++				defer s.inTransaction.Store(true)
++				e.Press(tx, c)
++			}
++			return true
++		case *protocol.TakeStackRequestAction:
++			from, to = a.Source, a.Destination
++		case *protocol.PlaceStackRequestAction:
++			from, to = a.Source, a.Destination
++		case *protocol.SwapStackRequestAction:
++			if s.tailSlot(a.Source) || s.tailSlot(a.Destination) {
++				return true
++			}
++			continue
++		case *protocol.DestroyStackRequestAction:
++			if s.tailSlot(a.Source) {
++				return true
++			}
++			continue
++		case *protocol.MineBlockStackRequestAction:
++			if a.HotbarSlot >= int32(s.inv.Size()) {
++				return true
++			}
++			continue
++		default:
++			continue
++		}
++		if s.tailSlot(to) {
++			return true
++		}
++		if s.tailSlot(from) {
++			e, ok := s.extended(int(from.Slot))
++			if !ok || e.Inventory == nil || to.Container.ContainerID != protocol.ContainerCraftingInput || to.Slot < craftingGridLargeOffset || to.Slot >= craftingGridLargeOffset+craftingGridSizeLarge {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++type physicalSlot struct {
++	inv   *inventory.Inventory
++	index int
++}
++
++// Keep protocol indices for predictions and response packets. Only actual
++// inventory reads, writes, take events and rollback use the physical index.
++func (s *Session) physical(inv *inventory.Inventory, i int) (*inventory.Inventory, int) {
++	if inv == s.inv && i >= inv.Size() {
++		if e, ok := s.extended(i); ok && e.Inventory != nil {
++			return e.Inventory, e.Slot
++		}
++	}
++	return inv, i
++}
+diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventory_extension_test.go
+--- a/server/session/inventory_extension_test.go	1970-01-01 09:00:00.000000000 +0900
++++ b/server/session/inventory_extension_test.go	2026-12-25 17:14:32.920230700 +0900
+@@ -0,0 +1,119 @@
++package session
++
++// skygear patch: exercise the same request and packet paths as the client.
++import (
++	"github.com/df-mc/dragonfly/server/block/cube"
++	"github.com/df-mc/dragonfly/server/item"
++	"github.com/df-mc/dragonfly/server/item/inventory"
++	"github.com/df-mc/dragonfly/server/item/recipe"
++	"github.com/df-mc/dragonfly/server/world"
++	"github.com/sandertv/gophertunnel/minecraft/protocol"
++	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
++	"testing"
++	"time"
++)
++
++func TestInventoryExtension(t *testing.T) {
++	s := &Session{packets: make(chan packet.Packet, 64), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
++	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
++	icon := item.NewStack(item.Stick{}, 2)
++	pressed := 0
++	chest := inventory.New(128, nil)
++	stack := item.NewStack(item.Stick{}, 8)
++	_ = chest.SetItem(127, stack)
++	s.SetInventoryExtension(nil, func(_ *world.Tx, pos *cube.Pos) []ExtendedSlot {
++		slots := []ExtendedSlot{{Icon: icon, Press: func(*world.Tx, Controllable) { pressed++ }}, {Icon: item.NewStack(item.Stick{}, 2)}}
++		if pos != nil {
++			for i := range chest.Size() {
++				slots = append(slots, ExtendedSlot{Inventory: chest, Slot: i})
++			}
++		}
++		return slots
++	})
++	contents := func(n int) {
++		t.Helper()
++		pk := (<-s.packets).(*packet.InventoryContent)
++		if len(pk.Content) != n || s.inv.Size() != 36 {
++			t.Fatalf("size %d, real %d", len(pk.Content), s.inv.Size())
++		}
++	}
++	contents(38)
++	slot := func(id, idx byte, it item.Stack) protocol.StackRequestSlotInfo {
++		return protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: idx, StackNetworkID: item_id(it)}
++	}
++	id := int32(0)
++	run := func(success bool, actions ...protocol.StackRequestAction) {
++		t.Helper()
++		id--
++		err := h.handleRequest(protocol.ItemStackRequest{RequestID: id, Actions: actions}, s, nil, nil)
++		if (err == nil) != success {
++			t.Fatalf("success=%v, err=%v", success, err)
++		}
++		for len(s.packets) > 0 {
++			if pk, ok := (<-s.packets).(*packet.ItemStackResponse); ok {
++				if (pk.Responses[0].Status == protocol.ItemStackResponseStatusOK) != success {
++					t.Fatal("wrong response")
++				}
++				return
++			}
++		}
++		t.Fatal("no response")
++	}
++	button := slot(protocol.ContainerInventory, 36, icon)
++	drop := &protocol.DropStackRequestAction{Source: button, Count: 1}
++	run(false, drop)
++	run(false, drop, drop)
++	run(false, &protocol.SwapStackRequestAction{Source: button})
++	drop.Count = 2
++	run(false, drop)
++	if pressed != 1 {
++		t.Fatalf("presses %d", pressed)
++	}
++	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
++	s.openedPos.Store(&cube.Pos{})
++	s.containerOpened.Store(true)
++	s.refreshTail(nil)
++	contents(166)
++	move := &protocol.PlaceStackRequestAction{}
++	move.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 165, stack)
++	move.Destination = slot(protocol.ContainerCraftingInput, 32, item.Stack{})
++	move.Count = 2
++	bad := *move
++	bad.Destination = slot(protocol.ContainerInventory, 1, item.Stack{})
++	run(false, &bad)
++	// Use two aliases for the same chest slot, then force rollback.
++	alias := *move
++	alias.Source.Container.ContainerID = protocol.ContainerInventory
++	alias.Source.StackNetworkID = id - 1
++	alias.Destination.Slot++
++	run(false, move, &alias, move)
++	check := func(n int) {
++		t.Helper()
++		if got, _ := chest.Item(127); got.Count() != n {
++			t.Fatalf("chest %d, want %d", got.Count(), n)
++		}
++	}
++	check(8)
++	run(true, move)
++	check(6)
++	if it, _ := s.ui.Item(32); it.Count() != 2 {
++		t.Fatal("missing ingredients")
++	}
++	_ = s.ui.SetItem(32, item.Stack{})
++	_ = chest.SetItem(127, item.NewStack(item.Stick{}, 5))
++	run(false, move)
++	check(5)
++	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{item.NewStack(item.Stick{}, 2)}, item.NewStack(item.Coal{}, 1), "crafting_table")}
++	auto := &protocol.AutoCraftRecipeStackRequestAction{}
++	auto.RecipeNetworkID = 1
++	auto.NumberOfCrafts = 1
++	run(true, auto)
++	check(3)
++	if it, _ := s.ui.Item(craftingResult); it.Count() != 1 {
++		t.Fatal("missing result")
++	}
++	s.closeWindow(true)
++	contents(38)
++	run(false, move)
++	check(3)
 +}
 diff -ruN a/server/session/player.go b/server/session/player.go
 --- a/server/session/player.go	2026-12-10 23:13:31.816709898 +0000
@@ -1348,7 +1758,23 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  }
  
  // sendArmourTrimData sends the armour trim data.
-@@ -737,10 +806,37 @@
+@@ -263,6 +332,15 @@
+ 	for _, i := range inv.Slots() {
+ 		pk.Content = append(pk.Content, instanceFromItem(s.br, i))
+ 	}
++	// skygear patch: only InventoryContent can resize the client inventory.
++	if inv == s.inv && windowID == protocol.WindowIDInventory && s.extension != nil {
++		s.tailIDs = s.tailIDs[:0]
++		for _, slot := range s.tail {
++			it := slot.stack()
++			pk.Content = append(pk.Content, instanceFromItem(s.br, it))
++			s.tailIDs = append(s.tailIDs, item_id(it))
++		}
++	}
+ 	s.writePacket(pk)
+ }
+ 
+@@ -737,10 +815,37 @@
  				s.sendEnchantmentOptions(tx, c, pos, after)
  			}
  		}
@@ -1387,7 +1813,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // SendHeldSlot sends the currently held hotbar slot.
  func (s *Session) SendHeldSlot(slot int, c Controllable, force bool) {
  	if s.changingSlot.Load() && !force {
-@@ -1079,6 +1175,35 @@
+@@ -1079,6 +1184,35 @@
  	return items
  }
  
@@ -1423,7 +1849,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // stacksToIngredientItems converts a list of item.Stacks to recipe ingredient items used over the network.
  func stacksToIngredientItems(_ world.BlockRegistry, inputs []recipe.Item) []protocol.ItemDescriptorCount {
  	items := make([]protocol.ItemDescriptorCount, 0, len(inputs))
-@@ -1111,6 +1236,31 @@
+@@ -1111,6 +1245,31 @@
  
  // creativeContent returns all creative groups, and creative inventory items as protocol item stacks.
  func creativeContent(br world.BlockRegistry) ([]protocol.CreativeGroup, []protocol.CreativeItem) {
@@ -1603,17 +2029,22 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  	// heldSlot is the slot in the inventory that the controllable is holding.
  	heldSlot                     *uint32
  	inv, offHand, enderChest, ui *inventory.Inventory
-@@ -85,6 +89,9 @@
+@@ -85,6 +89,14 @@
  	lastChunkPos world.ChunkPos
  
  	recipes map[uint32]recipe.Recipe
 +	// recipeFilter, if set, picks the recipes sent and accepted.
 +	// (skygear patch)
 +	recipeFilter func(recipe.Recipe) bool
++
++	// skygear patch: transaction-local inventory extension.
++	extension InventoryExtension
++	tail      []ExtendedSlot
++	tailIDs   []int32
  
  	blobMu                sync.Mutex
  	blobs                 map[uint64][]byte
-@@ -418,7 +425,10 @@
+@@ -418,7 +430,10 @@
  			if sessionOwnerStopped(err) {
  				return
  			}
@@ -1625,7 +2056,15 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  			return
  		}
  	}
-@@ -501,7 +511,11 @@
+@@ -464,6 +479,7 @@
+ 						enums, enumValues = s.enums(c)
+ 					}
+ 				}
++				s.refreshTail(tx) // skygear patch
+ 				s.sendChunks(tx, c)
+ 				return nil
+ 			}); err != nil {
+@@ -501,7 +517,11 @@
  	const maxChunkTransactions = 8
  	toLoad := maxChunkTransactions - len(s.openChunkTransactions)
  	s.blobMu.Unlock()
@@ -1812,6 +2251,26 @@ diff -ruN a/server/session/world.go b/server/session/world.go
  	blockPos := protocol.BlockPos{int32(pos[0]), int32(pos[1]), int32(pos[2])}
  	s.writePacket(&packet.UpdateBlock{
  		Position:          blockPos,
+@@ -1221,6 +1231,7 @@
+ 	}
+ 
+ 	s.openedContainerID.Store(uint32(containerType))
++	s.refreshTail(tx) // skygear patch: extend before opening the recipe book.
+ 	s.writePacket(&packet.ContainerOpen{
+ 		WindowID:                nextID,
+ 		ContainerType:           containerType,
+@@ -1409,6 +1420,11 @@
+ 	containerType := byte(s.openedContainerID.Load())
+ 	windowID := byte(s.openedWindowID.Load())
+ 
++	// skygear patch: detach workbench sources on both client and server closes.
++	if containerType == protocol.ContainerTypeWorkbench && s.extension != nil {
++		s.tail = s.extension(nil, nil)
++		s.sendInv(s.inv, protocol.WindowIDInventory)
++	}
+ 	s.openedContainerID.Store(0)
+ 	s.openedWindow.Store(inventory.New(1, nil))
+ 	if !clientRequested {
 diff -ruN a/server/world/block_registry.go b/server/world/block_registry.go
 --- a/server/world/block_registry.go	2026-12-10 23:13:31.822670234 +0000
 +++ b/server/world/block_registry.go	2026-12-10 23:13:31.857706220 +0000
