@@ -209,6 +209,23 @@ func TestWandPreview(t *testing.T) {
 	})
 }
 
+// TestGhostVariant: half slabs are placed apart from every other block, a
+// double slab like a full block.
+func TestGhostVariant(t *testing.T) {
+	planks := block.Planks{Wood: block.OakWood()}
+	for _, c := range []struct {
+		b    world.Block
+		want int32
+	}{
+		{block.Stone{}, 0}, {block.Stairs{Block: planks, UpsideDown: true}, 0}, {block.Slab{Block: planks, Double: true}, 0},
+		{block.Slab{Block: planks}, 1}, {block.Slab{Block: planks, Top: true}, 2},
+	} {
+		if got := preview.GhostVariant(c.b); got != c.want {
+			t.Errorf("variant of %+v is %d, want %d", c.b, got, c.want)
+		}
+	}
+}
+
 // TestWandPreviewLeave: a player who leaves the save with a preview has its
 // ghosts removed.
 func TestWandPreviewLeave(t *testing.T) {

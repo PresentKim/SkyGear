@@ -3,6 +3,7 @@ package preview
 import (
 	"sync/atomic"
 
+	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity"
 	"github.com/df-mc/dragonfly/server/item"
@@ -47,6 +48,28 @@ func (ghostType) EncodeNBT(*world.EntityData) map[string]any { return nil }
 // placed: the held block's model is half a turn from the placed one's.
 const ghostYaw = 180
 
+// The variants of a ghost: how animations/block_ghost.animation.json places
+// what it holds and the box. The client draws a held block a little above
+// the cell, and any half slab, top or bottom, a quarter of a block higher
+// still; the box of a half slab covers its half only.
+const (
+	ghostFull int32 = iota
+	ghostBottomSlab
+	ghostTopSlab
+)
+
+// GhostVariant is the variant of a ghost of b.
+func GhostVariant(b world.Block) int32 {
+	s, ok := b.(block.Slab)
+	switch {
+	case !ok || s.Double:
+		return ghostFull
+	case s.Top:
+		return ghostTopSlab
+	}
+	return ghostBottomSlab
+}
+
 // lastGhost numbers the ghosts, far above the runtime IDs Dragonfly gives
 // real entities and apart from the lobby model (1<<40) and the chest windows
 // (1<<62).
@@ -78,7 +101,7 @@ var SendGhost = func(p *player.Player, v GhostView) {
 		held = item.NewStack(it, 1)
 	}
 	if !v.New {
-		sghook.HoldFakeActor(p, v.ID, held)
+		sghook.HoldFakeActor(p, v.ID, GhostVariant(v.Block), held)
 		return
 	}
 	sghook.ViewFakeActor(p, sghook.FakeActor{
@@ -86,6 +109,7 @@ var SendGhost = func(p *player.Player, v GhostView) {
 		Type:      GhostType.EncodeEntity(),
 		Pos:       v.Pos.Vec3Middle(),
 		Yaw:       ghostYaw,
+		Variant:   GhostVariant(v.Block),
 		Held:      held,
 	})
 }

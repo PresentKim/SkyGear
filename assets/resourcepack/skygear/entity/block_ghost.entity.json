@@ -16,7 +16,15 @@
         "controller.render.skygear_block_ghost"
       ],
       "enable_attachables": true,
-      "held_item_scale": 2.678
+      "held_item_scale": 2.678,
+      "animations": {
+        "place": "animation.skygear.block_ghost.place"
+      },
+      "scripts": {
+        "animate": [
+          "place"
+        ]
+      }
     }
   }
 }
