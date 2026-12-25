@@ -1,0 +1,23 @@
+{
+  "namespace": "common",
+  "inventory_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "personal_sort@sg_quick.sort_button": {
+              "anchor_from": "bottom_middle",
+              "anchor_to": "center",
+              "offset": [ 99, -53 ],
+              "layer": 20,
+              "$sort_slot": 36,
+              "$quick_tip": "sgquick.sortInventory"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

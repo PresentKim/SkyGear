@@ -21,6 +21,14 @@ type Button struct{ Icon string }
 
 func (b Button) EncodeItem() (string, int16) { return "skygear:btn_" + b.Icon, 0 }
 
+// The inventory sort controls use a full stack so quick moves cannot top it up.
+func (b Button) MaxCount() int {
+	if b.Icon == "sort" {
+		return 2
+	}
+	return 64
+}
+
 func (Button) Name() string { return i18n.T(i18n.Default, "name.Button") }
 
 func (Button) Category() category.Category { return category.Items() }
