@@ -20,7 +20,7 @@ import (
 type Advancement struct {
 	ID string
 	// NameKey and HintKey are the catalog keys of its name and of the hint
-	// that says how to do it, one HUD row per line (Title, HintText).
+	// that says how to do it (Title, HintText, HintSteps).
 	NameKey, HintKey string
 	// Chapter is the chapter of the advancement screen it is in.
 	Chapter Chapter
@@ -354,22 +354,32 @@ func (a *Advancement) HintText(lang string) string { return i18n.T(lang, a.HintK
 // tipMark starts a hint line that is a tip rather than a step.
 const tipMark = "> "
 
-// HintRows are an advancement's hint in lang, one HUD row per line: a
-// "[where]" step line in yellow, a tip line (tipMark) in grey and the rest in
-// white.
-func HintRows(lang string, a *Advancement) []string {
-	rows := strings.Split(a.HintText(lang), "\n")
-	for i, r := range rows {
-		switch {
-		case strings.HasPrefix(r, "["):
-			rows[i] = "§e" + r
-		case strings.HasPrefix(r, tipMark):
-			rows[i] = "§7" + strings.TrimPrefix(r, tipMark)
-		default:
-			rows[i] = "§f" + r
+// HintStep is one step of a hint: where it is done (the "[where]" line without
+// its brackets, empty for a hint without one) and what to do there.
+type HintStep struct {
+	Where string
+	Lines []string
+}
+
+// HintSteps are an advancement's hint in lang cut into its steps, without the
+// tip lines (tipMark).
+func HintSteps(lang string, a *Advancement) []HintStep {
+	var steps []HintStep
+	for _, r := range strings.Split(a.HintText(lang), "\n") {
+		if strings.HasPrefix(r, tipMark) {
+			continue
 		}
+		if where, ok := strings.CutPrefix(r, "["); ok {
+			steps = append(steps, HintStep{Where: strings.TrimSuffix(where, "]")})
+			continue
+		}
+		if len(steps) == 0 {
+			steps = append(steps, HintStep{})
+		}
+		last := &steps[len(steps)-1]
+		last.Lines = append(last.Lines, r)
 	}
-	return rows
+	return steps
 }
 
 // FlatHint is an advancement's hint in lang on one line.

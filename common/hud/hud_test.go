@@ -6,11 +6,11 @@ import (
 
 func TestRowsUnique(t *testing.T) {
 	var b Board
-	b.Add(Quest, "a")
-	b.Add(Quest, "a")
+	b.Add(TopRight, "a")
+	b.Add(TopRight, "a")
 	b.Add(TopLeft, "a")
 	rows := b.Rows()
-	if rows[0] != Quest+"a" || rows[1] != Quest+"a§r" || rows[2] != TopLeft+"a" {
+	if rows[0] != TopRight+"a" || rows[1] != TopRight+"a§r" || rows[2] != TopLeft+"a" {
 		t.Fatalf("rows = %q", rows)
 	}
 	if Strip(rows[1]) != "a" || Strip(TopLeft+"Hour") != "Hour" {
@@ -21,7 +21,7 @@ func TestRowsUnique(t *testing.T) {
 func TestRowsLimit(t *testing.T) {
 	var b Board
 	for range 20 {
-		b.Add(Quest, "x")
+		b.Add(TopRight, "x")
 	}
 	if len(b.Rows()) != maxRows {
 		t.Fatalf("%d rows", len(b.Rows()))
@@ -30,9 +30,9 @@ func TestRowsLimit(t *testing.T) {
 
 func TestSentRowsAlwaysFull(t *testing.T) {
 	var b Board
-	b.Add(Quest, "a")
+	b.Add(TopRight, "a")
 	rows := b.sentRows()
-	if len(rows) != maxRows || rows[0] != Quest+"a" {
+	if len(rows) != maxRows || rows[0] != TopRight+"a" {
 		t.Fatalf("rows = %q", rows)
 	}
 	seen := map[string]bool{}
