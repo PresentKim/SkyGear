@@ -427,9 +427,41 @@ func (cl *client) follow(pos mgl32.Vec3) {
 // serverPacket announces the window entity, puts the client's texts into
 // its window's contents (Localize) and notices windows that Dragonfly closed
 // itself (the client closed one, or another container opened).
+// paired reports whether windowID is c's window over an inventory of
+// Storage.PairItems.
+func paired(c *sghook.Conn, windowID uint32) bool {
+	cl := loadClient(c)
+	if cl == nil {
+		return false
+	}
+	w := cl.win.Load()
+	if w == nil || w.current() == waitingActor || uint32(w.windowID) != windowID {
+		return false
+	}
+	_, ok := pairedInventories.Load(w.inv)
+	return ok
+}
+
+// pair makes a single item two.
+func pair(it *protocol.ItemInstance) {
+	if it.Stack.Count == 1 {
+		it.Stack.Count = 2
+	}
+}
+
 func serverPacket(c *sghook.Conn, pk packet.Packet) bool {
 	localizeWindow(c, pk)
 	switch pk := pk.(type) {
+	case *packet.InventoryContent:
+		if paired(c, pk.WindowID) {
+			for i := range pk.Content {
+				pair(&pk.Content[i])
+			}
+		}
+	case *packet.InventorySlot:
+		if paired(c, pk.WindowID) {
+			pair(&pk.NewItem)
+		}
 	case *packet.AvailableActorIdentifiers:
 		pk.SerialisedEntityIdentifiers = addIdentifier(pk.SerialisedEntityIdentifiers)
 	case *packet.MovePlayer:

@@ -460,9 +460,7 @@ const FaceBytes = 3*CountChars + FacePathBytes
 
 // Faces are the icon slots and the button slots of the elements: the pack
 // draws an element from its icon slot, named its face (Face, then the button
-// slot's name), and a press goes to its button slot. A quick move empties
-// the pressed slot on the client until the server answers, and the element
-// stays drawn meanwhile.
+// slot's name), and a press goes to its button slot.
 var Faces = [][3]int{{TabIcon0, TabBtn0, Tabs}, {BarIcon0, BarBtn0, Bars}, {RowIcon0, RowBtn0, Rows}}
 
 // QuestPiece is a piece of the lines in a cell of a quest canvas. A quest

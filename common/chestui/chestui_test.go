@@ -2,6 +2,7 @@ package chestui
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/item"
@@ -144,5 +145,37 @@ func TestTeleportMovesWindow(t *testing.T) {
 	}
 	if l, ok := rc.out[2].(*packet.SetActorLink); !ok || l.EntityLink != rideLink(42) {
 		t.Fatalf("linked %+v, want entity 42 on the player", rc.out[2])
+	}
+}
+
+// TestPairItems: the client sees two of a single item in a window of
+// PairItems, and the count of anything else as it is.
+func TestPairItems(t *testing.T) {
+	c := &sghook.Conn{Conn: &recordConn{}}
+	cl := &client{c: c}
+	st := NewStorage(3, "x")
+	defer st.Discard()
+	cl.win.Store(&window{cl: cl, inv: st.Inventory(), state: open, windowID: 9})
+	clients.Store(c, cl)
+	defer clients.Delete(c)
+	stack := func(n uint16) protocol.ItemInstance {
+		return protocol.ItemInstance{Stack: protocol.ItemStack{Count: n}}
+	}
+	counts := func(window uint32) []uint16 {
+		all := &packet.InventoryContent{WindowID: window, Content: []protocol.ItemInstance{stack(0), stack(1), stack(5)}}
+		one := &packet.InventorySlot{WindowID: window, NewItem: stack(1)}
+		serverPacket(c, all)
+		serverPacket(c, one)
+		return []uint16{all.Content[0].Stack.Count, all.Content[1].Stack.Count, all.Content[2].Stack.Count, one.NewItem.Stack.Count}
+	}
+	if got := counts(9); !slices.Equal(got, []uint16{0, 1, 5, 1}) {
+		t.Fatalf("a storage without PairItems shows %v", got)
+	}
+	st.PairItems()
+	if got := counts(9); !slices.Equal(got, []uint16{0, 2, 5, 2}) {
+		t.Errorf("the window shows %v", got)
+	}
+	if got := counts(0); !slices.Equal(got, []uint16{0, 1, 5, 1}) {
+		t.Errorf("another window shows %v", got)
 	}
 }

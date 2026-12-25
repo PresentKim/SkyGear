@@ -46,6 +46,7 @@ func windowOf(p *player.Player) *window {
 		w = &window{st: chestui.NewStorage(WindowSize, Marker)}
 		w.st.Inventory().Handle(handler{w})
 		w.st.CloseWithClient()
+		w.st.PairItems()
 		windows.m[p.UUID()] = w
 	}
 	return w
