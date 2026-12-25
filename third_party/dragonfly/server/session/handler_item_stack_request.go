@@ -79,7 +79,7 @@ func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s
 			return fmt.Errorf("inventory extension input")
 		}
 	}
-	for _, action := range req.Actions {
+	for actionIndex, action := range req.Actions {
 		switch a := action.(type) {
 		case *protocol.TakeStackRequestAction:
 			err = h.handleTake(a, s, tx, c)
@@ -111,7 +111,7 @@ func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s
 			}
 			err = h.handleCraft(a, s, tx)
 		case *protocol.AutoCraftRecipeStackRequestAction:
-			err = h.handleAutoCraft(a, s, tx)
+			err = h.handleAutoCraft(a, s, tx, req.Actions[actionIndex+1:])
 		case *protocol.CraftRecipeOptionalStackRequestAction:
 			err = h.handleCraftRecipeOptional(a, s, req.FilterStrings, c, tx)
 		case *protocol.CraftLoomRecipeStackRequestAction:
@@ -173,9 +173,14 @@ func (h *ItemStackRequestHandler) handleTransfer(from, to protocol.StackRequestS
 	invB, _ := s.invByID(int32(to.Container.ContainerID), tx)
 
 	ctx := event.C(inventory.Holder(c))
-	source, index := s.physical(invA, int(from.Slot)) // skygear patch
+	// skygear patch: both addresses may be linked slots, including aliases.
+	source, index := s.physical(invA, int(from.Slot))
+	target, dst := s.physical(invB, int(to.Slot))
+	if source == target && index == dst {
+		return fmt.Errorf("same source and destination slot")
+	}
 	_ = call(ctx, index, i.Grow(int(count)-i.Count()), source.Handler().HandleTake)
-	err := call(ctx, int(to.Slot), i.Grow(int(count)-i.Count()), invB.Handler().HandlePlace)
+	err := call(ctx, dst, i.Grow(int(count)-i.Count()), target.Handler().HandlePlace)
 	if err != nil {
 		return err
 	}
@@ -197,11 +202,14 @@ func (h *ItemStackRequestHandler) handleSwap(a *protocol.SwapStackRequestAction,
 	invA, _ := s.invByID(int32(a.Source.Container.ContainerID), tx)
 	invB, _ := s.invByID(int32(a.Destination.Container.ContainerID), tx)
 
+	// skygear patch: dispatch events to the physical slot on both sides.
+	source, src := s.physical(invA, int(a.Source.Slot))
+	target, dst := s.physical(invB, int(a.Destination.Slot))
 	ctx := event.C(inventory.Holder(c))
-	_ = call(ctx, int(a.Source.Slot), i, invA.Handler().HandleTake)
-	_ = call(ctx, int(a.Source.Slot), dest, invA.Handler().HandlePlace)
-	_ = call(ctx, int(a.Destination.Slot), dest, invB.Handler().HandleTake)
-	err := call(ctx, int(a.Destination.Slot), i, invB.Handler().HandlePlace)
+	_ = call(ctx, src, i, source.Handler().HandleTake)
+	_ = call(ctx, src, dest, source.Handler().HandlePlace)
+	_ = call(ctx, dst, dest, target.Handler().HandleTake)
+	err := call(ctx, dst, i, target.Handler().HandlePlace)
 	if err != nil {
 		return err
 	}
@@ -487,6 +495,15 @@ func (h *ItemStackRequestHandler) resolve(id int32, s *Session) {
 		ContainerInfo: info,
 	}}})
 
+	// skygear patch: the accepted response already updates these slots.
+	// Avoid overwriting the next predicted move with a redundant InventorySlot.
+	if s.extension != nil {
+		for slot, change := range h.responseChanges[id][s.inv] {
+			if i := int(slot) - s.inv.Size(); i >= 0 && i < len(s.tailIDs) {
+				s.tailIDs[i] = change.id
+			}
+		}
+	}
 	clear(h.originals)
 	h.changes = map[byte]map[byte]changeInfo{}
 	h.pendingResults = nil
