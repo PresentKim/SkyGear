@@ -57,6 +57,20 @@ func tierStates(kind string) map[string][]any {
 	return map[string][]any{TierState: vals}
 }
 
+// Custom models retain the original full-block collision and state layout.
+func hasFieldModel(kind string) bool {
+	switch kind {
+	case KindVacuum, KindMiner, KindHarvester, KindFeller, KindGenerator, KindHydroGenerator,
+		KindLavaGenerator, KindSolarGenerator, KindEnergyCell, KindTank, KindTinker, KindRelicTable, KindCollector:
+		return true
+	}
+	return false
+}
+
+func hasWorkshopFront(kind string) bool {
+	return kind == KindCrusher || kind == KindWasher || kind == KindSimulator || kind == KindCrafter
+}
+
 // lookProperties returns the textures of a machine kind at a tier, resting or
 // working: tier 0 uses the plain names, the others the "_t<tier>" ones.
 func lookProperties(kind string, tier int, on bool) customblock.Properties {
@@ -72,6 +86,14 @@ func lookProperties(kind string, tier int, on bool) customblock.Properties {
 		if on {
 			side = "side_on"
 		}
+		if hasFieldModel(kind) {
+			return customblock.Properties{
+				Geometry: "geometry.skygear_" + kind,
+				Textures: map[string]customblock.Material{
+					"*": tex(side), "wall": tex(side), "lid": tex("up"), "base": tex("down"),
+				},
+			}
+		}
 		return customblock.Properties{Cube: true, Textures: map[string]customblock.Material{
 			"*": tex(side), "up": tex("up"), "down": tex("down"),
 		}}
@@ -79,6 +101,14 @@ func lookProperties(kind string, tier int, on bool) customblock.Properties {
 	face := "front"
 	if on {
 		face = "front_on"
+	}
+	if hasWorkshopFront(kind) {
+		return customblock.Properties{
+			Geometry: "geometry.skygear_" + kind,
+			Textures: map[string]customblock.Material{
+				"*": tex("side"), "wall": tex("side"), "front": tex(face), "rear": tex("back"), "lid": tex("up"), "base": tex("down"),
+			},
+		}
 	}
 	if kind == KindLab {
 		return customblock.Properties{Geometry: "geometry.skygear_laboratory", Textures: map[string]customblock.Material{
