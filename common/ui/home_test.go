@@ -108,3 +108,20 @@ func TestConsoleField(t *testing.T) {
 		t.Errorf("ran %q", ran)
 	}
 }
+
+func TestHomeLine(t *testing.T) {
+	for _, tc := range []struct {
+		in    string
+		limit int
+		want  string
+	}{
+		{"§9KimPresent", 82, "§9KimPresent"},
+		{"§6무릎이걱정되는", 118, "§6무릎이걱정되는"},
+		{"가나다라마바사아자차카", 78, "가나다라마바사…"},
+		{"§aLong\nname", 82, "§aLong name"},
+	} {
+		if got := homeLine(tc.in, tc.limit); got != tc.want {
+			t.Errorf("homeLine(%q)=%q, want %q", tc.in, got, tc.want)
+		}
+	}
+}

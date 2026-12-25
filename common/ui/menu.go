@@ -403,6 +403,43 @@ func menuPageOf(name string, data any) *menuPage {
 	return pg
 }
 
+// homeLine limits single-line lobby fields in unscaled GUI pixels.
+// Formatting codes consume no space. Keep the underlying names intact.
+func homeLine(text string, limit int) string {
+	text = strings.ReplaceAll(strings.ReplaceAll(i18n.Plain(text), "\r", " "), "\n", " ")
+	width, cut := 0, 0
+	code := false
+	for at, r := range text {
+		if code {
+			code = false
+			continue
+		}
+		if r == '§' {
+			code = true
+			continue
+		}
+		if width <= limit-8 {
+			cut = at
+		}
+		switch {
+		case strings.ContainsRune("il!.,:|'`", r):
+			width += 2
+		case strings.ContainsRune(" tI[]()", r):
+			width += 4
+		case r < 128:
+			width += 6
+		case r >= 0xe000 && r <= 0xf8ff:
+			width += 16
+		default:
+			width += 9
+		}
+		if width > limit {
+			return strings.TrimRight(text[:cut], " ") + "…"
+		}
+	}
+	return text
+}
+
 // homePage is the lobby's main screen in the home slots (invui.Home*).
 func homePage(v homeData) *menuPage {
 	key := invui.KeyHome
@@ -420,8 +457,8 @@ func homePage(v homeData) *menuPage {
 		pg.button(invui.RowBtn0+i, label, kind, id)
 	}
 	pr := v.Profile
-	row(invui.HomeProfileRow, pr.Icon, pr.Name, invui.KindRow, pr.ID)
-	cell(invui.HomeTitleCell, pr.Title)
+	row(invui.HomeProfileRow, pr.Icon, homeLine(pr.Name, 82), invui.KindRow, pr.ID)
+	cell(invui.HomeTitleCell, homeLine(pr.Title, 118))
 	cell(invui.HomeLineCell, pr.Line)
 	pg.items[invui.Cell0+invui.HomeFillCell] = item.NewStack(item.Paper{}, 1).WithCustomName(fmt.Sprintf("w%02d", int(pr.Fill*invui.HomeFillSteps+0.5)))
 	for i, b := range v.Corner {
@@ -446,14 +483,18 @@ func homePage(v homeData) *menuPage {
 		if i >= invui.HomeFeeds {
 			break
 		}
-		cell(invui.HomeFeedCell0+i, line)
+		cell(invui.HomeFeedCell0+i, homeLine(line, 185))
 	}
 	s := v.Save
-	row(invui.HomeSaveRow, s.Icon, s.Name, invui.KindStatic, "")
+	row(invui.HomeSaveRow, s.Icon, homeLine(s.Name, 78), invui.KindStatic, "")
 	cell(invui.HomeHeadCell, s.Head)
 	for i, line := range s.Lines {
 		if i >= invui.HomeLines {
 			break
+		}
+		// The empty-save hint has room for two lines.
+		if len(s.Lines) > 1 {
+			line = homeLine(line, 115)
 		}
 		cell(invui.HomeLineCell0+i, line)
 	}
@@ -467,7 +508,7 @@ func homePage(v homeData) *menuPage {
 		}
 	}
 	row(invui.HomePlayRow, "", v.Play.Label, invui.KindRow, v.Play.ID)
-	cell(invui.HomeSubCell, v.Play.Sub)
+	cell(invui.HomeSubCell, homeLine(v.Play.Sub, 186))
 	if m := v.Manage; m != nil {
 		row(invui.HomeManageRow, "", m.Label, invui.KindRow, m.ID)
 	}
