@@ -1,12 +1,12 @@
 package screens
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/achievement"
 	"github.com/presentkim/skygear/content/skygear/advancement"
@@ -16,16 +16,9 @@ import (
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/island"
 	"github.com/presentkim/skygear/content/skygear/machine"
-	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
-	"github.com/presentkim/skygear/content/skygear/textfmt"
 	"github.com/presentkim/skygear/platform/instance"
 )
-
-// Menu screens: the game menu and the lost-and-found box. They are
-// forms (nothing is moved in or out), drawn by the resource pack's dark
-// theme (assets/resourcepack/skygear/ui). Each screen's options are
-// built by a function so tests can press them.
 
 // ShowIslandManage is the island management screen: the invite code (the
 // host), the members in the save (the host, or an operator) and the island
@@ -111,65 +104,9 @@ func badge(o ui.Option, n int) ui.Option {
 	return o
 }
 
-// lostRows and lostPage are the rows of the lost-and-found box and how many
-// slots a page of it holds.
-const (
-	lostRows = 7
-	lostPage = lostRows * ui.BoardColumns
-)
-
-// showLost shows the lost-and-found box like an inventory: rows of slots, the
-// empty ones as frames. Each entry is its item with the count at the bottom
-// right and the name and what pressing does in the tooltip; pressing takes
-// as much of it as fits. What the box is for is the help button's tooltip.
-func showLost(s *core.Session, p *player.Player) { showLostPage(s, p, 0) }
-
-func showLostPage(s *core.Session, p *player.Player, page int) {
-	body, slots, back := LostMenu(s, i18n.Of(p))
-	pages := max(1, (len(slots)+lostPage-1)/lostPage)
-	page = max(0, min(page, pages-1))
-	slots = slots[min(len(slots), page*lostPage):min(len(slots), (page+1)*lostPage)]
-	rows := make([][]ui.BoardCell, lostRows)
-	for i := range lostPage {
-		if rows[i/ui.BoardColumns] == nil {
-			rows[i/ui.BoardColumns] = make([]ui.BoardCell, ui.BoardColumns)
-		}
-		cell := ui.Frame()
-		if i < len(slots) {
-			cell = ui.SlotCell(slots[i])
-		}
-		rows[i/ui.BoardColumns][i%ui.BoardColumns] = cell
-	}
-	actions := s.Guard(ui.BarPager(p, page, pages, func(p *player.Player, _ *world.Tx, to int) { showLostPage(s, p, to) }))
-	actions = append(actions, s.Opt(ui.Help(body, nil).Label, "", func(p *player.Player, _ *world.Tx) { showLostPage(s, p, page) }), back)
-	ui.ItemBoard(p, i18n.T(i18n.Of(p), "lost.title"), "", rows, actions...)
-}
-
-func LostMenu(s *core.Session, lang string) (string, []ui.ItemSlot, ui.Option) {
-	island.PurgeLost(s)
-	body := i18n.T(lang, "lost.body")
-	var slots []ui.ItemSlot
-	for _, l := range island.StateOf(s).Lost {
-		it := l.Decoded()
-		if it.Empty() {
-			continue
-		}
-		slots = append(slots, ui.ItemSlot{
-			Icon:  formicon.Of(it),
-			Count: ui.CountText(l.Count),
-			Tip:   fmt.Sprintf(i18n.T(lang, "lost.entry"), naming.UIItemName(lang, it), textfmt.Int(int64(l.Count))),
-			Run: func(p *player.Player, tx *world.Tx) {
-				if tx.World() != s.World {
-					return
-				}
-				if island.TakeLost(s, p, l) {
-					progress.Advance(s, tx, advancement.Lost)
-				}
-				showLost(s, p)
-			},
-		})
-	}
-	return body, slots, s.BackOption(lang)
+func showLost(s *core.Session, p *player.Player) {
+	invui.Close(p)
+	island.LostChest(s, i18n.Of(p)).Open(p, nil)
 }
 
 // Boards are the HUDs players were last sent (hud.Board.Key).
