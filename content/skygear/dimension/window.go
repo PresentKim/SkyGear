@@ -200,7 +200,7 @@ func heldElsewhere(s *core.Session, p *player.Player) bool {
 
 // StopWatching brings a watcher back where it was, as it was.
 func StopWatching(s *core.Session, p *player.Player) {
-	stopWatching(s, p, bgm.Island(s, p))
+	stopWatching(s, p, bgm.Island(s))
 }
 
 func stopWatching(s *core.Session, p *player.Player, nextTrack string) {
