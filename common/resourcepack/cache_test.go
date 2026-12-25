@@ -1,6 +1,9 @@
 package resourcepack
 
 import (
+	"archive/zip"
+	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -161,6 +164,41 @@ func TestPruneCacheRemovesOnlyStale(t *testing.T) {
 	for p, want := range map[string]bool{stale: false, fresh: true, keep: true, tmp: false, other: true} {
 		if _, err := os.Stat(p); (err == nil) != want {
 			t.Errorf("%s exists=%v, want %v", filepath.Base(p), err == nil, want)
+		}
+	}
+}
+
+func TestZipLocalSizes(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string][]byte{"a.png": {1, 2, 3}, "tiny.txt": {4}, "large.json": bytes.Repeat([]byte("texture"), 1000)}
+	for n, data := range files {
+		if err := os.WriteFile(filepath.Join(dir, n), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := zipDir(dir, false, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	z, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(z.File) != len(files) {
+		t.Fatal("missing entries")
+	}
+	for _, f := range z.File {
+		if f.Flags&8 != 0 || (f.Method == zip.Deflate) != (f.Name == "large.json") {
+			t.Errorf("unexpected ZIP header for %s", f.Name)
+		}
+		r, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(r)
+		r.Close()
+		if err != nil || !bytes.Equal(data, files[f.Name]) {
+			t.Fatalf("bad entry %s: %v", f.Name, err)
 		}
 	}
 }
