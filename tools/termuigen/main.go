@@ -94,19 +94,9 @@ func main() {
 		"$highlight_control": "sg_terminal.take_hover",
 	}
 
-	rows := []any{}
-	for r := 0; r*columns < termlayout.Kinds; r++ {
-		cells := []any{}
-		for c := 0; c < columns; c++ {
-			k := r*columns + c
-			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
-				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{at("show", "show", termlayout.Show0+k, nil)})},
-				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{at("take", "take", termlayout.Take0+k, obj{"$show_index": termlayout.Show0 + k})})},
-			}}})
-		}
-		rows = append(rows, obj{fmt.Sprintf("r%d", r): obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{columns * 18, 18}, "controls": cells}})
-	}
-	d["list"] = obj{"type": "stack_panel", "orientation": "vertical", "size": []any{columns * 18, "100%c"}, "anchor_from": "top_left", "anchor_to": "top_left", "controls": rows}
+	d["list"] = kindList(termlayout.Kinds, termlayout.Take0, termlayout.Show0)
+	// Lost-and-found has six fixed rows, without inserts or terminal controls.
+	d["lost_list"] = kindList(54, 0, 54)
 
 	// The insert slots, all at the middle of the list, where what is put in
 	// flies.
@@ -178,4 +168,21 @@ func with(o obj, props obj) obj {
 		o[k] = v
 	}
 	return o
+}
+
+func kindList(kinds, take0, show0 int) obj {
+	rows := []any{}
+	for r := 0; r*columns < kinds; r++ {
+		cells := []any{}
+		for c := 0; c < columns; c++ {
+			k := r*columns + c
+			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
+				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{at("show", "show", show0+k, nil)})},
+				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{at("take", "take", take0+k, obj{"$show_index": show0 + k})})},
+			}}})
+		}
+		rows = append(rows, obj{fmt.Sprintf("r%d", r): obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{columns * 18, 18}, "controls": cells}})
+	}
+	return obj{"type": "stack_panel", "orientation": "vertical", "size": []any{columns * 18, "100%c"}, "anchor_from": "top_left", "anchor_to": "top_left", "controls": rows}
+
 }
