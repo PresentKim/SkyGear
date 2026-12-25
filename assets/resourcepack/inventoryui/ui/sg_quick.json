@@ -63,6 +63,15 @@
     ]
   },
 
+  "personal_sort@sg_quick.sort_button": {
+    "anchor_from": "bottom_right",
+    "anchor_to": "top_left",
+    "offset": [ 2, -80 ],
+    "layer": 20,
+    "$sort_slot": 36,
+    "$quick_tip": "sgquick.sortInventory"
+  },
+
   // Only drop-one is mapped. No cursor, quick-move or hotbar actions.
   "sort_button": {
     "type": "collection_panel",
@@ -91,8 +100,7 @@
       },
       {
         "face@sg_quick.face": {
-          "$quick_icon": "textures/items/btn_sort",
-          "$quick_icon_color": [ 1, 1, 1 ]
+          "$quick_icon": "textures/ui/sg/quick_sort"
         }
       }
     ]

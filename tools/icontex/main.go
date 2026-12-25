@@ -335,6 +335,7 @@ func main() {
 	write(sguiUI, "quick_put_all", thin(12, white, false, putAll...))
 	write(sguiUI, "quick_take_all", thin(12, white, false, takeAll...))
 	write(sguiUI, "quick_put_matching", thin(12, white, false, putMatch...))
+	write(sguiUI, "quick_sort", thin(12, white, false, sort...))
 
 	// the buttons of machine windows, the terminal and filters (items, see
 	// machine.Button)

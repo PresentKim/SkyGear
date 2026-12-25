@@ -165,6 +165,11 @@ func TestPackMatchesMarks(t *testing.T) {
 			t.Error(err)
 		}
 	}
+	var quick map[string]any
+	readJSON(t, "../inventoryui/ui/sg_quick.json", &quick)
+	if _, ok := quick["personal_sort@sg_quick.sort_button"]; !ok || quick["sort_button"] == nil {
+		t.Fatal("missing inventory sort button")
+	}
 	for _, f := range []string{"ui/ui_common.json", "ui/inventory_screen.json"} {
 		var mods map[string]struct {
 			Modifications []struct {
@@ -176,6 +181,9 @@ func TestPackMatchesMarks(t *testing.T) {
 			for _, mod := range m.Modifications {
 				for _, ctl := range mod.Value {
 					for ref := range ctl {
+						if name == "inventory_panel" && ref == "backpack@sg_quick.personal_sort" {
+							continue
+						}
 						_, id, _ := strings.Cut(ref, "@sg_slot.")
 						if _, ok := ui[id]; !ok {
 							t.Errorf("%s: %s inserts %s, which slotdeco.json does not define", f, name, ref)
