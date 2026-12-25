@@ -6,7 +6,7 @@
 
 ## 규칙
 
-- 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것으로 한정한다: `cell_image*`, `recipe_book_*`(`recipe_back_panel` 제외), `empty_armor_slot_*`, `flame_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다.
+- 화로 불꽃은 바닐라 그림을 그대로 쓴다. 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것으로 한정한다: `cell_image*`, `recipe_book_*`(`recipe_back_panel` 제외), `empty_armor_slot_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다.
 - 그 밖의 테마 그림은 `textures/ui/sg/` 이름으로 두고, 컨테이너 화면(인벤토리·제작대·화로 셋·상자류)의 루트 변수(`$dialog_background`, `$default_button_texture` 등, 자식에게 전해진다)와 우리 화면의 JSON 에서만 쓴다.
 - `_global_variables.json` 은 바닐라 변수를 바꾸지 않는다.
 
