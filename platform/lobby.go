@@ -98,6 +98,8 @@ func showLobbyScene(p *player.Player, tx *world.Tx) {
 			return
 		}
 		showLobbyModel(p)
+		// The main menu's music plays on after joining.
+		sghook.StopAllSounds(p)
 		sghook.PlayLocalSound(p, lobbyTrack, true)
 	})
 	for e := range tx.Players() {
