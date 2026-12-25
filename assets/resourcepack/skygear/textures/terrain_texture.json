@@ -263,10 +263,10 @@
       "textures": "textures/blocks/barrel_stone"
     },
     "skygear_barrel_water": {
-      "textures": "textures/blocks/water_placeholder"
+      "textures": "textures/blocks/barrel_water"
     },
     "skygear_barrel_witch_water": {
-      "textures": "textures/blocks/water_placeholder"
+      "textures": "textures/blocks/barrel_witch_water"
     },
     "skygear_conduit_energy_1": {
       "textures": "textures/blocks/conduit_energy_1"
