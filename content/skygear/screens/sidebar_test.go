@@ -169,7 +169,7 @@ func TestQuestPanelSetting(t *testing.T) {
 func TestQuestCountsStarsAndChunks(t *testing.T) {
 	s := coretest.Session(t)
 	progress.StateOf(s.Session).Researched = map[string]bool{"dimension": true}
-	for _, c := range []struct{ id, want string }{{advancement.Wave5, "0§7/9"}, {advancement.Chunks8, "1§7/8"}} {
+	for _, c := range []struct{ id, want string }{{advancement.Wave5, "0§7/9"}, {advancement.Chunks8, "9§7/16"}} {
 		progress.StateOf(s.Session).Tracked = c.id
 		q := screens.QuestPanel(s.Session, i18n.Default, nil)
 		if last := q.Rows[len(q.Rows)-1]; !strings.HasSuffix(last.Right, c.want) || !q.HasProgress {

@@ -18,15 +18,15 @@ import (
 
 func TestChunkRules(t *testing.T) {
 	s := coretest.Session(t)
-	if !island.CanBuild(s.Session, cube.Pos{0, 64, 0}) || !island.CanBuild(s.Session, cube.Pos{15, 64, 15}) {
-		t.Fatal("starting island must cover the first chunk")
+	if !island.CanBuild(s.Session, cube.Pos{-16, 64, -16}) || !island.CanBuild(s.Session, cube.Pos{31, 64, 31}) {
+		t.Fatal("a new island must cover the 3×3 chunks around the first")
 	}
-	if island.CanBuild(s.Session, cube.Pos{16, 64, 0}) || island.CanBuild(s.Session, cube.Pos{-1, 64, 0}) {
+	if island.CanBuild(s.Session, cube.Pos{32, 64, 0}) || island.CanBuild(s.Session, cube.Pos{-17, 64, 0}) {
 		t.Fatal("blocks outside owned chunks must be protected")
 	}
 	cands := island.Purchasable(s.Session)
-	if len(cands) != 4 || !slices.Contains(cands, island.ChunkPos{1, 0}) || slices.Contains(cands, island.ChunkPos{1, 1}) {
-		t.Fatalf("purchasable = %v, want the 4 edge neighbours", cands)
+	if len(cands) != 12 || !slices.Contains(cands, island.ChunkPos{2, 1}) || slices.Contains(cands, island.ChunkPos{2, 2}) {
+		t.Fatalf("purchasable = %v, want the 12 edge neighbours", cands)
 	}
 	// The island grows up to islandRadius chunks from the centre; bought
 	// chunks are kept loaded.
@@ -42,8 +42,17 @@ func TestChunkRules(t *testing.T) {
 	if len(kept) != 1 {
 		t.Fatal("bought chunk not kept loaded")
 	}
-	if island.ChunkCost(4).Count != 64 || island.ChunkCost(5).Count != 128 {
-		t.Fatalf("chunk costs %v %v", island.ChunkCost(4), island.ChunkCost(5))
+	if island.ChunkCost(9).Count != 64 || island.ChunkCost(12).Count != 64 || island.ChunkCost(13).Count != 128 {
+		t.Fatalf("chunk costs %v %v %v", island.ChunkCost(9), island.ChunkCost(12), island.ChunkCost(13))
+	}
+}
+
+// TestOldSaveKeepsItsChunks: a save from when the island started with one
+// chunk is not given the chunks around it.
+func TestOldSaveKeepsItsChunks(t *testing.T) {
+	s := coretest.SessionOver(t, []byte(`{"chunks":[[0,0],[1,0]],"home":[8.5,8.5]}`), nil)
+	if got := island.StateOf(s.Session).Chunks; !slices.Equal(got, []island.ChunkPos{{0, 0}, {1, 0}}) {
+		t.Fatalf("chunks = %v", got)
 	}
 }
 
