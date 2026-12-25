@@ -1,0 +1,26 @@
+{
+  "namespace": "crafting",
+  "recipe_inventory_screen_content": {
+    "modifications": [
+      {
+        "array_name": "controls", "operation": "insert_front",
+        "value": [ { "sg_link@sg_linked.reader": {} } ]
+      }
+    ]
+  },
+  "recipe_inventory_screen_content/content_stack_panel": {
+    "bindings": [
+      { "binding_name": "#is_creative_layout" },
+      { "binding_type": "view", "source_control_name": "sg_link_capacity",
+        "source_property_name": "#capacity", "target_property_name": "#linked" },
+      { "binding_type": "view", "source_property_name": "(326 + 94 * ((#linked > 0) and (not #is_creative_layout)))",
+        "target_property_name": "#size_binding_x_absolute" }
+    ],
+    "modifications": [
+      {
+        "array_name": "controls", "operation": "insert_back",
+        "value": [ { "linked_chests@sg_linked.sidebar": {} } ]
+      }
+    ]
+  }
+}

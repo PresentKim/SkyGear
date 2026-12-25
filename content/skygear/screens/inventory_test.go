@@ -24,13 +24,22 @@ func TestInventoryControls(t *testing.T) {
 			tx.SetBlock(table.Side(side), block.NewChest(), nil)
 		}
 		tx.SetBlock(table.Side(cube.FaceUp), block.NewChest(), nil)
-		ext := inventoryLayout().New()
-		if n := len(ext(tx, &table)); n != 130 {
+		ext := linkedInventory(inventoryLayout())
+		if got := ext(tx, &table)[1].Icon.CustomName(); got != "sg_linked_126" {
+			t.Fatalf("capped empty chest marker %q", got)
+		}
+		if n := len(ext(tx, &table)); n != 128 {
 			t.Fatalf("buttons and capped sources: %d", n)
 		}
 		tx.SetBlock(table.Side(cube.FaceNorth).Side(cube.FaceUp), block.Dirt{}, nil)
 		if n := len(ext(tx, &table)); n != 110 {
 			t.Fatalf("blocked chest: %d", n)
+		}
+		if got := ext(tx, &table)[1].Icon.CustomName(); got != "sg_linked_108" {
+			t.Fatalf("blocked lid marker %q", got)
+		}
+		if got := ext(tx, nil)[1].Icon.CustomName(); got != "" {
+			t.Fatalf("stale marker after closing %q", got)
 		}
 		tx.SetBlock(table, nil, nil)
 		if n := len(ext(tx, &table)); n != 2 {
