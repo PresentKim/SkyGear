@@ -24,6 +24,17 @@ Dragonfly 의 동작 자체를 바꿔야 하거나, 패치 없이 같은 결과�
 
 패치한 곳에는 `skygear patch` 주석을 달고, 패치를 바꾸면 `third_party/README.md` 의 표를 함께 고친다.
 
+## 플레이어 인벤토리 확장
+
+`content/skygear/screens/inventory.go` 의 `inventoryLayout` 에서 `common/invext.Layout` 하나에 기능을 등록한다. 실제 인벤토리 0~35번은 저장, 줍기, 사망 처리에 그대로 쓰인다. 세이브에 들어올 때 `New()` 로 플레이어별 버튼을 만들고 퇴장 시 해제한다.
+
+- 고정 버튼은 `Button(번호, 아이콘, 처리 함수)` 으로 36번부터 연속 등록한다. 중복, 빈 구간, 번호 범위 초과는 등록 시 오류다. 아이콘의 최대 수량은 2여야 한다. 버튼마다 무작위 NBT를 붙이고 서버가 한 개 버리기 요청만 처리한다. 버리기 자체는 거절한다.
+- 현재 36번은 가방, 37번은 열린 보관함이다. 추가 버튼은 `Crafting` 앞에 넣고 `inventoryui/ui/sg_inventory.json` 또는 `sg_quick.json` 의 `$sort_slot` 과 번호를 맞춘다. 입력은 `combined_hotbar_and_inventory_items` 의 절대 번호를 쓴다.
+- 마지막에 `Crafting(l.Next(), 128, 공급자...)` 을 한 번 호출한다. 공급자 순서대로 같은 인벤토리를 한 번만 연결하고 남는 칸은 보내지 않는다. 버튼이 늘면 시작 번호도 이동한다. 공급자는 월드 트랜잭션 안에서 접근 가능 여부를 다시 확인하고 실제 인벤토리를 돌려준다.
+- 제작대를 열기 전에 창 0의 전체 내용을 보내고, 연결 중에는 바뀐 칸만 갱신한다. 칸 수가 달라지거나 제작대가 닫히면 전체 내용을 다시 보낸다. 제작 칸에 이미 옮긴 잔여 재료는 바닐라 창 닫기 동작에 따라 개인 인벤토리로 들어갈 수 있다.
+
+패킷 훅만으로는 요청 안의 여러 이동, 예측 ID, 자동 제작과 실패 복구를 함께 처리할 수 없어 Dragonfly의 세션에 연결했다. `go test ./common/invext ./content/skygear/screens` 와 `third_party/dragonfly` 에서 `go test ./server/session` 으로 검증한다.
+
 ## 아이템에 클라이언트 컴포넌트 더하기
 
 `sghook.EditCustomItems` 가 서버가 보내는 아이템 항목을 고치고, `clientdef.ItemEntry` 가 등록된 커스텀 아이템에서 컴포넌트를 읽어 더한다. 아이템이 인터페이스를 구현하면 된다.

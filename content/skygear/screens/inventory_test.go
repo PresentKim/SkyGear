@@ -3,10 +3,13 @@ package screens
 import (
 	"testing"
 
+	"github.com/df-mc/dragonfly/server/block"
+	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
+	"github.com/presentkim/skygear/content/skygear/island"
 )
 
 func TestInventoryControls(t *testing.T) {
@@ -14,7 +17,25 @@ func TestInventoryControls(t *testing.T) {
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+		table := cube.Pos{5, island.IslandY + 5, 5}
+		island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
+		tx.SetBlock(table, block.CraftingTable{}, nil)
+		for _, side := range cube.HorizontalFaces() {
+			tx.SetBlock(table.Side(side), block.NewChest(), nil)
+		}
+		tx.SetBlock(table.Side(cube.FaceUp), block.NewChest(), nil)
 		ext := inventoryLayout().New()
+		if n := len(ext(tx, &table)); n != 130 {
+			t.Fatalf("buttons and capped sources: %d", n)
+		}
+		tx.SetBlock(table.Side(cube.FaceNorth).Side(cube.FaceUp), block.Dirt{}, nil)
+		if n := len(ext(tx, &table)); n != 110 {
+			t.Fatalf("blocked chest: %d", n)
+		}
+		tx.SetBlock(table, nil, nil)
+		if n := len(ext(tx, &table)); n != 2 {
+			t.Fatalf("missing table: %d", n)
+		}
 		inv := p.Inventory()
 		held := item.NewStack(item.Stick{}, 7)
 		_ = inv.SetItem(0, held)
