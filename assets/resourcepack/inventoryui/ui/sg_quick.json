@@ -1,16 +1,19 @@
 {
   "namespace": "sg_quick",
 
-  // The bar right of a container window with the take everything out, put
-  // everything in and put only what the container holds buttons. A press runs
+  // The bar right of a container window with the take everything out, take
+  // only what the player holds, put everything in and put only what the
+  // container holds buttons. A press runs
   // on the client alone: under each button lies a hidden button for every slot
   // it moves, all over the same spot, each turning the press into the vanilla
   // quick move (shift click) of its slot (button.container_auto_place), so one
   // press moves every slot.
-  //   $quick_container_size  how many container slots the take button moves
+  //   $quick_container_size  how many container slots the take buttons move
   //   $quick_take_filter     when set, a binding expression on
   //                          #collection_index that keeps the container slots
-  //                          the take button moves (the outputs of a machine)
+  //                          the take buttons move (the outputs of a machine)
+  //   $quick_take_matching   false leaves out the take only what the player
+  //                          holds button (windows with nothing to take)
   //   $quick_put_hotbar      the put buttons also move the hotbar
   "side_bar": {
     "type": "panel",
@@ -22,11 +25,18 @@
     "$quick_container_size|default": 27,
     "$quick_sort|default": false,
     "$quick_take_filter|default": "",
+    "$quick_take_matching|default": true,
     "$quick_put_hotbar|default": false,
     "controls": [
       {
-        // This must precede the matching button for source_control_name.
+        // These must precede the matching buttons for source_control_name.
         "sg_quick_ids@sg_quick_match.container_ids": {}
+      },
+      {
+        "sg_quick_inventory_ids@sg_quick_match.inventory_ids": { "ignored": "(not $quick_take_matching)" }
+      },
+      {
+        "sg_quick_hotbar_ids@sg_quick_match.hotbar_ids": { "ignored": "(not $quick_take_matching)" }
       },
       {
         "container_actions": {
@@ -38,6 +48,15 @@
           "offset": [ 0, 8 ],
           "controls": [
             { "take@sg_quick.take_button": {} },
+            { "gap_matching": { "ignored": "(not $quick_take_matching)", "type": "panel", "size": [ 18, 2 ] } },
+            {
+              "take_matching@sg_quick.take_button": {
+                "ignored": "(not $quick_take_matching)",
+                "$moves_control": "sg_quick_match.match_take",
+                "$quick_icon": "textures/ui/sg/quick_put_matching",
+                "$quick_tip": "sgquick.takeMatching"
+              }
+            },
             { "gap": { "ignored": "(not $quick_sort)", "type": "panel", "size": [ 18, 2 ] } },
             {
               "sort@sg_quick.sort_button": {
@@ -63,7 +82,7 @@
             {
               "put_matching@sg_quick.put_button": {
                 "$moves_control": "sg_quick_match.match_move",
-                "$quick_icon": "textures/ui/sg/quick_put_matching",
+                "$quick_icon": "textures/ui/sg/quick_take_matching",
                 "$quick_tip": "sgquick.putMatching"
               }
             },
@@ -116,9 +135,14 @@
 
   // The tray icons are named from the tray's perspective. In this
   // screen the container is above the player: take down, put up.
+  // $moves_control is the hidden button of a slot (sg_quick.slot_move moves
+  // every slot, sg_quick_match.match_take only those the player holds).
   "take_button": {
     "type": "panel",
     "size": [ 18, 18 ],
+    "$moves_control|default": "sg_quick.slot_move",
+    "$quick_icon|default": "textures/ui/sg/quick_put_all",
+    "$quick_tip|default": "sgquick.takeAll",
     "controls": [
       {
         "moves@sg_quick.slot_moves": {
@@ -128,10 +152,7 @@
         }
       },
       {
-        "face@sg_quick.face": {
-          "$quick_icon": "textures/ui/sg/quick_put_all",
-          "$quick_tip": "sgquick.takeAll"
-        }
+        "face@sg_quick.face": {}
       }
     ]
   },
