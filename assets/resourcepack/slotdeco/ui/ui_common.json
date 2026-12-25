@@ -26,6 +26,8 @@
       {
         "backpack@sg_quick.personal_sort": {
           "ignored": "$sg_backpack_at_root",
+          "anchor_to": "top_left",
+          "layer": 20,
           "anchor_from": "bottom_middle",
           "offset": [ 90, -80 ]
         }

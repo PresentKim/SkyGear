@@ -13,12 +13,11 @@
   //                          the take button moves (the outputs of a machine)
   //   $quick_put_hotbar      the put buttons also move the hotbar
   "side_bar": {
-    "type": "stack_panel",
-    "orientation": "vertical",
-    "size": [ 18, "100%c" ],
+    "type": "panel",
+    "size": [ 18, "100%" ],
     "anchor_from": "top_right",
     "anchor_to": "top_left",
-    "offset": [ 2, 8 ],
+    "offset": [ 2, 0 ],
     "layer": 20,
     "$quick_container_size|default": 27,
     "$quick_sort|default": false,
@@ -26,48 +25,57 @@
     "$quick_put_hotbar|default": false,
     "controls": [
       {
-        // Named so the put matching moves can read it (sg_quick_match.json).
-        // It comes before them: placed after, the 26.70 client logs that
-        // their source_control_name 'sg_quick_ids' cannot be resolved.
+        // This must precede the matching button for source_control_name.
         "sg_quick_ids@sg_quick_match.container_ids": {}
       },
       {
-        "take@sg_quick.take_button": {}
-      },
-      {
-        "gap1": { "type": "panel", "size": [ 18, 2 ] }
-      },
-      {
-        "put@sg_quick.put_button": {}
-      },
-      {
-        "gap2": { "type": "panel", "size": [ 18, 2 ] }
-      },
-      {
-        "put_matching@sg_quick.put_button": {
-          "$moves_control": "sg_quick_match.match_move",
-          "$quick_icon": "textures/ui/sg/quick_put_matching",
-          "$quick_tip": "sgquick.putMatching"
+        "container_actions": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [ 18, "100%c" ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [ 0, 8 ],
+          "controls": [
+            { "take@sg_quick.take_button": {} },
+            { "gap": { "ignored": "(not $quick_sort)", "type": "panel", "size": [ 18, 2 ] } },
+            {
+              "sort@sg_quick.sort_button": {
+                "ignored": "(not $quick_sort)",
+                "$sort_slot": 37,
+                "$quick_tip": "sgquick.sortContainer"
+              }
+            }
+          ]
         }
       },
       {
-        "gap3": { "ignored": "(not $quick_sort)", "type": "panel", "size": [ 18, 2 ] }
-      },
-      {
-        "sort@sg_quick.sort_button": {
-          "ignored": "(not $quick_sort)",
-          "$sort_slot": 37,
-          "$quick_tip": "sgquick.sortContainer"
+        "player_actions": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [ 18, "100%c" ],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "top_middle",
+          "offset": [ 0, -80 ],
+          "controls": [
+            { "put@sg_quick.put_button": {} },
+            { "gap1": { "type": "panel", "size": [ 18, 2 ] } },
+            {
+              "put_matching@sg_quick.put_button": {
+                "$moves_control": "sg_quick_match.match_move",
+                "$quick_icon": "textures/ui/sg/quick_put_matching",
+                "$quick_tip": "sgquick.putMatching"
+              }
+            },
+            { "gap2": { "type": "panel", "size": [ 18, 2 ] } },
+            { "sort@sg_quick.personal_sort": {} }
+          ]
         }
       }
     ]
   },
 
   "personal_sort@sg_quick.sort_button": {
-    "anchor_from": "bottom_right",
-    "anchor_to": "top_left",
-    "offset": [ 2, -80 ],
-    "layer": 20,
     "$sort_slot": 36,
     "$quick_tip": "sgquick.sortInventory"
   },
@@ -106,6 +114,8 @@
     ]
   },
 
+  // The tray icons are named from the tray's perspective. In this
+  // screen the container is above the player: take down, put up.
   "take_button": {
     "type": "panel",
     "size": [ 18, 18 ],
@@ -119,7 +129,7 @@
       },
       {
         "face@sg_quick.face": {
-          "$quick_icon": "textures/ui/sg/quick_take_all",
+          "$quick_icon": "textures/ui/sg/quick_put_all",
           "$quick_tip": "sgquick.takeAll"
         }
       }
@@ -132,7 +142,7 @@
     "type": "panel",
     "size": [ 18, 18 ],
     "$moves_control|default": "sg_quick.slot_move",
-    "$quick_icon|default": "textures/ui/sg/quick_put_all",
+    "$quick_icon|default": "textures/ui/sg/quick_take_all",
     "$quick_tip|default": "sgquick.putAll",
     "controls": [
       {
