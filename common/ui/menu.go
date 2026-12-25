@@ -208,11 +208,16 @@ func (pg *menuPage) cell(i int, s dSlot, press, view string) {
 	case strings.HasPrefix(s.Icon, "tex:"):
 		path = strings.TrimPrefix(s.Icon, "tex:")
 	}
-	pg.items[slot] = item.NewStack(it, 1).WithCustomName(invui.CellFace(s.Count, path) + kind + "§r" + i18n.Plain(s.Tip))
+	pg.items[slot] = item.NewStack(it, 1).WithCustomName(invui.CellFace(s.Count, path) + kind + "§r" + i18n.Plain(s.Tip) + endOfName)
 	if pressable && s.ID != "" {
 		pg.ids[slot] = s.ID
 	}
 }
+
+// endOfName ends the name of an item cell. The client adds the item's own
+// lines to a name (mining efficiency, attack damage), and a text it shows
+// stops at a zero character, so they are not in the tooltip.
+const endOfName = "\x00"
 
 // pressAt moves the press of cell i to cell at: a paper named as cell i's
 // face, so the button there shows the same tooltip, while cell i only
