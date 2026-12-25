@@ -398,13 +398,16 @@ func CraftStep(a *Advancement) (string, bool) {
 	return "", false
 }
 
-// FlatHint is an advancement's hint in lang on one line.
-func FlatHint(lang string, a *Advancement) string {
-	rows := strings.Split(a.HintText(lang), "\n")
-	for i, r := range rows {
-		rows[i] = strings.TrimPrefix(r, tipMark)
+// HintTips are the tips of an advancement's hint in lang (tipMark), on one
+// line.
+func HintTips(lang string, a *Advancement) string {
+	var tips []string
+	for _, r := range strings.Split(a.HintText(lang), "\n") {
+		if t, ok := strings.CutPrefix(r, tipMark); ok {
+			tips = append(tips, t)
+		}
 	}
-	return strings.Join(rows, " ")
+	return strings.Join(tips, " ")
 }
 
 // Icon is the icon of an advancement in the advancement screen.
