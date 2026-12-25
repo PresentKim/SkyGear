@@ -159,6 +159,13 @@ func addCraft(q *hud.Quest, lang string, a *advancement.Advancement, inv *invent
 		return false
 	}
 	q.Rows = headRows(i18n.T(lang, step), naming.ItemName(lang, out))
+	addReqs(q, lang, cr, inv)
+	return true
+}
+
+// addReqs adds what the recipe cr takes to q, one row per ingredient, and
+// fills the bar by how much of it all inv holds.
+func addReqs(q *hud.Quest, lang string, cr *machinerecipe.Crafter, inv *inventory.Inventory) {
 	have, need := 0, 0
 	for _, req := range cr.Reqs {
 		st := reqStack(req)
@@ -167,7 +174,6 @@ func addCraft(q *hud.Quest, lang string, a *advancement.Advancement, inv *invent
 		have, need = have+h, need+req.Count
 	}
 	setProgress(q, have, need)
-	return true
 }
 
 // craftRecipe is the recipe to show for making it: one inv holds everything

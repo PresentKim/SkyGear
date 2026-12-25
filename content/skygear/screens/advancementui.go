@@ -38,15 +38,18 @@ func showAdvancements(s *core.Session, p *player.Player) {
 }
 
 // advancementTip is a node's tooltip: its name, coloured by its state, and
-// its hint; a locked one also names the parents left.
+// its steps; a locked one also names the parents left.
 func advancementTip(s *core.Session, lang string, a *advancement.Advancement) string {
+	colour, before := "§7", ""
 	switch {
 	case progress.Advanced(s, a.ID):
-		return "§a" + a.Title(lang) + "\n§7" + advancement.FlatHint(lang, a)
+		colour = "§a"
 	case progress.AdvancementOpen(s, a):
-		return "§e" + a.Title(lang) + "\n§7" + advancement.FlatHint(lang, a)
+		colour = "§e"
+	default:
+		before = "\n" + advancementBefore(s, lang, a)
 	}
-	return "§7" + a.Title(lang) + "\n§8" + advancement.FlatHint(lang, a) + "\n" + advancementBefore(s, lang, a)
+	return colour + a.Title(lang) + "\n" + strings.Join(stepLines(advSteps(s, lang, a, nil)), "\n") + before
 }
 
 // advancementBefore names the parents of an advancement not done yet.
@@ -154,7 +157,8 @@ func questBook(s *core.Session, lang string, tab advancement.Chapter) ui.QuestBo
 	return b
 }
 
-// showAdvancement shows an advancement: its state and hint, its item (its
+// showAdvancement shows an advancement: its state, its steps with what they
+// take, its tips, its item (its
 // codex page) and the track button. The back button returns to its chapter.
 func showAdvancement(s *core.Session, p *player.Player, a *advancement.Advancement) {
 	lang := i18n.Of(p)
@@ -188,5 +192,9 @@ func showAdvancement(s *core.Session, p *player.Player, a *advancement.Advanceme
 		}))
 	}
 	opts = append(opts, ui.Back(i18n.T(lang, "menu.back"), inSession(s, func(p *player.Player, _ *world.Tx) { showQuestBook(s, p, a.Chapter) })))
-	ui.Menu(p, a.Title(lang), state+advancement.FlatHint(lang, a), opts...)
+	body := state + strings.Join(stepLines(advSteps(s, lang, a, p.Inventory())), "\n")
+	if tips := advancement.HintTips(lang, a); tips != "" {
+		body += "\n\n§7" + tips
+	}
+	ui.Menu(p, a.Title(lang), body, opts...)
 }
