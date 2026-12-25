@@ -35,7 +35,7 @@ func init() {
 		world.RegisterBlock(Barrel{Wood: w})
 		world.RegisterItem(Barrel{Wood: w})
 		// Every stage is a block state of its own.
-		for stage := 1; stage <= BarrelWitch; stage++ {
+		for stage := 1; stage <= barrelLastStage; stage++ {
 			world.RegisterBlock(Barrel{Wood: w, Stage: stage})
 		}
 	}
@@ -51,6 +51,12 @@ const (
 	// of one full of witch water (witchwater.go).
 	BarrelWater = 7
 	BarrelWitch = 8
+	// BarrelLiquidLevels are the heights water (lava) shows at. The full one
+	// is BarrelWater, the lower ones are the stages after BarrelWitch: the
+	// stages of older saves keep their meaning. A block state has at most 16
+	// values, so there is no room for more.
+	BarrelLiquidLevels = 8
+	barrelLastStage    = BarrelWitch + BarrelLiquidLevels - 1
 	// barrelWaterDelay is how long (instance time) a full barrel needs to
 	// make water. Draft.
 	barrelWaterDelay = time.Minute
@@ -62,7 +68,8 @@ const (
 	ClayWaterMB = 125
 )
 
-// barrelStageState is the one block state of a barrel: its stage 0 to 8.
+// barrelStageState is the one block state of a barrel: its stage 0 to
+// barrelLastStage.
 const barrelStageState = "skygear:barrel_stage"
 
 // BarrelWoods are the materials of the barrel family, in registration order:
@@ -144,7 +151,7 @@ var barrelHashes = func() map[string]uint64 {
 }()
 
 // Barrel is a wooden barrel block; Stage is what it shows (0 empty, 1 to 6
-// filling, 7 water).
+// filling, 7 full of water, 8 witch water, 9 to 15 less water).
 type Barrel struct {
 	Wood  string
 	Stage int
@@ -193,6 +200,16 @@ func (r *BarrelRecord) WaterMB() int {
 	return machine.BucketMB - r.Soaked
 }
 
+// barrelLiquidStage is the stage of a barrel holding mb of the limit of its
+// liquid: any liquid shows at the lowest level or above.
+func barrelLiquidStage(mb, limit int) int {
+	level := (mb*BarrelLiquidLevels + limit - 1) / limit
+	if level >= BarrelLiquidLevels {
+		return BarrelWater
+	}
+	return BarrelWitch + level
+}
+
 // BarrelStageOf is the stage a record of a barrel of wood shows: a stone
 // barrel shows its lava, or its solids as the fill stages.
 func BarrelStageOf(wood string, r *BarrelRecord) int {
@@ -200,13 +217,13 @@ func BarrelStageOf(wood string, r *BarrelRecord) int {
 	case r == nil:
 		return 0
 	case wood == StoneWood && r.LavaMB > 0:
-		return BarrelWater
+		return barrelLiquidStage(r.LavaMB, StoneLavaMax)
 	case wood == StoneWood:
 		return (r.Solids*BarrelFillStages + StoneSolidsMax - 1) / StoneSolidsMax
 	case r.Witch:
 		return BarrelWitch
 	case r.Water:
-		return BarrelWater
+		return barrelLiquidStage(r.WaterMB(), machine.BucketMB)
 	}
 	return r.Count * BarrelFillStages / BarrelCapacity(wood)
 }
@@ -257,7 +274,7 @@ func barrelMaterials(wood string, stage int) map[string]customblock.Material {
 	switch {
 	case stage == BarrelWitch:
 		m["content"] = blockmodel.AlphaMaterial("skygear_barrel_witch_water")
-	case stage == BarrelWater:
+	case stage == BarrelWater || stage > BarrelWitch:
 		m["content"] = blockmodel.AlphaMaterial("skygear_barrel_" + liquid)
 	case stage > 0:
 		m["content"] = blockmodel.AlphaMaterial("skygear_barrel_" + filling)
@@ -277,7 +294,7 @@ func (b Barrel) Properties() customblock.Properties {
 // States implements block.Permutable.
 func (Barrel) States() map[string][]any {
 	var values []any
-	for i := 0; i <= BarrelWitch; i++ {
+	for i := 0; i <= barrelLastStage; i++ {
 		values = append(values, fmt.Sprint(i))
 	}
 	return map[string][]any{barrelStageState: values}
@@ -286,11 +303,15 @@ func (Barrel) States() map[string][]any {
 // Permutations implements block.Permutable: one geometry per stage.
 func (b Barrel) Permutations() []customblock.Permutation {
 	var out []customblock.Permutation
-	for stage := 1; stage <= BarrelWitch; stage++ {
+	for stage := 1; stage <= barrelLastStage; stage++ {
+		geometry := fmt.Sprintf("geometry.skygear_barrel_%d", min(stage, BarrelWater))
+		if stage > BarrelWitch {
+			geometry = fmt.Sprintf("geometry.skygear_barrel_liquid_%d", stage-BarrelWitch)
+		}
 		out = append(out, customblock.Permutation{
 			Condition: fmt.Sprintf("q.block_state('%s') == '%d'", barrelStageState, stage),
 			Properties: customblock.Properties{
-				Geometry: fmt.Sprintf("geometry.skygear_barrel_%d", min(stage, BarrelWater)),
+				Geometry: geometry,
 				Textures: barrelMaterials(b.Wood, stage),
 			},
 		})
@@ -396,6 +417,7 @@ func UseBarrel(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, b 
 				_, left := p.HeldItems()
 				p.SetHeldItems(empty, left)
 				rec.Soaked = 0
+				showBarrel(s, tx, pos, b)
 				tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: liq})
 				s.MarkDirty()
 				return true
@@ -655,8 +677,8 @@ func soakWater(s *core.Session, tx *world.Tx, pos cube.Pos, b Barrel, rec *Barre
 	rec.Soaked += n * ClayWaterMB
 	if rec.WaterMB() <= 0 {
 		drainBarrel(s, pos, rec)
-		showBarrel(s, tx, pos, b)
 	}
+	showBarrel(s, tx, pos, b)
 	tx.PlaySound(pos.Vec3Centre(), sound.BucketEmpty{Liquid: block.Water{}})
 	s.MarkDirty()
 }
@@ -745,6 +767,11 @@ func TickBarrels(s *core.Session, tx *world.Tx) {
 			delete(StateOf(s).Barrels, key)
 			changed = true
 			continue
+		}
+		if stage := BarrelStageOf(b.Wood, rec); stage != b.Stage {
+			// A barrel of an older save shows any liquid as full.
+			showBarrel(s, tx, pos, b)
+			b.Stage = stage
 		}
 		if b.Wood == StoneWood {
 			if meltBarrel(s, tx, pos, b, rec, now) {

@@ -1,6 +1,8 @@
 package farm_test
 
 import (
+	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -187,7 +189,7 @@ func TestStoneBarrelMeltsLikeACrucible(t *testing.T) {
 		// A torch melts the 1000 mB in 500 seconds; a bucket wants 1000 mB.
 		rec.MeltAt -= 499 * time.Second
 		farm.TickBarrels(s.Session, tx)
-		if rec.LavaMB != 998 || tx.Block(pos).(farm.Barrel).Stage != farm.BarrelWater {
+		if rec.LavaMB != 998 || tx.Block(pos).(farm.Barrel).Stage != farm.BarrelWitch+2 {
 			t.Fatalf("%d mB of lava after 499 s, stage %d", rec.LavaMB, tx.Block(pos).(farm.Barrel).Stage)
 		}
 		var ctx item.UseContext
@@ -296,6 +298,9 @@ func TestDustMakesClayInWater(t *testing.T) {
 		if mb := farm.BarrelAt(s.Session, pos).WaterMB(); mb != 875 {
 			t.Errorf("%d mB of water left, want 875", mb)
 		}
+		if got := tx.Block(pos).(farm.Barrel).Stage; got != farm.BarrelWitch+7 {
+			t.Errorf("875 mB of water show stage %d", got)
+		}
 		bucket := item.NewStack(item.Bucket{}, 1)
 		p.SetHeldItems(bucket, item.Stack{})
 		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), bucket, &item.UseContext{})
@@ -307,6 +312,9 @@ func TestDustMakesClayInWater(t *testing.T) {
 		farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), water, &item.UseContext{})
 		if held, _ := p.HeldItems(); !held.Comparable(bucket) || farm.BarrelAt(s.Session, pos).WaterMB() != machine.BucketMB {
 			t.Error("a water bucket did not fill the barrel up")
+		}
+		if got := tx.Block(pos).(farm.Barrel).Stage; got != farm.BarrelWater {
+			t.Errorf("a full barrel of water shows stage %d", got)
 		}
 		for range 8 {
 			farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), dust, &item.UseContext{})
@@ -320,6 +328,37 @@ func TestDustMakesClayInWater(t *testing.T) {
 			if _, clay := d.Item.Item().(item.ClayBall); clay {
 				t.Error("a sieve still drops clay")
 			}
+		}
+	}
+}
+
+// TestBarrelLiquidHeight: water and lava show at a height of their own for
+// each eighth, and every stage's geometry is in the pack.
+func TestBarrelLiquidHeight(t *testing.T) {
+	for _, c := range []struct {
+		wood string
+		rec  farm.BarrelRecord
+		want int
+	}{
+		{"oak", farm.BarrelRecord{Water: true}, farm.BarrelWater},
+		{"oak", farm.BarrelRecord{Water: true, Soaked: 500}, farm.BarrelWitch + 4},
+		{"oak", farm.BarrelRecord{Water: true, Soaked: 875}, farm.BarrelWitch + 1},
+		{farm.StoneWood, farm.BarrelRecord{LavaMB: 1}, farm.BarrelWitch + 1},
+		{farm.StoneWood, farm.BarrelRecord{LavaMB: 1000}, farm.BarrelWitch + 2},
+		{farm.StoneWood, farm.BarrelRecord{LavaMB: 3500}, farm.BarrelWitch + 7},
+		{farm.StoneWood, farm.BarrelRecord{LavaMB: farm.StoneLavaMax}, farm.BarrelWater},
+	} {
+		if got := farm.BarrelStageOf(c.wood, &c.rec); got != c.want {
+			t.Errorf("%s %+v: stage %d, want %d", c.wood, c.rec, got, c.want)
+		}
+	}
+	geo, err := os.ReadFile("../../../assets/resourcepack/skygear/models/blocks/barrel.geo.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range (farm.Barrel{Wood: "oak"}).Permutations() {
+		if !strings.Contains(string(geo), `"`+p.Geometry+`"`) {
+			t.Errorf("%s: no geometry %s", p.Condition, p.Geometry)
 		}
 	}
 }
