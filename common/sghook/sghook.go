@@ -200,6 +200,14 @@ func ContainerOpen(s *session.Session) bool {
 	return field[atomic.Bool](s, "containerOpened").Load()
 }
 
+// OpenInventory returns the current window and its block position.
+func OpenInventory(s *session.Session) (*inventory.Inventory, cube.Pos) {
+	if !ContainerOpen(s) {
+		return nil, cube.Pos{}
+	}
+	return field[atomic.Pointer[inventory.Inventory]](s, "openedWindow").Load(), *field[atomic.Pointer[cube.Pos]](s, "openedPos").Load()
+}
+
 // OpenWindow takes the next window ID of s and makes inv the open
 // container window there, so Dragonfly moves items in and out of it
 // (ContainerLevelEntity). The caller sends ContainerOpen. pos is where

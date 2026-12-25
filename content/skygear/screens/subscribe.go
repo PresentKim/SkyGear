@@ -15,6 +15,7 @@ func subscribe() {
 	subscribeBoards()
 	subscribePresence()
 	subscribeMusic()
+	subscribeInventory()
 	subscribeUse()
 }
 

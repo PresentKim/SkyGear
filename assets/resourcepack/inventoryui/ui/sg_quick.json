@@ -21,6 +21,7 @@
     "offset": [ 2, 8 ],
     "layer": 20,
     "$quick_container_size|default": 27,
+    "$quick_sort|default": false,
     "$quick_take_filter|default": "",
     "$quick_put_hotbar|default": false,
     "controls": [
@@ -47,6 +48,51 @@
           "$moves_control": "sg_quick_match.match_move",
           "$quick_icon": "textures/ui/sg/quick_put_matching",
           "$quick_tip": "sgquick.putMatching"
+        }
+      },
+      {
+        "gap3": { "ignored": "(not $quick_sort)", "type": "panel", "size": [ 18, 2 ] }
+      },
+      {
+        "sort@sg_quick.sort_button": {
+          "ignored": "(not $quick_sort)",
+          "$sort_slot": 37,
+          "$quick_tip": "sgquick.sortContainer"
+        }
+      }
+    ]
+  },
+
+  // Only drop-one is mapped. No cursor, quick-move or hotbar actions.
+  "sort_button": {
+    "type": "collection_panel",
+    "size": [ 18, 18 ],
+    "collection_name": "combined_hotbar_and_inventory_items",
+    "controls": [
+      {
+        "drop": {
+          "type": "button",
+          "size": [ 18, 18 ],
+          "collection_index": "$sort_slot",
+          "layer": 90,
+          "consume_hover_events": false,
+          // A drop with an occupied cursor would drop the cursor item.
+          "property_bag": { "#inventory_selected_item": 0 },
+          "bindings": [
+            { "binding_type": "collection_details", "binding_collection_name": "combined_hotbar_and_inventory_items" },
+            { "binding_name": "#inventory_selected_item", "binding_type": "global" },
+            { "binding_type": "view", "source_property_name": "((#inventory_selected_item = 0) or (#inventory_selected_item = -1))", "target_property_name": "#enabled" }
+          ],
+          "button_mappings": [
+            { "from_button_id": "button.menu_select", "to_button_id": "button.drop_one", "mapping_type": "pressed" },
+            { "from_button_id": "button.menu_ok", "to_button_id": "button.drop_one", "mapping_type": "focused" }
+          ]
+        }
+      },
+      {
+        "face@sg_quick.face": {
+          "$quick_icon": "textures/items/btn_sort",
+          "$quick_icon_color": [ 1, 1, 1 ]
         }
       }
     ]
