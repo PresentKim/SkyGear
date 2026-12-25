@@ -119,7 +119,7 @@ var Tree = []Advancement{
 	{ID: "wheat", Chapter: ChapterFarming, Parents: []string{"seeds"}, NameKey: "advancement.wheat.name", HintKey: "advancement.wheat.hint", Item: "wheat", Guide: "wood_tools"},
 	{ID: "bread", Chapter: ChapterFarming, Parents: []string{"wheat"}, NameKey: "advancement.bread.name", HintKey: "advancement.bread.hint", Item: "bread"},
 	{ID: "dust", Chapter: ChapterStart, Parents: []string{"sand"}, NameKey: "advancement.dust.name", HintKey: "advancement.dust.hint", Item: "skygear:dust", Guide: "hammer"},
-	{ID: "clay", Chapter: ChapterFarming, Parents: []string{"barrel", "dust"}, NameKey: "advancement.clay.name", HintKey: "advancement.clay.hint", Item: "clay", Icon: "clay"},
+	{ID: "clay", Chapter: ChapterFarming, Parents: []string{"barrel", "dust"}, NameKey: "advancement.clay.name", HintKey: "advancement.clay.hint", Item: "clay", Icon: "clay", Guide: "barrel"},
 	{ID: "wooden_bucket", Chapter: ChapterFarming, Parents: []string{"barrel"}, NameKey: "advancement.wooden_bucket.name", HintKey: "advancement.wooden_bucket.hint", Item: "skygear:wooden_bucket"},
 	{ID: "glass", Chapter: ChapterStart, Parents: []string{"furnace", "sand"}, NameKey: "advancement.glass.name", HintKey: "advancement.glass.hint", Item: "glass", Guide: "furnace"},
 	{ID: "iron", Chapter: ChapterSieve, Parents: []string{"ore_block", "furnace"}, NameKey: "advancement.iron.name", HintKey: "advancement.iron.hint", Item: "iron_ingot"},
