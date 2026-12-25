@@ -28,6 +28,7 @@ UseOnBlock NORMAL conduit.plate
 UseOnBlock NORMAL fairy.time
 UseOnBlock NORMAL handwork.gather
 UseOnBlock NORMAL handwork.stick
+UseOnBlock NORMAL machine.takeMesh
 UseOnBlock NORMAL storage.sneakUse
 UseOnBlock HIGH farm.composter
 UseOnBlock HIGH farm.crop
@@ -83,13 +84,17 @@ Join NORMAL intro.firstEntry
 Join NORMAL island.purgeLost
 Join NORMAL locator.join
 Join NORMAL progress.sendRecipes
+Join NORMAL screens.inventory
 Join MONITOR screens.board
+Join MONITOR screens.music
 Leave NORMAL dimension.leave
 Leave NORMAL expand.stop
 Leave NORMAL locator.leave
+Leave NORMAL screens.inventory
 Leave HIGHEST look.clear
 Leave HIGHEST progress.recipes
 Leave HIGHEST screens.board
+Leave MONITOR screens.music
 NewDay NORMAL island.purgeLost
 Second LOW progress.checkHeld
 Second NORMAL climate.tick

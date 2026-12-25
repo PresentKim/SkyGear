@@ -149,8 +149,13 @@ func (t ticker) tickBlocksRandomly(tx *Tx, loaders []*Loader, tick int64) {
 	blockEntities := w.tickSet.beBuf[:0]
 	for _, tc := range set {
 		pos, c := tc.pos, tc.col
-		for bp := range c.BlockEntities {
-			blockEntities = append(blockEntities, bp)
+		// skygear patch: collect only block entities that tick. Most block
+		// entities in a factory (conduit bundles, chests) have no Tick, and
+		// looking each up again below cost more than the ticks themselves.
+		for bp, be := range c.BlockEntities {
+			if _, ok := be.(TickerBlock); ok {
+				blockEntities = append(blockEntities, bp)
+			}
 		}
 		cx, cz := int(pos[0]<<4), int(pos[1]<<4)
 

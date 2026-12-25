@@ -332,6 +332,15 @@ func (s *Session) sendInv(inv *inventory.Inventory, windowID uint32) {
 	for _, i := range inv.Slots() {
 		pk.Content = append(pk.Content, instanceFromItem(s.br, i))
 	}
+	// skygear patch: only InventoryContent can resize the client inventory.
+	if inv == s.inv && windowID == protocol.WindowIDInventory && s.extension != nil {
+		s.tailIDs = s.tailIDs[:0]
+		for _, slot := range s.tail {
+			it := slot.stack()
+			pk.Content = append(pk.Content, instanceFromItem(s.br, it))
+			s.tailIDs = append(s.tailIDs, item_id(it))
+		}
+	}
 	s.writePacket(pk)
 }
 

@@ -143,6 +143,11 @@
 				"$screen_content": "custom_pocket_containers.panel"
 			},
 
+			{
+				"requires": "(not (($container_title_copy - '§d§m§l') = $container_title_copy))",
+				"$screen_content": "sg_machine.lost_panel"
+			},
+
 			// skygear: SkyGear machine windows (assets/resourcepack/skygear/ui/sg_machine.json)
 
 			{
@@ -227,11 +232,14 @@
 	// shulker box and barrel windows are the small chest's. The menu window of common/invui hides
 	// the vanilla window under it.
 	"small_chest_panel/root_panel": {
+		"$sg_backpack_at_root": true,
 		"modifications": [
 			{
 				"array_name": "controls",
 				"operation": "insert_back",
-				"value": [ { "quick_side_bar@sg_quick.side_bar": { "$quick_container_size": 27 } } ]
+				"value": [
+					{ "quick_side_bar@sg_quick.side_bar": { "$quick_sort": true, "$quick_container_size": 27 } }
+				]
 			},
 			{
 				"array_name": "bindings",
@@ -249,11 +257,14 @@
 		]
 	},
 	"large_chest_panel/root_panel": {
+		"$sg_backpack_at_root": true,
 		"modifications": [
 			{
 				"array_name": "controls",
 				"operation": "insert_back",
-				"value": [ { "quick_side_bar@sg_quick.side_bar": { "$quick_container_size": 54 } } ]
+				"value": [
+					{ "quick_side_bar@sg_quick.side_bar": { "$quick_sort": true, "$quick_container_size": 54 } }
+				]
 			}
 		]
 	}

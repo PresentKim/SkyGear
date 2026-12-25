@@ -424,7 +424,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -454,7 +461,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -5414,7 +5428,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -5436,7 +5457,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -9348,7 +9376,7 @@
                 "layer": 4,
                 "offset": [
                   33,
-                  27
+                  26
                 ],
                 "orientation": "vertical",
                 "size": [
@@ -9514,7 +9542,7 @@
           ],
           "orientation": "vertical",
           "size": [
-            38,
+            58,
             "100%c"
           ],
           "type": "stack_panel"
@@ -9842,7 +9870,7 @@
                       "layer": 5,
                       "offset": [
                         0,
-                        -5
+                        -6
                       ],
                       "orientation": "vertical",
                       "size": [
@@ -10937,7 +10965,7 @@
           ],
           "layer": 1,
           "size": [
-            38,
+            58,
             28
           ],
           "type": "panel"
@@ -10962,7 +10990,7 @@
           "layer": 3,
           "offset": [
             0,
-            4
+            2
           ],
           "orientation": "vertical",
           "size": [
@@ -11000,10 +11028,10 @@
           "localize": false,
           "offset": [
             0,
-            19
+            16
           ],
           "size": [
-            36,
+            52,
             "default"
           ],
           "text": "#text",
@@ -11038,7 +11066,7 @@
       }
     ],
     "size": [
-      38,
+      58,
       32
     ],
     "type": "panel"
@@ -12700,7 +12728,7 @@
             "100%",
             30
           ],
-          "texture": "textures/ui/sg/button_hover",
+          "texture": "textures/ui/sg/row_chosen",
           "type": "image"
         }
       },
@@ -16897,7 +16925,7 @@
                 ],
                 "orientation": "vertical",
                 "size": [
-                  264,
+                  253,
                   "100%c"
                 ],
                 "type": "stack_panel"
@@ -16924,7 +16952,7 @@
     ],
     "orientation": "vertical",
     "size": [
-      272,
+      254,
       "100%c"
     ],
     "type": "stack_panel"
@@ -16947,7 +16975,7 @@
                 ],
                 "layer": 0,
                 "size": [
-                  24,
+                  23,
                   24
                 ],
                 "texture": "textures/ui/White",
@@ -17132,7 +17160,7 @@
                   8
                 ],
                 "size": [
-                  5,
+                  4,
                   2
                 ],
                 "texture": "#texture",
@@ -17165,7 +17193,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   8
                 ],
                 "size": [
@@ -17202,7 +17230,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   0
                 ],
                 "size": [
@@ -17239,7 +17267,7 @@
                 ],
                 "layer": 1,
                 "offset": [
-                  21,
+                  20,
                   8
                 ],
                 "size": [
@@ -17252,7 +17280,7 @@
             }
           ],
           "size": [
-            24,
+            23,
             24
           ],
           "type": "panel"
@@ -17561,7 +17589,7 @@
       }
     ],
     "size": [
-      24,
+      23,
       24
     ],
     "type": "panel"
@@ -17756,7 +17784,7 @@
             "100%",
             20
           ],
-          "texture": "textures/ui/sg/button_hover",
+          "texture": "textures/ui/sg/row_chosen",
           "type": "image"
         }
       },
@@ -18078,7 +18106,7 @@
       }
     ],
     "size": [
-      278,
+      260,
       12
     ],
     "type": "panel"
@@ -18109,7 +18137,7 @@
             }
           ],
           "size": [
-            116,
+            100,
             "100%"
           ],
           "type": "panel"
@@ -18128,12 +18156,12 @@
             }
           ],
           "offset": [
-            120,
+            104,
             0
           ],
           "orientation": "vertical",
           "size": [
-            278,
+            260,
             12
           ],
           "type": "stack_panel"
@@ -18217,11 +18245,11 @@
             }
           ],
           "offset": [
-            120,
+            104,
             14
           ],
           "size": [
-            278,
+            260,
             128
           ],
           "type": "panel"
@@ -18312,7 +18340,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18320,7 +18348,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18403,7 +18431,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18411,7 +18439,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18494,7 +18522,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18502,7 +18530,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18585,7 +18613,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18593,7 +18621,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18676,7 +18704,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18684,7 +18712,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18767,7 +18795,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18775,7 +18803,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18858,7 +18886,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18866,7 +18894,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -18949,7 +18977,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -18957,7 +18985,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19040,7 +19068,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19048,7 +19076,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19131,7 +19159,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19139,7 +19167,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19222,7 +19250,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19230,7 +19258,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19313,7 +19341,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19321,7 +19349,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19404,7 +19432,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19412,7 +19440,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19495,7 +19523,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19503,7 +19531,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19586,7 +19614,7 @@
           ],
           "orientation": "horizontal",
           "size": [
-            264,
+            253,
             24
           ],
           "type": "stack_panel"
@@ -19594,7 +19622,7 @@
       }
     ],
     "size": [
-      264,
+      253,
       24
     ],
     "type": "panel"
@@ -19810,7 +19838,7 @@
                 ],
                 "orientation": "vertical",
                 "size": [
-                  394,
+                  360,
                   10
                 ],
                 "type": "stack_panel"
@@ -19823,7 +19851,7 @@
             4
           ],
           "size": [
-            394,
+            360,
             10
           ],
           "type": "panel"
@@ -20173,7 +20201,7 @@
             18
           ],
           "size": [
-            398,
+            364,
             142
           ],
           "type": "panel"
@@ -20181,7 +20209,7 @@
       }
     ],
     "size": [
-      410,
+      376,
       166
     ],
     "type": "panel"
@@ -20278,7 +20306,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20308,7 +20343,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20468,7 +20510,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -20490,7 +20539,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -25331,7 +25387,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -25361,7 +25424,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -26072,7 +26142,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"
@@ -26102,7 +26179,14 @@
                             "controls": [
                               {
                                 "bg": {
+                                  "keep_ratio": false,
                                   "layer": 1,
+                                  "nineslice_size": [
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "size": [
                                     "100%",
                                     "100%"

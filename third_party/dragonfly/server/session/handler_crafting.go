@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/creative"
-	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
@@ -83,7 +82,7 @@ func (h *ItemStackRequestHandler) handleCraft(a *protocol.CraftRecipeStackReques
 }
 
 // handleAutoCraft handles the AutoCraftRecipe request action.
-func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeStackRequestAction, s *Session, tx *world.Tx) error {
+func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeStackRequestAction, s *Session, tx *world.Tx, following []protocol.StackRequestAction) error {
 	craft, ok := s.recipes[a.RecipeNetworkID]
 	if !ok {
 		// Try dynamic recipes if no static recipe matches
@@ -119,41 +118,20 @@ func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeSta
 		flattenedInputs = append(flattenedInputs, i)
 	}
 
+	// skygear patch: use the client's consumption order when possible. Only
+	// the recipe defines the cost; never consume from the cursor or output.
+	sources := s.autoCraftSources(following)
 	for _, expected := range flattenedInputs {
 		remaining := expected.Count() * timesCrafted
-
-		for id, inv := range map[byte]*inventory.Inventory{
-			protocol.ContainerCraftingInput:              s.ui,
-			protocol.ContainerCombinedHotBarAndInventory: s.inv,
-		} {
-			for slot, has := range inv.Slots() {
-				if has.Empty() {
-					// We don't have this item, skip it.
-					continue
-				}
-				if !matchingStacks(has, expected) {
-					// Not the same item.
-					continue
-				}
-
-				removal := has.Count()
-				if remaining < removal {
-					removal = remaining
-				}
-				remaining -= removal
-
-				has = has.Grow(-removal)
-				h.setItemInSlot(protocol.StackRequestSlotInfo{
-					Container: protocol.FullContainerName{ContainerID: id},
-					Slot:      byte(slot),
-				}, has, s, tx)
-				if remaining == 0 {
-					// Consumed this item, so go to the next one.
-					break
-				}
+		for _, source := range sources {
+			has, err := h.itemInSlot(source.slot, s, tx)
+			if err != nil || has.Empty() || !matchingStacks(has, expected) {
+				continue
 			}
+			n := min(remaining, has.Count(), source.limit)
+			h.setItemInSlot(source.slot, has.Grow(-n), s, tx)
+			remaining -= n
 			if remaining == 0 {
-				// Consumed this item, so go to the next one.
 				break
 			}
 		}

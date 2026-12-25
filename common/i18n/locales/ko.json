@@ -1,5 +1,6 @@
 {
   "perf.line": "§7TPS %s%.1f §8· §7부하 %s%.0f%% §8· §7틱 §f%s§7/%s §8· §7메모리 §f%.0fMB",
+  "perf.client": "§7클라이언트 FPS %s%.0f §8· §7렌더 §f%.1fms",
   "timed.expired": "만료",
   "timed.left.dayHour": "%d일 %d시간",
   "timed.left.hourMin": "%d시간 %d분",

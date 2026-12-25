@@ -31,7 +31,7 @@
 | `/sgdebug look <yaw> <pitch>` | 시선을 돌리고(yaw 0 남쪽, pitch 90 아래) WAILA 패널을 바로 갱신한 뒤 보는 블록을 출력 |
 | `/sgdebug terminal` | 보고 있는 망 단말·망 컨트롤러의 단말 창을 연다(단말 우클릭과 같다) |
 | `/sgdebug net <개수> [위]` | 컨트롤러·단말·가장 큰 디스크가 든 드라이브로 이루어진 전원이 켜진 망을 내 북쪽 두 칸, 발보다 `위`칸 위에 짓고 `개수`가지 아이템을 채운 뒤 그 단말 창을 연다. 단말이 이미 있으면 창만 연다 |
-| `/sgdebug status` | `researched= chunks= advanced=` 출력(확인용) |
+| `/sgdebug status` | `researched= chunks= advanced=` 와 클라이언트 FPS(진단을 켠 클라이언트만, 아래 '서버 부하 표시') 출력(확인용) |
 | `/sgdebug skip <분>` | 인스턴스 시간을 n분 앞당김(날짜 변경·작물·분실물 만료 확인용) |
 | `/sgdebug timed <초>` | 손에 든 아이템을 지금부터 n초(현실 시간) 기간제로 만든다. 0 이면 기간을 푼다 ([기간제 아이템](timed-items.md)) |
 | `/sgdebug holderpose <x> <y> <z> <크기%> [dx dy dz]` | 서랍 앞면의 손에 쥐는 모양 아이템(막대기·뼈다귀)의 보정 회전·크기·위치를 팩을 다시 받지 않고 바꿔 본다([drawer.md](drawer.md) '손에 쥐는 모양 아이템') |
@@ -43,6 +43,7 @@
 | `/sgdebug research random [퍼센트]` | 연구를 무작위로 그만큼 완료(연구 화면의 두 탭 채우기, [research-screen.md](research-screen.md)) |
 | `/sgdebug research load <개수>` | 연구 복사본을 개수만큼 만든다(긴 목록 시험, 저장하지 않음, 0 이면 없앰) |
 | `/sgdebug factory <개수>`, `/sgdebug dense <개수>` | 부하 시험용 공장을 짓는다(아래) |
+| `/sgdebug plates` | 도관 연결부 판 엔티티 수(`live`), 그리지 않아 엔티티가 없는 면 수(`hidden`), 저장 이후 만든·다시 만든·지운 횟수, 칸별 판 개수 분포, [연결판 계획](../plans/2026-12-17-conduit-ports.spec.md)의 A 방식이 쓸 엔티티 수와 B 후보(판 하나, 보조 레이어 빔) 수 |
 
 ## 서버 부하 표시
 
@@ -56,6 +57,8 @@
 | 부하 | 평균 틱 시간 ÷ 50ms. 50% 아래 초록, 100% 아래 노랑, 넘으면 빨강(틱이 밀려 TPS 가 떨어짐) |
 | 틱 | 최근 5초 평균/최대 틱 시간(그 월드의 다른 작업에 밀려 기다린 시간 포함). 읽는 법은 [performance.md](performance.md) |
 | 메모리 | Go 힙 메모리 |
+
+클라이언트가 자기 프레임 정보(`ServerBoundDiagnostics`)를 보내면 그 아래에 한 줄이 더 보인다: `클라이언트 FPS 58 · 렌더 3.1ms`(50 아래 노랑, 30 아래 빨강). 클라이언트는 약 1초마다 보낸다(위키의 Windows 1.26.71.1 실측). Dragonfly 주석은 게임 설정의 크리에이터 > 클라이언트 진단 사용(Enable Client Diagnostics)을 켠 클라이언트만 보낸다고 적었고, 기본 설정이나 다른 플랫폼에서도 보내는지는 확인하지 않았다. 5초 넘게 오지 않으면 줄이 사라진다. `/sgdebug status` 도 같은 값을 출력한다. 값은 클라이언트가 적은 것이므로 보기와 효과 줄이기에만 쓰고 판정에는 쓰지 않는다(mcbe-dev wiki 성능 문서의 ServerBoundDiagnostics). 코드: `common/perf`(`SetClient`, `ClientLine`), `platform/instance/handler.go`(`HandleDiagnostics`).
 
 ## 부하 시험
 

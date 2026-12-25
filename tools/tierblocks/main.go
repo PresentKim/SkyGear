@@ -62,11 +62,12 @@ func trimmed(base image.Image, tier int) *image.RGBA {
 		for x := b.Min.X; x < b.Max.X; x++ {
 			r, g, bl, a := base.At(x, y).RGBA()
 			px := color.RGBA{uint8(r >> 8), uint8(g >> 8), uint8(bl >> 8), uint8(a >> 8)}
-			fy := (y - b.Min.Y) % 16
+			last := b.Dx() - 1
+			fy := (y - b.Min.Y) % b.Dx()
 			fx := x - b.Min.X
-			if fx == 0 || fx == 15 || fy == 0 || fy == 15 {
+			if fx == 0 || fx == last || fy == 0 || fy == last {
 				px = c
-				if (fx == 0 || fx == 15) && (fy == 0 || fy == 15) {
+				if (fx == 0 || fx == last) && (fy == 0 || fy == last) {
 					px = color.RGBA{uint8(min(int(c.R)+30, 255)), uint8(min(int(c.G)+30, 255)), uint8(min(int(c.B)+30, 255)), 255}
 				}
 			}

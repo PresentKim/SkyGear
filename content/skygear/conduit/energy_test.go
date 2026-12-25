@@ -383,16 +383,63 @@ func TestConduitPlates(t *testing.T) {
 		if back.Extract[cube.FaceWest] != 5 || back.Insert[cube.FaceWest] != 9 || back.Modes[cube.FaceWest] != itemnet.Input {
 			t.Errorf("after NBT: %v %v %v", back.Extract, back.Insert, back.Modes)
 		}
-		// switching the side off keeps its plate
+		// switching the side off takes its plate entity away, since the pack
+		// draws nothing there, but a click on its square still finds the side
+		// so it can be switched on again
 		b.Modes[cube.FaceWest] = itemnet.Off
 		tx.SetBlock(pos, b, nil)
 		b.Refresh(pos, tx)
+		if _, ok := conduit.LocalOf(s.Session).Plates[west]; ok {
+			t.Error("an off side kept a plate entity that draws nothing")
+		}
+		if _, _, side, ok := conduit.PlateHit(tx, machinetest.Pos, cube.FaceEast, mgl64.Vec3{1, 0.5, 0.55}); !ok || side != 4 {
+			t.Errorf("a click on an off side missed it (side %d, %v)", side, ok)
+		}
+		if st := conduit.PlateStatsOf(s.Session, tx); st.Live != 0 || st.Hidden != 1 || st.Spawned != 1 || st.Removed != 1 {
+			t.Errorf("stats after switching off: %+v", st)
+		}
+		// and on again: the plate comes back
+		b.Modes[cube.FaceWest] = itemnet.Both
+		tx.SetBlock(pos, b, nil)
+		b.Refresh(pos, tx)
 		if _, ok := conduit.LocalOf(s.Session).Plates[west]; !ok {
-			t.Error("an off side lost its plate")
+			t.Error("a side switched on again has no plate")
 		}
 		conduit.RemoveVisual(s.Session, tx, pos)
 		if len(conduit.LocalOf(s.Session).Plates) != 0 {
 			t.Errorf("plates left after the bundle went: %v", conduit.LocalOf(s.Session).Plates)
+		}
+		if st := conduit.PlateStatsOf(s.Session, tx); st.Live != 0 || st.Hidden != 0 {
+			t.Errorf("stats after the bundle went: %+v", st)
+		}
+	})
+}
+
+// TestEnergyOnlySideHasNoPlate: an energy conduit beside a machine has a
+// connector there but no plate entity, since the pack draws only the item
+// conduit's collar and arrows; a click on the machine's face still finds the
+// side.
+func TestEnergyOnlySideHasNoPlate(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	machinetest.Place(s, machinetest.Pos, machine.KindCrusher)
+	pos := machinetest.Pos.Add(cube.Pos{1, 0, 0})
+	s.World.Do(func(tx *world.Tx) {
+		b := conduit.Bundle{Energy: 1}
+		tx.SetBlock(pos, b, nil)
+		b.Refresh(pos, tx)
+		b = tx.Block(pos).(conduit.Bundle)
+		if b.EConn == 0 {
+			t.Fatalf("the energy conduit did not connect to the machine: %#v", b)
+		}
+		if n := len(conduit.LocalOf(s.Session).Plates); n != 0 {
+			t.Errorf("%d plate entities on an energy-only bundle", n)
+		}
+		if st := conduit.PlateStatsOf(s.Session, tx); st.Hidden != 1 {
+			t.Errorf("stats: %+v, want one hidden side", st)
+		}
+		if _, _, side, ok := conduit.PlateHit(tx, machinetest.Pos, cube.FaceEast, mgl64.Vec3{1, 0.5, 0.5}); !ok || side != 4 {
+			t.Errorf("a click on the energy side missed it (side %d, %v)", side, ok)
 		}
 	})
 }

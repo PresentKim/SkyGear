@@ -24,7 +24,8 @@ import (
 )
 
 // UpdateBoard refreshes p's HUD: day and play time (and the server load for
-// an operator who turned it on) and the quest panel. Rows go out through
+// an operator who turned it on) and the quest panel (not while expanding or
+// in the second dimension). Rows go out through
 // common/hud only when they changed, or right after a join (boardRepeats).
 func UpdateBoard(s *core.Session, p *player.Player) {
 	total, day, _ := s.Clock.Now()
@@ -33,8 +34,13 @@ func UpdateBoard(s *core.Session, p *player.Player) {
 	b.Add(hud.TopLeft, fmt.Sprintf(i18n.T(lang, "sidebar.day"), day, textfmt.PlayTime(lang, total)))
 	if showsLoad(s, p) {
 		b.Add(hud.TopLeft, perf.Line(s.World))
+		if c := perf.ClientLine(p.Name()); c != "" {
+			b.Add(hud.TopLeft, c)
+		}
 	}
-	if _, expanding := expand.Of(s, p); !expanding && account.On(p, advancement.SettingQuestPanel) {
+	// The quest panel stays off while the island is being expanded and in the
+	// second dimension, where the hunt's own panel takes the screen.
+	if _, expanding := expand.Of(s, p); !expanding && !core.InArena(p.Position()) && account.On(p, advancement.SettingQuestPanel) {
 		title, rows := QuestRows(s, lang, p.Inventory())
 		b.Add(hud.QuestTitle, title)
 		for _, r := range rows {

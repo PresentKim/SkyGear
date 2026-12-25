@@ -13,6 +13,7 @@ import (
 	"github.com/df-mc/dragonfly/server/world/sound"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/formicon"
@@ -276,13 +277,13 @@ func (g *gear) collect(tx *world.Tx, p *player.Player, r *Run) {
 		p.AddExperience(got * gemXP)
 		tx.PlaySound(p.Position(), sound.Experience{})
 		if p.ExperienceLevel() > g.level {
-			r.levelUp(tx, p)
+			r.levelUp(p)
 		}
 	}
 }
 
 // levelUp stops the hunt and offers p three upgrades.
-func (r *Run) levelUp(tx *world.Tx, p *player.Player) {
+func (r *Run) levelUp(p *player.Player) {
 	if r.paused {
 		return // the next one comes after this choice
 	}
@@ -292,7 +293,7 @@ func (r *Run) levelUp(tx *world.Tx, p *player.Player) {
 	p.SetImmobile() // everything stops: the hunter too
 	p.SetVelocity(mgl64.Vec3{})
 	r.choices = r.offer(r.sess)
-	tx.PlaySound(p.Position(), sound.LevelUp{})
+	sghook.PlayLocalSound(p, "skygear.dimension_level_up", false)
 	r.showChoices(p)
 }
 
@@ -306,7 +307,7 @@ func (r *Run) showChoices(p *player.Player) {
 		card := c.card(lang)
 		card.Run = func(p *player.Player, tx *world.Tx) {
 			if sess, ok := core.Of(tx); ok && sess == r.sess && RunOf(r.sess) == r && r.paused && r.pauses == pause {
-				r.choose(tx, p, c)
+				r.choose(p, c)
 			}
 		}
 		cards = append(cards, card)
@@ -371,7 +372,8 @@ func (r *Run) offer(s *core.Session) []choice {
 
 // choose applies an upgrade and lets the hunt go on (or offers the next
 // level's).
-func (r *Run) choose(tx *world.Tx, p *player.Player, c choice) {
+func (r *Run) choose(p *player.Player, c choice) {
+	sghook.PlayLocalSound(p, "skygear.dimension_perk_select", false)
 	if c.weapon != nil {
 		c.weapon.level = min(weaponMaxLevel, c.weapon.level+1)
 	} else {
@@ -384,7 +386,7 @@ func (r *Run) choose(tx *world.Tx, p *player.Player, c choice) {
 	r.paused, r.choices = false, nil
 	p.SetMobile()
 	if p.ExperienceLevel() > r.gear.level {
-		r.levelUp(tx, p)
+		r.levelUp(p)
 	}
 }
 

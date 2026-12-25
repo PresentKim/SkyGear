@@ -6,7 +6,7 @@
 
 **Ore UI 테마** 하나를 쓴다. 모양과 색은 Figma 커뮤니티 파일 "Minecraft - Ore UI Style"(Playground 페이지의 버튼·체크박스·라디오·스위치·카드·팝업)을 기준으로 삼았다. Figma 4픽셀이 UI 1단위다: 외곽선·하이라이트·테두리는 1픽셀, 버튼 아래 그림자는 2픽셀, 모서리는 각지다. 그림은 UI 1단위가 1픽셀인 픽셀 아트로, `tools/themetex`(창·버튼·칸·스위치·탭·스크롤)와 `tools/uitextures`(고른 칸·로비 버튼·퀘스트 그림), `tools/icontex`(작은 버튼 아이콘, 아래 "버튼 아이콘")가 규칙으로 그려 `assets/resourcepack/sgui/textures/ui` 에 넣는다. 테마는 컨테이너 화면(인벤토리·제작대·화로 셋·상자류)과 우리 화면에만 입힌다.
 
-- 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것이다: `cell_image*`, `recipe_book_*`, `empty_armor_slot_*`, `flame_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 예외로 탭(`TabTop*`)도 덮는다. 바닐라 템플릿이 이 경로를 변수 없이 직접 쓰고, 같은 그림을 쓰는 다른 화면은 이 클라이언트에서 Ore UI 로 바뀌었다.
+- 화로 불꽃은 바닐라 그림을 그대로 쓴다. 바닐라 경로를 덮는 그림은 컨테이너 화면만 쓰는 것이다: `cell_image*`, `recipe_book_*`, `empty_armor_slot_*`, `arrow_active`·`arrow_inactive`·`arrow_large`, `player_preview_border`, `toolbar_background`, `ScrollBox`, `ScrollGutterWithBG`, `recipe_book_pane_bg`, `highlight_slot`, `dialog_background_opaque_overlap_bottom`. 예외로 탭(`TabTop*`)도 덮는다. 바닐라 템플릿이 이 경로를 변수 없이 직접 쓰고, 같은 그림을 쓰는 다른 화면은 이 클라이언트에서 Ore UI 로 바뀌었다.
 - 창(`sg/window`), 버튼(`sg/plate*`, `sg/button*`), 스크롤(`sg/scroll_*`), 툴팁(`sg/tooltip`) 등 나머지는 `textures/ui/sg/` 이름이다. 컨테이너 화면은 `sgui/ui/inventory_screen.json`·`furnace_screen.json`·`chest_screen.json` 이 화면 루트에 거는 변수(`$dialog_background`, `$default_button_texture`, `$scroll_box_mouse_image_control`, `$title_text_color` 등)로 쓰고, 우리 화면은 JSON 에서 직접 가리킨다. 변수는 그 화면의 자식에게만 전해지므로 ESC 메뉴·팝업·채팅 같은 다른 화면은 바닐라대로다.
 - `_global_variables.json` 으로 바닐라 변수를 바꾸지 않는다.
 - 바닐라 경로를 덮는 그림은 바닐라와 같은 나인슬라이스 여백과 투명 배치를 지킨다(창 테두리는 바닐라처럼 4픽셀). 메뉴 창의 배치는 `tools/invuigen`(`sg_menu.json`), 로비 버튼 등 나머지 메뉴 그림은 `tools/uitextures`, 쪽 화살표·꺾쇠 등 작은 아이콘은 `tools/icontex` 가 만든다.
@@ -54,6 +54,7 @@ Figma 의 Tooltip 은 파란 바탕(`#2E6BE5`)이지만 아이템 툴팁은 등�
 세이브 선택·친구·멀티 플레이·참여자 관리는 같은 모양이다(`ui.ListSplitMenu`).
 
 - 왼쪽 목록에는 새로 만드는 줄을 둔다: 빈 슬롯(세이브 만들기), 친구 추가, 초대 코드 입력. 이 줄은 누르면 바로 그 입력 창을 연다. 같은 일을 하는 버튼을 오른쪽에 또 두지 않는다(한 화면에 같은 기능은 한 번만). 자기 세이브 안의 초대 코드 줄은 코드를 보여 주고, 고르면 오른쪽에 다른 일(새 코드)이 나온다.
+- 고른 줄은 다른 줄과 한눈에 구별된다: 흰 테와 아래 흰 선택 줄, 버튼보다 밝은 `#6D6D6E` 바탕이다(`row_chosen`, `tools/uitextures`). 호버 그림(`button_hover`)은 버튼과 거의 같은 색이라 고른 줄에 쓰지 않는다. 발전과제의 장 목록도 같다.
 - 줄 글은 이름과 그 아래 작은 정보 줄(일차·플레이 시간, 로비/플레이 중/오프라인, 남은 분)이다(`ui.ListRowText`). 상태는 줄에서 보이므로 오른쪽 본문에 다시 쓰지 않는다.
 - 오른쪽 첫 버튼은 전체 폭의 주된 동작(입장, 참여, 수락), 나머지는 두 칸씩 둔다. 지우기·차단처럼 되돌릴 수 없는 동작은 뒤쪽에 둔다.
 - 숫자·코드 같은 짧은 정보는 본문보다 그 버튼 글에 넣는다("초대 코드 NGYKA6", "참여자 1/4"). 본문이 버튼을 밀어 내려 스크롤이 생기지 않게 한다.
@@ -64,7 +65,7 @@ Figma 의 Tooltip 은 파란 바탕(`#2E6BE5`)이지만 아이템 툴팁은 등�
 
 버튼 아이콘은 그 버튼이 하는 일을 그림만 보고 알 수 있어야 하고, 한 화면의 아이콘은 같은 그림체여야 한다. 게임 기본 그림이 사물 그 자체를 보여 주면 그대로 쓰고(세이브=잔디, 이름 변경=이름표, 인벤토리 보기=상자, 안내=책), 동작이나 상태를 뜻하는 아이콘은 `go run ./tools/icontex` 가 그리는 팩 아이콘을 쓴다. 그림체는 세 가지다.
 
-- **굵은 아이콘**(폼 버튼·카드·탭, 슬롯 잠금, 기계 정지): 16×16 RGBA, 모양을 가운데 14×14에 두고 둘레에 `#1E1E1F` 1픽셀 외곽선을 두른다. 칠은 왼쪽 위에서 빛을 받은 세 단계(밝은 위·왼쪽 가장자리, 가운데, 어두운 아래·오른쪽 가장자리)다. 색은 뜻이 있을 때만 쓴다: 초록은 수락·입장, 빨강은 거절·나가기·막힘, 금색은 잠금·열쇠, 나머지는 흰색·회색이다. `skygear` 팩 `textures/ui/sg` 에 입장(`icon_enter`, 돌 문에 초록 화살표), 나가기(`icon_exit`, 같은 돌 문에 빨간 아래 화살표), 뒤로(`icon_back`), 삭제(`icon_delete`), 차단(`icon_blocked`), 잠김(`icon_locked`), 친구 추가, 받은 요청(봉투), 초대(초대장), 초대 코드(열쇠), 참여자(두 사람), 추방이 있고, `common/ui` 가 자기 버튼에 쓰는 수락(`icon_accept`)·거절(`icon_decline`)·검색(`icon_search`)과 로비 아이콘(`icon_cube`·`icon_people`·`icon_person`·`icon_crown`·`icon_help`), 잠긴 퀘스트(`quest_locked`)는 `sgui` 팩에 있다. 메뉴 아이콘(`menu_*`)은 손으로 그린 그림 그대로다.
+- **굵은 아이콘**(폼 버튼·카드·탭, 슬롯 잠금, 기계 정지): 16×16 RGBA, 모양을 가운데 14×14에 두고 둘레에 `#1E1E1F` 1픽셀 외곽선을 두른다. 칠은 왼쪽 위에서 빛을 받은 세 단계(밝은 위·왼쪽 가장자리, 가운데, 어두운 아래·오른쪽 가장자리)다. 색은 뜻이 있을 때만 쓴다: 초록은 수락·입장, 빨강은 거절·나가기·막힘, 금색은 잠금·열쇠, 나머지는 흰색·회색이다. `skygear` 팩 `textures/ui/sg` 에 입장(`icon_enter`, 돌 문에 초록 화살표), 나가기(`icon_exit`, 같은 돌 문에 빨간 아래 화살표), 뒤로(`icon_back`), 삭제(`icon_delete`), 차단(`icon_blocked`), 잠김(`icon_locked`), 친구 추가, 받은 요청(봉투), 초대(초대장), 초대 코드(열쇠), 참여자(두 사람), 추방, 도감 즐겨찾기(`icon_fav_on` 금색 별·`icon_fav_off` 회색 별)가 있고, `common/ui` 가 자기 버튼에 쓰는 수락(`icon_accept`)·거절(`icon_decline`)·검색(`icon_search`)과 로비 아이콘(`icon_cube`·`icon_people`·`icon_person`·`icon_crown`·`icon_help`), 잠긴 퀘스트(`quest_locked`)는 `sgui` 팩에 있다. 메뉴 아이콘(`menu_*`)은 손으로 그린 그림 그대로다.
 - **얇은 아이콘**(컨트롤 막대, 쪽 넘기기, 기계·단말·필터 창의 버튼): 게임 글꼴처럼 1픽셀 흰 선에 색의 4분의 1 밝기 그림자를 오른쪽 아래로 1픽셀 둔다. 메뉴의 `chevron_*`·`arrow_*`(`sgui`)와, 창 칸에 놓이는 버튼 아이템 `skygear:machine_info` 와 `skygear:btn_*`(`machine.Button`: 쪽 넘기기·검색·정렬·제작 칸·제작 작업·레시피 책·있는 것만 꺼내기·모두 넣기·돌아가기·우선순위 위아래, 허용은 초록·거부는 빨강)가 이 그림체다. 기계가 멈춘 칸의 `btn_stopped` 만 굵은 차단 아이콘이다.
 - **빠른 버튼 아이콘**(창고 창 오른쪽의 모두 꺼내기·모두 넣기·있는 것만 넣기, `sgui` 의 `quick_*`): 12×12 흰 선, 그림자 없음. 버튼이 어둡게 칠한다.
 
@@ -88,7 +89,7 @@ Figma 의 Tooltip 은 파란 바탕(`#2E6BE5`)이지만 아이템 툴팁은 등�
 
 ## 창 겉모양(게임 기본 화면 기준)
 
-- 창은 바닐라 인벤토리 크기(326×166) 하나다(퀘스트 책과 입력 폼 포함, [json-ui.md](json-ui.md)).
+- 창은 바닐라 인벤토리 크기(326×166) 하나다(입력 폼 포함, [json-ui.md](json-ui.md)). 발전과제(퀘스트 책)만 376×166 으로, 가장 작은 데스크톱 GUI 폭(376, mcbe-dev wiki LAY-47·LAY-78)을 넘지 않는다.
 - 컨테이너 화면의 창은 화면 루트 변수 `$dialog_background` 로 `sg/window` 다. 메뉴 창과 입력 폼은 머리 띠 창(`sg/window_head`)이다. 창 안의 판(분할 화면의 왼쪽, 선택 판의 수치)은 `panel` 그림으로, 외곽선 안의 어두운 막대다.
 - 제목은 머리 띠 가운데에 쓴다(컨테이너 화면은 바닐라 자리). 쪽 화살표·도움말(?)·뒤로·닫기는 창 오른쪽 위 모서리 위에 붙은 어두운 막대(바닐라 `toolbar_background`)에 둔다. 틀은 없고 포인터가 올라오면 칸이 밝아진다.
 - 탭은 창 위 왼쪽 가장자리에 붙는다.

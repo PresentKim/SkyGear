@@ -1003,7 +1003,15 @@ diff -ruN a/server/session/fake_chunk.go b/server/session/fake_chunk.go
 diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting.go
 --- a/server/session/handler_crafting.go	2026-12-10 23:13:31.815462880 +0000
 +++ b/server/session/handler_crafting.go	2026-12-10 23:13:31.857590788 +0000
-@@ -35,6 +35,21 @@
+@@ -4,7 +4,6 @@
+ 	"fmt"
+ 	"github.com/df-mc/dragonfly/server/item"
+ 	"github.com/df-mc/dragonfly/server/item/creative"
+-	"github.com/df-mc/dragonfly/server/item/inventory"
+ 	"github.com/df-mc/dragonfly/server/item/recipe"
+ 	"github.com/df-mc/dragonfly/server/world"
+ 	"github.com/sandertv/gophertunnel/minecraft/protocol"
+@@ -35,6 +34,21 @@
  
  	size := s.craftingSize()
  	offset := s.craftingOffset()
@@ -1025,7 +1033,69 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  	consumed := make([]bool, size)
  	for _, expected := range craft.Input() {
  		var processed bool
-@@ -245,6 +260,11 @@
+@@ -68,7 +82,7 @@
+ }
+ 
+ // handleAutoCraft handles the AutoCraftRecipe request action.
+-func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeStackRequestAction, s *Session, tx *world.Tx) error {
++func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeStackRequestAction, s *Session, tx *world.Tx, following []protocol.StackRequestAction) error {
+ 	craft, ok := s.recipes[a.RecipeNetworkID]
+ 	if !ok {
+ 		// Try dynamic recipes if no static recipe matches
+@@ -104,41 +118,20 @@
+ 		flattenedInputs = append(flattenedInputs, i)
+ 	}
+ 
++	// skygear patch: use the client's consumption order when possible. Only
++	// the recipe defines the cost; never consume from the cursor or output.
++	sources := s.autoCraftSources(following)
+ 	for _, expected := range flattenedInputs {
+ 		remaining := expected.Count() * timesCrafted
+-
+-		for id, inv := range map[byte]*inventory.Inventory{
+-			protocol.ContainerCraftingInput:              s.ui,
+-			protocol.ContainerCombinedHotBarAndInventory: s.inv,
+-		} {
+-			for slot, has := range inv.Slots() {
+-				if has.Empty() {
+-					// We don't have this item, skip it.
+-					continue
+-				}
+-				if !matchingStacks(has, expected) {
+-					// Not the same item.
+-					continue
+-				}
+-
+-				removal := has.Count()
+-				if remaining < removal {
+-					removal = remaining
+-				}
+-				remaining -= removal
+-
+-				has = has.Grow(-removal)
+-				h.setItemInSlot(protocol.StackRequestSlotInfo{
+-					Container: protocol.FullContainerName{ContainerID: id},
+-					Slot:      byte(slot),
+-				}, has, s, tx)
+-				if remaining == 0 {
+-					// Consumed this item, so go to the next one.
+-					break
+-				}
+-			}
++		for _, source := range sources {
++			has, err := h.itemInSlot(source.slot, s, tx)
++			if err != nil || has.Empty() || !matchingStacks(has, expected) {
++				continue
++			}
++			n := min(remaining, has.Count(), source.limit)
++			h.setItemInSlot(source.slot, has.Grow(-n), s, tx)
++			remaining -= n
+ 			if remaining == 0 {
+-				// Consumed this item, so go to the next one.
+ 				break
+ 			}
+ 		}
+@@ -245,6 +238,11 @@
  	if timesCrafted < 1 {
  		return fmt.Errorf("times crafted must be at least 1")
  	}
@@ -1037,7 +1107,7 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  
  	size := s.craftingSize()
  	offset := s.craftingOffset()
-@@ -310,3 +330,42 @@
+@@ -310,3 +308,42 @@
  
  	return fmt.Errorf("no matching recipe found for crafting grid")
  }
@@ -1079,6 +1149,578 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
 +		return true
 +	}
 +	return match(false) || (!r.NoMirror() && match(true))
++}
+diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handler_item_stack_request.go
+--- a/server/session/handler_item_stack_request.go
++++ b/server/session/handler_item_stack_request.go
+@@ -22,6 +22,8 @@
+ 	changes         map[byte]map[byte]changeInfo
+ 	responseChanges map[int32]map[*inventory.Inventory]map[byte]responseChange
+ 
++	// skygear patch: one original per physical slot, even through aliases.
++	originals      map[physicalSlot]item.Stack
+ 	pendingResults []item.Stack
+ 
+ 	current       time.Time
+@@ -35,11 +37,9 @@
+ 	timestamp time.Time
+ }
+ 
+-// changeInfo holds information on a slot change initiated by an item stack request. It holds both the new and the old
+-// item information and is used for reverting and verifying.
++// changeInfo holds information on a slot change initiated by an item stack request. Originals are keyed separately by physical slot.
+ type changeInfo struct {
+-	after  protocol.StackResponseSlotInfo
+-	before item.Stack
++	after protocol.StackResponseSlotInfo
+ }
+ 
+ // Handle ...
+@@ -72,7 +72,14 @@
+ 		h.ignoreDestroy = false
+ 	}()
+ 
+-	for _, action := range req.Actions {
++	// skygear patch: shared by standalone and PlayerAuthInput requests.
++	if s.extension != nil {
++		s.refreshTail(tx)
++		if s.rejectTail(req, tx, c) {
++			return fmt.Errorf("inventory extension input")
++		}
++	}
++	for actionIndex, action := range req.Actions {
+ 		switch a := action.(type) {
+ 		case *protocol.TakeStackRequestAction:
+ 			err = h.handleTake(a, s, tx, c)
+@@ -104,7 +111,7 @@
+ 			}
+ 			err = h.handleCraft(a, s, tx)
+ 		case *protocol.AutoCraftRecipeStackRequestAction:
+-			err = h.handleAutoCraft(a, s, tx)
++			err = h.handleAutoCraft(a, s, tx, req.Actions[actionIndex+1:])
+ 		case *protocol.CraftRecipeOptionalStackRequestAction:
+ 			err = h.handleCraftRecipeOptional(a, s, req.FilterStrings, c, tx)
+ 		case *protocol.CraftLoomRecipeStackRequestAction:
+@@ -166,8 +173,14 @@
+ 	invB, _ := s.invByID(int32(to.Container.ContainerID), tx)
+ 
+ 	ctx := event.C(inventory.Holder(c))
+-	_ = call(ctx, int(from.Slot), i.Grow(int(count)-i.Count()), invA.Handler().HandleTake)
+-	err := call(ctx, int(to.Slot), i.Grow(int(count)-i.Count()), invB.Handler().HandlePlace)
++	// skygear patch: both addresses may be linked slots, including aliases.
++	source, index := s.physical(invA, int(from.Slot))
++	target, dst := s.physical(invB, int(to.Slot))
++	if source == target && index == dst {
++		return fmt.Errorf("same source and destination slot")
++	}
++	_ = call(ctx, index, i.Grow(int(count)-i.Count()), source.Handler().HandleTake)
++	err := call(ctx, dst, i.Grow(int(count)-i.Count()), target.Handler().HandlePlace)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -189,11 +202,14 @@
+ 	invA, _ := s.invByID(int32(a.Source.Container.ContainerID), tx)
+ 	invB, _ := s.invByID(int32(a.Destination.Container.ContainerID), tx)
+ 
++	// skygear patch: dispatch events to the physical slot on both sides.
++	source, src := s.physical(invA, int(a.Source.Slot))
++	target, dst := s.physical(invB, int(a.Destination.Slot))
+ 	ctx := event.C(inventory.Holder(c))
+-	_ = call(ctx, int(a.Source.Slot), i, invA.Handler().HandleTake)
+-	_ = call(ctx, int(a.Source.Slot), dest, invA.Handler().HandlePlace)
+-	_ = call(ctx, int(a.Destination.Slot), dest, invB.Handler().HandleTake)
+-	err := call(ctx, int(a.Destination.Slot), i, invB.Handler().HandlePlace)
++	_ = call(ctx, src, i, source.Handler().HandleTake)
++	_ = call(ctx, src, dest, source.Handler().HandlePlace)
++	_ = call(ctx, dst, dest, target.Handler().HandleTake)
++	err := call(ctx, dst, i, target.Handler().HandlePlace)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -408,6 +424,7 @@
+ 		sl = 0
+ 	}
+ 
++	inv, sl = s.physical(inv, sl) // skygear patch
+ 	i, err := inv.Item(sl)
+ 	if err != nil {
+ 		return i, err
+@@ -424,8 +441,15 @@
+ 		sl = 0
+ 	}
+ 
+-	before, _ := inv.Item(sl)
+-	_ = inv.SetItem(sl, i)
++	physical, index := s.physical(inv, sl) // skygear patch
++	if h.originals == nil {
++		h.originals = make(map[physicalSlot]item.Stack)
++	}
++	key := physicalSlot{physical, index}
++	if _, ok := h.originals[key]; !ok {
++		h.originals[key], _ = physical.Item(index)
++	}
++	_ = physical.SetItem(index, i)
+ 
+ 	respSlot := protocol.StackResponseSlotInfo{
+ 		Slot:                 slot.Slot,
+@@ -438,10 +462,7 @@
+ 	if h.changes[slot.Container.ContainerID] == nil {
+ 		h.changes[slot.Container.ContainerID] = map[byte]changeInfo{}
+ 	}
+-	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{
+-		after:  respSlot,
+-		before: before,
+-	}
++	h.changes[slot.Container.ContainerID][slot.Slot] = changeInfo{after: respSlot}
+ 
+ 	if h.responseChanges[h.currentRequest] == nil {
+ 		h.responseChanges[h.currentRequest] = map[*inventory.Inventory]map[byte]responseChange{}
+@@ -474,6 +495,16 @@
+ 		ContainerInfo: info,
+ 	}}})
+ 
++	// skygear patch: the accepted response already updates these slots.
++	// Avoid overwriting the next predicted move with a redundant InventorySlot.
++	if s.extension != nil {
++		for slot, change := range h.responseChanges[id][s.inv] {
++			if i := int(slot) - s.inv.Size(); i >= 0 && i < len(s.tailIDs) {
++				s.tailIDs[i] = change.id
++			}
++		}
++	}
++	clear(h.originals)
+ 	h.changes = map[byte]map[byte]changeInfo{}
+ 	h.pendingResults = nil
+ }
+@@ -487,14 +518,13 @@
+ 		}},
+ 	})
+ 
+-	// Revert changes that we already made for valid actions.
+-	for container, slots := range h.changes {
+-		for slot, info := range slots {
+-			inv, _ := s.invByID(int32(container), tx)
+-			_ = inv.SetItem(int(slot), info.before)
+-		}
+-	}
+-
++	delete(h.responseChanges, id) // skygear patch: discard rejected predictions.
++	// skygear patch: restore each physical slot exactly once.
++	for key, before := range h.originals {
++		_ = key.inv.SetItem(key.index, before)
++	}
++
++	clear(h.originals)
+ 	h.changes = map[byte]map[byte]changeInfo{}
+ 	h.pendingResults = nil
+ }
+diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_extension.go
+--- a/server/session/inventory_extension.go	1970-01-01 09:00:00.000000000 +0900
++++ b/server/session/inventory_extension.go	2026-12-25 17:14:32.428262700 +0900
+@@ -0,0 +1,199 @@
++package session
++
++// skygear patch: a client-only tail on window zero. Never grow the player's
++// real inventory, which is also used by pickups, death drops and persistence.
++import (
++	"github.com/df-mc/dragonfly/server/block/cube"
++	"github.com/df-mc/dragonfly/server/item"
++	"github.com/df-mc/dragonfly/server/item/inventory"
++	"github.com/df-mc/dragonfly/server/world"
++	"github.com/sandertv/gophertunnel/minecraft/protocol"
++)
++
++// InventoryExtension builds a tail for the current world transaction.
++// The position is non-nil only at an open workbench.
++type InventoryExtension func(*world.Tx, *cube.Pos) []ExtendedSlot
++
++// ExtendedSlot is either a button, or a live crafting source.
++type ExtendedSlot struct {
++	Icon      item.Stack
++	Press     func(*world.Tx, Controllable)
++	Inventory *inventory.Inventory
++	Slot      int
++}
++
++func (e ExtendedSlot) stack() item.Stack {
++	if e.Inventory == nil {
++		return e.Icon
++	}
++	it, _ := e.Inventory.Item(e.Slot)
++	return it
++}
++
++// SetInventoryExtension installs or clears the player's extension.
++func (s *Session) SetInventoryExtension(tx *world.Tx, f InventoryExtension) {
++	if s == Nop {
++		return
++	}
++	s.extension = f
++	s.tail = nil
++	s.tailIDs = nil
++	if f != nil {
++		s.tail = f(tx, nil)
++	}
++	s.sendInv(s.inv, protocol.WindowIDInventory)
++}
++
++func (s *Session) refreshTail(tx *world.Tx) {
++	if s.extension == nil || !s.containerOpened.Load() || s.openedContainerID.Load() != protocol.ContainerTypeWorkbench {
++		return
++	}
++	s.tail = s.extension(tx, s.openedPos.Load())
++	if len(s.tail) != len(s.tailIDs) {
++		s.sendInv(s.inv, protocol.WindowIDInventory)
++		return
++	}
++	for i, slot := range s.tail {
++		it := slot.stack()
++		if id := item_id(it); id != s.tailIDs[i] {
++			s.tailIDs[i] = id
++			s.sendItem(it, s.inv.Size()+i, protocol.WindowIDInventory)
++		}
++	}
++}
++
++func (s *Session) extended(index int) (ExtendedSlot, bool) {
++	i := index - s.inv.Size()
++	if i < 0 || i >= len(s.tail) {
++		return ExtendedSlot{}, false
++	}
++	return s.tail[i], true
++}
++
++func (s *Session) tailSlot(slot protocol.StackRequestSlotInfo) bool {
++	switch slot.Container.ContainerID {
++	case protocol.ContainerHotBar, protocol.ContainerInventory, protocol.ContainerCombinedHotBarAndInventory:
++		return int(slot.Slot) >= s.inv.Size()
++	}
++	return false
++}
++
++// skygear patch: only the live storage suffix accepts inventory movements.
++// Buttons, stale indices and slots beyond the cap are never writable.
++func (s *Session) blockedTail(slot protocol.StackRequestSlotInfo) bool {
++	if !s.tailSlot(slot) {
++		return false
++	}
++	e, ok := s.extended(int(slot.Slot))
++	return !ok || e.Inventory == nil
++}
++
++// Reject even valid button drops so the client undoes the predicted decrement.
++func (s *Session) rejectTail(req protocol.ItemStackRequest, tx *world.Tx, c Controllable) bool {
++	for _, action := range req.Actions {
++		var from, to protocol.StackRequestSlotInfo
++		switch a := action.(type) {
++		case *protocol.DropStackRequestAction:
++			if !s.tailSlot(a.Source) {
++				continue
++			}
++			e, ok := s.extended(int(a.Source.Slot))
++			if ok && e.Press != nil && len(req.Actions) == 1 && a.Count == 1 && a.Source.StackNetworkID == item_id(e.Icon) {
++				s.inTransaction.Store(false)
++				defer s.inTransaction.Store(true)
++				e.Press(tx, c)
++			}
++			return true
++		case *protocol.TakeStackRequestAction:
++			from, to = a.Source, a.Destination
++		case *protocol.PlaceStackRequestAction:
++			from, to = a.Source, a.Destination
++		case *protocol.SwapStackRequestAction:
++			from, to = a.Source, a.Destination
++		case *protocol.DestroyStackRequestAction:
++			if s.tailSlot(a.Source) {
++				return true
++			}
++			continue
++		case *protocol.MineBlockStackRequestAction:
++			if a.HotbarSlot >= int32(s.inv.Size()) {
++				return true
++			}
++			continue
++		default:
++			continue
++		}
++		if s.blockedTail(from) || s.blockedTail(to) {
++			return true
++		}
++	}
++	return false
++}
++
++type physicalSlot struct {
++	inv   *inventory.Inventory
++	index int
++}
++
++// Keep protocol indices for predictions and response packets. Only actual
++// inventory reads, writes, take events and rollback use the physical index.
++func (s *Session) physical(inv *inventory.Inventory, i int) (*inventory.Inventory, int) {
++	if inv == s.inv && i >= inv.Size() {
++		if e, ok := s.extended(i); ok && e.Inventory != nil {
++			return e.Inventory, e.Slot
++		}
++	}
++	return inv, i
++}
++
++// skygear patch: the old map iteration could pick a different stack on each
++// craft. Keep the wire slot for responses and read its current contents at use.
++type craftSource struct {
++	slot  protocol.StackRequestSlotInfo
++	limit int
++}
++
++func (s *Session) autoCraftSources(following []protocol.StackRequestAction) []craftSource {
++	first := int(s.craftingOffset())
++	end := first + int(s.craftingSize())
++	sources := make([]craftSource, 0, end-first+s.inv.Size()+len(s.tail))
++	// Consume actions are hints, not permission to use a slot. Always scan
++	// the grid and inventory in stable order after these (some clients omit them).
++	for _, action := range following {
++		consume, ok := action.(*protocol.ConsumeStackRequestAction)
++		if !ok {
++			break
++		}
++		slot := consume.Source
++		switch slot.Container.ContainerID {
++		case protocol.ContainerCraftingInput:
++			if int(slot.Slot) < first || int(slot.Slot) >= end {
++				continue
++			}
++		case protocol.ContainerInventory, protocol.ContainerCombinedHotBarAndInventory, protocol.ContainerHotBar:
++			if s.blockedTail(slot) {
++				continue
++			}
++		default:
++			continue
++		}
++		if consume.Count > 0 {
++			sources = append(sources, craftSource{slot, int(consume.Count)})
++		}
++	}
++	add := func(id byte, index int) {
++		sources = append(sources, craftSource{protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: byte(index)}, 255})
++	}
++	for i := first; i < end; i++ {
++		add(protocol.ContainerCraftingInput, i)
++	}
++	for i := range s.inv.Size() {
++		add(protocol.ContainerCombinedHotBarAndInventory, i)
++	}
++	for i, e := range s.tail {
++		if e.Inventory != nil {
++			add(protocol.ContainerCombinedHotBarAndInventory, s.inv.Size()+i)
++		}
++	}
++	return sources
++}
+diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventory_extension_test.go
+--- a/server/session/inventory_extension_test.go	1970-01-01 09:00:00.000000000 +0900
++++ b/server/session/inventory_extension_test.go	2026-12-25 17:14:32.920230700 +0900
+@@ -0,0 +1,201 @@
++package session
++
++// skygear patch: exercise the same request and packet paths as the client.
++import (
++	"github.com/df-mc/dragonfly/server/block/cube"
++	"github.com/df-mc/dragonfly/server/item"
++	"github.com/df-mc/dragonfly/server/item/inventory"
++	"github.com/df-mc/dragonfly/server/item/recipe"
++	"github.com/df-mc/dragonfly/server/world"
++	"github.com/sandertv/gophertunnel/minecraft/protocol"
++	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
++	"testing"
++	"time"
++)
++
++func TestInventoryExtension(t *testing.T) {
++	s := &Session{packets: make(chan packet.Packet, 64), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
++	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
++	icon := item.NewStack(item.Stick{}, 2)
++	secondIcon := item.NewStack(item.Stick{}, 2)
++	pressed := 0
++	chest := inventory.New(128, nil)
++	stack := item.NewStack(item.Stick{}, 8)
++	_ = chest.SetItem(127, stack)
++	s.SetInventoryExtension(nil, func(_ *world.Tx, pos *cube.Pos) []ExtendedSlot {
++		slots := []ExtendedSlot{{Icon: icon, Press: func(*world.Tx, Controllable) { pressed++ }}, {Icon: secondIcon}}
++		if pos != nil {
++			for i := range chest.Size() {
++				slots = append(slots, ExtendedSlot{Inventory: chest, Slot: i})
++			}
++		}
++		return slots
++	})
++	contents := func(n int) {
++		t.Helper()
++		pk := (<-s.packets).(*packet.InventoryContent)
++		if len(pk.Content) != n || s.inv.Size() != 36 {
++			t.Fatalf("size %d, real %d", len(pk.Content), s.inv.Size())
++		}
++	}
++	contents(38)
++	slot := func(id, idx byte, it item.Stack) protocol.StackRequestSlotInfo {
++		return protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: idx, StackNetworkID: item_id(it)}
++	}
++	id := int32(0)
++	run := func(success bool, actions ...protocol.StackRequestAction) {
++		t.Helper()
++		id--
++		err := h.handleRequest(protocol.ItemStackRequest{RequestID: id, Actions: actions}, s, nil, nil)
++		if (err == nil) != success {
++			t.Fatalf("success=%v, err=%v", success, err)
++		}
++		for len(s.packets) > 0 {
++			if pk, ok := (<-s.packets).(*packet.ItemStackResponse); ok {
++				if (pk.Responses[0].Status == protocol.ItemStackResponseStatusOK) != success {
++					t.Fatal("wrong response")
++				}
++				return
++			}
++		}
++		t.Fatal("no response")
++	}
++	button := slot(protocol.ContainerInventory, 36, icon)
++	drop := &protocol.DropStackRequestAction{Source: button, Count: 1}
++	run(false, drop)
++	run(false, drop, drop)
++	run(false, &protocol.SwapStackRequestAction{Source: button})
++	drop.Count = 2
++	run(false, drop)
++	if pressed != 1 {
++		t.Fatalf("presses %d", pressed)
++	}
++	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
++	s.openedPos.Store(&cube.Pos{})
++	s.containerOpened.Store(true)
++	s.refreshTail(nil)
++	contents(166)
++	move := &protocol.PlaceStackRequestAction{}
++	move.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 165, stack)
++	move.Destination = slot(protocol.ContainerCraftingInput, 32, item.Stack{})
++	move.Count = 2
++	bad := *move
++	bad.Destination = button
++	run(false, &bad)
++	// Use two aliases for the same chest slot, then force rollback.
++	alias := *move
++	alias.Source.Container.ContainerID = protocol.ContainerInventory
++	alias.Source.StackNetworkID = id - 1
++	alias.Destination.Slot++
++	run(false, move, &alias, move)
++	check := func(n int) {
++		t.Helper()
++		if got, _ := chest.Item(127); got.Count() != n {
++			t.Fatalf("chest %d, want %d", got.Count(), n)
++		}
++	}
++	check(8)
++	run(true, move)
++	check(6)
++	if it, _ := s.ui.Item(32); it.Count() != 2 {
++		t.Fatal("missing ingredients")
++	}
++	_ = s.ui.SetItem(32, item.Stack{})
++	_ = chest.SetItem(127, item.NewStack(item.Stick{}, 5))
++	run(false, move)
++	check(5)
++	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{item.NewStack(item.Stick{}, 2)}, item.NewStack(item.Coal{}, 1), "crafting_table")}
++	auto := &protocol.AutoCraftRecipeStackRequestAction{}
++	auto.RecipeNetworkID = 1
++	auto.NumberOfCrafts = 1
++	run(true, auto)
++	check(3)
++	if it, _ := s.ui.Item(craftingResult); it.Count() != 1 {
++		t.Fatal("missing result")
++	}
++	// Linked slots participate in cursor movements, swaps and direct deposits.
++	read := func(inv *inventory.Inventory, idx int) item.Stack {
++		it, err := inv.Item(idx)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return it
++	}
++	linked := func() protocol.StackRequestSlotInfo {
++		return slot(protocol.ContainerCombinedHotBarAndInventory, 165, read(chest, 127))
++	}
++	take := &protocol.TakeStackRequestAction{}
++	take.Source = linked()
++	take.Destination = slot(protocol.ContainerCursor, 0, item.Stack{})
++	take.Count = 2
++	run(true, take)
++	check(1)
++	place := &protocol.PlaceStackRequestAction{}
++	place.Source = slot(protocol.ContainerCursor, 0, read(s.ui, 0))
++	place.Source.StackNetworkID = id // the next input can precede the acknowledgement
++	place.Destination = linked()
++	place.Destination.StackNetworkID = id
++	place.Count = 2
++	run(true, place)
++	check(3)
++	if !read(s.ui, 0).Empty() {
++		t.Fatal("cursor not cleared")
++	}
++	coal := item.NewStack(item.Coal{}, 4)
++	_ = s.inv.SetItem(9, coal)
++	swap := &protocol.SwapStackRequestAction{Source: linked(), Destination: slot(protocol.ContainerInventory, 9, coal)}
++	run(true, swap)
++	if !read(chest, 127).Equal(coal) || read(s.inv, 9).Count() != 3 {
++		t.Fatal("swap did not reach chest")
++	}
++	s.refreshTail(nil)
++	if len(s.packets) != 0 {
++		t.Fatal("duplicate update after successful move")
++	}
++	// Stale prediction after another viewer changed the same stack.
++	_ = chest.SetItem(127, item.NewStack(item.Stick{}, 9))
++	s.refreshTail(nil)
++	if len(s.packets) != 1 {
++		t.Fatal("expected one live chest update")
++	}
++	update := (<-s.packets).(*packet.InventorySlot)
++	if update.Slot != 165 || update.NewItem.Stack.Count != 9 {
++		t.Fatal("wrong linked slot update")
++	}
++	run(false, swap)
++	check(9)
++	// The client chose the chest even though the player holds the same item.
++	auto.NumberOfCrafts = 4
++	consume := &protocol.ConsumeStackRequestAction{}
++	consume.Source = linked()
++	consume.Count = 8
++	run(true, auto, consume)
++	check(1)
++	if read(s.inv, 9).Count() != 3 || read(s.ui, craftingResult).Count() != 4 {
++		t.Fatal("batch used a different ingredient source")
++	}
++	// A failed batch must restore both inventories, not consume the cursor.
++	_ = s.ui.SetItem(0, item.NewStack(item.Stick{}, 10))
++	run(false, auto)
++	check(1)
++	if read(s.inv, 9).Count() != 3 || read(s.ui, 0).Count() != 10 {
++		t.Fatal("failed batch changed items")
++	}
++	// Spread a batch across two physical slots and deposit its output into
++	// an empty linked slot in the very same request.
++	_ = chest.SetItem(0, item.NewStack(item.Stick{}, 4))
++	out := &protocol.PlaceStackRequestAction{}
++	out.Source = slot(protocol.ContainerCreatedOutput, craftingResult, item.Stack{})
++	out.Source.StackNetworkID = id - 1
++	out.Destination = slot(protocol.ContainerCombinedHotBarAndInventory, 39, item.Stack{})
++	out.Count = 4
++	run(true, auto, out)
++	check(0)
++	if !read(chest, 0).Empty() || !read(s.inv, 9).Empty() || !read(chest, 1).Equal(coal) || !read(s.ui, craftingResult).Empty() {
++		t.Fatal("batch did not consume and deposit exactly once")
++	}
++	s.closeWindow(true)
++	contents(38)
++	run(false, move)
++	check(0)
 +}
 diff -ruN a/server/session/player.go b/server/session/player.go
 --- a/server/session/player.go	2026-12-10 23:13:31.816709898 +0000
@@ -1348,7 +1990,23 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  }
  
  // sendArmourTrimData sends the armour trim data.
-@@ -737,10 +806,37 @@
+@@ -263,6 +332,15 @@
+ 	for _, i := range inv.Slots() {
+ 		pk.Content = append(pk.Content, instanceFromItem(s.br, i))
+ 	}
++	// skygear patch: only InventoryContent can resize the client inventory.
++	if inv == s.inv && windowID == protocol.WindowIDInventory && s.extension != nil {
++		s.tailIDs = s.tailIDs[:0]
++		for _, slot := range s.tail {
++			it := slot.stack()
++			pk.Content = append(pk.Content, instanceFromItem(s.br, it))
++			s.tailIDs = append(s.tailIDs, item_id(it))
++		}
++	}
+ 	s.writePacket(pk)
+ }
+ 
+@@ -737,10 +815,37 @@
  				s.sendEnchantmentOptions(tx, c, pos, after)
  			}
  		}
@@ -1387,7 +2045,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // SendHeldSlot sends the currently held hotbar slot.
  func (s *Session) SendHeldSlot(slot int, c Controllable, force bool) {
  	if s.changingSlot.Load() && !force {
-@@ -1079,6 +1175,35 @@
+@@ -1079,6 +1184,35 @@
  	return items
  }
  
@@ -1423,7 +2081,7 @@ diff -ruN a/server/session/player.go b/server/session/player.go
  // stacksToIngredientItems converts a list of item.Stacks to recipe ingredient items used over the network.
  func stacksToIngredientItems(_ world.BlockRegistry, inputs []recipe.Item) []protocol.ItemDescriptorCount {
  	items := make([]protocol.ItemDescriptorCount, 0, len(inputs))
-@@ -1111,6 +1236,31 @@
+@@ -1111,6 +1245,31 @@
  
  // creativeContent returns all creative groups, and creative inventory items as protocol item stacks.
  func creativeContent(br world.BlockRegistry) ([]protocol.CreativeGroup, []protocol.CreativeItem) {
@@ -1603,17 +2261,22 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  	// heldSlot is the slot in the inventory that the controllable is holding.
  	heldSlot                     *uint32
  	inv, offHand, enderChest, ui *inventory.Inventory
-@@ -85,6 +89,9 @@
+@@ -85,6 +89,14 @@
  	lastChunkPos world.ChunkPos
  
  	recipes map[uint32]recipe.Recipe
 +	// recipeFilter, if set, picks the recipes sent and accepted.
 +	// (skygear patch)
 +	recipeFilter func(recipe.Recipe) bool
++
++	// skygear patch: transaction-local inventory extension.
++	extension InventoryExtension
++	tail      []ExtendedSlot
++	tailIDs   []int32
  
  	blobMu                sync.Mutex
  	blobs                 map[uint64][]byte
-@@ -418,7 +425,10 @@
+@@ -418,7 +430,10 @@
  			if sessionOwnerStopped(err) {
  				return
  			}
@@ -1625,7 +2288,15 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  			return
  		}
  	}
-@@ -501,7 +511,11 @@
+@@ -464,6 +479,7 @@
+ 						enums, enumValues = s.enums(c)
+ 					}
+ 				}
++				s.refreshTail(tx) // skygear patch
+ 				s.sendChunks(tx, c)
+ 				return nil
+ 			}); err != nil {
+@@ -501,7 +517,11 @@
  	const maxChunkTransactions = 8
  	toLoad := maxChunkTransactions - len(s.openChunkTransactions)
  	s.blobMu.Unlock()
@@ -1681,8 +2352,8 @@ diff -ruN a/server/session/shaped_arrangement_test.go b/server/session/shaped_ar
 +}
 diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cache_test.go
 --- a/server/session/subchunk_cache_test.go	1970-01-01 00:00:00.000000000 +0000
-+++ b/server/session/subchunk_cache_test.go	2026-12-10 23:13:31.857622693 +0000
-@@ -0,0 +1,88 @@
++++ b/server/session/subchunk_cache_test.go	2026-12-17 01:19:50.775010373 +0000
+@@ -0,0 +1,109 @@
 +package session
 +
 +import (
@@ -1751,6 +2422,27 @@ diff -ruN a/server/session/subchunk_cache_test.go b/server/session/subchunk_cach
 +	})
 +}
 +
++func TestSubChunkCacheKeptOnSetBlockEntity(t *testing.T) {
++	w := subCacheWorld(t)
++	w.Do(func(tx *world.Tx) {
++		col := loadedColumn(tx)
++		pos := cube.Pos{1, 64, 1}
++		tx.SetBlock(pos, block.NewChest(), nil)
++		ind := int16(col.SubIndex(64))
++		a := subChunkNetData(col, ind, true)
++		// Same block, new block entity data: only the per-request NBT changes.
++		c := block.NewChest()
++		c.CustomName = "renamed"
++		tx.SetBlockEntity(pos, c)
++		if b := subChunkNetData(col, ind, true); b != a {
++			t.Fatal("block entity update dropped the cached sub chunk")
++		}
++		if col.BlockEntities[pos].(block.Chest).CustomName != "renamed" {
++			t.Fatal("block entity was not stored")
++		}
++	})
++}
++
 +func BenchmarkSubChunkEntry(b *testing.B) {
 +	registerTestRecipes()
 +	w := world.Config{Synchronous: true}.New()
@@ -1791,6 +2483,26 @@ diff -ruN a/server/session/world.go b/server/session/world.go
  	blockPos := protocol.BlockPos{int32(pos[0]), int32(pos[1]), int32(pos[2])}
  	s.writePacket(&packet.UpdateBlock{
  		Position:          blockPos,
+@@ -1221,6 +1231,7 @@
+ 	}
+ 
+ 	s.openedContainerID.Store(uint32(containerType))
++	s.refreshTail(tx) // skygear patch: extend before opening the recipe book.
+ 	s.writePacket(&packet.ContainerOpen{
+ 		WindowID:                nextID,
+ 		ContainerType:           containerType,
+@@ -1409,6 +1420,11 @@
+ 	containerType := byte(s.openedContainerID.Load())
+ 	windowID := byte(s.openedWindowID.Load())
+ 
++	// skygear patch: detach workbench sources on both client and server closes.
++	if containerType == protocol.ContainerTypeWorkbench && s.extension != nil {
++		s.tail = s.extension(nil, nil)
++		s.sendInv(s.inv, protocol.WindowIDInventory)
++	}
+ 	s.openedContainerID.Store(0)
+ 	s.openedWindow.Store(inventory.New(1, nil))
+ 	if !clientRequested {
 diff -ruN a/server/world/block_registry.go b/server/world/block_registry.go
 --- a/server/world/block_registry.go	2026-12-10 23:13:31.822670234 +0000
 +++ b/server/world/block_registry.go	2026-12-10 23:13:31.857706220 +0000
@@ -2097,6 +2809,47 @@ diff -ruN a/server/world/conf.go b/server/world/conf.go
 +// LoadColumn and StoreColumn may be called from several goroutines at once.
 +type ConcurrentProvider interface {
 +	Concurrent() bool
++}
+diff -ruN a/server/world/entities_of_type_test.go b/server/world/entities_of_type_test.go
+--- a/server/world/entities_of_type_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/server/world/entities_of_type_test.go	2026-12-17 01:19:50.778524904 +0000
+@@ -0,0 +1,37 @@
++package world
++
++import (
++	"testing"
++
++	"github.com/df-mc/dragonfly/server/block/cube"
++)
++
++// TestEntitiesWithinOfType checks that the typed query yields only entities
++// of the asked type in the box. skygear patch
++func TestEntitiesWithinOfType(t *testing.T) {
++	w := Config{Synchronous: true}.New()
++	defer w.Close()
++	addCols(w, 1, false)
++	spawnAt(w, transientType{})
++	want := spawnAt(w, testEntityType{})
++	<-w.exec(func(tx *Tx) {
++		box := cube.Box(0, 0, 0, 4, 8, 4)
++		n := 0
++		for e := range tx.EntitiesWithinOfType(box, testEntityType{}) {
++			n++
++			if e.H() != want {
++				t.Error("yielded an entity of another type")
++			}
++		}
++		if n != 1 {
++			t.Errorf("got %d entities, want 1", n)
++		}
++		all := 0
++		for range tx.EntitiesWithin(box) {
++			all++
++		}
++		if all != 2 {
++			t.Errorf("EntitiesWithin got %d entities, want 2", all)
++		}
++	})
 +}
 diff -ruN a/server/world/entity.go b/server/world/entity.go
 --- a/server/world/entity.go	2026-12-10 23:13:31.830225069 +0000
@@ -3234,8 +3987,8 @@ diff -ruN a/server/world/task_test.go b/server/world/task_test.go
 +	}
 +}
 diff -ruN a/server/world/tick.go b/server/world/tick.go
---- a/server/world/tick.go	2026-12-10 23:13:31.834880838 +0000
-+++ b/server/world/tick.go	2026-12-10 23:13:31.861817924 +0000
+--- a/server/world/tick.go	2026-12-17 01:19:50.763087724 +0000
++++ b/server/world/tick.go	2026-12-17 01:19:50.778272981 +0000
 @@ -4,6 +4,7 @@
  	"maps"
  	"math/rand/v2"
@@ -3276,7 +4029,7 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
  				viewer.ViewWeather(rain, thunder)
  			}
  		}
-@@ -126,36 +133,25 @@
+@@ -126,36 +133,30 @@
  // tickBlocksRandomly executes random block ticks in loaded chunks within range of loaders.
  func (t ticker) tickBlocksRandomly(tx *Tx, loaders []*Loader, tick int64) {
  	var (
@@ -3304,28 +4057,33 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
 -			loader.mu.RUnlock()
 -
 -			loaded = append(loaded, pos)
-+	// skygear patch: use the cached tick set, and a reusable buffer of block
-+	// entity positions.
-+	set := w.tickSet.get(w, r)
-+	blockEntities := w.tickSet.beBuf[:0]
-+	for _, tc := range set {
-+		pos, c := tc.pos, tc.col
-+		for bp := range c.BlockEntities {
-+			blockEntities = append(blockEntities, bp)
- 		}
+-		}
 -	}
 -
 -	for pos, c := range tx.World().chunks {
 -		if !t.anyWithinDistance(pos, loaded, r) {
 -			// No loaders in this chunk that are within the simulation distance, so proceed to the next.
 -			continue
--		}
++	// skygear patch: use the cached tick set, and a reusable buffer of block
++	// entity positions.
++	set := w.tickSet.get(w, r)
++	blockEntities := w.tickSet.beBuf[:0]
++	for _, tc := range set {
++		pos, c := tc.pos, tc.col
++		// skygear patch: collect only block entities that tick. Most block
++		// entities in a factory (conduit bundles, chests) have no Tick, and
++		// looking each up again below cost more than the ticks themselves.
++		for bp, be := range c.BlockEntities {
++			if _, ok := be.(TickerBlock); ok {
++				blockEntities = append(blockEntities, bp)
++			}
+ 		}
 -		blockEntities = append(blockEntities, slices.Collect(maps.Keys(c.BlockEntities))...)
 -
  		cx, cz := int(pos[0]<<4), int(pos[1]<<4)
  
  		// We generate up to j random positions for every sub chunk.
-@@ -188,10 +184,102 @@
+@@ -188,10 +189,102 @@
  		}
  	}
  	for _, pos := range blockEntities {
@@ -3429,7 +4187,7 @@ diff -ruN a/server/world/tick.go b/server/world/tick.go
  }
  
  // anyWithinDistance checks if any of the ChunkPos loaded are within the distance r of the ChunkPos pos.
-@@ -399,3 +487,18 @@
+@@ -399,3 +492,18 @@
  		}
  	}
  }
@@ -3792,8 +4550,8 @@ diff -ruN a/server/world/transient_test.go b/server/world/transient_test.go
 +	})
 +}
 diff -ruN a/server/world/tx.go b/server/world/tx.go
---- a/server/world/tx.go	2026-12-10 23:13:31.834941867 +0000
-+++ b/server/world/tx.go	2026-12-10 23:13:31.862170726 +0000
+--- a/server/world/tx.go	2026-12-17 01:19:50.763159632 +0000
++++ b/server/world/tx.go	2026-12-17 01:19:50.778316610 +0000
 @@ -2,6 +2,7 @@
  
  import (
@@ -3823,7 +4581,21 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // Liquid attempts to return a Liquid block at the position passed. This
  // Liquid may be in the foreground or in any other layer. If found, the Liquid
  // is returned. If not, the bool returned is false.
-@@ -416,12 +431,24 @@
+@@ -289,6 +304,13 @@
+ 	return tx.World().entitiesWithin(tx, box)
+ }
+ 
++// EntitiesWithinOfType is EntitiesWithin for entities of type t only.
++// Entities of other types in the box are skipped without being opened.
++// skygear patch
++func (tx *Tx) EntitiesWithinOfType(box cube.BBox, t EntityType) iter.Seq[Entity] {
++	return tx.World().entitiesWithinOfType(tx, box, t)
++}
++
+ // Entities returns an iterator that yields all entities in the World.
+ func (tx *Tx) Entities() iter.Seq[Entity] {
+ 	return tx.World().allEntities(tx)
+@@ -416,12 +438,24 @@
  // ntx.c.
  func (ntx normalTransaction) Run(w *World) {
  	tx := newTx(w)
@@ -3849,7 +4621,7 @@ diff -ruN a/server/world/tx.go b/server/world/tx.go
  // weakTransaction is a transaction that may be cancelled by its validity
  // predicate before the transaction is run.
  type weakTransaction struct {
-@@ -438,7 +465,7 @@
+@@ -438,7 +472,7 @@
  	valid := wtx.valid == nil || wtx.valid()
  	if valid {
  		tx := newTx(w)
@@ -3878,8 +4650,8 @@ diff -ruN a/server/world/weather_leak_test.go b/server/world/weather_leak_test.g
 +	lastWeather.Delete(w)
 +}
 diff -ruN a/server/world/world.go b/server/world/world.go
---- a/server/world/world.go	2026-12-10 23:13:31.836638256 +0000
-+++ b/server/world/world.go	2026-12-10 23:13:31.862187084 +0000
+--- a/server/world/world.go	2026-12-17 01:19:50.763252049 +0000
++++ b/server/world/world.go	2026-12-17 01:19:50.778492814 +0000
 @@ -14,7 +14,6 @@
  	"time"
  
@@ -4005,15 +4777,17 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // setBlockEntity updates block entity data without triggering block updates.
-@@ -462,6 +509,7 @@
+@@ -462,6 +509,9 @@
  	}
  	c.BlockEntities[pos] = b
  	c.modified = true
-+	c.version++ // skygear patch
++	// skygear patch: the block stays the same, so the sub chunk network cache
++	// (blocks and height map only; block entity NBT is encoded per request)
++	// stays valid and the version is left alone.
  }
  
  // setBiome sets the Biome at the position passed. If a chunk is not yet loaded
-@@ -474,6 +522,7 @@
+@@ -474,6 +524,7 @@
  	}
  	c := tx.chunk(chunkPosFromBlockPos(pos))
  	c.modified = true
@@ -4021,7 +4795,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	c.SetBiome(uint8(pos[0]), int16(pos[1]), uint8(pos[2]), uint32(b.EncodeBiome()))
  }
  
-@@ -554,6 +603,7 @@
+@@ -554,6 +605,7 @@
  			}
  			c.SetBlock(0, 0, 0, 0, c.Block(0, 0, 0, 0)) // Make sure the heightmap is recalculated.
  			c.modified = true
@@ -4029,7 +4803,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  			// After setting all blocks of the structure within a single chunk,
  			// we show the new chunk to all viewers once.
-@@ -629,7 +679,7 @@
+@@ -629,7 +681,7 @@
  			v.ViewBlockUpdate(pos, b, 0)
  		}
  	} else {
@@ -4038,7 +4812,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		for _, v := range c.viewers {
  			v.ViewBlockUpdate(pos, b, 1)
  		}
-@@ -864,7 +914,18 @@
+@@ -864,7 +916,18 @@
  	w.entities[handle] = chunkPos
  
  	c := tx.chunk(chunkPos)
@@ -4058,7 +4832,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	e := handle.mustEntity(tx)
  	for _, v := range c.viewers {
-@@ -890,7 +951,17 @@
+@@ -890,7 +953,17 @@
  	w.Handler().HandleEntityDespawn(tx, e)
  
  	c := tx.chunk(pos)
@@ -4077,7 +4851,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	w.removeEntityFromViewLayers(e)
  	for _, v := range c.viewers {
-@@ -930,7 +1001,7 @@
+@@ -930,7 +1003,7 @@
  					// The chunk wasn't loaded, so there are no entities here.
  					continue
  				}
@@ -4086,7 +4860,40 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  					if !box.Vec3Within(handle.data.Pos) {
  						continue
  					}
-@@ -956,13 +1027,12 @@
+@@ -944,6 +1017,32 @@
+ 	}
+ }
+ 
++// entitiesWithinOfType is entitiesWithin for entities of type t only. It
++// compares the type on the handle, so entities of other types in the box are
++// not opened. skygear patch
++func (w *World) entitiesWithinOfType(tx *Tx, box cube.BBox, t EntityType) iter.Seq[Entity] {
++	return func(yield func(Entity) bool) {
++		minPos, maxPos := chunkPosFromVec3(box.Min()), chunkPosFromVec3(box.Max())
++		for x := minPos[0]; x <= maxPos[0]; x++ {
++			for z := minPos[1]; z <= maxPos[1]; z++ {
++				c, ok := w.chunks[ChunkPos{x, z}]
++				if !ok {
++					continue
++				}
++				for _, handle := range c.Entities {
++					if handle.t != t || !box.Vec3Within(handle.data.Pos) {
++						continue
++					}
++					ent, ok := handle.Entity(tx)
++					if ok && !yield(ent) {
++						return
++					}
++				}
++			}
++		}
++	}
++}
++
+ // allEntities returns an iterator that yields all entities in the World.
+ func (w *World) allEntities(tx *Tx) iter.Seq[Entity] {
+ 	return func(yield func(Entity) bool) {
+@@ -956,13 +1055,12 @@
  }
  
  // allPlayers returns an iterator that yields all player entities in the World.
@@ -4104,7 +4911,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  			}
  		}
  	}
-@@ -1068,6 +1138,7 @@
+@@ -1068,6 +1166,7 @@
  	w.set.Lock()
  	defer w.set.Unlock()
  	w.set.TickRange = int32(v)
@@ -4112,7 +4919,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // tickRange returns the tick range around each Viewer.
-@@ -1207,18 +1278,66 @@
+@@ -1207,18 +1306,66 @@
  
  // saveChunk saves a chunk and its entities to disk after compacting the chunk.
  func (w *World) saveChunk(_ *Tx, pos ChunkPos, c *Column) {
@@ -4183,7 +4990,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	w.saveChunk(tx, pos, c)
  	w.scheduledUpdates.removeChunk(pos)
  	w.redstone.removeChunk(pos)
-@@ -1230,6 +1349,7 @@
+@@ -1230,6 +1377,7 @@
  	}
  	clear(c.Entities)
  	delete(w.chunks, pos)
@@ -4191,7 +4998,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // Close closes the world and saves all chunks currently loaded.
-@@ -1299,6 +1419,7 @@
+@@ -1299,6 +1447,7 @@
  	w.viewerMu.Lock()
  	w.viewers[l] = l.viewer
  	w.viewerMu.Unlock()
@@ -4199,7 +5006,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  
  	l.viewer.ViewTime(w.Time())
  	l.viewer.ViewTimeCycle(w.TimeCycle())
-@@ -1386,7 +1507,7 @@
+@@ -1386,7 +1535,7 @@
  	if col == nil {
  		return w.emptyColumn()
  	}
@@ -4208,7 +5015,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  }
  
  // loadChunk loads a chunk from the provider, or generates a chunk if one
-@@ -1438,9 +1559,10 @@
+@@ -1438,9 +1587,10 @@
  // addChunk adds a loaded or generated chunk to the world, spawning saved
  // entities and spreading light to neighbouring chunks. The chunk passed must
  // already have its own light calculated.
@@ -4220,7 +5027,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	for _, e := range column.Entities {
  		w.entities[e] = pos
  		e.setAndUnlockWorld(w)
-@@ -1448,6 +1570,7 @@
+@@ -1448,6 +1598,7 @@
  	}
  	w.calculateLight(pos)
  	w.deriveStates(pos)
@@ -4228,7 +5035,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  	return column
  }
  
-@@ -1503,7 +1626,8 @@
+@@ -1503,7 +1654,8 @@
  func (w *World) autoSave() {
  	save := &time.Ticker{C: make(<-chan time.Time)}
  	if w.conf.SaveInterval > 0 {
@@ -4238,21 +5045,22 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		defer save.Stop()
  	}
  	closeUnused := time.NewTicker(w.conf.ChunkUnloadInterval)
-@@ -1534,7 +1658,12 @@
+@@ -1534,7 +1686,13 @@
  // Column represents the data of a chunk including the (block) entities and
  // viewers and loaders.
  type Column struct {
 -	modified bool
 +	modified  bool
 +	lastSaved time.Time // skygear patch
-+	// version changes with every block, block entity or biome change; it is
-+	// the change signal of the sub chunk cache and is not reset by saving.
++	// version changes with every block or biome change; it is the change
++	// signal of the sub chunk cache and is not reset by saving. A block
++	// entity update that keeps the block (SetBlockEntity) does not change it.
 +	version  uint64      // skygear patch
 +	subCache []subCached // skygear patch
  
  	*chunk.Chunk
  	Entities      []*EntityHandle
-@@ -1556,6 +1685,9 @@
+@@ -1556,6 +1714,9 @@
  		Tick:            w.scheduledUpdates.currentTick,
  	}
  	for _, e := range col.Entities {
@@ -4262,7 +5070,7 @@ diff -ruN a/server/world/world.go b/server/world/world.go
  		data := e.encodeNBT()
  		maps.Copy(data, e.t.EncodeNBT(&e.data))
  		data["identifier"] = e.t.EncodeEntity()
-@@ -1618,3 +1750,38 @@
+@@ -1618,3 +1779,38 @@
  	w.scheduledUpdates.add(scheduled)
  	return col
  }

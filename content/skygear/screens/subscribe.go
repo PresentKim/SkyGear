@@ -5,6 +5,7 @@ import (
 
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/content/skygear/bgm"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/dimension"
 )
@@ -13,7 +14,20 @@ import (
 func subscribe() {
 	subscribeBoards()
 	subscribePresence()
+	subscribeMusic()
+	subscribeInventory()
 	subscribeUse()
+}
+
+// The save track follows each player's membership, including guests
+// joining a running island. Menus inside the save leave playback alone.
+func subscribeMusic() {
+	core.Join.On(core.Monitor, "screens.music", func(e core.Presence) {
+		bgm.Set(e.S, e.P, bgm.Island)
+	})
+	core.Leave.On(core.Monitor, "screens.music", func(e core.Presence) {
+		bgm.Set(e.S, e.P, "")
+	})
 }
 
 // The scoreboards update every second, when the second's work is done: they

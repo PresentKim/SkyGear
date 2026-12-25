@@ -59,7 +59,7 @@ func subscribeEffects() {
 // The hammer's drop replaces the drops in place.
 func subscribeTools() {
 	core.StartBreak.On(core.Normal, "tinker.autoTool", func(e core.StartBreakEvent) {
-		AutoTool(e.P, e.Tx.Block(e.Pos))
+		AutoTool(e.S, e.P)
 	})
 	core.BlockBreak.On(core.Normal, "tinker.break", func(e core.BlockBreakEvent) {
 		if _, ok := ToolOf(e.P); ok {

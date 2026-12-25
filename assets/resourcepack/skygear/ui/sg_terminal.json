@@ -4541,6 +4541,2682 @@
     ],
     "type": "stack_panel"
   },
+  "lost_list": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "r0": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 54
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 54,
+                            "collection_index": 0
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 55
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 55,
+                            "collection_index": 1
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 56
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 56,
+                            "collection_index": 2
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 57
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 57,
+                            "collection_index": 3
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 58
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 58,
+                            "collection_index": 4
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 59
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 59,
+                            "collection_index": 5
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 60
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 60,
+                            "collection_index": 6
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 61
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 61,
+                            "collection_index": 7
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 62
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 62,
+                            "collection_index": 8
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "r1": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 63
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 63,
+                            "collection_index": 9
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 64
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 64,
+                            "collection_index": 10
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 65
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 65,
+                            "collection_index": 11
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 66
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 66,
+                            "collection_index": 12
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 67
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 67,
+                            "collection_index": 13
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 68
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 68,
+                            "collection_index": 14
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 69
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 69,
+                            "collection_index": 15
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 70
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 70,
+                            "collection_index": 16
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 71
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 71,
+                            "collection_index": 17
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "r2": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 72
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 72,
+                            "collection_index": 18
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 73
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 73,
+                            "collection_index": 19
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 74
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 74,
+                            "collection_index": 20
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 75
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 75,
+                            "collection_index": 21
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 76
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 76,
+                            "collection_index": 22
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 77
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 77,
+                            "collection_index": 23
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 78
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 78,
+                            "collection_index": 24
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 79
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 79,
+                            "collection_index": 25
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 80
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 80,
+                            "collection_index": 26
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "r3": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 81
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 81,
+                            "collection_index": 27
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 82
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 82,
+                            "collection_index": 28
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 83
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 83,
+                            "collection_index": 29
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 84
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 84,
+                            "collection_index": 30
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 85
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 85,
+                            "collection_index": 31
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 86
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 86,
+                            "collection_index": 32
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 87
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 87,
+                            "collection_index": 33
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 88
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 88,
+                            "collection_index": 34
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 89
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 89,
+                            "collection_index": 35
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "r4": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 90
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 90,
+                            "collection_index": 36
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 91
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 91,
+                            "collection_index": 37
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 92
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 92,
+                            "collection_index": 38
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 93
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 93,
+                            "collection_index": 39
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 94
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 94,
+                            "collection_index": 40
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 95
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 95,
+                            "collection_index": 41
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 96
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 96,
+                            "collection_index": 42
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 97
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 97,
+                            "collection_index": 43
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 98
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 98,
+                            "collection_index": 44
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "r5": {
+          "controls": [
+            {
+              "c0": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 99
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 99,
+                            "collection_index": 45
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c1": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 100
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 100,
+                            "collection_index": 46
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c2": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 101
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 101,
+                            "collection_index": 47
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c3": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 102
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 102,
+                            "collection_index": 48
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c4": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 103
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 103,
+                            "collection_index": 49
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c5": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 104
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 104,
+                            "collection_index": 50
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c6": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 105
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 105,
+                            "collection_index": 51
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c7": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 106
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 106,
+                            "collection_index": 52
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "c8": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "show@sg_terminal.show": {
+                            "collection_index": 107
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  },
+                  {
+                    "t": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "take@sg_terminal.take": {
+                            "$show_index": 107,
+                            "collection_index": 53
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        18,
+                        18
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  18,
+                  18
+                ],
+                "type": "panel"
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            162,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      162,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
   "namespace": "sg_terminal",
   "none": {
     "size": [

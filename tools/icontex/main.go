@@ -267,6 +267,8 @@ var (
 	cube    = []string{"......aa......", "....aaaaaa....", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "mmaaaaaaaaaacc", "mmmmaaaaaacccc", "mmmmmmaacccccc", "mmmmmmmccccccc", "mmmmmmmccccccc", "mmmmmmmccccccc", "mmmmmmmccccccc", "..mmmmmccccc..", "....mmmccc....", "......mc......"}
 	bin     = []string{"....MMMMM....", "MMMMMMMMMMMMM", "MMMMMMMMMMMMM", ".............", ".MMsMMsMMsMM.", ".MMsMMsMMsMM.", ".MMsMMsMMsMM.", ".MMsMMsMMsMM.", ".MMsMMsMMsMM.", ".MMsMMsMMsMM.", ".MMMMMMMMMMM."}
 	lens    = []string{"..MMMM.....", ".MCCCCM....", "MCCCCCCM...", "MCCCCCCM...", "MCCCCCCM...", "MCCCCCCM...", ".MCCCCM....", "..MMMMOO...", "......OOO..", ".......OOO.", "........OO."}
+	// the codex's favourite button: a gold star on, a grey one off
+	star = []string{"......Y......", ".....YYY.....", ".....YYY.....", "....YYYYY....", "YYYYYYYYYYYYY", ".YYYYYYYYYYY.", "..YYYYYYYYY..", "...YYYYYYY...", "...YYYYYYY...", "..YYYYYYYYY..", "..YYYY.YYYY..", ".YYY.....YYY.", ".Y.........Y."}
 	// the lobby's small chevrons, drawn at 8×8 on its 14×14 buttons
 	lobbyBack = []string{"..WW", ".WW.", "WW..", "WW..", ".WW.", "..WW"}
 )
@@ -308,6 +310,8 @@ func main() {
 	write(packUI, "icon_locked", bold(locked...))
 	write(packUI, "icon_back", bold(back...))
 	write(packUI, "slot_locked", bold(locked...))
+	write(packUI, "icon_fav_on", bold(star...))
+	write(packUI, "icon_fav_off", bold(strings.Split(strings.ReplaceAll(strings.Join(star, ","), "Y", "M"), ",")...))
 	write(packUI, "slot_empty_lock", faint(slotLock...))
 
 	// the menu pack's lobby icons, pagers and quick bar
@@ -331,6 +335,7 @@ func main() {
 	write(sguiUI, "quick_put_all", thin(12, white, false, putAll...))
 	write(sguiUI, "quick_take_all", thin(12, white, false, takeAll...))
 	write(sguiUI, "quick_put_matching", thin(12, white, false, putMatch...))
+	write(sguiUI, "quick_sort", thin(12, white, false, sort...))
 
 	// the buttons of machine windows, the terminal and filters (items, see
 	// machine.Button)

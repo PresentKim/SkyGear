@@ -14,10 +14,12 @@ import (
 	"github.com/df-mc/dragonfly/server/world/sound"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/common/waila"
 	"github.com/presentkim/skygear/content/skygear/achievement"
 	"github.com/presentkim/skygear/content/skygear/advancement"
+	"github.com/presentkim/skygear/content/skygear/bgm"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -213,6 +215,7 @@ func Begin(s *core.Session, tx *world.Tx, p *player.Player, mob string) bool {
 	dressForHunt(s, p)
 	r.gear.dress(p)
 	huntCamera(p)
+	bgm.Set(s, p, bgm.Gate)
 	p.SetFood(20)
 	// PlaceAt holds the hunter on its spot until the client has the ground.
 	p.Teleport(start)
@@ -431,6 +434,9 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 		r.gear.undress(p)
 		undressFromHunt(s, p)
 		plainCamera(p)
+		if how != endQuit {
+			bgm.Set(s, p, bgm.Island)
+		}
 	}
 	releaseWatchers(s, tx)
 	res := result{Mob: r.Mob, How: how, Kills: r.Kills, Count: r.Hunt.Count, Seconds: r.fightTicks() / 20, Essences: r.Essences}
@@ -548,7 +554,7 @@ func Leave(s *core.Session, tx *world.Tx, p *player.Player) {
 	if r := RunOf(s); r != nil && r.Hunter == p.H() {
 		r.end(s, tx, p, endQuit)
 	}
-	StopWatching(s, p)
+	stopWatching(s, p, "")
 	delete(runPart.Of(s).fallen, p.H())
 }
 
@@ -630,7 +636,10 @@ func showResult(p *player.Player, res result) {
 		Lines: lines, Stars: res.Stars, New: res.New, Rewards: rewards,
 		OK: ui.Option{Label: i18n.T(lang, "dimension.result.ok"), Run: func(*player.Player, *world.Tx) {}},
 	})
-	if res.How == endClear {
-		p.PlaySound(sound.LevelUp{})
+	switch res.How {
+	case endClear:
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear", false)
+	case endDied:
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death", false)
 	}
 }

@@ -2,6 +2,7 @@ package assets
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"regexp"
 	"strings"
@@ -37,6 +38,18 @@ func sub(t *testing.T, name string) fs.FS {
 		t.Fatal(err)
 	}
 	return dir
+}
+
+func TestSilkwormLeavesSound(t *testing.T) {
+	var blocks struct {
+		Leaves struct {
+			Sound string `json:"sound"`
+		} `json:"skygear:infesting_leaves"`
+	}
+	readJSON(t, sub(t, "skygear"), "blocks.json", &blocks)
+	if blocks.Leaves.Sound != "grass" {
+		t.Errorf("silkworm leaves sound = %q, want grass like oak leaves", blocks.Leaves.Sound)
+	}
 }
 
 // TestPacks: every pack is embedded with its own UUIDs, and the UI files its
@@ -122,7 +135,6 @@ func TestThemeStandsAlone(t *testing.T) {
 	}
 }
 
-
 // TestPNGNotGrayscale fails on grayscale PNGs (IHDR color type 0 or 4): the
 // client draws them translucent, so pack textures must be RGB or RGBA.
 func TestPNGNotGrayscale(t *testing.T) {
@@ -156,5 +168,38 @@ func TestPNGNotGrayscale(t *testing.T) {
 	}
 	if len(gray) > 0 {
 		t.Errorf("grayscale PNGs (convert to RGB/RGBA):\n%s", strings.Join(gray, "\n"))
+	}
+}
+
+func TestLinkedChestRows(t *testing.T) {
+	var ui struct {
+		Rows struct {
+			Controls []map[string]struct {
+				Show string `json:"$show"`
+				A    int    `json:"$a"`
+				B    int    `json:"$b"`
+				C    int    `json:"$c"`
+			} `json:"controls"`
+		} `json:"rows"`
+	}
+	dir := sub(t, "inventoryui")
+	text := readJSON(t, dir, "ui/sg_linked.json", &ui)
+	if !strings.Contains(text, `"cell@common.container_item"`) || !strings.Contains(text, `"$item_collection_name": "combined_hotbar_and_inventory_items"`) {
+		t.Fatal("linked storage must use interactive combined inventory slots")
+	}
+	if len(ui.Rows.Controls) != 42 {
+		t.Fatal("expected 42 full rows")
+	}
+	for i, row := range ui.Rows.Controls {
+		r := row[fmt.Sprintf("r%d@sg_linked.row", i)]
+		first := 38 + 3*i
+		if r.Show != fmt.Sprintf("(#capacity > %d)", i*3) || r.A != first || r.B != first+1 || r.C != first+2 {
+			t.Fatalf("invalid linked row %d: %+v", i, r)
+		}
+	}
+	for _, n := range []int{27, 54, 81, 108, 126} {
+		if !strings.Contains(text, fmt.Sprintf("'sg_linked_%d'", n)) {
+			t.Errorf("missing capacity %d", n)
+		}
 	}
 }

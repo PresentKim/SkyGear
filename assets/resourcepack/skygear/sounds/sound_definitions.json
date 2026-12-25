@@ -1,0 +1,95 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "skygear.lantern_tree": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/lantern_tree",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.freefall_glide": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/freefall_glide",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_level_up": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_level_up",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_perk_select": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_perk_select",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_hunt_clear": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_hunt_clear",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.dimension_hunt_death": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/dimension_hunt_death",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.cloudmill": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/cloudmill",
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.iron_horde": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/iron_horde",
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "skygear.recipe_discovery": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/recipe_discovery",
+          "stream": false,
+          "is3D": false
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,39 @@
 // Adds the slot decoration to every container slot (chests, machines,
 // InvSee) and the rarity frame to the selected-item bubble.
 {
+  "namespace": "common",
+  // Keep the three real rows explicit. The client inventory also contains
+  // virtual controls and, at a workbench, linked crafting ingredients.
+  "inventory_panel": {
+    "type": "panel",
+    "size": [ 88, 83 ],
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_middle",
+    "$sg_backpack_at_root|default": false,
+    "controls": [
+      {
+        "inventory_grid": {
+          "type": "grid",
+          "size": [ 162, 54 ],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle",
+          "offset": [ 0, -26 ],
+          "grid_dimensions": [ 9, 3 ],
+          "grid_item_template": "common.grid_item_for_inventory",
+          "collection_name": "inventory_items"
+        }
+      },
+      {
+        "backpack@sg_quick.personal_sort": {
+          "ignored": "$sg_backpack_at_root",
+          "anchor_to": "top_left",
+          "layer": 20,
+          "anchor_from": "bottom_middle",
+          "offset": [ 90, -80 ]
+        }
+      }
+    ]
+  },
   "container_item": {
     "modifications": [
       {

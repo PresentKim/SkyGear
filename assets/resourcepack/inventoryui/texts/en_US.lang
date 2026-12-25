@@ -2,3 +2,6 @@ sgquick.takeAll=Take All
 sgquick.putAll=Put All
 sgquick.putMatching=Put Matching
 sg.search.placeholder=Search
+sgquick.sortInventory=Sort inventory (except hotbar)
+sgquick.sortContainer=Sort container
+sgquick.linked=Linked chest
