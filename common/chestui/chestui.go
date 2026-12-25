@@ -66,9 +66,21 @@ var strictInventories sync.Map
 // forms.
 func (s *Storage) CloseWithClient() { strictInventories.Store(s.inv, true) }
 
-// Discard forgets what CloseWithClient keeps about s, once s is no longer
+// Discard forgets what CloseWithClient and PairItems keep about s, once s is no longer
 // used.
-func (s *Storage) Discard() { strictInventories.Delete(s.inv) }
+func (s *Storage) Discard() {
+	strictInventories.Delete(s.inv)
+	pairedInventories.Delete(s.inv)
+}
+
+// pairedInventories holds the inventories of the storages whose clients see
+// two of every single item (PairItems).
+var pairedInventories sync.Map
+
+// PairItems makes clients see two of every item s holds one of, whatever it
+// stacks to. A press that takes one item off a slot then leaves the slot
+// filled while the server has not answered it.
+func (s *Storage) PairItems() { pairedInventories.Store(s.inv, true) }
 
 // Inventory returns the inventory of the storage. Its Handler may be set to
 // validate moves; its SlotFunc must not be replaced (use OnChange).

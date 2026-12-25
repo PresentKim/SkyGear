@@ -208,8 +208,7 @@ func (pg *menuPage) cell(i int, s dSlot, press, view string) {
 	case strings.HasPrefix(s.Icon, "tex:"):
 		path = strings.TrimPrefix(s.Icon, "tex:")
 	}
-	count, text := stackCount(it, s.Count)
-	pg.items[slot] = item.NewStack(it, count).WithCustomName(invui.CellFace(text, path) + kind + "§r" + i18n.Plain(s.Tip))
+	pg.items[slot] = item.NewStack(it, 1).WithCustomName(invui.CellFace(s.Count, path) + kind + "§r" + i18n.Plain(s.Tip))
 	if pressable && s.ID != "" {
 		pg.ids[slot] = s.ID
 	}
@@ -217,8 +216,7 @@ func (pg *menuPage) cell(i int, s dSlot, press, view string) {
 
 // pressAt moves the press of cell i to cell at: a paper named as cell i's
 // face, so the button there shows the same tooltip, while cell i only
-// draws. The client empties the slot it presses until the server turns the
-// press down; at is a slot no control draws.
+// draws; at is a slot no control draws.
 func (pg *menuPage) pressAt(i, at int) {
 	if pg.items[invui.Cell0+i].Empty() {
 		return
@@ -228,24 +226,6 @@ func (pg *menuPage) pressAt(i, at int) {
 		delete(pg.ids, invui.Cell0+i)
 		pg.ids[invui.Cell0+at] = id
 	}
-}
-
-// stackCount is the stack size and the count text (invui.CountMark) of a
-// cell of it with count: a whole number the item stacks to is the stack's
-// size, which the pack draws as the client does; any other count is text.
-func stackCount(it world.Item, count string) (int, string) {
-	n, err := strconv.Atoi(count)
-	if err != nil || n < 2 {
-		return 1, count
-	}
-	limit := 64
-	if m, ok := it.(item.MaxCounter); ok {
-		limit = m.MaxCount()
-	}
-	if n > limit {
-		return 1, count
-	}
-	return n, ""
 }
 
 // mark puts a cell that draws only its kind (a frame, an arrow) or a text.

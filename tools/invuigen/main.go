@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/presentkim/skygear/common/invui"
@@ -102,8 +103,96 @@ func countBytes() string {
 	return fmt.Sprintf("('%%.%ds' * %s)", 3*invui.CountChars, uncoloured)
 }
 
+// slotText is the name of a slot as #hover_text, read from the slot's latch
+// (latches): the client empties the #hover_text of every slot while a slot
+// button is held (the wiki's JSON UI rule HOST-50), and what is shown by a
+// name would go with it.
 func slotText() obj {
-	return obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always"}
+	return obj{"binding_type": "view", "binding_condition": "always", "source_control_name": latchVar, "source_property_name": "#saved", "target_property_name": "#hover_text"}
+}
+
+// latchVar is the name of the latch of the slot a control is in. latched
+// sets it wherever a slot is chosen (collection_index).
+const latchVar = "$sg_latch"
+
+// latchOf is the name of the latch of the window's slot n.
+func latchOf(n int) string { return fmt.Sprintf("sg_latch_%d", n) }
+
+// latches are a control for every slot of the window that keeps the slot's
+// last name (BND-18): it is shown, and copies the name, except while the
+// name is empty with an item in the slot, the moment of a press. An empty
+// slot copies the empty name. A latch is built in the windows whose layouts
+// reach its slot.
+func latches(d obj) obj {
+	d["latch"] = obj{
+		"type": "panel", "size": []any{0, 0}, "property_bag": obj{"#saved": ""},
+		"bindings": []any{
+			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text"},
+			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux"},
+			obj{"binding_type": "view", "source_property_name": "(not ((#hover_text = '') and (#item_id_aux > 0)))", "target_property_name": "#visible"},
+			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visible"},
+		},
+	}
+	layouts := invui.Layouts()
+	slices.Sort(layouts)
+	var ends []int
+	for _, l := range layouts {
+		_, end := invui.Region(l)
+		ends = append(ends, end)
+	}
+	slices.Sort(ends)
+	groups, start := []any{}, 0
+	for _, end := range slices.Compact(ends) {
+		var in []string
+		for _, l := range layouts {
+			if first, last := invui.Region(l); start < len(invui.Common) || first < end && last > start {
+				in = append(in, l)
+			}
+		}
+		one := []any{}
+		for n := start; n < end; n++ {
+			one = append(one, ref(latchOf(n), "latch", obj{"collection_index": n}))
+		}
+		groups = append(groups, obj{fmt.Sprintf("from_%d", start): with(slots("vertical", []any{0, 0}, one), unless(in...))})
+		start = end
+	}
+	return panel([]any{0, 0}, groups...)
+}
+
+// latched gives every control of v that chooses a slot the name of the
+// slot's latch, beside its collection_index and beside every variable an
+// index is handed down in ("$icon_index" gives "$icon_latch").
+func latched(v any) {
+	switch v := v.(type) {
+	case []any:
+		for _, c := range v {
+			latched(c)
+		}
+	case obj:
+		add := obj{}
+		for k, c := range v {
+			latched(c)
+			name := latchVar
+			if k != "collection_index" {
+				base, def := strings.CutSuffix(k, "|default")
+				var ok bool
+				if base, ok = strings.CutSuffix(base, "_index"); !ok || !strings.HasPrefix(base, "$") {
+					continue
+				}
+				name = base + "_latch"
+				if def {
+					name += "|default"
+				}
+			}
+			switch c := c.(type) {
+			case int:
+				add[name] = latchOf(c)
+			case string:
+				add[name] = strings.TrimSuffix(c, "_index") + "_latch"
+			}
+		}
+		with(v, add)
+	}
 }
 
 func slotValue(name string) obj {
@@ -231,16 +320,22 @@ func image(texture string, size []any, layer int, props obj) obj {
 	return with(obj{"type": "image", "texture": texture, "size": size, "layer": layer}, props)
 }
 
-// button is a slot pressed by moving its item to the player's inventory (a
-// quick move), which the server cancels and answers: the press that reaches
-// the server on touch screens too (entity-inventory-ui 2.5). After a drop
-// (button.drop_one) the client drew no change of the window until its next
-// input, so drops are not used (measured on Windows 1.26.65.1). Its states
+// quickMove presses a slot: it moves one of the slot's item to the player's
+// inventory, which the server cancels and answers. The client sees two of
+// every item (chestui.Storage.PairItems), so the slot stays filled until the
+// answer comes.
+const quickMove = "button.container_auto_place_one"
+
+// button is a slot pressed by a quick move, the press that reaches the server
+// on touch screens too (entity-inventory-ui 2.5). Dropping one item
+// (button.drop_one) leaves the slot filled as well, but the client then
+// does not draw the whole window for about 120 ms (the wiki's
+// menu-press-probes) and lost every slot's name in this window. Its states
 // draw only backgrounds and the tooltip; what it shows sits over it.
 func button(size any, def, hover, pressed string, tip bool) obj {
 	mappings := []any{}
 	for _, from := range []string{"button.menu_select", "button.menu_ok"} {
-		mappings = append(mappings, obj{"from_button_id": from, "to_button_id": "button.container_auto_place", "mapping_type": "pressed", "consume_event": false})
+		mappings = append(mappings, obj{"from_button_id": from, "to_button_id": quickMove, "mapping_type": "pressed", "consume_event": false})
 	}
 	mappings = append(mappings, obj{"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"})
 	state := func(texture string, withTip bool) obj {
@@ -419,24 +514,34 @@ func countText() string { return "('§r' + " + countPlain() + " - '§')" }
 // §a, §c and §e.
 var countColours = map[rune][]any{'a': rgb(0x55, 0xff, 0x55), 'c': rgb(0xff, 0x55, 0x55), 'g': rgb(0xff, 0xff, 0x55)}
 
-// countLabel is the count text at the bottom right of a cell (a count that
-// is not the stack's size), in a box that cuts off the blanks in front of it
+// countLeads is how many of the characters of a count are blank when it is as
+// short as the client's own counts, which are drawn larger.
+const countLeads = invui.CountChars - 2
+
+// countLead is the front of #count, blank for a count of two characters.
+func countLead() string { return fmt.Sprintf("('%%.%ds' * #count)", 3*countLeads) }
+
+// countLabel is the count text at the bottom right of a cell, in a box that cuts off the blanks in front of it
 // and the letter before them, drawn while there is one, in the count's
 // colour: a label for each colour, shown while the count has it. The count is
 // compared on #count, a property a binding before wrote: the client closes
 // only one group at "))", so an expression with a term after it loses the
 // groups around (bedrock-research NB-722).
 func countLabel() obj {
-	label := func(colour []any, cond string) obj {
+	label := func(colour []any, scale float64, cond string) obj {
 		return obj{
-			"type": "label", "localize": false, "color": colour, "shadow": true, "font_scale_factor": 0.7,
+			"type": "label", "localize": false, "color": colour, "shadow": true, "font_scale_factor": scale,
 			"anchor_from": "bottom_right", "anchor_to": "bottom_right", "text": "#text",
-			"bindings": []any{slotText(), view(countBytes(), "#count"), view(countText(), "#text"), view(cond, "#visible")},
+			"bindings": []any{slotText(), view(countBytes(), "#count"), view(countPlain(), "#plain"), view(countLead(), "#lead"), view(countText(), "#text"), view(cond, "#visible")},
 		}
 	}
-	labels := []any{obj{"l": label([]any{1, 1, 1}, "("+countPlain()+" = #count)")}}
+	blank := "'" + strings.Repeat("§ ", countLeads) + "'"
+	labels := []any{
+		obj{"l": label([]any{1, 1, 1}, 0.7, "((#plain = #count) and ((#lead - "+blank+") = #lead))")},
+		obj{"short": label([]any{1, 1, 1}, 1.0, "((#plain = #count) and (#lead = "+blank+"))")},
+	}
 	for _, c := range invui.CountColors {
-		labels = append(labels, obj{"l" + string(c): label(countColours[c], "(not ((#count - '§"+string(c)+"') = #count))")})
+		labels = append(labels, obj{"l" + string(c): label(countColours[c], 0.7, "(not ((#count - '§"+string(c)+"') = #count))")})
 	}
 	return obj{
 		"type": "panel", "size": []any{20, 10}, "layer": 5, "clips_children": true,
@@ -446,18 +551,9 @@ func countLabel() obj {
 	}
 }
 
-// stackLabel is the stack's size at the bottom right of a cell, as the
-// client draws it (nothing for one).
-func stackLabel() obj {
-	return obj{
-		"type": "label", "layer": 5, "localize": false, "color": []any{1, 1, 1}, "shadow": true, "text": "#text",
-		"anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": []any{0, 1},
-		"bindings": []any{obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#inventory_stack_count", "binding_name_override": "#text", "binding_condition": "always"}},
-	}
-}
-
 func defs() obj {
 	d := obj{"namespace": "sg_menu"}
+	latchPanel := latches(d)
 	d["icon_slot"] = faceIcon([]any{"100%", "100%"})
 	d["empty"] = panel([]any{0, 0})
 	d["scroll_thumb"] = image("textures/ui/sg/scroll_thumb", []any{"100%", "100%"}, 1, nil)
@@ -535,7 +631,6 @@ func defs() obj {
 		obj{"frame": image("textures/ui/cell_image", []any{18, 18}, 1, nil)},
 		obj{"icon": with(faceIcon([]any{16, 16}), obj{"layer": 2})},
 		obj{"count": countLabel()},
-		obj{"stack": stackLabel()},
 		obj{"chosen": image("textures/ui/sg/slot_chosen", []any{18, 18}, 1, obj{"bindings": shown(has(invui.KindChosen))})},
 		obj{"done": image("textures/ui/sg/frame1", []any{18, 18}, 3, obj{"color": chosenGreen, "bindings": shown(has(invui.KindDone))})},
 		obj{"locked": image("textures/ui/White", []any{16, 16}, 4, obj{"color": []any{0.1, 0.1, 0.12}, "alpha": 0.55, "bindings": shown(has(invui.KindLocked))})},
@@ -1006,7 +1101,7 @@ func defs() obj {
 		return obj{
 			"type": "button", "size": []any{1, 1}, "layer": 0, "collection_index": "$press_index",
 			"default_control": "", "hover_control": "", "pressed_control": "",
-			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": "button.container_auto_place", "mapping_type": "global"}},
+			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": quickMove, "mapping_type": "global"}},
 			"bindings":        []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 		}
 	}
@@ -1064,7 +1159,7 @@ func defs() obj {
 		"type": "button", "size": []any{1, 1}, "layer": 0,
 		"default_control": "", "hover_control": "", "pressed_control": "",
 		"button_mappings": []any{
-			obj{"from_button_id": "button.menu_cancel", "to_button_id": "button.container_auto_place", "mapping_type": "global"},
+			obj{"from_button_id": "button.menu_cancel", "to_button_id": quickMove, "mapping_type": "global"},
 		},
 		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 	}
@@ -1133,6 +1228,7 @@ func defs() obj {
 						obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global"},
 					},
 					"controls": []any{
+						obj{"latches": latchPanel},
 						obj{"esc": slots("vertical", []any{1, 1}, []any{at("b", "esc_button", invui.SlotEsc, nil)})},
 						obj{"sync": obj{"type": "grid", "size": []any{0, 0}, "maximum_grid_items": 27, "collection_name": "container_items", "grid_item_template": "sg_menu.empty"}},
 						layoutGate(d, "quest", "quest_window", full, invui.KeyQuest),
@@ -1148,6 +1244,7 @@ func defs() obj {
 			},
 		}}},
 	}
+	latched(d)
 	return d
 }
 

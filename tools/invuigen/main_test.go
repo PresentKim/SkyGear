@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
+	"strings"
 	"testing"
 
 	"github.com/presentkim/skygear/common/invui"
@@ -56,5 +58,121 @@ func TestHomeTileCaptionFits(t *testing.T) {
 	w := caption["size"].([]any)[0].(int)
 	if w < 52 || w > button[0].(int)-6 {
 		t.Fatalf("caption width %d leaves no room for the label or padding", w)
+	}
+}
+
+// walkSlots calls f for every control of the window with the slot it is in
+// (-1 for none) and the variables it sees.
+func walkSlots(t *testing.T, d obj, f func(path string, c obj, slot int, vars map[string]any)) {
+	var walk func(path string, c obj, slot int, vars map[string]any)
+	walk = func(path string, c obj, slot int, vars map[string]any) {
+		in := maps.Clone(vars)
+		value := func(v any) any {
+			for {
+				name, ok := v.(string)
+				if !ok || !strings.HasPrefix(name, "$") {
+					return v
+				}
+				next, ok := vars[name]
+				if !ok {
+					return v
+				}
+				v = next
+			}
+		}
+		for k, v := range c {
+			if name, ok := strings.CutSuffix(k, "|default"); ok {
+				if _, set := in[name]; !set {
+					in[name] = v
+				}
+			} else if strings.HasPrefix(k, "$") {
+				in[k] = value(v)
+			}
+		}
+		if i, ok := c["collection_index"]; ok {
+			if name, isVar := i.(string); isVar {
+				i = in[name]
+			}
+			n, ok := i.(int)
+			if !ok {
+				t.Errorf("%s: slot %v is not known", path, c["collection_index"])
+				return
+			}
+			slot = n
+		}
+		f(path, c, slot, in)
+		if content, ok := in["$scrolling_content"].(string); ok && c["$scrolling_content"] != nil {
+			walk(path+"/"+content, d[strings.TrimPrefix(content, "sg_menu.")].(obj), slot, in)
+		}
+		children, _ := c["controls"].([]any)
+		for _, ch := range children {
+			for name, v := range ch.(obj) {
+				child := v.(obj)
+				if _, def, ok := strings.Cut(name, "@sg_menu."); ok {
+					whole := d[def]
+					if whole == nil {
+						whole = d[def+"@common.scrolling_panel"]
+					}
+					if whole == nil {
+						t.Errorf("%s/%s: no such definition", path, name)
+						continue
+					}
+					child = maps.Clone(whole.(obj))
+					maps.Copy(child, v.(obj))
+				}
+				walk(path+"/"+name, child, slot, in)
+			}
+		}
+	}
+	walk("overlay", d["overlay"].(obj), -1, map[string]any{})
+}
+
+// TestSlotTextReadsTheLatchOfItsSlot: every name is read from the latch of
+// the slot its control is in, so none goes blank while a button is held.
+func TestSlotTextReadsTheLatchOfItsSlot(t *testing.T) {
+	built, read := map[string]bool{}, map[string]bool{}
+	walkSlots(t, defs(), func(path string, c obj, slot int, vars map[string]any) {
+		bindings, _ := c["bindings"].([]any)
+		if strings.Contains(path, "/latches/") && slot >= 0 {
+			built[path[strings.LastIndex(path, "/")+1:strings.LastIndex(path, "@")]] = true
+			return
+		}
+		for _, b := range bindings {
+			b := b.(obj)
+			if b["binding_type"] == "collection" && b["binding_name"] == "#hover_text" {
+				t.Errorf("%s reads #hover_text itself", path)
+			}
+			if b["source_control_name"] != latchVar {
+				continue
+			}
+			if vars[latchVar] != latchOf(slot) {
+				t.Errorf("%s in slot %d reads %v", path, slot, vars[latchVar])
+			}
+			read[latchOf(slot)] = true
+		}
+	})
+	if len(read) < 100 {
+		t.Fatalf("only %d slots are read", len(read))
+	}
+	for l := range read {
+		if !built[l] {
+			t.Errorf("%s is read and not built", l)
+		}
+	}
+}
+
+// TestPressTakesOneItem: every press of a slot takes one item of it.
+func TestPressTakesOneItem(t *testing.T) {
+	data, err := json.Marshal(defs())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{`"button.container_auto_place"`, `"button.drop_one"`, `"button.container_take_all_place_all"`} {
+		if bytes.Contains(data, []byte(id)) {
+			t.Errorf("a control sends %s", id)
+		}
+	}
+	if !bytes.Contains(data, []byte(quickMove)) {
+		t.Error("no control presses a slot")
 	}
 }
