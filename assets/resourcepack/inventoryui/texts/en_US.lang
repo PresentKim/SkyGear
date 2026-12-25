@@ -1,4 +1,5 @@
 sgquick.takeAll=Take All
+sgquick.takeMatching=Take Matching
 sgquick.putAll=Put All
 sgquick.putMatching=Put Matching
 sg.search.placeholder=Search
