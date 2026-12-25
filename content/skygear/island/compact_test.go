@@ -146,6 +146,7 @@ func TestPayChangeThatDoesNotFit(t *testing.T) {
 
 func TestBuyChunkWithCompressedCobblestone(t *testing.T) {
 	s := coretest.Session(t)
+	island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {

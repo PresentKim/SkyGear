@@ -41,6 +41,7 @@ func TestGiveItems(t *testing.T) {
 // the quest panel back.
 func TestExpansionPlane(t *testing.T) {
 	s := testSession(t)
+	island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
 	loadAround(s)
 	h := spawnPlayer(s)
 	withPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {

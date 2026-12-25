@@ -45,18 +45,22 @@ func ChunkOf(pos cube.Pos) ChunkPos {
 	return ChunkPos{int32(pos.X() >> 4), int32(pos.Z() >> 4)}
 }
 
-// ChunkGoals are the advancements done by owning a number of chunks.
+// ChunkGoals are the advancements done by owning a number of chunks, the
+// starting ones included. Their IDs are saved, so they keep the numbers of when
+// a save started with one chunk.
 var ChunkGoals = []struct {
 	Chunks int
 	ID     string
-}{{8, advancement.Chunks8}, {16, advancement.Chunks16}}
+}{{16, advancement.Chunks8}, {24, advancement.Chunks16}}
 
 // ChunkCost is what the next chunk costs when n chunks are owned: items
 // from the buyer's inventory, compressed cobblestone counting as the
-// cobblestone it is worth (Pay). 1 chunk to start:
-// 64 cobblestone for each of the next four, 64 more for each after. Draft.
+// cobblestone it is worth (Pay). 9 chunks to start
+// (StartChunks): 64 cobblestone for each of the next three, 64 more for each
+// after. A save from when the island started with one chunk pays 64 for each
+// until it has caught up. Draft.
 func ChunkCost(n int) progress.Requirement {
-	return progress.Requirement{Item: block.Cobblestone{}, Count: 64 * max(1, n-3)}
+	return progress.Requirement{Item: block.Cobblestone{}, Count: 64 * max(1, n-11)}
 }
 
 // CostText describes a cost, e.g. "조약돌 128개".
@@ -93,10 +97,22 @@ type ownedSet struct {
 	set map[ChunkPos]struct{}
 }
 
+// StartChunks are the chunks a new save owns: the starting chunk, with the
+// 3×3×3 island in its centre, and the eight around it.
+func StartChunks() []ChunkPos {
+	out := []ChunkPos{{0, 0}}
+	for x := int32(-1); x <= 1; x++ {
+		for z := int32(-1); z <= 1; z++ {
+			if x != 0 || z != 0 {
+				out = append(out, ChunkPos{x, z})
+			}
+		}
+	}
+	return out
+}
+
 var saved = core.NewSaved(func() *State {
-	// The starting island covers one chunk, with the 3×3×3 island in its
-	// centre.
-	return &State{Chunks: []ChunkPos{{0, 0}}, Home: [2]float64{Centre + 0.5, Centre + 0.5}}
+	return &State{Chunks: StartChunks(), Home: [2]float64{Centre + 0.5, Centre + 0.5}}
 })
 
 // StateOf is the island of the save of s.
@@ -182,7 +198,7 @@ func Buy(s *core.Session, p *player.Player, tx *world.Tx, c ChunkPos) {
 	}
 	StateOf(s).Chunks = append(StateOf(s).Chunks, c)
 	achievement.Count(p, "chunk_buy", 1)
-	if len(StateOf(s).Chunks) >= 10 {
+	if len(StateOf(s).Chunks) >= achievement.Chunks10Need {
 		account.Grant(p, achievement.Chunks10)
 	}
 	KeepLoaded(s, tx, c)

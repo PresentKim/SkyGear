@@ -16,6 +16,7 @@ import (
 
 func TestExpansionMode(t *testing.T) {
 	s := coretest.Session(t)
+	island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s) // at (0.5, 64, 2.5): chunk (0, 0)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
@@ -85,6 +86,7 @@ func TestExpansionMode(t *testing.T) {
 // and the map comes down when expansion ends.
 func TestExpansionMap(t *testing.T) {
 	s := coretest.Session(t)
+	island.StateOf(s.Session).Chunks = []island.ChunkPos{{0, 0}}
 	coretest.LoadAround(s)
 	h := coretest.SpawnPlayer(s)
 	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
