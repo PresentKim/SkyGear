@@ -305,6 +305,8 @@ func main() {
 	// locked one, and the lines between them
 	write("quest_node", questNode(color.NRGBA{0xc6, 0xc6, 0xc6, 255}, color.NRGBA{0x8b, 0x8b, 0x8b, 255}, color.NRGBA{0x6e, 0x6e, 0x6e, 255}))
 	write("quest_node_done", questNode(color.NRGBA{0x9d, 0xdf, 0x77, 255}, color.NRGBA{0x6c, 0xc3, 0x49, 255}, color.NRGBA{0x3c, 0x85, 0x27, 255}))
+	// the entrance of another chapter: the same box in blue
+	write("quest_node_gate", questNode(color.NRGBA{0xa9, 0xc6, 0xe8, 255}, color.NRGBA{0x64, 0x8f, 0xc0, 255}, color.NRGBA{0x3d, 0x5f, 0x87, 255}))
 	write("quest_node_locked", solid(color.NRGBA{0x18, 0x19, 0x19, 0xa0}))
 	write("quest_line", solid(color.NRGBA{0x6d, 0x6d, 0x6e, 255}))
 	write("quest_line_done", solid(color.NRGBA{0x6c, 0xc3, 0x49, 255}))

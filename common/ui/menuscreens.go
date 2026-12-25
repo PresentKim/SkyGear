@@ -451,13 +451,7 @@ func questPage(v questData) *menuPage {
 	for _, n := range v.Nodes {
 		w, h = max(w, n.Col+1), max(h, n.Row+1)
 	}
-	// A chapter with room for it leaves a column free between the quests, so
-	// lines from different quests take lanes of their own.
-	step := 1
-	if 2*w-1 <= invui.QuestCols {
-		step = 2
-	}
-	left := max(0, (invui.QuestCols-step*(w-1)-1)/2)
+	left := max(0, (invui.QuestCols-w)/2)
 	// cell is the canvas cell of a place, false for one that does not fit.
 	cell := func(col, row int) (int, bool) {
 		col = left + col
@@ -478,9 +472,9 @@ func questPage(v questData) *menuPage {
 		st := &lines[i][pt.piece]
 		st.drawn, st.done = true, st.done || done
 	}
-	lanes := questLanes(v.Lines, step)
+	lanes := questLanes(v.Lines)
 	for i, ln := range v.Lines {
-		for _, pt := range questPath(ln, step, lanes[i]) {
+		for _, pt := range questPath(ln, lanes[i]) {
 			draw(pt, ln.Done)
 		}
 	}
@@ -490,12 +484,12 @@ func questPage(v questData) *menuPage {
 		names[r*invui.QuestCols] = invui.CellFace("", "")
 	}
 	for _, n := range v.Nodes {
-		i, ok := cell(step*n.Col, n.Row)
+		i, ok := cell(n.Col, n.Row)
 		if !ok {
 			continue
 		}
 		if n.Via {
-			draw(questPart{step * n.Col, n.Row, invui.QuestThrough}, n.State == QuestDone)
+			draw(questPart{n.Col, n.Row, invui.QuestThrough}, n.State == QuestDone)
 			continue
 		}
 		pg.cell(i, dSlot{ID: n.ID, Icon: n.Icon, Tip: n.Tip, Selected: n.Tracked}, invui.KindRow, invui.KindStatic)
@@ -550,26 +544,41 @@ type questPart struct {
 	piece    invui.QuestPiece
 }
 
-// questPath is the pieces of a line whose upright part runs in the lane of
-// the given one of the step cells between its columns.
-func questPath(ln questLine, step, lane int) []questPart {
+// questPath is the pieces of a line that turns in the given lane of the gap
+// after its column. A line with a Turn takes the first lane there and in the
+// gap before the column it goes back to.
+func questPath(ln questLine, lane int) []questPart {
 	var out []questPart
-	for i := range step {
-		c, row := step*ln.Col+i, ln.From
-		if i > lane {
-			row = ln.To
+	add := func(col, row int, pieces ...invui.QuestPiece) {
+		for _, p := range pieces {
+			out = append(out, questPart{col, row, p})
 		}
-		if i > 0 {
-			out = append(out, questPart{c, row, invui.QuestThrough})
+	}
+	upright := func(col, from, to int, up, down invui.QuestPiece) {
+		for r := min(from, to); r < max(from, to); r++ {
+			add(col, r, down)
+			add(col, r+1, up)
 		}
-		out = append(out, questPart{c, row, invui.QuestOut})
-		if i == lane {
-			for r := min(ln.From, ln.To); r < max(ln.From, ln.To); r++ {
-				out = append(out, questPart{c, r, invui.QuestDown}, questPart{c, r + 1, invui.QuestUp})
-			}
-			row = ln.To
+	}
+	add(ln.Col, ln.From, invui.QuestOut)
+	switch {
+	case ln.Turn > 0:
+		upright(ln.Col, ln.From, ln.Turn, invui.QuestUp, invui.QuestDown)
+		add(ln.Col, ln.Turn, invui.QuestThrough, invui.QuestOut)
+		for c := ln.Col - 1; c >= ln.ToCol; c-- {
+			add(c, ln.Turn, invui.QuestThrough, invui.QuestOut, invui.QuestMid, invui.QuestIn)
 		}
-		out = append(out, questPart{c, row, invui.QuestIn})
+		c := ln.ToCol - 1
+		add(c, ln.Turn, invui.QuestMid, invui.QuestIn)
+		upright(c, ln.Turn, ln.To, invui.QuestUp, invui.QuestDown)
+		add(c, ln.To, invui.QuestMid, invui.QuestIn)
+	case lane == 0:
+		upright(ln.Col, ln.From, ln.To, invui.QuestUp, invui.QuestDown)
+		add(ln.Col, ln.To, invui.QuestMid, invui.QuestIn)
+	default:
+		add(ln.Col, ln.From, invui.QuestMid)
+		upright(ln.Col, ln.From, ln.To, invui.QuestUp2, invui.QuestDown2)
+		add(ln.Col, ln.To, invui.QuestIn)
 	}
 	return out
 }
@@ -577,13 +586,13 @@ func questPath(ln questLine, step, lane int) []questPart {
 // questLanes picks the lane of each line (questPath). The lines of a quest
 // share one, and a quest moves to another lane while that puts fewer pieces on
 // those of lines it has no end in common with.
-func questLanes(lines []questLine, step int) []int {
+func questLanes(lines []questLine) []int {
 	lanes := make([]int, len(lines))
 	overlap := func(at questLine, lane int) int {
 		mine := map[questPart][]int{}
 		for i, ln := range lines {
 			if ln.Col == at.Col && ln.From == at.From {
-				for _, pt := range questPath(ln, step, lane) {
+				for _, pt := range questPath(ln, lane) {
 					mine[pt] = append(mine[pt], lines[i].To)
 				}
 			}
@@ -593,7 +602,7 @@ func questLanes(lines []questLine, step int) []int {
 			if ln.Col != at.Col || ln.From == at.From {
 				continue
 			}
-			for _, pt := range questPath(ln, step, lanes[i]) {
+			for _, pt := range questPath(ln, lanes[i]) {
 				if tos, ok := mine[pt]; ok && !slices.Contains(tos, ln.To) {
 					n++
 				}
@@ -604,7 +613,7 @@ func questLanes(lines []questLine, step int) []int {
 	for range 4 {
 		for i, ln := range lines {
 			best, least := lanes[i], overlap(ln, lanes[i])
-			for lane := range step {
+			for lane := range invui.QuestLanes {
 				if n := overlap(ln, lane); n < least {
 					best, least = lane, n
 				}

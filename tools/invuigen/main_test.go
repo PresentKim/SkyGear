@@ -26,8 +26,12 @@ func TestQuestCanvasHoldsItsColumns(t *testing.T) {
 	if w := invui.QuestCols * questCellW; w > canvasW-6 {
 		t.Errorf("%d columns need %d pixels, the canvas has %d", invui.QuestCols, w, canvasW-6)
 	}
-	if laneX+2 > questCellW || laneX < questNode {
-		t.Errorf("lane at %d does not fit between a quest and the cell edge %d", laneX, questCellW)
+	// A turn is seen when the lane stands clear of the quests beside it and
+	// of the other lane.
+	for _, gap := range []int{laneX - questNode, lane2X - laneX - 2, questCellW - lane2X - 2} {
+		if gap < 4 {
+			t.Errorf("lanes at %d and %d leave a gap of %d in a cell of %d", laneX, lane2X, gap, questCellW)
+		}
 	}
 }
 

@@ -62,6 +62,10 @@ type Pos struct{ X, Y int }
 // that would pass it starts a new band to the right.
 const Rows = 15
 
+// Cols is how many columns the canvas has: a wider tree goes on under itself
+// (Layout.Turn).
+const Cols = 7
+
 // Layout is the placed tree of a chapter: where each node and each
 // entrance is, the parent in the column before each node's own (its line),
 // and the size. order lists the nodes in tree order and gates the entrances
@@ -76,6 +80,9 @@ type Layout struct {
 	// a node further than the next column, by ViaKey: kept free, so the
 	// quest book's line goes around the nodes between.
 	Vias map[string][]string
+	// Turn is the row left free between the two parts of a tree wider than
+	// Cols, 0 for none: the line between them runs back along it.
+	Turn int
 }
 
 // GateID is the place key of the entrance of an advancement of another
@@ -193,7 +200,42 @@ func layoutChapter(ch Chapter) Layout {
 		}
 		l.Line[a.ID] = from
 	}
+	if l.W > Cols {
+		l.fold(g)
+	}
 	return l
+}
+
+// fold moves the columns from the last one that a single line leads to under
+// the ones before it, one column in: the line comes down left of them.
+func (l *Layout) fold(g advGraph) {
+	for cut := min(Cols, l.W-1); cut > 0 && l.W-cut+1 <= Cols; cut-- {
+		lines, top, under := 0, Rows, 0
+		for k, p := range l.Pos {
+			if p.X < cut {
+				under = max(under, p.Y+1)
+				continue
+			}
+			top = min(top, p.Y)
+			for _, par := range g.parents[k] {
+				if l.Pos[par].X < cut {
+					lines++
+				}
+			}
+		}
+		if lines != 1 {
+			continue
+		}
+		l.Turn, l.W, l.H = under, 0, 0
+		for k, p := range l.Pos {
+			if p.X >= cut {
+				p = Pos{p.X - cut + 1, p.Y - top + under + 1}
+				l.Pos[k] = p
+			}
+			l.W, l.H = max(l.W, p.X+1), max(l.H, p.Y+1)
+		}
+		return
+	}
 }
 
 // withVias is the graph with a via point in every column a line passes

@@ -329,7 +329,7 @@ const (
 
 // QuestCols and QuestRows are the canvas of a quest book, within Cells.
 const (
-	QuestCols = 11
+	QuestCols = 7
 	QuestRows = 15
 )
 
@@ -357,7 +357,7 @@ const (
 	KindRare      = "§z§j"
 	KindEpic      = "§z§p"
 	// The state of a quest (open without one), a tag for what is new, and an
-	// entrance of a quest of another chapter, drawn without a frame.
+	// entrance of a quest of another chapter, drawn on a frame of its own.
 	KindDone   = "§z§5"
 	KindLocked = "§z§6"
 	KindNew    = "§z§9"
@@ -464,21 +464,33 @@ const FaceBytes = 3*CountChars + FacePathBytes
 var Faces = [][3]int{{TabIcon0, TabBtn0, Tabs}, {BarIcon0, BarBtn0, Bars}, {RowIcon0, RowBtn0, Rows}}
 
 // QuestPiece is a piece of the lines in a cell of a quest canvas. A quest
-// stands at the left of its cell; the lines run in the gap right of it.
+// stands at the left of its cell; the lines run in the gap right of it, where
+// they turn in one of QuestLanes lanes.
 type QuestPiece int
+
+// QuestLanes is how many lanes the gap right of a quest has.
+const QuestLanes = 2
 
 const (
 	// QuestThrough runs over the place of a quest, for a line that passes.
 	QuestThrough QuestPiece = iota
-	// QuestOut goes from the quest to the lane, QuestIn from the lane to
-	// the quest in the next column.
+	// QuestOut goes from the quest to the first lane, QuestMid from there to
+	// the second and QuestIn on to the quest in the next column.
 	QuestOut
+	QuestMid
 	QuestIn
-	// QuestUp and QuestDown are the lane above and below the middle.
+	// QuestUp and QuestDown are the first lane above and below the middle,
+	// QuestUp2 and QuestDown2 the second.
 	QuestUp
 	QuestDown
+	QuestUp2
+	QuestDown2
 	QuestPieces
 )
+
+// questMarks are the last characters of the markers of the pieces: none of the
+// codes the client puts before a name, nor its format codes.
+const questMarks = "0123456789hijmnp"
 
 // QuestLine is the kind marker of a piece, green when done. The pack has a
 // picture for each and shows it by its marker, as it does every other part
@@ -489,7 +501,7 @@ func QuestLine(p QuestPiece, done bool) string {
 	if done {
 		n++
 	}
-	return "§z§7§" + string(rune('0'+n))
+	return "§z§7§" + questMarks[n:n+1]
 }
 
 // FaceKindBytes and FaceTextBytes are the lengths of the kinds and of the

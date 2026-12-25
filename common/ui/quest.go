@@ -24,7 +24,7 @@ type QuestChapter struct {
 // QuestNode is a quest on the canvas: its column and row, icon, state and
 // tooltip, the quests it follows (Deps, each in the column before) and what
 // pressing it does. A Gate is the entrance of a quest of another chapter,
-// drawn without a frame. A Via is no quest but a place a line passes on its
+// drawn on a frame of its own. A Via is no quest but a place a line passes on its
 // way to a quest further than the next column.
 type QuestNode struct {
 	ID        string
@@ -39,11 +39,13 @@ type QuestNode struct {
 }
 
 // QuestBook is the content of QuestBookMenu. Heading is the text over the
-// canvas.
+// canvas. Turn is the free row a tree too wide for the canvas goes on under
+// (0 for none): the line from a quest above it to one below runs back along it.
 type QuestBook struct {
 	Chapters []QuestChapter
 	Heading  string
 	Nodes    []QuestNode
+	Turn     int
 }
 
 // questData is the data of the quest screen.
@@ -66,13 +68,16 @@ type questChapter struct {
 	New   bool   `json:"new"`
 }
 
-// questLine is a line from a place to one in the next column, done when both
-// its ends are.
+// questLine is a line from the place at column Col and row From to the one at
+// row To of the next column, done when both its ends are. With a Turn it goes
+// back along that row to column ToCol instead.
 type questLine struct {
-	Col  int  `json:"col"`
-	From int  `json:"from"`
-	To   int  `json:"to"`
-	Done bool `json:"done"`
+	Col   int  `json:"col"`
+	From  int  `json:"from"`
+	To    int  `json:"to"`
+	Turn  int  `json:"turn"`
+	ToCol int  `json:"toCol"`
+	Done  bool `json:"done"`
 }
 
 // questNodeD is a quest on the canvas, or a via (Via), which only its line
@@ -117,9 +122,17 @@ func QuestBookMenu(p *player.Player, title string, b QuestBook, actions ...Optio
 	}
 	for _, q := range b.Nodes {
 		for _, id := range q.Deps {
-			if from, ok := at[id]; ok && from.Col+1 == q.Col {
-				d.Lines = append(d.Lines, questLine{Col: from.Col, From: from.Row, To: q.Row, Done: from.State == QuestDone && q.State == QuestDone})
+			from, ok := at[id]
+			if !ok {
+				continue
 			}
+			ln := questLine{Col: from.Col, From: from.Row, To: q.Row, ToCol: q.Col, Done: from.State == QuestDone && q.State == QuestDone}
+			if from.Row < b.Turn && b.Turn < q.Row {
+				ln.Turn = b.Turn
+			} else if from.Col+1 != q.Col {
+				continue
+			}
+			d.Lines = append(d.Lines, ln)
 		}
 	}
 	showScreen(p, l, "quest", d)

@@ -111,6 +111,7 @@ func questBook(s *core.Session, lang string, tab advancement.Chapter) ui.QuestBo
 		}
 	}
 	l := advancement.LayoutOf(tab)
+	b.Turn = l.Turn
 	for _, a := range l.Order {
 		pos := l.Pos[a.ID]
 		q := ui.QuestNode{
