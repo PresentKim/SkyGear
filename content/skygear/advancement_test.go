@@ -119,7 +119,7 @@ func TestAdvancementTreeShowsEveryNode(t *testing.T) {
 }
 
 // TestAdvancementLayout: in every chapter a node sits right of each of its
-// parents, a parent in another chapter is an entrance left of its children,
+// parents, or under the free row the tree turns at, a parent in another chapter is an entrance left of its children,
 // no two places share a cell and every node with parents has the line of
 // one.
 func TestAdvancementLayout(t *testing.T) {
@@ -146,7 +146,7 @@ func TestAdvancementLayout(t *testing.T) {
 					key = advancement.GateID(id)
 				}
 				p, ok := l.Pos[key]
-				if !ok || p.X >= c.X {
+				if turned := p.Y < l.Turn && l.Turn < c.Y; !ok || p.X >= c.X && !turned {
 					t.Errorf("%s: %s at %v, its parent %s at %v", advancement.ChapterKeys[ch], a.ID, c, key, p)
 				}
 			}

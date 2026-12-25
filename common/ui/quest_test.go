@@ -20,6 +20,25 @@ func questMarks(pg *menuPage, col, row int) string {
 	return pg.items[invui.Cell0+row*invui.QuestCols+col].CustomName()
 }
 
+// wantPieces checks that the canvas of pg draws just the pieces want, by
+// column and row.
+func wantPieces(t *testing.T, pg *menuPage, want map[[2]int][]string) {
+	t.Helper()
+	for row := range invui.QuestRows {
+		for col := range invui.QuestCols {
+			name, cell := questMarks(pg, col, row), want[[2]int{col, row}]
+			if n := strings.Count(name, "§z§7"); n != len(cell) {
+				t.Errorf("cell %d,%d has %d pieces, want %d: %q", col, row, n, len(cell), name)
+			}
+			for _, w := range cell {
+				if !strings.Contains(name, w) {
+					t.Errorf("cell %d,%d = %q, want %q", col, row, name, w)
+				}
+			}
+		}
+	}
+}
+
 // TestQuestLines: a line goes out of its quest, along the lane, through the
 // vias and into the next quest, green only where both its ends are done.
 func TestQuestLines(t *testing.T) {
@@ -29,36 +48,35 @@ func TestQuestLines(t *testing.T) {
 		{ID: "v", Col: 1, Row: 2, State: QuestLocked, Via: true, Deps: []string{"a"}},
 		{ID: "c", Col: 2, Row: 2, State: QuestLocked, Deps: []string{"v"}, Run: nopRun},
 	}})
-	// Three columns leave one free between them: a's lines turn in the lane
-	// beside it.
-	left := (invui.QuestCols - 5) / 2
+	left := (invui.QuestCols - 3) / 2
 	line := invui.QuestLine
-	for _, c := range []struct {
-		col, row int
-		want     []string
-	}{
-		{0, 0, []string{line(invui.QuestOut, true), line(invui.QuestIn, true), line(invui.QuestDown, false)}},
-		{0, 1, []string{line(invui.QuestUp, false), line(invui.QuestDown, false)}},
-		{0, 2, []string{line(invui.QuestIn, false), line(invui.QuestUp, false)}},
-		{1, 0, []string{line(invui.QuestThrough, true), line(invui.QuestOut, true), line(invui.QuestIn, true)}},
-		{1, 2, []string{line(invui.QuestThrough, false), line(invui.QuestOut, false), line(invui.QuestIn, false)}},
-		{2, 0, nil},
-		{2, 2, []string{line(invui.QuestThrough, false), line(invui.QuestOut, false), line(invui.QuestIn, false)}},
-		{4, 2, nil},
-	} {
-		name := questMarks(pg, left+c.col, c.row)
-		if n := strings.Count(name, "§z§7"); n != len(c.want) {
-			t.Errorf("cell %d,%d has %d pieces, want %d: %q", c.col, c.row, n, len(c.want), name)
-		}
-		for _, w := range c.want {
-			if !strings.Contains(name, w) {
-				t.Errorf("cell %d,%d = %q, want %q", c.col, c.row, name, w)
-			}
-		}
-	}
+	wantPieces(t, pg, map[[2]int][]string{
+		{left, 0}:     {line(invui.QuestOut, true), line(invui.QuestMid, true), line(invui.QuestIn, true), line(invui.QuestDown, false)},
+		{left, 1}:     {line(invui.QuestUp, false), line(invui.QuestDown, false)},
+		{left, 2}:     {line(invui.QuestMid, false), line(invui.QuestIn, false), line(invui.QuestUp, false)},
+		{left + 1, 2}: {line(invui.QuestThrough, false), line(invui.QuestOut, false), line(invui.QuestMid, false), line(invui.QuestIn, false)},
+	})
 	if len(questMarks(pg, 0, 1)) != invui.FaceBytes {
 		t.Error("the first cell of a row must keep the row on the page")
 	}
+}
+
+// TestQuestTurn: the line between the parts of a folded tree goes down to the
+// free row, back along it and down left of the quest it leads to.
+func TestQuestTurn(t *testing.T) {
+	pg := questCanvas(QuestBook{Turn: 1, Nodes: []QuestNode{
+		{ID: "a", Col: invui.QuestCols - 1, Row: 0, Run: nopRun},
+		{ID: "b", Col: invui.QuestCols - 2, Row: 2, Deps: []string{"a"}, Run: nopRun},
+	}})
+	last := invui.QuestCols - 1
+	line := func(p invui.QuestPiece) string { return invui.QuestLine(p, false) }
+	wantPieces(t, pg, map[[2]int][]string{
+		{last, 0}:     {line(invui.QuestOut), line(invui.QuestDown)},
+		{last, 1}:     {line(invui.QuestThrough), line(invui.QuestOut), line(invui.QuestUp)},
+		{last - 1, 1}: {line(invui.QuestThrough), line(invui.QuestOut), line(invui.QuestMid), line(invui.QuestIn)},
+		{last - 2, 1}: {line(invui.QuestMid), line(invui.QuestIn), line(invui.QuestDown)},
+		{last - 2, 2}: {line(invui.QuestUp), line(invui.QuestMid), line(invui.QuestIn)},
+	})
 }
 
 // TestQuestMarks: a quest's cell says its state, what is new and tracked, and
@@ -97,10 +115,10 @@ func TestQuestMarks(t *testing.T) {
 }
 
 // TestQuestLanes: two quests whose lines would run over each other take lanes
-// of their own where there is a free column.
+// of their own.
 func TestQuestLanes(t *testing.T) {
 	lines := []questLine{{Col: 0, From: 0, To: 2}, {Col: 0, From: 1, To: 3}}
-	if l := questLanes(lines, 2); l[0] == l[1] {
+	if l := questLanes(lines); l[0] == l[1] {
 		t.Errorf("both lines in lane %d", l[0])
 	}
 }

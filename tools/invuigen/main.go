@@ -1473,20 +1473,20 @@ func planeDefs(d obj, keyButton func(string) obj) {
 
 // The quest book's window, its chapter list and the cells of its canvas: a
 // quest is an 18 pixel shape at a cell's top left, the rest of the cell the
-// gaps a line runs through, its lane at laneX. The window is as tall as the
+// gaps a line runs through, its lanes at laneX and lane2X. The window is as tall as the
 // other menu windows, so with the toolbar over it it fits the same screens.
 // It is at most 376 wide, the narrowest GUI a desktop client draws (the
 // wiki's JSON UI rules LAY-47 and LAY-78): a wider window lost its right edge
-// on a 1128x750 window. The widest chapter takes all 11 columns, so the cells
-// and the chapter list are narrower instead of the canvas.
+// on a 1128x750 window.
 const (
 	questW, questH         = 376, 166
 	questSideW             = 100
-	questCellW, questCellH = 23, 24
-	// questNode is the size of a quest at the left of its cell, laneX where
-	// the lines run up and down in the gap right of it.
-	questNode = 18
-	laneX     = 20
+	questCellW, questCellH = 36, 24
+	// questNode is the size of a quest at the left of its cell, laneX and
+	// lane2X where the lines run up and down in the gap right of it: far
+	// enough from the quests on both sides that a turn is seen.
+	questNode     = 18
+	laneX, lane2X = 24, 30
 )
 
 func questDefs(d obj, gap func(int) obj) {
@@ -1504,9 +1504,12 @@ func questDefs(d obj, gap func(int) obj) {
 	}{
 		invui.QuestThrough: {"through", []any{questNode, 2}, []any{0, 8}},
 		invui.QuestOut:     {"out", []any{laneX + 2 - questNode, 2}, []any{questNode, 8}},
-		invui.QuestIn:      {"in", []any{questCellW - laneX, 2}, []any{laneX, 8}},
+		invui.QuestMid:     {"mid", []any{lane2X - laneX, 2}, []any{laneX + 2, 8}},
+		invui.QuestIn:      {"in", []any{questCellW - lane2X - 2, 2}, []any{lane2X + 2, 8}},
 		invui.QuestUp:      {"up", []any{2, 10}, []any{laneX, 0}},
 		invui.QuestDown:    {"down", []any{2, questCellH - 8}, []any{laneX, 8}},
+		invui.QuestUp2:     {"up2", []any{2, 10}, []any{lane2X, 0}},
+		invui.QuestDown2:   {"down2", []any{2, questCellH - 8}, []any{lane2X, 8}},
 	} {
 		piece := invui.QuestPiece(p)
 		lines = append(lines,
@@ -1517,6 +1520,7 @@ func questDefs(d obj, gap func(int) obj) {
 	node := []any{
 		marked("frame", "quest_node", box, []any{0, 0}, 3, "((#hover_text - '"+invui.KindGate+"') = #hover_text)"),
 		marked("done", "quest_node_done", box, []any{0, 0}, 4, "(((#hover_text - '"+invui.KindGate+"') = #hover_text) and (not ((#hover_text - '"+invui.KindDone+"') = #hover_text)))"),
+		marked("gate", "quest_node_gate", box, []any{0, 0}, 3, has(invui.KindGate)),
 		marked("chosen", "slot_chosen", box, []any{0, 0}, 5, has(invui.KindChosen)),
 		obj{"icon": with(faceIcon([]any{12, 12}), obj{"layer": 6, "offset": []any{3, 3}, "anchor_from": "top_left", "anchor_to": "top_left"})},
 		marked("locked", "quest_node_locked", box, []any{0, 0}, 8, has(invui.KindLocked)),
