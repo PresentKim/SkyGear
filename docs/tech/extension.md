@@ -405,7 +405,7 @@ MONITOR 구독자는 이벤트를 가공하지도 취소하지도 않는다. MON
 - `Death`, `Respawn`: 사냥꾼이 죽으면 `dimension.died`(NORMAL)가 판을 실패로 끝낸다. 맡겨 둔 소지품과 보상이 그때 돌아오고 `achievement.death`(MONITOR)가 죽음을 센다. 부활할 때 `dimension.respawned`(LOW)가 부활할 자리를 들어왔던 자리로 고친 뒤에 `tinker.restoreFood`(NORMAL)가 허기를 되돌린다. 인벤토리는 플랫폼의 핸들러가 모든 죽음에서 지킨다(`platform/instance` 의 `HandleDeath`).
 - `ItemDamage`: `tinker.ironHammer`(LOW)가 피해를 0 으로 고친 뒤에 `autofill.broken`(HIGH)이 읽는다.
 - `BlockPlace`: `netstore.place`(HIGH)는 `machine.place`(NORMAL)가 블록 설치를 미뤄 둔 뒤에 망을 버린다.
-- `Leave`: 기능이 퇴장 때 하는 일(`dimension.leave`, `expand.stop`, NORMAL)이 클라이언트에 남은 것을 지우는 정리(`look.clear`, `screens.board`, `progress.recipes`, HIGHEST)보다 먼저다. 확장 모드가 끝나면 사이드바를 다시 그리고, 사냥이 끝나면 레시피를 다시 보낼 수 있다.
+- `Leave`: 기능이 퇴장 때 하는 일(`dimension.leave`, `expand.stop`, NORMAL)이 클라이언트에 남은 것을 지우는 정리(`look.clear`, `wand.clear`, `screens.board`, `progress.recipes`, HIGHEST)보다 먼저다. 확장 모드가 끝나면 사이드바를 다시 그리고, 사냥이 끝나면 레시피를 다시 보낼 수 있다.
 - `Join`: `screens.menuItem`(LOWEST)이 처음 들어온 플레이어의 8번 칸에 메뉴 아이템을 둔 뒤에 아이템을 주는 입장 단계(`fairy.backfillDust`, NORMAL)가 돈다. 쌓아 둔 요정 가루가 여덟 묶음을 넘어도 메뉴 아이템이 가루를 덮어쓰지 않는다. `dimension.joined`(LOW)도 그 단계보다 먼저다. 서버가 멈출 때 이차원에 있던 플레이어는 맡겨 둔 소지품을 먼저 돌려받고, 가루는 돌려받은 인벤토리에 들어간다.
 - `Second`: `progress.checkHeld`(LOW)가 플레이어가 든 아이템을 읽어 파트에 둔 뒤에 `dimension.second`(NORMAL)가 `RetireItems` 로 아이템을 정리한다. `progress.collection`(MONITOR)이 그 파트를 읽는다.
 

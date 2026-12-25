@@ -179,7 +179,7 @@ func lookedAt(p *player.Player, tx *world.Tx) (cube.Pos, cube.Face, bool) {
 }
 
 // ShowPreview shows p, holding a wand, the blocks a click on the block it
-// looks at would place, behind green glass that the crosshair goes
+// looks at would place, as green block ghosts that the crosshair goes
 // through, only to p (hiding them otherwise).
 func ShowPreview(s *core.Session, p *player.Player, tx *world.Tx) {
 	held, _ := p.HeldItems()
@@ -203,12 +203,12 @@ func PreviewLooks(placed []Placement) map[cube.Pos]preview.Look {
 		if i >= previewMax {
 			break
 		}
-		looks[pl.Pos] = preview.Fill(preview.WandColour, pl.Block)
+		looks[pl.Pos] = preview.Fill(pl.Block)
 	}
 	return looks
 }
 
-// HidePreview shows p the real blocks where its preview was, if any.
+// HidePreview removes p's preview, if any.
 func HidePreview(s *core.Session, p *player.Player) {
 	preview.Clear(s, p, p.Tx(), previewOwner)
 }
