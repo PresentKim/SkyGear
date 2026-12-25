@@ -363,6 +363,49 @@ func TestBarrelLiquidHeight(t *testing.T) {
 	}
 }
 
+// TestBarrelRefill: plants put into a barrel with less than 1000 mB of water
+// make up for what is missing, in the part of the minute they are of a full
+// barrel.
+func TestBarrelRefill(t *testing.T) {
+	for _, soaked := range []int{125, 500, 875} {
+		s := coretest.Session(t)
+		coretest.LoadAround(s)
+		h := coretest.SpawnPlayer(s)
+		pos := machinetest.Pos
+		coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+			tx.SetBlock(pos, farm.Barrel{Wood: "oak"}, nil)
+			farm.StateOf(s.Session).Barrels = map[string]*farm.BarrelRecord{farm.CropKey(pos): {Count: farm.MatterCapacity, Water: true, Soaked: soaked, Clay: 1}}
+			seeds := item.NewStack(block.WheatSeeds{}, 64)
+			ctx := &item.UseContext{}
+			if !farm.UseBarrel(s.Session, p, tx, pos, tx.Block(pos).(farm.Barrel), seeds, ctx) || ctx.CountSub != 1 {
+				t.Fatalf("%d mB missing: the hand put in %d seeds", soaked, ctx.CountSub)
+			}
+			want := soaked * farm.MatterCapacity / machine.BucketMB
+			if n := itemio.Insert(tx, pos, cube.FaceUp, seeds); n != want-1 {
+				t.Fatalf("%d mB missing: took %d more seeds, want %d", soaked, n, want-1)
+			}
+			now, _, _ := s.Clock.Now()
+			rec := farm.BarrelAt(s.Session, pos)
+			delay := time.Minute * time.Duration(soaked) / machine.BucketMB
+			if got := rec.ReadyAt - now; got > delay || got < delay-time.Second {
+				t.Errorf("%d mB missing: water in %v, want %v", soaked, got, delay)
+			}
+			farm.TickBarrels(s.Session, tx)
+			if rec.Water {
+				t.Error("water before its time")
+			}
+			rec.ReadyAt = now
+			farm.TickBarrels(s.Session, tx)
+			if rec.WaterMB() != machine.BucketMB || rec.Clay != 1 || rec.Refill != 0 || tx.Block(pos).(farm.Barrel).Stage != farm.BarrelWater {
+				t.Errorf("%d mB missing: refilled to %+v", soaked, rec)
+			}
+			if n := itemio.Insert(tx, pos, cube.FaceUp, seeds); n != 0 {
+				t.Errorf("a full barrel took %d seeds", n)
+			}
+		})
+	}
+}
+
 func TestEmptyBarrelTakesItsLiquidBack(t *testing.T) {
 	water := item.NewStack(item.Bucket{Content: item.LiquidBucketContent(block.Water{Depth: 8, Still: true})}, 1)
 	cases := []struct {
