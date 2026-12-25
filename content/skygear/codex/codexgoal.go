@@ -52,7 +52,7 @@ func codexRecipeOf(it item.Stack) (recipeStep, bool) {
 			case item.Stack:
 				st = need
 			case recipe.ItemTag:
-				st = tagStack(need)
+				st = TagStack(need)
 			}
 			if st.Empty() {
 				step.ins = nil

@@ -107,7 +107,7 @@ func TestQuestShowsResearchStep(t *testing.T) {
 		t.Fatalf("rows %q", rowsText(q))
 	}
 	progress.StateOf(s.Session).Researched = map[string]bool{g.ID: true}
-	if q := screens.QuestPanel(s.Session, i18n.Default, nil); !strings.HasPrefix(rowsText(q), "§e제작대에서 조합|") {
+	if q := screens.QuestPanel(s.Session, i18n.Default, nil); !strings.HasPrefix(rowsText(q), "§f제작대에서 조합|") {
 		t.Fatalf("rows after the research %q", rowsText(q))
 	}
 }

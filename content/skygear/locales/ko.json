@@ -2205,6 +2205,8 @@
  "advancement.node.untrack": "추적 해제",
  "look.detail.cycle": "주기 §f%d틱 §7· 남은 §f%d틱",
  "look.detail.cycleOnly": "주기 §f%d틱",
+ "sidebar.quest.craft": "제작대에서 조합",
+ "sidebar.quest.craftHand": "인벤토리에서 조합",
  "vanilla.item.wheat": "밀",
  "sidebar.quest.research": "연구대에서 연구",
  "sidebar.quest.stars": "별",

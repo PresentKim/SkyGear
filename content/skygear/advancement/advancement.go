@@ -41,6 +41,9 @@ type Advancement struct {
 	// that names none (an event, or an item no research opens or one got
 	// another way than its recipe); it comes before the item's recipe.
 	Guide string
+	// From is an ingredient of the recipe the quest panel shows for Item,
+	// when that is not the first one registered (naming.UnlockName form).
+	From string
 }
 
 // Advancements done by events (advance).
@@ -104,7 +107,7 @@ var Tree = []Advancement{
 	{ID: "sieve", Chapter: ChapterSieve, Parents: []string{"string"}, NameKey: "advancement.sieve.name", HintKey: "advancement.sieve.hint", Item: "skygear:sieve"},
 	{ID: "mesh_string", Chapter: ChapterSieve, Parents: []string{"sieve"}, NameKey: "advancement.mesh_string.name", HintKey: "advancement.mesh_string.hint", Item: "skygear:mesh_string"},
 	{ID: Sift, Chapter: ChapterSieve, Parents: []string{"mesh_string", "gravel"}, Event: true, NameKey: "advancement.sift.name", HintKey: "advancement.sift.hint", Icon: "gravel", Guide: "sieve"},
-	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest"},
+	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest", From: "oak_planks"},
 	{ID: "wood_hopper", Chapter: ChapterLogistics, NameKey: "advancement.wood_hopper.name", Parents: []string{"chest"}, HintKey: "advancement.wood_hopper.hint", Item: "skygear:wood_hopper"},
 	{ID: "mesh_flint", Chapter: ChapterSieve, Parents: []string{"mesh_string"}, NameKey: "advancement.mesh_flint.name", HintKey: "advancement.mesh_flint.hint", Item: "skygear:mesh_flint"},
 	{ID: "ore_block", Chapter: ChapterSieve, NameKey: "advancement.ore_block.name", Parents: []string{Sift}, HintKey: "advancement.ore_block.hint", Item: "iron_ore"},
@@ -372,6 +375,27 @@ func HintSteps(lang string, a *Advancement) []HintStep {
 		last.Lines = append(last.Lines, r)
 	}
 	return steps
+}
+
+// CraftKeys are the catalog keys of the hint steps that craft the
+// advancement's item: at the crafting table and in the inventory.
+var CraftKeys = []string{"sidebar.quest.craft", "sidebar.quest.craftHand"}
+
+// CraftStep is the key of CraftKeys of the step that crafts a's item. The
+// hint in the default language says it, as not every language cuts its hints
+// into steps.
+func CraftStep(a *Advancement) (string, bool) {
+	if a.Item == "" {
+		return "", false
+	}
+	for _, st := range HintSteps(i18n.Default, a) {
+		for _, k := range CraftKeys {
+			if st.Where == i18n.T(i18n.Default, k) {
+				return k, true
+			}
+		}
+	}
+	return "", false
 }
 
 // FlatHint is an advancement's hint in lang on one line.

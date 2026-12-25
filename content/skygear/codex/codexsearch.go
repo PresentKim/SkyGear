@@ -201,7 +201,7 @@ func Relevant() map[string]bool {
 					case item.Stack:
 						add(need.Item())
 					case recipe.ItemTag:
-						if t := tagStack(need); !t.Empty() {
+						if t := TagStack(need); !t.Empty() {
 							add(t.Item())
 						}
 					}
