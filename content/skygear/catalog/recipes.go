@@ -324,4 +324,11 @@ func RegisterMasonryRecipes() {
 	add(block.Slab{Block: block.Stone{}}, 6, 3, stone, stone, stone)
 	add(block.Stairs{Block: block.Stone{}}, 4, 3, stone, empty, empty, stone, stone, empty, stone, stone, stone)
 	add(block.StoneBricks{}, 4, 2, stone, stone, stone, stone)
+	// The crafting data names some ingredients with their meta
+	// ("minecraft:sand:0"), which Dragonfly skips: the two of those
+	// recipes an advancement asks for.
+	sand := item.NewStack(block.Sand{}, 1)
+	meal := item.NewStack(item.BoneMeal{}, 1)
+	add(block.Sandstone{}, 1, 2, sand, sand, sand, sand)
+	add(block.Bone{}, 1, 3, meal, meal, meal, meal, meal, meal, meal, meal, meal)
 }
