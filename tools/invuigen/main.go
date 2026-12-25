@@ -1555,7 +1555,7 @@ func homeDefs(d obj) {
 			obj{"bg": rect(lobbyDark, []any{96, 4}, nil, 1)},
 			obj{"fill": with(slots("vertical", []any{94, 2}, []any{at("f", "home_fill", cellSlot(invui.HomeFillCell), nil)}), with(obj{"offset": []any{1, 1}, "layer": 2}, top))},
 		), with(obj{"layer": 4, "offset": []any{33, 21}}, top))},
-		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 27}}, top)),
+		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 26}}, top)),
 	), pos("top_left", 8, 7))
 
 	// The square buttons at the top right, the label as the tooltip, the
@@ -1577,19 +1577,21 @@ func homeDefs(d obj) {
 	), obj{"bindings": shown(filled)})
 	corner := with(slots("horizontal", []any{"100%c", 22}, corners), pos("top_right", -8, 9))
 
-	// The tiles down the left.
+	// Keep the caption above the bottom bevel, including the Korean
+	// font's baseline gap. Allow one line for "Titles & Looks" too.
+	const tileW = 58
 	sides := []any{}
 	for i := 0; i < invui.HomeSides; i++ {
 		si, sb := row(invui.HomeSideRow0 + i)
 		sides = append(sides, at(fmt.Sprintf("s%d", i), "home_tile", si, with(face(si, sb), obj{"$badge_index": ix(cellSlot(invui.HomeSideBadge0 + i))})))
 	}
-	d["home_tile"] = with(panel([]any{38, 32},
-		obj{"b": press(with(flatButton([]any{38, 28}, "lobby", false), top), "")},
-		obj{"i": with(icon(14), obj{"layer": 3, "offset": []any{0, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-		obj{"l": faceLabel(white, 0.79, []any{36, "default"}, obj{"layer": 4, "offset": []any{0, 19}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+	d["home_tile"] = with(panel([]any{tileW, 32},
+		obj{"b": press(with(flatButton([]any{tileW, 28}, "lobby", false), top), "")},
+		obj{"i": with(icon(14), obj{"layer": 3, "offset": []any{0, 2}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+		obj{"l": faceLabel(white, 0.79, []any{tileW - 6, "default"}, obj{"layer": 4, "offset": []any{0, 16}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "offset": []any{4, -3}, "anchor_from": "top_right", "anchor_to": "top_right"})},
 	), obj{"bindings": shown(filled)})
-	side := with(slots("vertical", []any{38, "100%c"}, sides), pos("top_left", 8, 53))
+	side := with(slots("vertical", []any{tileW, "100%c"}, sides), pos("top_left", 8, 53))
 
 	// The feed at the bottom left.
 	feeds := []any{}
@@ -1643,7 +1645,7 @@ func homeDefs(d obj) {
 	d["home_play_sub"] = panel([]any{150, 6}, obj{"l": label(rgb(0xe3, 0xf5, 0xda), 0.79, []any{"100%", "default"}, obj{"text_alignment": "center"})})
 	play := panel([]any{156, 30},
 		obj{"b": slots("vertical", []any{156, 30}, []any{at("p", "home_play", playI, face(playI, playB))})},
-		obj{"sub": with(slots("vertical", []any{150, 6}, []any{at("s", "home_play_sub", cellSlot(invui.HomeSubCell), nil)}), obj{"layer": 5, "offset": []any{0, -5}, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle"})},
+		obj{"sub": with(slots("vertical", []any{150, 6}, []any{at("s", "home_play_sub", cellSlot(invui.HomeSubCell), nil)}), obj{"layer": 5, "offset": []any{0, -6}, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle"})},
 	)
 	manageI, manageB := row(invui.HomeManageRow)
 	lightButton := func(w, h int) obj {

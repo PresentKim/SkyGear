@@ -9376,7 +9376,7 @@
                 "layer": 4,
                 "offset": [
                   33,
-                  27
+                  26
                 ],
                 "orientation": "vertical",
                 "size": [
@@ -9542,7 +9542,7 @@
           ],
           "orientation": "vertical",
           "size": [
-            38,
+            58,
             "100%c"
           ],
           "type": "stack_panel"
@@ -9870,7 +9870,7 @@
                       "layer": 5,
                       "offset": [
                         0,
-                        -5
+                        -6
                       ],
                       "orientation": "vertical",
                       "size": [
@@ -10965,7 +10965,7 @@
           ],
           "layer": 1,
           "size": [
-            38,
+            58,
             28
           ],
           "type": "panel"
@@ -10990,7 +10990,7 @@
           "layer": 3,
           "offset": [
             0,
-            4
+            2
           ],
           "orientation": "vertical",
           "size": [
@@ -11028,10 +11028,10 @@
           "localize": false,
           "offset": [
             0,
-            19
+            16
           ],
           "size": [
-            36,
+            52,
             "default"
           ],
           "text": "#text",
@@ -11066,7 +11066,7 @@
       }
     ],
     "size": [
-      38,
+      58,
       32
     ],
     "type": "panel"

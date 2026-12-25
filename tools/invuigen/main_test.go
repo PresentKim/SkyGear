@@ -42,3 +42,21 @@ func TestSearchFieldBackgroundsStretch(t *testing.T) {
 		}
 	}
 }
+
+// The bottom three pixels of a lobby tile are bevel and shadow. Reserve
+// eight pixels for one caption at scale 0.79 including the font baseline.
+func TestHomeTileCaptionFits(t *testing.T) {
+	controls := defs()["home_tile"].(obj)["controls"].([]any)
+	button := controls[0].(obj)["b"].(obj)["size"].([]any)
+	icon := controls[1].(obj)["i"].(obj)
+	caption := controls[2].(obj)["l"].(obj)
+	y := caption["offset"].([]any)[1].(int)
+	bottom := icon["offset"].([]any)[1].(int) + icon["size"].([]any)[1].(int)
+	if y < bottom || y+8 > button[1].(int)-3 {
+		t.Fatalf("caption at %d overlaps the icon or bevel", y)
+	}
+	w := caption["size"].([]any)[0].(int)
+	if w < 52 || w > button[0].(int)-6 {
+		t.Fatalf("caption width %d leaves no room for the label or padding", w)
+	}
+}
