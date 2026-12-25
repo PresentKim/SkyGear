@@ -2,7 +2,6 @@
     "ui_defs": [
         "ui/custom_pocket_containers.json",
         "ui/sg_quick.json",
-        "ui/sg_inventory.json",
         "ui/sg_quick_match.json",
         "ui/sg_menu.json",
         "ui/inventoryui/vertical_screen.json",
