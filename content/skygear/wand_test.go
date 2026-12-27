@@ -112,11 +112,11 @@ func TestAutofillPlace(t *testing.T) {
 // TestPreviewGlassBlock: there is a preview glass for every colour, each
 // drawing the vanilla stained glass of its colour, with collision and
 // selection boxes of no size (a point off the corner, as an all-zero box
-// means none set and the full cube), and none is an item to give. The wand
-// shows green and the hammer's vein blue.
+// means none set and the full cube), and none is an item to give. The
+// hammer's vein is blue.
 func TestPreviewGlassBlock(t *testing.T) {
-	if preview.WandColour != item.ColourGreen() || preview.VeinColour != item.ColourBlue() {
-		t.Fatalf("wand %v, vein %v, want green and blue", preview.WandColour, preview.VeinColour)
+	if preview.VeinColour != item.ColourBlue() {
+		t.Fatalf("vein %v, want blue", preview.VeinColour)
 	}
 	for _, c := range item.Colours() {
 		g := preview.Glass{Colour: c}

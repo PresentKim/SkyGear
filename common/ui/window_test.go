@@ -53,8 +53,7 @@ func windowScreens() map[string]func() {
 		"quest": func() {
 			QuestBookMenu(p, "발전과제", QuestBook{
 				Chapters: []QuestChapter{{Name: "시작", Icon: "textures/ui/confirm", Count: "1/2", On: true, Run: nop}},
-				Nodes:    []QuestNode{{ID: "a", Icon: "textures/ui/confirm", State: QuestDone}, {ID: "b", X: 1, Icon: "textures/ui/confirm", State: QuestOpen, Deps: []string{"a"}}},
-				Key:      "q",
+				Nodes:    []QuestNode{{ID: "a", Icon: "textures/ui/confirm", State: QuestDone}, {ID: "b", Col: 1, Icon: "textures/ui/confirm", State: QuestOpen, Deps: []string{"a"}}},
 			}, Option{Label: BackToken + "뒤로", Run: nop})
 		},
 		"search": func() {
@@ -72,18 +71,5 @@ func TestWindowSize(t *testing.T) {
 		if sizes := shownSizes(show); len(sizes) != 1 || sizes[0] != "326x166" {
 			t.Errorf("%s: window sizes %v, want one 326x166", name, sizes)
 		}
-	}
-}
-
-// TestQuestLinesDoneOnTop: of two lines leaving one quest, the done one is
-// drawn after the locked one, so the shared piece shows done.
-func TestQuestLinesDoneOnTop(t *testing.T) {
-	segs := questLines([]QuestNode{
-		{ID: "a", State: QuestDone},
-		{ID: "c", X: 1, Y: 1, State: QuestLocked, Deps: []string{"a"}},
-		{ID: "b", X: 1, State: QuestDone, Deps: []string{"a"}},
-	})
-	if last := segs[len(segs)-1]; last.class != "oui-line-seg done" {
-		t.Fatalf("last line %q", last.class)
 	}
 }

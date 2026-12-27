@@ -1,15 +1,14 @@
 // Package preview shows players blocks that are not in the world: the cells
 // the construction wand would fill, and the blocks the iron hammer's vein
-// would break. Only the player is sent the blocks (UpdateBlock on layer 0,
-// the block, and layer 1, the liquid layer); the world is unchanged.
+// would break. Only the player is sent them; the world is unchanged.
 //
-// A cell to be filled gets Glass (in the feature's colour) on layer 0 and the block it would get on
-// layer 1. Glass has no selection or collision box, so the crosshair, the
-// clicks and the player go through the cell to what is behind it, and the
-// block still shows. A block to be broken keeps its layer 0 and gets the
-// vanilla stained glass of the colour on layer 1: the client does not draw
-// a custom block (Glass) on layer 1 under a solid block, the vanilla glass
-// it does.
+// A cell to be filled gets a block ghost (ghost.go): an entity holding the
+// block it would get. The client's blocks stay as they are, so the
+// crosshair, the clicks and the player go through the cell to what is
+// behind it. A block to be broken is marked with an UpdateBlock: it keeps
+// its layer 0 and gets the vanilla stained glass of the colour on layer 1,
+// the liquid layer. The client does not draw a custom block (Glass) on
+// layer 1 under a solid block, the vanilla glass it does.
 package preview
 
 import (
@@ -33,13 +32,9 @@ import (
 // players, never placed in a world, and has no item.
 type Glass struct{ Colour item.Colour }
 
-// Each feature shows its preview in its own colour.
-var (
-	// WandColour is the construction wand's cells to fill.
-	WandColour = item.ColourGreen()
-	// VeinColour is the iron hammer's blocks to break.
-	VeinColour = item.ColourBlue()
-)
+// VeinColour is the colour of the iron hammer's blocks to break. (The
+// construction wand's cells to fill are green, the texture of the ghosts.)
+var VeinColour = item.ColourBlue()
 
 // GlassTexture is the atlas key of the texture of the glass of colour c.
 func GlassTexture(c item.Colour) string { return "skygear_preview_glass_" + c.String() }
@@ -79,14 +74,15 @@ func init() {
 }
 
 // Look is what a player is shown at a cell: the blocks of its two layers, a
-// nil layer being the real one.
+// nil layer being the real one, and the block of the ghost over it, nil for
+// none.
 type Look struct {
 	Block, Liquid world.Block
+	Ghost         world.Block
 }
 
-// Fill is the look of an empty cell that would get b: the glass of colour
-// c, with b on the liquid layer.
-func Fill(c item.Colour, b world.Block) Look { return Look{Block: Glass{Colour: c}, Liquid: b} }
+// Fill is the look of a cell that would get b: a ghost of b.
+func Fill(b world.Block) Look { return Look{Ghost: b} }
 
 // Mark is the look of a block that is marked (to be broken): the block
 // itself, with the vanilla stained glass of colour c on the liquid layer.
@@ -120,26 +116,28 @@ func Set(s *core.Session, p *player.Player, tx *world.Tx, owner string, looks ma
 		shown.Of(s)[p.H()] = all
 	}
 	old := all[owner]
-	if len(looks) == 0 {
-		delete(all, owner)
-	} else {
-		all[owner] = looks
+	delete(all, owner) // all is now the other previews
+	was := func(pos cube.Pos) Look {
+		if l, ok := old[pos]; ok {
+			return l
+		}
+		l, _ := shownBy(all, pos)
+		return l
+	}
+	for pos, l := range looks {
+		if o := was(pos); !same(o, l) {
+			send(s, p, tx, pos, l, o)
+		}
 	}
 	for pos, l := range old {
 		if _, kept := looks[pos]; kept {
 			continue
 		}
-		if other, ok := shownBy(all, pos); ok {
-			send(p, tx, pos, other, l)
-		} else {
-			send(p, tx, pos, Look{}, l)
-		}
+		other, _ := shownBy(all, pos)
+		send(s, p, tx, pos, other, l)
 	}
-	for pos, l := range looks {
-		if o, ok := old[pos]; ok && same(o, l) {
-			continue
-		}
-		send(p, tx, pos, l, old[pos])
+	if len(looks) > 0 {
+		all[owner] = looks
 	}
 	if len(all) == 0 {
 		delete(shown.Of(s), p.H())
@@ -169,7 +167,7 @@ func shownBy(all map[string]map[cube.Pos]Look, pos cube.Pos) (Look, bool) {
 	return Look{}, false
 }
 
-// Views are what p is sent to show l at pos where it was shown was: each
+// Views are the blocks p is sent to show l at pos where it was shown was: each
 // layer l sets, and each layer was set that l leaves to the world, real.
 func Views(tx *world.Tx, pos cube.Pos, l, was Look) []View {
 	var block0, liquid []View
@@ -199,7 +197,10 @@ func Views(tx *world.Tx, pos cube.Pos, l, was Look) []View {
 	return append(block0, liquid...)
 }
 
-func send(p *player.Player, tx *world.Tx, pos cube.Pos, l, was Look) {
+func send(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, l, was Look) {
+	if !sameBlock(l.Ghost, was.Ghost) {
+		setGhost(s, p, pos, l.Ghost)
+	}
 	if tx == nil {
 		return
 	}
@@ -208,7 +209,9 @@ func send(p *player.Player, tx *world.Tx, pos cube.Pos, l, was Look) {
 	}
 }
 
-func same(a, b Look) bool { return sameBlock(a.Block, b.Block) && sameBlock(a.Liquid, b.Liquid) }
+func same(a, b Look) bool {
+	return sameBlock(a.Block, b.Block) && sameBlock(a.Liquid, b.Liquid) && sameBlock(a.Ghost, b.Ghost)
+}
 
 func sameBlock(a, b world.Block) bool {
 	if a == nil || b == nil {

@@ -8,6 +8,7 @@ import (
 	_ "unsafe" // go:linkname
 
 	"github.com/df-mc/dragonfly/server/block/cube"
+	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/player/skin"
 	"github.com/df-mc/dragonfly/server/player/title"
@@ -46,22 +47,18 @@ func write(p *player.Player, pk packet.Packet) {
 }
 
 // PlayLocalSound follows the listener through teleports and camera changes.
-// Loop on the client to avoid a network round trip at the loop boundary.
-func PlayLocalSound(p *player.Player, name string, loop bool) {
-	pk := &packet.PlaySound{
+func PlayLocalSound(p *player.Player, name string) {
+	write(p, &packet.PlaySound{
 		SoundName: name, Position: vec32(p.Position()), Volume: 1, Pitch: 1,
 		BypassListenerRangeCheck: true,
 		AttachOptions:            protocol.Option(protocol.SoundAttachOptions{EntityRuntimeID: selfRuntimeID}),
-	}
-	if loop {
-		pk.LoopCount = -1
-	}
-	write(p, pk)
+	})
 }
 
-// StopLocalSound stops just the named track for this listener.
-func StopLocalSound(p *player.Player, name string) {
-	write(p, &packet.StopSound{SoundName: name})
+// StopAllSounds stops everything p's client plays, the client's own music
+// included.
+func StopAllSounds(p *player.Player) {
+	write(p, &packet.StopSound{StopAll: true, StopMusicLegacy: true})
 }
 
 // SetCamera puts p's camera at pos looking at the rotation (pitch, yaw in
@@ -182,9 +179,69 @@ func ViewFakePlayer(p *player.Player, f FakePlayer) {
 }
 
 // RemoveFakeEntity removes the entity p's client knows by runtimeID that
-// only it was shown (ViewFakePlayer).
+// only it was shown (ViewFakePlayer, ViewFakeActor).
 func RemoveFakeEntity(p *player.Player, runtimeID uint64) {
 	write(p, &packet.RemoveActor{EntityUniqueID: int64(runtimeID)})
+}
+
+// FakeActor is an entity shown to one client only, in no world: it stands
+// where it was put, has no box to aim at or bump into, and holds an item.
+type FakeActor struct {
+	// RuntimeID is the ID the client knows it by (see FakePlayer).
+	RuntimeID uint64
+	// Type is its identifier, one of the registered entity types: the client
+	// ignores the others.
+	Type string
+	Pos  mgl64.Vec3
+	// Yaw is the way it faces (degrees, 0 south).
+	Yaw float64
+	// Variant is what the resource pack reads as query.variant.
+	Variant int32
+	// Held is what it holds in the main hand. A block is sent with the state
+	// it has.
+	Held item.Stack
+}
+
+// ViewFakeActor shows a to p only. RemoveFakeEntity removes it.
+func ViewFakeActor(p *player.Player, a FakeActor) {
+	meta := protocol.NewEntityMetadata()
+	meta[protocol.EntityDataKeyWidth] = float32(0)
+	meta[protocol.EntityDataKeyHeight] = float32(0)
+	meta[protocol.EntityDataKeyVariant] = a.Variant
+	meta.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagNoAI)
+	yaw := float32(a.Yaw)
+	write(p, &packet.AddActor{
+		EntityUniqueID:  int64(a.RuntimeID),
+		EntityRuntimeID: a.RuntimeID,
+		EntityType:      a.Type,
+		EntityMetadata:  meta,
+		Position:        vec32(a.Pos),
+		Yaw:             yaw,
+		HeadYaw:         yaw,
+		BodyYaw:         yaw,
+	})
+	hold(p, a.RuntimeID, a.Held)
+}
+
+// HoldFakeActor changes the variant and what is held of the entity of
+// ViewFakeActor p's client knows by runtimeID.
+func HoldFakeActor(p *player.Player, runtimeID uint64, variant int32, held item.Stack) {
+	write(p, &packet.SetActorData{
+		EntityRuntimeID: runtimeID,
+		EntityMetadata:  protocol.EntityMetadata{protocol.EntityDataKeyVariant: variant},
+	})
+	hold(p, runtimeID, held)
+}
+
+func hold(p *player.Player, runtimeID uint64, held item.Stack) {
+	s := Session(p)
+	if s == session.Nop {
+		return
+	}
+	write(p, &packet.MobEquipment{
+		EntityRuntimeID: runtimeID,
+		NewItem:         session_instanceFromItem(*field[world.BlockRegistry](s, "br"), held),
+	})
 }
 
 // ClearCamera returns p's camera to normal.
@@ -325,3 +382,6 @@ func vec32(v mgl64.Vec3) mgl32.Vec3 {
 
 //go:linkname session_skinToProtocol github.com/df-mc/dragonfly/server/session.skinToProtocol
 func session_skinToProtocol(skin.Skin) protocol.Skin
+
+//go:linkname session_instanceFromItem github.com/df-mc/dragonfly/server/session.instanceFromItem
+func session_instanceFromItem(world.BlockRegistry, item.Stack) protocol.ItemInstance

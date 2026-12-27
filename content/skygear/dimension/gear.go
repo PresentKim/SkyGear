@@ -293,7 +293,7 @@ func (r *Run) levelUp(p *player.Player) {
 	p.SetImmobile() // everything stops: the hunter too
 	p.SetVelocity(mgl64.Vec3{})
 	r.choices = r.offer(r.sess)
-	sghook.PlayLocalSound(p, "skygear.dimension_level_up", false)
+	sghook.PlayLocalSound(p, "skygear.dimension_level_up")
 	r.showChoices(p)
 }
 
@@ -373,7 +373,7 @@ func (r *Run) offer(s *core.Session) []choice {
 // choose applies an upgrade and lets the hunt go on (or offers the next
 // level's).
 func (r *Run) choose(p *player.Player, c choice) {
-	sghook.PlayLocalSound(p, "skygear.dimension_perk_select", false)
+	sghook.PlayLocalSound(p, "skygear.dimension_perk_select")
 	if c.weapon != nil {
 		c.weapon.level = min(weaponMaxLevel, c.weapon.level+1)
 	} else {

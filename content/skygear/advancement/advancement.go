@@ -20,7 +20,7 @@ import (
 type Advancement struct {
 	ID string
 	// NameKey and HintKey are the catalog keys of its name and of the hint
-	// that says how to do it, one HUD row per line (Title, HintText).
+	// that says how to do it (Title, HintText, HintSteps).
 	NameKey, HintKey string
 	// Chapter is the chapter of the advancement screen it is in.
 	Chapter Chapter
@@ -41,6 +41,9 @@ type Advancement struct {
 	// that names none (an event, or an item no research opens or one got
 	// another way than its recipe); it comes before the item's recipe.
 	Guide string
+	// From is an ingredient of the recipe the quest panel shows for Item,
+	// when that is not the first one registered (naming.UnlockName form).
+	From string
 }
 
 // Advancements done by events (advance).
@@ -74,15 +77,10 @@ const (
 	EssenceResearch = "essence_research"
 	// Dragon is done by placing the dragon egg.
 	Dragon = "dragon_egg"
-	// MachineTier is done by putting a kit on a machine, Stats by opening
-	// the production stats, FairyGift by a gift fairy's gift, Favourite by a
-	// favourite in the codex and Lost by taking an item back from the lost
-	// and found.
+	// MachineTier is done by putting a kit on a machine and FairyGift by a
+	// gift fairy's gift.
 	MachineTier = "machine_tier"
-	Stats       = "stats"
 	FairyGift   = "fairy_gift"
-	Favourite   = "codex_favourite"
-	Lost        = "lost_found"
 )
 
 // Tree is every advancement in the order of the game's flow; the
@@ -109,9 +107,7 @@ var Tree = []Advancement{
 	{ID: "sieve", Chapter: ChapterSieve, Parents: []string{"string"}, NameKey: "advancement.sieve.name", HintKey: "advancement.sieve.hint", Item: "skygear:sieve"},
 	{ID: "mesh_string", Chapter: ChapterSieve, Parents: []string{"sieve"}, NameKey: "advancement.mesh_string.name", HintKey: "advancement.mesh_string.hint", Item: "skygear:mesh_string"},
 	{ID: Sift, Chapter: ChapterSieve, Parents: []string{"mesh_string", "gravel"}, Event: true, NameKey: "advancement.sift.name", HintKey: "advancement.sift.hint", Icon: "gravel", Guide: "sieve"},
-	{ID: Favourite, Chapter: ChapterExtra, Event: true, NameKey: "advancement.codex_favourite.name", Parents: []string{"wood"}, HintKey: "advancement.codex_favourite.hint", Icon: "book"},
-	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest"},
-	{ID: Lost, Chapter: ChapterExtra, Event: true, NameKey: "advancement.lost_found.name", Parents: []string{"chest"}, HintKey: "advancement.lost_found.hint", Icon: "chest"},
+	{ID: "chest", Chapter: ChapterStart, Parents: []string{"first_research"}, NameKey: "advancement.chest.name", HintKey: "advancement.chest.hint", Item: "chest", From: "oak_planks"},
 	{ID: "wood_hopper", Chapter: ChapterLogistics, NameKey: "advancement.wood_hopper.name", Parents: []string{"chest"}, HintKey: "advancement.wood_hopper.hint", Item: "skygear:wood_hopper"},
 	{ID: "mesh_flint", Chapter: ChapterSieve, Parents: []string{"mesh_string"}, NameKey: "advancement.mesh_flint.name", HintKey: "advancement.mesh_flint.hint", Item: "skygear:mesh_flint"},
 	{ID: "ore_block", Chapter: ChapterSieve, NameKey: "advancement.ore_block.name", Parents: []string{Sift}, HintKey: "advancement.ore_block.hint", Item: "iron_ore"},
@@ -123,7 +119,7 @@ var Tree = []Advancement{
 	{ID: "wheat", Chapter: ChapterFarming, Parents: []string{"seeds"}, NameKey: "advancement.wheat.name", HintKey: "advancement.wheat.hint", Item: "wheat", Guide: "wood_tools"},
 	{ID: "bread", Chapter: ChapterFarming, Parents: []string{"wheat"}, NameKey: "advancement.bread.name", HintKey: "advancement.bread.hint", Item: "bread"},
 	{ID: "dust", Chapter: ChapterStart, Parents: []string{"sand"}, NameKey: "advancement.dust.name", HintKey: "advancement.dust.hint", Item: "skygear:dust", Guide: "hammer"},
-	{ID: "clay", Chapter: ChapterFarming, Parents: []string{"barrel", "dust"}, NameKey: "advancement.clay.name", HintKey: "advancement.clay.hint", Item: "clay", Icon: "clay"},
+	{ID: "clay", Chapter: ChapterFarming, Parents: []string{"barrel", "dust"}, NameKey: "advancement.clay.name", HintKey: "advancement.clay.hint", Item: "clay", Icon: "clay", Guide: "barrel"},
 	{ID: "wooden_bucket", Chapter: ChapterFarming, Parents: []string{"barrel"}, NameKey: "advancement.wooden_bucket.name", HintKey: "advancement.wooden_bucket.hint", Item: "skygear:wooden_bucket"},
 	{ID: "glass", Chapter: ChapterStart, Parents: []string{"furnace", "sand"}, NameKey: "advancement.glass.name", HintKey: "advancement.glass.hint", Item: "glass", Guide: "furnace"},
 	{ID: "iron", Chapter: ChapterSieve, Parents: []string{"ore_block", "furnace"}, NameKey: "advancement.iron.name", HintKey: "advancement.iron.hint", Item: "iron_ingot"},
@@ -245,7 +241,6 @@ var Tree = []Advancement{
 	{ID: "fairy_board", Chapter: ChapterFairy, Parents: []string{"fairy_dust"}, NameKey: "advancement.fairy_board.name", HintKey: "advancement.fairy_board.hint", Item: "skygear:fairy_board", Guide: "fairy_magic"},
 	{ID: "witch_water", Chapter: ChapterFarming, NameKey: "advancement.witch_water.name", Parents: []string{"barrel", Sift}, HintKey: "advancement.witch_water.hint", Item: "skygear:witch_water_bucket", Guide: "sieve"},
 	{ID: "drawer_upgrade", Chapter: ChapterLogistics, NameKey: "advancement.drawer_upgrade.name", Parents: []string{"drawer"}, HintKey: "advancement.drawer_upgrade.hint", Item: "skygear:drawer_upgrade_capacity"},
-	{ID: Stats, Chapter: ChapterAutomation, Event: true, NameKey: "advancement.stats.name", Parents: []string{"generator"}, HintKey: "advancement.stats.hint", Icon: "clock"},
 	{ID: MachineTier, Chapter: ChapterAutomation, Event: true, NameKey: "advancement.machine_tier.name", Parents: []string{"auto_crafter", "energy_cell", "conduit_upgrade_2"}, HintKey: "advancement.machine_tier.hint", Icon: "skygear:kit_1", Guide: "machine_tier_1"},
 	{ID: "config_copier", Chapter: ChapterAutomation, NameKey: "advancement.config_copier.name", Parents: []string{MachineTier}, HintKey: "advancement.config_copier.hint", Item: "skygear:config_copier"},
 }
@@ -354,31 +349,65 @@ func (a *Advancement) HintText(lang string) string { return i18n.T(lang, a.HintK
 // tipMark starts a hint line that is a tip rather than a step.
 const tipMark = "> "
 
-// HintRows are an advancement's hint in lang, one HUD row per line: a
-// "[where]" step line in yellow, a tip line (tipMark) in grey and the rest in
-// white.
-func HintRows(lang string, a *Advancement) []string {
-	rows := strings.Split(a.HintText(lang), "\n")
-	for i, r := range rows {
-		switch {
-		case strings.HasPrefix(r, "["):
-			rows[i] = "§e" + r
-		case strings.HasPrefix(r, tipMark):
-			rows[i] = "§7" + strings.TrimPrefix(r, tipMark)
-		default:
-			rows[i] = "§f" + r
-		}
-	}
-	return rows
+// HintStep is one step of a hint: where it is done (the "[where]" line without
+// its brackets, empty for a hint without one) and what to do there.
+type HintStep struct {
+	Where string
+	Lines []string
 }
 
-// FlatHint is an advancement's hint in lang on one line.
-func FlatHint(lang string, a *Advancement) string {
-	rows := strings.Split(a.HintText(lang), "\n")
-	for i, r := range rows {
-		rows[i] = strings.TrimPrefix(r, tipMark)
+// HintSteps are an advancement's hint in lang cut into its steps, without the
+// tip lines (tipMark).
+func HintSteps(lang string, a *Advancement) []HintStep {
+	var steps []HintStep
+	for _, r := range strings.Split(a.HintText(lang), "\n") {
+		if strings.HasPrefix(r, tipMark) {
+			continue
+		}
+		if where, ok := strings.CutPrefix(r, "["); ok {
+			steps = append(steps, HintStep{Where: strings.TrimSuffix(where, "]")})
+			continue
+		}
+		if len(steps) == 0 {
+			steps = append(steps, HintStep{})
+		}
+		last := &steps[len(steps)-1]
+		last.Lines = append(last.Lines, r)
 	}
-	return strings.Join(rows, " ")
+	return steps
+}
+
+// CraftKeys are the catalog keys of the hint steps that craft the
+// advancement's item: at the crafting table and in the inventory.
+var CraftKeys = []string{"sidebar.quest.craft", "sidebar.quest.craftHand"}
+
+// CraftStep is the key of CraftKeys of the step that crafts a's item. The
+// hint in the default language says it, as not every language cuts its hints
+// into steps.
+func CraftStep(a *Advancement) (string, bool) {
+	if a.Item == "" {
+		return "", false
+	}
+	for _, st := range HintSteps(i18n.Default, a) {
+		for _, k := range CraftKeys {
+			if st.Where == i18n.T(i18n.Default, k) {
+				return k, true
+			}
+		}
+	}
+	return "", false
+}
+
+// HintTips are the tips of an advancement's hint in lang (tipMark), on one
+// line.
+func HintTips(lang string, a *Advancement) string {
+	var tips []string
+	for _, r := range strings.Split(a.HintText(lang), "\n") {
+		if t, ok := strings.CutPrefix(r, tipMark); ok {
+			tips = append(tips, t)
+		}
+	}
+	return strings.Join(tips, " ")
 }
 
 // Icon is the icon of an advancement in the advancement screen.

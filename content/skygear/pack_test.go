@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -23,6 +24,7 @@ import (
 	"github.com/presentkim/skygear/content/skygear/decor"
 	"github.com/presentkim/skygear/content/skygear/dimension"
 	"github.com/presentkim/skygear/content/skygear/formicon"
+	"github.com/presentkim/skygear/content/skygear/preview"
 	"github.com/presentkim/skygear/content/skygear/sgitem"
 )
 
@@ -108,7 +110,6 @@ var vanillaTerrain = map[string]bool{
 	"textures/blocks/huge_fungus/crimson_planks": true,
 	"textures/blocks/planks_big_oak":             true,
 	"textures/blocks/planks_oak":                 true,
-	"textures/blocks/water_placeholder":          true,
 }
 
 // TestPackHasBlockAssets: every geometry and pack texture a custom block or
@@ -527,6 +528,85 @@ func TestGatePortalPack(t *testing.T) {
 	}
 	if !packFileExists("render_controllers/gate_portal.render_controllers.json") || !packFileExists("animations/gate_portal.animation.json") {
 		t.Error("the gate's render controller or animation is missing")
+	}
+}
+
+// TestBlockGhostPack: the block ghost entity names its texture, geometry and
+// render controller, and holds blocks at the size of a block: the scale is
+// accepted only from format version 1.26.0, and the hand bone it needs is in
+// the geometry.
+func TestBlockGhostPack(t *testing.T) {
+	var ent struct {
+		Format string `json:"format_version"`
+		E      struct {
+			D struct {
+				Identifier  string            `json:"identifier"`
+				Textures    map[string]string `json:"textures"`
+				Geometry    map[string]string `json:"geometry"`
+				Controllers []string          `json:"render_controllers"`
+				Attachables bool              `json:"enable_attachables"`
+				HeldScale   float64           `json:"held_item_scale"`
+				Animations  map[string]string `json:"animations"`
+			} `json:"description"`
+		} `json:"minecraft:client_entity"`
+	}
+	readPackJSON(t, "entity/block_ghost.entity.json", &ent)
+	d := ent.E.D
+	if d.Identifier != preview.GhostType.EncodeEntity() {
+		t.Errorf("entity identifier %s", d.Identifier)
+	}
+	if ent.Format != "1.26.0" || d.HeldScale == 0 || !d.Attachables {
+		t.Errorf("format %s, held item scale %v, attachables %v", ent.Format, d.HeldScale, d.Attachables)
+	}
+	if !packFileExists(d.Textures["default"] + ".png") {
+		t.Errorf("no texture %q", d.Textures["default"])
+	}
+	var geo struct {
+		G []struct {
+			D struct {
+				Identifier string `json:"identifier"`
+			} `json:"description"`
+			Bones []struct {
+				Name string `json:"name"`
+			} `json:"bones"`
+		} `json:"minecraft:geometry"`
+	}
+	readPackJSON(t, "models/entity/block_ghost.geo.json", &geo)
+	if len(geo.G) != 1 || geo.G[0].D.Identifier != d.Geometry["default"] {
+		t.Fatalf("geometry %v, want %s", geo.G, d.Geometry["default"])
+	}
+	hand := false
+	for _, b := range geo.G[0].Bones {
+		hand = hand || b.Name == "rightItem"
+	}
+	if !hand {
+		t.Error("the geometry has no rightItem bone")
+	}
+	var anim struct {
+		A map[string]struct {
+			Bones map[string]any `json:"bones"`
+		} `json:"animations"`
+	}
+	readPackJSON(t, "animations/block_ghost.animation.json", &anim)
+	place := anim.A[d.Animations["place"]]
+	if len(place.Bones) == 0 {
+		t.Errorf("animation %q is not in the pack", d.Animations["place"])
+	}
+	for name := range place.Bones {
+		if !slices.ContainsFunc(geo.G[0].Bones, func(b struct {
+			Name string `json:"name"`
+		}) bool {
+			return b.Name == name
+		}) {
+			t.Errorf("the animation moves %s, which the geometry does not have", name)
+		}
+	}
+	var rc struct {
+		C map[string]any `json:"render_controllers"`
+	}
+	readPackJSON(t, "render_controllers/block_ghost.render_controllers.json", &rc)
+	if len(d.Controllers) != 1 || rc.C[d.Controllers[0]] == nil {
+		t.Errorf("render controllers %v are not in the pack", d.Controllers)
 	}
 }
 

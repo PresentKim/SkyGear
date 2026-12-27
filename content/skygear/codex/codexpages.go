@@ -9,13 +9,11 @@ import (
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/ui"
-	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/decor"
 	"github.com/presentkim/skygear/content/skygear/farm"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/naming"
-	"github.com/presentkim/skygear/content/skygear/progress"
 )
 
 // Modes of an item's page, like a recipe viewer's R and U.
@@ -70,9 +68,6 @@ func showCodexItemAt(s *core.Session, p *player.Player, it item.Stack, mode int)
 		Run: func(p *player.Player, tx *world.Tx) {
 			if tx.World() == s.World {
 				ToggleFavourite(s, p, it)
-				if IsFavourite(s, p, it) {
-					progress.Advance(s, tx, advancement.Favourite)
-				}
 			}
 			showCodexItemAt(s, p, it, mode)
 		}})

@@ -435,7 +435,7 @@ func (r *Run) end(s *core.Session, tx *world.Tx, p *player.Player, how string) {
 		undressFromHunt(s, p)
 		plainCamera(p)
 		if how != endQuit {
-			bgm.Set(s, p, bgm.Island)
+			bgm.Set(s, p, bgm.Island(s))
 		}
 	}
 	releaseWatchers(s, tx)
@@ -638,8 +638,8 @@ func showResult(p *player.Player, res result) {
 	})
 	switch res.How {
 	case endClear:
-		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear", false)
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear")
 	case endDied:
-		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death", false)
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death")
 	}
 }

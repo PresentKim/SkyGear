@@ -323,7 +323,6 @@ func main() {
 	write(sguiUI, "icon_crown", bold(crown...))
 	write(sguiUI, "icon_cube", bold(cube...))
 	write(sguiUI, "icon_help", bold(help...))
-	write(sguiUI, "quest_locked", bold(blocked...))
 	write(sguiUI, "chevron_left", ctrl(chevron))
 	write(sguiUI, "chevron_right", ctrl(mirror(chevron)))
 	write(sguiUI, "arrow_left", ctrl(pageLeft))
@@ -335,6 +334,7 @@ func main() {
 	write(sguiUI, "quick_put_all", thin(12, white, false, putAll...))
 	write(sguiUI, "quick_take_all", thin(12, white, false, takeAll...))
 	write(sguiUI, "quick_put_matching", thin(12, white, false, putMatch...))
+	write(sguiUI, "quick_take_matching", thin(12, white, false, takeMatch...))
 	write(sguiUI, "quick_sort", thin(12, white, false, sort...))
 
 	// the buttons of machine windows, the terminal and filters (items, see

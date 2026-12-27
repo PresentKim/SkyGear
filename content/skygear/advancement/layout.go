@@ -8,7 +8,6 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
-	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/naming"
 )
@@ -61,14 +60,11 @@ type Pos struct{ X, Y int }
 
 // Rows is how many rows a band of a chapter's layout takes: a connected group
 // that would pass it starts a new band to the right.
-const Rows = 21
+const Rows = 15
 
-// Frame letters of a node: the quest shape it is drawn with (Shapes).
-const (
-	FrameTask      = 't'
-	FrameGoal      = 'g'
-	FrameChallenge = 'c'
-)
+// Cols is how many columns the canvas has: a wider tree goes on under itself
+// (Layout.Turn).
+const Cols = 7
 
 // Layout is the placed tree of a chapter: where each node and each
 // entrance is, the parent in the column before each node's own (its line),
@@ -84,6 +80,9 @@ type Layout struct {
 	// a node further than the next column, by ViaKey: kept free, so the
 	// quest book's line goes around the nodes between.
 	Vias map[string][]string
+	// Turn is the row left free between the two parts of a tree wider than
+	// Cols, 0 for none: the line between them runs back along it.
+	Turn int
 }
 
 // GateID is the place key of the entrance of an advancement of another
@@ -201,7 +200,42 @@ func layoutChapter(ch Chapter) Layout {
 		}
 		l.Line[a.ID] = from
 	}
+	if l.W > Cols {
+		l.fold(g)
+	}
 	return l
+}
+
+// fold moves the columns from the last one that a single line leads to under
+// the ones before it, one column in: the line comes down left of them.
+func (l *Layout) fold(g advGraph) {
+	for cut := min(Cols, l.W-1); cut > 0 && l.W-cut+1 <= Cols; cut-- {
+		lines, top, under := 0, Rows, 0
+		for k, p := range l.Pos {
+			if p.X < cut {
+				under = max(under, p.Y+1)
+				continue
+			}
+			top = min(top, p.Y)
+			for _, par := range g.parents[k] {
+				if l.Pos[par].X < cut {
+					lines++
+				}
+			}
+		}
+		if lines != 1 {
+			continue
+		}
+		l.Turn, l.W, l.H = under, 0, 0
+		for k, p := range l.Pos {
+			if p.X >= cut {
+				p = Pos{p.X - cut + 1, p.Y - top + under + 1}
+				l.Pos[k] = p
+			}
+			l.W, l.H = max(l.W, p.X+1), max(l.H, p.Y+1)
+		}
+		return
+	}
 }
 
 // withVias is the graph with a via point in every column a line passes
@@ -370,36 +404,11 @@ func (g advGraph) layoutGroup(keys []string) (pos map[string]Pos, w, h int) {
 	return pos, w, h
 }
 
-// advChallenges are the big milestones, drawn with the challenge frame; the
-// advancements of a research get the goal frame, the rest the task frame.
-var advChallenges = map[string]bool{
-	Dragon: true, Wave8: true, "chunks_16": true,
-	Tool5: true, "project_dragon": true, "gem_harvest": true,
-}
-
-// Frame is the frame letter of a node.
-func Frame(a *Advancement) byte {
-	switch {
-	case advChallenges[a.ID]:
-		return FrameChallenge
-	case a.Research != "":
-		return FrameGoal
-	}
-	return FrameTask
-}
-
 // GateTip is the tooltip of the entrance of an advancement of another
 // chapter: the chapter and the advancement.
 func GateTip(lang string, a *Advancement) string {
 	return "§7" + i18n.T(lang, "advancement.tab."+ChapterKeys[a.Chapter]) + " · §f" + a.Title(lang)
 }
-
-// Shapes are the quest shapes of the frames in the quest book.
-var Shapes = map[byte]string{FrameTask: ui.ShapeDiamond, FrameGoal: ui.ShapeSquare, FrameChallenge: ui.ShapeCircle}
-
-// QuestX is the place on the quest book's plane of a column: wider apart
-// than the rows, so the lines between columns have room to turn.
-func QuestX(x int) float64 { return float64(x) * 1.5 }
 
 // In lists a category in tree order. The list is shared: callers
 // only read it.

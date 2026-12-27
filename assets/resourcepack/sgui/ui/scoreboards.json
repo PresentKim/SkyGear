@@ -191,48 +191,381 @@
     "anchor_from": "$sg_row_anchor",
     "anchor_to": "$sg_row_anchor"
   },
+  // The quest panel, drawn like an advancement toast: a box (sg_quest_head),
+  // the rows under it (sg_quest_row) and the bottom edge with the progress
+  // bar (sg_quest_end), each a stack of the sidebar rows of its part. A row
+  // has fields of a fixed number of bytes after its marker, written by
+  // common/hud quest.go (TestQuestPackFields checks the numbers here). Every
+  // row draws its own part of the background, so the panel is as tall as its
+  // rows and is gone without them.
   "sg_quest": {
-    "type": "image",
-    "texture": "textures/ui/Black",
-    "alpha": 0.45,
+    "type": "stack_panel",
+    "orientation": "vertical",
     "anchor_from": "right_middle",
     "anchor_to": "right_middle",
     "size": [
-      "100%c + 10px",
-      "100%c + 8px"
+      140,
+      "100%c"
     ],
     "controls": [
       {
-        "rows": {
-          "type": "stack_panel",
-          "orientation": "vertical",
+        "head@scoreboard.sg_row_stack": {
           "size": [
-            "100%cm",
+            140,
             "100%c"
           ],
-          "anchor_from": "center",
-          "anchor_to": "center",
+          "factory": {
+            "name": "player_list_factory",
+            "control_name": "scoreboard.sg_quest_head"
+          }
+        }
+      },
+      {
+        "rows@scoreboard.sg_row_stack": {
+          "size": [
+            140,
+            "100%c"
+          ],
+          "factory": {
+            "name": "player_list_factory",
+            "control_name": "scoreboard.sg_quest_row"
+          }
+        }
+      },
+      {
+        "end@scoreboard.sg_row_stack": {
+          "size": [
+            140,
+            "100%c"
+          ],
+          "factory": {
+            "name": "player_list_factory",
+            "control_name": "scoreboard.sg_quest_end"
+          }
+        }
+      }
+    ]
+  },
+  // A text of a quest row: $sg_quest_text cuts it out of the row, and
+  // $sg_quest_shown is when it shows.
+  "sg_quest_label": {
+    "type": "label",
+    "layer": 4,
+    "localize": false,
+    "shadow": true,
+    "size": [
+      "default",
+      10
+    ],
+    "$sg_quest_anchor|default": "top_left",
+    "$sg_quest_shown|default": "(not (#player_name_sidebar = ''))",
+    "anchor_from": "$sg_quest_anchor",
+    "anchor_to": "$sg_quest_anchor",
+    "text": "#text",
+    "bindings": [
+      {
+        "binding_name": "#player_name_sidebar",
+        "binding_type": "collection",
+        "binding_collection_name": "scoreboard_players"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "$sg_quest_shown",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "$sg_quest_text",
+        "target_property_name": "#text"
+      }
+    ]
+  },
+  // Marker, 12 bytes of item, 60 of the small line, the title.
+  "sg_quest_head": {
+    "type": "panel",
+    "size": [
+      140,
+      30
+    ],
+    "bindings": [
+      {
+        "binding_name": "#player_name_sidebar",
+        "binding_type": "collection",
+        "binding_collection_name": "scoreboard_players"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#player_name_sidebar - '§d§3') = #player_name_sidebar))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "box": {
+          "type": "image",
+          "texture": "textures/ui/sg/quest_toast",
+          "layer": 1
+        }
+      },
+      {
+        "frame": {
+          "type": "image",
+          "texture": "textures/ui/sg/quest_frame",
+          "layer": 2,
+          "size": [
+            20,
+            20
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            5,
+            5
+          ]
+        }
+      },
+      {
+        "icon": {
+          "type": "custom",
+          "renderer": "inventory_item_renderer",
+          "layer": 3,
+          "size": [
+            16,
+            16
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            7,
+            7
+          ],
+          "property_bag": {
+            "#item_id_aux": 0
+          },
+          "bindings": [
+            {
+              "binding_name": "#player_name_sidebar",
+              "binding_type": "collection",
+              "binding_collection_name": "scoreboard_players"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(((('%.18s' * #player_name_sidebar) - ('%.6s' * #player_name_sidebar)) - 'x') - 0)",
+              "target_property_name": "#item_id_aux"
+            }
+          ]
+        }
+      },
+      {
+        "kicker@scoreboard.sg_quest_label": {
+          "$sg_quest_text": "((('%.78s' * #player_name_sidebar) - ('%.18s' * #player_name_sidebar)) - '~')",
+          "offset": [
+            30,
+            5
+          ]
+        }
+      },
+      {
+        "title@scoreboard.sg_quest_label": {
+          "$sg_quest_text": "(#player_name_sidebar - ('%.78s' * #player_name_sidebar))",
+          "offset": [
+            30,
+            15
+          ]
+        }
+      }
+    ]
+  },
+  // Marker, 1 byte of kind ("t" text, "i" with an item), 12 of item, 48 of the
+  // right text, the left text.
+  "sg_quest_row": {
+    "type": "panel",
+    "size": [
+      140,
+      11
+    ],
+    "bindings": [
+      {
+        "binding_name": "#player_name_sidebar",
+        "binding_type": "collection",
+        "binding_collection_name": "scoreboard_players"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#player_name_sidebar - '§d§4') = #player_name_sidebar))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "back": {
+          "type": "image",
+          "texture": "textures/ui/Black",
+          "alpha": 0.55,
+          "layer": 1,
+          "size": [
+            134,
+            11
+          ]
+        }
+      },
+      {
+        "icon": {
+          "type": "custom",
+          "renderer": "inventory_item_renderer",
+          "layer": 3,
+          "size": [
+            9,
+            9
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            8,
+            1
+          ],
+          "property_bag": {
+            "#item_id_aux": 0
+          },
+          "bindings": [
+            {
+              "binding_name": "#player_name_sidebar",
+              "binding_type": "collection",
+              "binding_collection_name": "scoreboard_players"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#player_name_sidebar - '§d§4i') = #player_name_sidebar))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(((('%.19s' * #player_name_sidebar) - ('%.7s' * #player_name_sidebar)) - 'x') - 0)",
+              "target_property_name": "#item_id_aux"
+            }
+          ]
+        }
+      },
+      {
+        "text@scoreboard.sg_quest_label": {
+          "$sg_quest_text": "(#player_name_sidebar - ('%.67s' * #player_name_sidebar))",
+          "offset": [
+            8,
+            1
+          ],
+          "$sg_quest_shown": "(not ((#player_name_sidebar - '§d§4t') = #player_name_sidebar))"
+        }
+      },
+      {
+        "name@scoreboard.sg_quest_label": {
+          "$sg_quest_text": "(#player_name_sidebar - ('%.67s' * #player_name_sidebar))",
+          "offset": [
+            20,
+            1
+          ],
+          "$sg_quest_shown": "(not ((#player_name_sidebar - '§d§4i') = #player_name_sidebar))"
+        }
+      },
+      {
+        "right@scoreboard.sg_quest_label": {
+          "$sg_quest_text": "((('%.67s' * #player_name_sidebar) - ('%.19s' * #player_name_sidebar)) - '~')",
+          "offset": [
+            -8,
+            1
+          ],
+          "$sg_quest_anchor": "top_right"
+        }
+      }
+    ]
+  },
+  // Marker, 1 byte of kind: "n" without the bar, "c" with it, then the percent
+  // of the bar that is empty.
+  "sg_quest_end": {
+    "type": "panel",
+    "size": [
+      140,
+      5
+    ],
+    "bindings": [
+      {
+        "binding_name": "#player_name_sidebar",
+        "binding_type": "collection",
+        "binding_collection_name": "scoreboard_players"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#player_name_sidebar - '§d§5') = #player_name_sidebar))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "back": {
+          "type": "image",
+          "texture": "textures/ui/Black",
+          "alpha": 0.55,
+          "layer": 1,
+          "size": [
+            134,
+            5
+          ]
+        }
+      },
+      {
+        "bar": {
+          "type": "panel",
+          "size": [
+            134,
+            2
+          ],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle",
+          "bindings": [
+            {
+              "binding_name": "#player_name_sidebar",
+              "binding_type": "collection",
+              "binding_collection_name": "scoreboard_players"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#player_name_sidebar - '§d§5c') = #player_name_sidebar))",
+              "target_property_name": "#visible"
+            }
+          ],
           "controls": [
             {
-              "title@scoreboard.sg_row_stack": {
-                "$sg_row_text": "(#player_name_sidebar - '§d§3')"
+              "track": {
+                "type": "image",
+                "texture": "textures/ui/sg/quest_track",
+                "keep_ratio": false,
+                "layer": 2
               }
             },
             {
-              "gap": {
-                "type": "panel",
-                "size": [
-                  0,
-                  3
-                ]
-              }
-            },
-            {
-              "lines@scoreboard.sg_row_stack": {
-                "$sg_row_text": "(#player_name_sidebar - '§d§4')",
-                "$sg_row_max_size": [
-                  180,
-                  10
+              // #clip_ratio is the part cut off. Pixel-perfect clipping would
+              // cut at the texels of the small picture, and without
+              // keep_ratio false a full bar (nothing cut) would shrink.
+              "fill": {
+                "type": "image",
+                "texture": "textures/ui/sg/quest_bar",
+                "layer": 3,
+                "clip_direction": "left",
+                "clip_pixelperfect": false,
+                "keep_ratio": false,
+                "bindings": [
+                  {
+                    "binding_name": "#player_name_sidebar",
+                    "binding_type": "collection",
+                    "binding_collection_name": "scoreboard_players"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(((#player_name_sidebar - '§d§5c') - 0) * .01)",
+                    "target_property_name": "#clip_ratio"
+                  }
                 ]
               }
             }

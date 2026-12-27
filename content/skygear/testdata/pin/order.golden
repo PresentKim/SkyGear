@@ -74,6 +74,7 @@ HeldSlot MONITOR achievement.heldSlot
 Command MONITOR achievement.command
 Load NORMAL farm.loadCrops
 Start NORMAL climate.apply
+Start NORMAL island.bedrock
 Start NORMAL island.keepLoaded
 Join LOWEST screens.menuItem
 Join LOW dimension.joined
@@ -94,8 +95,10 @@ Leave NORMAL screens.inventory
 Leave HIGHEST look.clear
 Leave HIGHEST progress.recipes
 Leave HIGHEST screens.board
+Leave HIGHEST wand.clear
 Leave MONITOR screens.music
 NewDay NORMAL island.purgeLost
+NewDay MONITOR screens.music
 Second LOW progress.checkHeld
 Second NORMAL climate.tick
 Second NORMAL dimension.second

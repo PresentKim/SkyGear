@@ -9,6 +9,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/i18n"
+	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/content/skygear/advancement"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
@@ -118,7 +119,7 @@ func TestAdvancementTreeShowsEveryNode(t *testing.T) {
 }
 
 // TestAdvancementLayout: in every chapter a node sits right of each of its
-// parents, a parent in another chapter is an entrance left of its children,
+// parents, or under the free row the tree turns at, a parent in another chapter is an entrance left of its children,
 // no two places share a cell and every node with parents has the line of
 // one.
 func TestAdvancementLayout(t *testing.T) {
@@ -145,7 +146,7 @@ func TestAdvancementLayout(t *testing.T) {
 					key = advancement.GateID(id)
 				}
 				p, ok := l.Pos[key]
-				if !ok || p.X >= c.X {
+				if turned := p.Y < l.Turn && l.Turn < c.Y; !ok || p.X >= c.X && !turned {
 					t.Errorf("%s: %s at %v, its parent %s at %v", advancement.ChapterKeys[ch], a.ID, c, key, p)
 				}
 			}
@@ -157,7 +158,7 @@ func TestAdvancementLayout(t *testing.T) {
 }
 
 // TestAdvancementTreeFits: with everything done every chapter's tree stays
-// within its bands' height.
+// within the quest canvas.
 func TestAdvancementTreeFits(t *testing.T) {
 	s := testSession(t)
 	progress.StateOf(s.Session).Advancements = map[string]bool{}
@@ -166,8 +167,8 @@ func TestAdvancementTreeFits(t *testing.T) {
 	}
 	for tab := advancement.Chapter(0); tab < advancement.ChapterCount; tab++ {
 		l := advancement.LayoutOf(tab)
-		if l.H > advancement.Rows {
-			t.Errorf("tab %s is %d rows high, more than %d", advancement.ChapterKeys[tab], l.H, advancement.Rows)
+		if l.H > invui.QuestRows || l.W > invui.QuestCols {
+			t.Errorf("tab %s is %dx%d, more than the canvas's %dx%d", advancement.ChapterKeys[tab], l.W, l.H, invui.QuestCols, invui.QuestRows)
 		}
 	}
 }
@@ -222,7 +223,7 @@ func TestTrackedAdvancement(t *testing.T) {
 func TestAdvancementGuides(t *testing.T) {
 	free := map[string]bool{"wood": true, "planks": true, "crafting_table": true, "research_table": true,
 		advancement.GrowTree: true, advancement.Chunk: true, advancement.Chunks8: true, advancement.Chunks16: true, advancement.Bloom: true,
-		advancement.Stats: true, advancement.FairyGift: true, advancement.Favourite: true, advancement.Lost: true}
+		advancement.FairyGift: true}
 	for i := range advancement.Tree {
 		a := &advancement.Tree[i]
 		if _, ok := progress.GoalResearch(a); !ok && !free[a.ID] {

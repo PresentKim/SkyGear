@@ -293,10 +293,10 @@
       "textures": "textures/items/grass_seeds"
     },
     "skygear:liquid_water": {
-      "textures": "textures/blocks/water_placeholder"
+      "textures": "textures/blocks/barrel_water"
     },
     "skygear:liquid_witch_water": {
-      "textures": "textures/blocks/water_placeholder"
+      "textures": "textures/blocks/barrel_witch_water"
     },
     "skygear:liquid_lava": {
       "textures": "textures/blocks/barrel_lava"

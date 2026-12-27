@@ -26,15 +26,19 @@ import (
 // The research table opens the research screen.
 func init() { progress.ShowScreen = ShowResearch }
 
-// researchIcon is a research's form icon: its first result.
-func researchIcon(r *progress.Research) string {
-	if len(r.Unlocks) == 0 {
-		if it, ok := world.ItemByName(naming.UnlockName(r.Icon), 0); ok {
-			return formicon.Of(item.NewStack(it, 1))
-		}
-		return formicon.Mission
+// researchItem is the item a research is shown by: its first result, or its
+// icon when it opens no recipe.
+func researchItem(r *progress.Research) (world.Item, bool) {
+	name := r.Icon
+	if len(r.Unlocks) > 0 {
+		name = r.Unlocks[0]
 	}
-	if it, ok := world.ItemByName(naming.UnlockName(r.Unlocks[0]), 0); ok {
+	return world.ItemByName(naming.UnlockName(name), 0)
+}
+
+// researchIcon is a research's form icon.
+func researchIcon(r *progress.Research) string {
+	if it, ok := researchItem(r); ok {
 		return formicon.Of(item.NewStack(it, 1))
 	}
 	return formicon.Mission

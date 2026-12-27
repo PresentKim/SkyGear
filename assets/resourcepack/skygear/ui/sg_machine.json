@@ -658,6 +658,7 @@
   "terminal_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_terminal.slots",
     "$sg_machine_outputs": "(#collection_index = -1)",
+    "$quick_take_matching": false,
     "$sg_machine_root_size": [ 184, 208 ],
     "$sg_machine_top_size": [ "100%", 120 ],
     "$sg_machine_bar": "sg_terminal.bar"
@@ -729,6 +730,7 @@
   "craftgrid_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_machine.craftgrid_slots",
     "$sg_machine_outputs": "(#collection_index = -1)",
+    "$quick_take_matching": false,
     "$sg_machine_root_size": [ 176, 166 ],
     "$sg_machine_top_size": [ "100%", 78 ],
     "$sg_machine_bar": "sg_machine.close_bar"

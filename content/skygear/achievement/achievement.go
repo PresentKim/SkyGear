@@ -11,9 +11,13 @@ import (
 // Achievements of the game. Drafts.
 const (
 	FirstMachine  = "sg_first_machine"
-	Chunks10      = "sg_chunks_10"
+	Chunks10      = "sg_chunks_10" // the saved key; owning Chunks10Need chunks
 	FirstResearch = "sg_research_first"
 )
+
+// Chunks10Need is how many chunks an island owns for Chunks10, the starting
+// ones included.
+const Chunks10Need = 18
 
 // HaveDef is an item whose first possession is an achievement.
 type HaveDef struct{ Item, Short string }
