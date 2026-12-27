@@ -1,6 +1,19 @@
 # 사운드와 BGM
 
-커스텀 사운드를 더하거나 음량을 맞출 때 이 문서를 따른다. 소리 파일과 정의는 `assets/resourcepack/skygear/sounds/`에 있다. 한 플레이어에게만 들리는 소리는 `sghook.PlayLocalSound`로 재생한다.
+커스텀 사운드를 더하거나 음량을 맞출 때 이 문서를 따른다. 소리 파일과 정의는 `assets/resourcepack/skygear/sounds/`에 있다. 한 플레이어에게만 들리는 효과음은 `sghook.PlayLocalSound`로, BGM은 `sghook.PlayMusic`으로 재생한다.
+
+## BGM 재생
+
+BGM은 `PlaySound`가 아니라 애드온의 `playMusic`과 같은 `LevelEventGeneric` 패킷으로 보낸다. 클라이언트의 음악 관리자가 음악 채널로 재생하고, 나오던 음악은 새 곡으로 바뀐다.
+
+| 함수 | 이벤트 ID | 필드 |
+|---|---|---|
+| `sghook.PlayMusic` | 1901 | `fadeSeconds`(float), `repeatMode`(byte, 반복은 1), `trackName`(string), `volume`(float) |
+| `sghook.StopMusic` | 1902 | `fadeSeconds`(float) |
+
+- 데이터는 네트워크 NBT에서 맨 앞의 컴파운드 태그와 빈 이름(2바이트)을 뺀 것이다. 끝의 `00`은 남긴다. `common/sghook/music_test.go`가 클라이언트 1.26.71의 `playMusic`에서 기록한 바이트와 비교한다.
+- 이렇게 튼 곡은 `StopSound`로 꺼지지 않는다. `StopMusic`으로 끈다.
+- 플레이어가 스폰한 뒤에 보낸다. 로비에서는 `sghook.AfterClientReady`를 기다린다.
 
 ## 볼륨 슬라이더
 
@@ -14,7 +27,7 @@
 | 음악 블록 | `record` |
 | 음향 효과 | `ui`, 빈 값, 목록에 없는 값 |
 
-BGM에 `music`을 쓰지 않는다. 클라이언트가 음향 효과 볼륨으로 재생해서, 음악을 0으로 꺼 둔 사람에게도 들린다. `music`의 동작은 게임에서 확인했고 나머지는 Windows 클라이언트 1.26.70을 분석한 결과다.
+`PlaySound`로 트는 소리에 `music`을 쓰지 않는다. 클라이언트가 음향 효과 볼륨으로 재생해서, 음악을 0으로 꺼 둔 사람에게도 들린다. `music`의 동작은 게임에서 확인했고 나머지는 Windows 클라이언트 1.26.70을 분석한 결과다.
 
 ## BGM 음량
 
@@ -28,7 +41,7 @@ BGM은 `volume`을 반영한 음량을 **-30 LUFS**에 맞춘다. 원본 파일�
    ```
 
 2. `volume = 10^((-30 - input_i) / 20)`을 소수 둘째 자리까지 구한다.
-3. 정의의 `sounds` 항목에 `volume`으로 적는다. ogg는 다시 인코딩하지 않고, `PlaySound` 패킷의 볼륨은 1로 둔다.
+3. 정의의 `sounds` 항목에 `volume`으로 적는다. ogg는 다시 인코딩하지 않고, `PlayMusic`이 보내는 `volume`은 1로 둔다.
 4. 게임에서 바닐라 음악과 번갈아 듣고 확인한다.
 
 | 곡 | `input_i` | `volume` |
@@ -62,8 +75,8 @@ BGM은 `volume`을 반영한 음량을 **-30 LUFS**에 맞춘다. 원본 파일�
 }
 ```
 
-- 처음과 끝이 이어지는 ogg를 쓴다. 무손실 원본에서 Vorbis 품질 3(`-c:a libvorbis -q:a 3`)으로 압축한다. 반복은 클라이언트가 한다(`PlayLocalSound`의 `loop`).
-- 세이브 안의 곡은 `content/skygear/bgm`의 `bgm.Set`으로 바꾼다. 앞 곡을 멈추고 새 곡을 튼다. 섬 음악은 `bgm.Islands`에 이름을 더하면 날마다 바뀌는 셔플 목록에 들어간다(목록이 바뀌면 기존 세이브의 순서도 바뀐다). 로비 곡은 `platform/lobby.go`에 있다.
+- 처음과 끝이 이어지는 ogg를 쓴다. 무손실 원본에서 Vorbis 품질 3(`-c:a libvorbis -q:a 3`)으로 압축한다. 반복은 클라이언트가 한다(`repeatMode`).
+- 세이브 안의 곡은 `content/skygear/bgm`의 `bgm.Set`으로 바꾼다. 섬 음악은 `bgm.Islands`에 이름을 더하면 날마다 바뀌는 셔플 목록에 들어간다(목록이 바뀌면 기존 세이브의 순서도 바뀐다). 로비 곡은 `platform/lobby.go`에 있다.
 
 ## 바닐라 음악 끄기
 

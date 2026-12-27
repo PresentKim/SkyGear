@@ -638,8 +638,8 @@ func showResult(p *player.Player, res result) {
 	})
 	switch res.How {
 	case endClear:
-		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear", false)
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_clear")
 	case endDied:
-		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death", false)
+		sghook.PlayLocalSound(p, "skygear.dimension_hunt_death")
 	}
 }

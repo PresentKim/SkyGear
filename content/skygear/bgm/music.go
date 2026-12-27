@@ -4,11 +4,15 @@ package bgm
 import (
 	"math/rand/v2"
 	"slices"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/sghook"
 	"github.com/presentkim/skygear/content/skygear/core"
 )
+
+// fade is how long the change to a loop takes.
+const fade = time.Second
 
 // Gate is the loop of the second dimension's hunts.
 const Gate = "skygear.iron_horde"
@@ -62,18 +66,17 @@ func NextDay(s *core.Session, p *player.Player) {
 }
 
 // Set leaves the loop on the client until the listener changes areas or the
-// day changes. An empty track stops playback on leaving the save.
+// day changes. An empty track stops playback on leaving the save, at once: the
+// lobby's track follows and would meet a fade out.
 func Set(s *core.Session, p *player.Player, track string) {
 	tracks := playing.Of(s)
-	prev := tracks[p.H()]
-	if prev == track {
+	if tracks[p.H()] == track {
 		return
 	}
-	if prev != "" {
-		sghook.StopLocalSound(p, prev)
-	}
-	if track != "" {
-		sghook.PlayLocalSound(p, track, true)
+	if track == "" {
+		sghook.StopMusic(p, 0)
+	} else {
+		sghook.PlayMusic(p, track, fade)
 	}
 	tracks[p.H()] = track
 }

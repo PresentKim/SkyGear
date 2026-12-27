@@ -167,7 +167,7 @@ func Do(s *core.Session, p *player.Player, tx *world.Tx, r *Research) (missing [
 	// sync or bulk completion by an administrator.
 	if len(r.Unlocks) > 0 {
 		for e := range tx.Players() {
-			sghook.PlayLocalSound(e.(*player.Player), "skygear.recipe_discovery", false)
+			sghook.PlayLocalSound(e.(*player.Player), "skygear.recipe_discovery")
 		}
 	}
 	GiveReward(s, p, tx, r)

@@ -78,7 +78,10 @@ const lobbyLocks = packet.ClientInputLockCamera | packet.ClientInputLockMovement
 	packet.ClientInputLockMoveForward | packet.ClientInputLockMoveBackward |
 	packet.ClientInputLockMoveLeft | packet.ClientInputLockMoveRight
 
-const lobbyTrack = "skygear.lantern_tree"
+const (
+	lobbyTrack = "skygear.lantern_tree"
+	lobbyFade  = time.Second
+)
 
 // showLobbyScene sets p's lobby view: the camera on the lobby island, the
 // vanilla HUD hidden, the inputs locked but jumping and sneaking, and the
@@ -100,7 +103,7 @@ func showLobbyScene(p *player.Player, tx *world.Tx) {
 		showLobbyModel(p)
 		// The main menu's music plays on after joining.
 		sghook.StopAllSounds(p)
-		sghook.PlayLocalSound(p, lobbyTrack, true)
+		sghook.PlayMusic(p, lobbyTrack, lobbyFade)
 	})
 	for e := range tx.Players() {
 		if o := e.(*player.Player); o.H() != p.H() {
@@ -113,7 +116,7 @@ func showLobbyScene(p *player.Player, tx *world.Tx) {
 // leaveLobbyScene undoes showLobbyScene for p going into a save: the save
 // shows its players as its chunks arrive.
 func leaveLobbyScene(p *player.Player) {
-	sghook.StopLocalSound(p, lobbyTrack)
+	sghook.StopMusic(p, 0) // at once: the save's own music follows
 	stopLobbyMotion(p)
 	sghook.RemoveFakeEntity(p, lobbyModelID)
 	p.SetVisible()

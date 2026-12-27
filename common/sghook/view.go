@@ -47,22 +47,12 @@ func write(p *player.Player, pk packet.Packet) {
 }
 
 // PlayLocalSound follows the listener through teleports and camera changes.
-// Loop on the client to avoid a network round trip at the loop boundary.
-func PlayLocalSound(p *player.Player, name string, loop bool) {
-	pk := &packet.PlaySound{
+func PlayLocalSound(p *player.Player, name string) {
+	write(p, &packet.PlaySound{
 		SoundName: name, Position: vec32(p.Position()), Volume: 1, Pitch: 1,
 		BypassListenerRangeCheck: true,
 		AttachOptions:            protocol.Option(protocol.SoundAttachOptions{EntityRuntimeID: selfRuntimeID}),
-	}
-	if loop {
-		pk.LoopCount = -1
-	}
-	write(p, pk)
-}
-
-// StopLocalSound stops just the named track for this listener.
-func StopLocalSound(p *player.Player, name string) {
-	write(p, &packet.StopSound{SoundName: name})
+	})
 }
 
 // StopAllSounds stops everything p's client plays, the client's own music
