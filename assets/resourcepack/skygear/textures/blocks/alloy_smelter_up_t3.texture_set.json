@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "alloy_smelter_up_t3",
+    "metalness_emissive_roughness": "alloy_smelter_back_t3_mer"
+  }
+}

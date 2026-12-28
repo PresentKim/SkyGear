@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "lava_generator_down",
+    "metalness_emissive_roughness": "hydro_generator_down_mer"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "solar_generator_side_on_t3",
+    "metalness_emissive_roughness": "solar_generator_side_on_t3_mer"
+  }
+}

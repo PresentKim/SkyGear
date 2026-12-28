@@ -1,0 +1,12 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "barrel_cobble",
+    "metalness_emissive_roughness": [
+      0,
+      0,
+      215
+    ],
+    "heightmap": "barrel_cobble_height"
+  }
+}

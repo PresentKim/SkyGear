@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "item_vacuum_up_t3",
+    "metalness_emissive_roughness": "item_vacuum_up_t3_mer"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "compressed_cobblestone_4",
+    "metalness_emissive_roughness": [
+      0,
+      0,
+      215
+    ],
+    "heightmap": "compressed_cobblestone_4_height"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "research_table_front",
+    "metalness_emissive_roughness": "research_table_front_mer",
+    "heightmap": "research_table_front_height"
+  }
+}

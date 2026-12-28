@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "auto_crafter_front_t1",
+    "metalness_emissive_roughness": "auto_crafter_front_t1_mer",
+    "heightmap": "auto_crafter_front_t1_height"
+  }
+}

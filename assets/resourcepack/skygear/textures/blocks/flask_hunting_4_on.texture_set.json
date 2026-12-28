@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "flask_hunting_4_on",
+    "metalness_emissive_roughness": "flask_hunting_4_on_mer"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "flask_engineering_1_on",
+    "metalness_emissive_roughness": "flask_alchemy_1_on_mer"
+  }
+}

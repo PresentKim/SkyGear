@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "auto_miner_down_t1",
+    "metalness_emissive_roughness": "auto_miner_down_t1_mer"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "lava_generator_side_t3",
+    "metalness_emissive_roughness": "lava_generator_side_t3_mer"
+  }
+}

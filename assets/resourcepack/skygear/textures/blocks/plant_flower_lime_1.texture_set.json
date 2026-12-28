@@ -1,0 +1,11 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "plant_flower_lime_1",
+    "metalness_emissive_roughness": [
+      0,
+      0,
+      168
+    ]
+  }
+}

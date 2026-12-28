@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "electric_furnace_back",
+    "metalness_emissive_roughness": "electric_furnace_back_mer"
+  }
+}

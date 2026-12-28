@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "mob_simulator_front_on_t2",
+    "metalness_emissive_roughness": "mob_simulator_front_on_mer"
+  }
+}

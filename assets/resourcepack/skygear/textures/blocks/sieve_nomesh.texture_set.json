@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "sieve_nomesh",
+    "metalness_emissive_roughness": "sieve_nomesh_mer"
+  }
+}

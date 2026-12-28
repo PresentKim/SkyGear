@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "magic_sieve",
+    "metalness_emissive_roughness": "magic_sieve_mer",
+    "heightmap": "magic_sieve_height"
+  }
+}

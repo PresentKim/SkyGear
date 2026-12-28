@@ -1,0 +1,11 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "net_exporter_border",
+    "metalness_emissive_roughness": [
+      208,
+      0,
+      112
+    ]
+  }
+}

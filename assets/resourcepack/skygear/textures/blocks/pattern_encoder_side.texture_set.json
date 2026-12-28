@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "pattern_encoder_side",
+    "metalness_emissive_roughness": "pattern_encoder_side_mer"
+  }
+}

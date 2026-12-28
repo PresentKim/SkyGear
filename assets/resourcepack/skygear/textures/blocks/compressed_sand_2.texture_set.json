@@ -1,0 +1,12 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "compressed_sand_2",
+    "metalness_emissive_roughness": [
+      0,
+      0,
+      244
+    ],
+    "heightmap": "compressed_sand_2_height"
+  }
+}
