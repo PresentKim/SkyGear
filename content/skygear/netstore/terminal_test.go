@@ -2,7 +2,7 @@ package netstore
 
 import (
 	"fmt"
-	"strings"
+
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/block"
@@ -56,7 +56,7 @@ func TestTerminalDeposit(t *testing.T) {
 	})
 }
 
-func TestTerminalCap240(t *testing.T) {
+func TestTerminalPagesBeyond240(t *testing.T) {
 	netEnv(t, func(s *core.Session, tx *world.Tx) {
 		n := termNet(t, tx, 1)
 		for i := range 300 {
@@ -66,14 +66,12 @@ func TestTerminalCap240(t *testing.T) {
 			}
 		}
 		list, keys, found := terminalList(n, "en_US", "", 0)
-		if len(list) != 240 || len(keys) != 240 || found != 300 {
+		if len(list) != 300 || len(keys) != 300 || found != 300 {
 			t.Fatalf("list %d keys %d found %d", len(list), len(keys), found)
 		}
-		if !strings.Contains(terminalInfo("en_US", 300, 300, "", found), fmt.Sprint(terminalSlots)) {
-			t.Fatal("no cap hint")
-		}
-		if strings.Contains(terminalInfo("en_US", 10, 10, "", 10), "slots are shown") {
-			t.Fatal("hint on a short list")
+		kept, ordered := keepOrder(n, keys, list)
+		if len(kept) != 300 || len(ordered) != 300 || (len(ordered)+termPage-1)/termPage != 7 {
+			t.Fatal("incomplete terminal pages")
 		}
 	})
 }
