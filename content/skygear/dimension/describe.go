@@ -102,8 +102,9 @@ func weaponDamage(kind string) float64 {
 
 // levelGains is what level of a weapon relic of kind adds over the one
 // before: more damage, and for some levels more blades, arrows and so on.
-func levelGains(lang, kind string, level int) string {
-	gains := []string{i18n.T(lang, "dimension.lv.damage")}
+func levelGains(lang string, w *weapon, g *gear) string {
+	kind, level := w.kind, w.level+1
+	gains := []string{i18n.T(lang, "dimension.card.damage") + " " + num(w.damage(g, w.level)) + " §7→ §a" + num(w.damage(g, level))}
 	extra := ""
 	switch kind {
 	case sgitem.RelicBlade:

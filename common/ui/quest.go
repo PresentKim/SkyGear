@@ -77,6 +77,7 @@ type questLine struct {
 	To    int  `json:"to"`
 	Turn  int  `json:"turn"`
 	ToCol int  `json:"toCol"`
+	Open  bool `json:"open"`
 	Done  bool `json:"done"`
 }
 
@@ -126,7 +127,7 @@ func QuestBookMenu(p *player.Player, title string, b QuestBook, actions ...Optio
 			if !ok {
 				continue
 			}
-			ln := questLine{Col: from.Col, From: from.Row, To: q.Row, ToCol: q.Col, Done: from.State == QuestDone && q.State == QuestDone}
+			ln := questLine{Col: from.Col, From: from.Row, To: q.Row, ToCol: q.Col, Open: q.State == QuestOpen, Done: from.State == QuestDone && q.State == QuestDone}
 			if from.Row < b.Turn && b.Turn < q.Row {
 				ln.Turn = b.Turn
 			} else if from.Col+1 != q.Col {

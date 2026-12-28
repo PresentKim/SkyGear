@@ -657,7 +657,7 @@ func defs() obj {
 		"frame":   cellKind("frame", invui.KindFrame, obj{"f": image("textures/ui/cell_image", []any{18, 18}, 1, nil)}),
 		"arrow":   cellKind("arrow", invui.KindArrow, obj{"a": image("textures/ui/arrow_large", []any{15, 10}, 2, nil)}),
 		"text":    cellKind("text", invui.KindText, cellText(194, ink, 0.7)),
-		"heading": cellKind("heading", invui.KindHeading, cellText(300, head, 0.8)),
+		"heading": cellKind("heading", invui.KindHeading, obj{"rule": rect(rgb(0x59, 0x5a, 0x5b), []any{invui.GridColumns*18 - 2, 1}, []any{0, 16}, 1)}, cellText(300, head, 0.8)),
 	}
 	// A cell of a def in pressedAt is pressed at its own slot $press_index,
 	// not at the slot it is drawn from (invui.SplitPress0).
@@ -1514,6 +1514,7 @@ func questDefs(d obj, gap func(int) obj) {
 	} {
 		piece := invui.QuestPiece(p)
 		lines = append(lines,
+			obj{ln.name + "_open": with(rect(rgb(0xe8, 0xb3, 0x45), ln.size, ln.offset, 2), obj{"bindings": shown(has(invui.QuestOpenLine(piece)))})},
 			marked(ln.name, "quest_line", ln.size, ln.offset, 1, has(invui.QuestLine(piece, false))),
 			marked(ln.name+"_done", "quest_line_done", ln.size, ln.offset, 2, has(invui.QuestLine(piece, true))))
 	}
@@ -1624,9 +1625,9 @@ func homeDefs(d obj) {
 
 	// The profile card.
 	pi, pb := row(invui.HomeProfileRow)
-	d["home_profile"] = panel([]any{135, 37},
-		obj{"b": press(flatButton([]any{135, 37}, "lobby", false), "")},
-		obj{"head": with(icon(23), with(obj{"layer": 3, "offset": []any{5, 6}}, top))},
+	d["home_profile"] = panel([]any{135, 41},
+		obj{"b": press(flatButton([]any{135, 41}, "lobby", false), "")},
+		obj{"head": with(icon(23), with(obj{"layer": 3, "offset": []any{5, 8}}, top))},
 		obj{"name": faceLabel(white, 1.14, []any{96, "default"}, with(obj{"layer": 4, "offset": []any{33, 4}}, top))},
 	)
 	// The bar's fill is one of invui.HomeFillSteps widths, chosen by the
@@ -1637,14 +1638,14 @@ func homeDefs(d obj) {
 		fills = append(fills, obj{fmt.Sprintf("w%02d", k): with(rect(rgb(0x38, 0x7e, 0x24), []any{94 * k / invui.HomeFillSteps, 2}, nil, 2), obj{"bindings": shown(has(fmt.Sprintf("w%02d", k)))})})
 	}
 	d["home_fill"] = panel([]any{94, 2}, fills...)
-	profile := with(panel([]any{135, 37},
-		obj{"card": with(slots("vertical", []any{135, 37}, []any{at("c", "home_profile", pi, face(pi, pb))}), top)},
-		textAt("title", cellSlot(invui.HomeTitleCell), lobbyHead, 0.8, []any{96, 7}, with(obj{"layer": 4, "offset": []any{33, 13}}, top)),
+	profile := with(panel([]any{135, 41},
+		obj{"card": with(slots("vertical", []any{135, 41}, []any{at("c", "home_profile", pi, face(pi, pb))}), top)},
+		textAt("title", cellSlot(invui.HomeTitleCell), lobbyHead, 0.8, []any{96, 7}, with(obj{"layer": 4, "offset": []any{33, 15}}, top)),
 		obj{"bar": with(panel([]any{96, 4},
 			obj{"bg": rect(lobbyDark, []any{96, 4}, nil, 1)},
 			obj{"fill": with(slots("vertical", []any{94, 2}, []any{at("f", "home_fill", cellSlot(invui.HomeFillCell), nil)}), with(obj{"offset": []any{1, 1}, "layer": 2}, top))},
-		), with(obj{"layer": 4, "offset": []any{33, 21}}, top))},
-		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 26}}, top)),
+		), with(obj{"layer": 4, "offset": []any{33, 23}}, top))},
+		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 29}}, top)),
 	), pos("top_left", 8, 7))
 
 	// The square buttons at the top right, the label as the tooltip, the

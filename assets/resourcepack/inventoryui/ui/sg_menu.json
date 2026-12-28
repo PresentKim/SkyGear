@@ -2131,7 +2131,7 @@
                   {
                     "binding_condition": "visible",
                     "binding_type": "view",
-                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                     "target_property_name": "#text"
                   }
                 ],
@@ -2181,6 +2181,28 @@
           ],
           "controls": [
             {
+              "rule": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "color": [
+                  0.34901960784313724,
+                  0.35294117647058826,
+                  0.3568627450980392
+                ],
+                "layer": 1,
+                "offset": [
+                  0,
+                  16
+                ],
+                "size": [
+                  304,
+                  1
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "l": {
                 "anchor_from": "left_middle",
                 "anchor_to": "left_middle",
@@ -2194,7 +2216,7 @@
                   {
                     "binding_condition": "visible",
                     "binding_type": "view",
-                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                     "target_property_name": "#text"
                   }
                 ],
@@ -2332,7 +2354,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -2453,6 +2475,28 @@
           ],
           "controls": [
             {
+              "rule": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "color": [
+                  0.34901960784313724,
+                  0.35294117647058826,
+                  0.3568627450980392
+                ],
+                "layer": 1,
+                "offset": [
+                  0,
+                  16
+                ],
+                "size": [
+                  304,
+                  1
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "l": {
                 "anchor_from": "left_middle",
                 "anchor_to": "left_middle",
@@ -2466,7 +2510,7 @@
                   {
                     "binding_condition": "visible",
                     "binding_type": "view",
-                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                     "target_property_name": "#text"
                   }
                 ],
@@ -8362,7 +8406,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -8690,7 +8734,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -9797,7 +9841,7 @@
                   {
                     "binding_condition": "visible",
                     "binding_type": "view",
-                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                    "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                     "target_property_name": "#text"
                   }
                 ],
@@ -10114,7 +10158,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -10406,7 +10450,7 @@
                 "orientation": "vertical",
                 "size": [
                   135,
-                  37
+                  41
                 ],
                 "type": "stack_panel"
               }
@@ -10427,7 +10471,7 @@
                 "layer": 4,
                 "offset": [
                   33,
-                  13
+                  15
                 ],
                 "orientation": "vertical",
                 "size": [
@@ -10490,7 +10534,7 @@
                 "layer": 4,
                 "offset": [
                   33,
-                  21
+                  23
                 ],
                 "size": [
                   96,
@@ -10515,7 +10559,7 @@
                 "layer": 4,
                 "offset": [
                   33,
-                  26
+                  29
                 ],
                 "orientation": "vertical",
                 "size": [
@@ -10532,7 +10576,7 @@
           ],
           "size": [
             135,
-            37
+            41
           ],
           "type": "panel"
         }
@@ -11414,7 +11458,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -11731,7 +11775,7 @@
           "layer": 1,
           "size": [
             135,
-            37
+            41
           ],
           "type": "panel"
         }
@@ -11756,7 +11800,7 @@
           "layer": 3,
           "offset": [
             5,
-            6
+            8
           ],
           "orientation": "vertical",
           "size": [
@@ -11807,7 +11851,7 @@
     ],
     "size": [
       135,
-      37
+      41
     ],
     "type": "panel"
   },
@@ -11841,7 +11885,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -11927,7 +11971,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -11971,7 +12015,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -12015,7 +12059,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -12401,7 +12445,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -14944,7 +14988,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15192,7 +15236,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15235,7 +15279,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15278,7 +15322,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15321,7 +15365,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15364,7 +15408,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15407,7 +15451,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -15543,7 +15587,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -18172,7 +18216,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -18671,7 +18715,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -19794,7 +19838,7 @@
       {
         "binding_condition": "visible",
         "binding_type": "view",
-        "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+        "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
         "target_property_name": "#text"
       }
     ],
@@ -20052,7 +20096,7 @@
                         {
                           "binding_condition": "visible",
                           "binding_type": "view",
-                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+                          "source_property_name": "(((#hover_text - '§o' - '§f') - ('%.85s' * (#hover_text - '§o' - '§f' - '§e' - '§b' - '§d'))) - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
                           "target_property_name": "#text"
                         }
                       ],
@@ -20281,6 +20325,42 @@
           "anchor_to": "top_left",
           "controls": [
             {
+              "through_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§0') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  0,
+                  8
+                ],
+                "size": [
+                  18,
+                  2
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "through": {
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -20341,6 +20421,42 @@
                   2
                 ],
                 "texture": "textures/ui/sg/quest_line_done",
+                "type": "image"
+              }
+            },
+            {
+              "out_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§1') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  18,
+                  8
+                ],
+                "size": [
+                  8,
+                  2
+                ],
+                "texture": "textures/ui/White",
                 "type": "image"
               }
             },
@@ -20409,6 +20525,42 @@
               }
             },
             {
+              "mid_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§2') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  26,
+                  8
+                ],
+                "size": [
+                  6,
+                  2
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "mid": {
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -20469,6 +20621,42 @@
                   2
                 ],
                 "texture": "textures/ui/sg/quest_line_done",
+                "type": "image"
+              }
+            },
+            {
+              "in_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§3') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  32,
+                  8
+                ],
+                "size": [
+                  4,
+                  2
+                ],
+                "texture": "textures/ui/White",
                 "type": "image"
               }
             },
@@ -20537,6 +20725,42 @@
               }
             },
             {
+              "up_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§4') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  24,
+                  0
+                ],
+                "size": [
+                  2,
+                  10
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "up": {
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -20597,6 +20821,42 @@
                   10
                 ],
                 "texture": "textures/ui/sg/quest_line_done",
+                "type": "image"
+              }
+            },
+            {
+              "down_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§5') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  24,
+                  8
+                ],
+                "size": [
+                  2,
+                  16
+                ],
+                "texture": "textures/ui/White",
                 "type": "image"
               }
             },
@@ -20665,6 +20925,42 @@
               }
             },
             {
+              "up2_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§6') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  30,
+                  0
+                ],
+                "size": [
+                  2,
+                  10
+                ],
+                "texture": "textures/ui/White",
+                "type": "image"
+              }
+            },
+            {
               "up2": {
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -20725,6 +21021,42 @@
                   10
                 ],
                 "texture": "textures/ui/sg/quest_line_done",
+                "type": "image"
+              }
+            },
+            {
+              "down2_open": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "$sg_latch",
+                    "source_property_name": "#saved",
+                    "target_property_name": "#hover_text"
+                  },
+                  {
+                    "binding_condition": "always",
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hover_text - '§z§4§7') = #hover_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "color": [
+                  0.9098039215686274,
+                  0.7019607843137254,
+                  0.27058823529411763
+                ],
+                "layer": 2,
+                "offset": [
+                  30,
+                  8
+                ],
+                "size": [
+                  2,
+                  16
+                ],
+                "texture": "textures/ui/White",
                 "type": "image"
               }
             },
@@ -21542,7 +21874,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -21586,7 +21918,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -25884,7 +26216,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -25943,7 +26275,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -27043,7 +27375,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -27552,7 +27884,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -27611,7 +27943,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -27695,7 +28027,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -28228,7 +28560,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -28297,7 +28629,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -28589,7 +28921,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -28677,7 +29009,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -28739,7 +29071,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -36736,7 +37068,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],
@@ -36781,7 +37113,7 @@
             {
               "binding_condition": "visible",
               "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§7§2' - '§z§7§3' - '§z§7§4' - '§z§7§5' - '§z§7§6' - '§z§7§7' - '§z§7§8' - '§z§7§9' - '§z§7§h' - '§z§7§i' - '§z§7§j' - '§z§7§m' - '§z§7§n' - '§z§7§p')",
+              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
               "target_property_name": "#text"
             }
           ],

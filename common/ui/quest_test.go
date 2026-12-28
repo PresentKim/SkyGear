@@ -27,7 +27,7 @@ func wantPieces(t *testing.T, pg *menuPage, want map[[2]int][]string) {
 	for row := range invui.QuestRows {
 		for col := range invui.QuestCols {
 			name, cell := questMarks(pg, col, row), want[[2]int{col, row}]
-			if n := strings.Count(name, "§z§7"); n != len(cell) {
+			if n := strings.Count(name, "§z§7") + strings.Count(name, "§z§4"); n != len(cell) {
 				t.Errorf("cell %d,%d has %d pieces, want %d: %q", col, row, n, len(cell), name)
 			}
 			for _, w := range cell {
@@ -131,4 +131,12 @@ func TestCellNameEnds(t *testing.T) {
 	if name := pg.items[invui.Cell0].CustomName(); !strings.HasSuffix(name, "tip\x00") {
 		t.Errorf("name %q", name)
 	}
+}
+
+func TestAvailableQuestPath(t *testing.T) {
+	pg := questCanvas(QuestBook{Nodes: []QuestNode{
+		{ID: "a", State: QuestDone, Run: nopRun},
+		{ID: "b", Col: 1, State: QuestOpen, Deps: []string{"a"}, Run: nopRun},
+	}})
+	wantPieces(t, pg, map[[2]int][]string{{(invui.QuestCols - 2) / 2, 0}: {invui.QuestOpenLine(invui.QuestOut), invui.QuestOpenLine(invui.QuestMid), invui.QuestOpenLine(invui.QuestIn)}})
 }

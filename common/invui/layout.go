@@ -506,6 +506,9 @@ func QuestLine(p QuestPiece, done bool) string {
 	return "§z§7§" + questMarks[n:n+1]
 }
 
+// QuestOpenLine marks a path to an available quest.
+func QuestOpenLine(p QuestPiece) string { return "§z§4§" + questMarks[p:p+1] }
+
 // FaceKindBytes and FaceTextBytes are the lengths of the kinds and of the
 // label after the start of a face (Face), each padded with reset codes. The
 // pack reads the label as the bytes between fixed places: no kinds to take
@@ -547,7 +550,7 @@ func fit(s string, n int) string {
 var Kinds = func() []string {
 	kinds := []string{KindRow, KindStatic, KindChosen, KindHeading, KindDivider, KindToggleOff, KindToggleOn, KindTab, KindTabOn, KindBar, KindHelp, KindIcon, KindFrame, KindArrow, KindText, KindMini, KindMiniView, KindBlank, KindRare, KindEpic, KindDone, KindLocked, KindNew, KindGate, KindField, FamRow, FamSlot, FamMini}
 	for p := range QuestPieces {
-		kinds = append(kinds, QuestLine(p, false), QuestLine(p, true))
+		kinds = append(kinds, QuestLine(p, false), QuestLine(p, true), QuestOpenLine(p))
 	}
 	return kinds
 }()

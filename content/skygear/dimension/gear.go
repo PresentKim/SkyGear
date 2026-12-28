@@ -2,6 +2,7 @@ package dimension
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 
@@ -304,7 +305,7 @@ func (r *Run) showChoices(p *player.Player) {
 	lang := i18n.Of(p)
 	var cards []ui.PickCard
 	for _, c := range r.choices {
-		card := c.card(lang)
+		card := c.card(lang, r.gear)
 		card.Run = func(p *player.Player, tx *world.Tx) {
 			if sess, ok := core.Of(tx); ok && sess == r.sess && RunOf(r.sess) == r && r.paused && r.pauses == pause {
 				r.choose(p, c)
@@ -320,8 +321,33 @@ func (r *Run) showChoices(p *player.Player) {
 		})
 }
 
-// card draws a choice as a card: a weapon's next level, or a common upgrade.
-func (c choice) card(lang string) ui.PickCard {
+// Compare with a snapshot so previewing a card never spends a pick.
+func (g *gear) preview(key string) string {
+	next := *g
+	next.picks = maps.Clone(g.picks)
+	if next.picks == nil {
+		next.picks = map[string]int{}
+	}
+	next.picks[key]++
+	value := func(x *gear) string {
+		switch key {
+		case upAttack:
+			return num(x.attack()*100) + "%"
+		case upSpeed:
+			return num(x.speedMul()*100) + "%"
+		case upHealth:
+			return num(x.maxHealth())
+		case upMagnet:
+			return num(x.magnet())
+		case upRegen:
+			return num(x.regenPerSecond())
+		}
+		return ""
+	}
+	return "§f" + value(g) + " §7→ §a" + value(&next)
+}
+
+func (c choice) card(lang string, g *gear) ui.PickCard {
 	if c.weapon != nil {
 		rarity := "rare"
 		if c.weapon.level+1 >= weaponMaxLevel {
@@ -331,13 +357,13 @@ func (c choice) card(lang string) ui.PickCard {
 			Icon:  formicon.Of(item.NewStack(sgitem.Relic{Kind: c.weapon.kind}, 1)),
 			Tag:   fmt.Sprintf(i18n.T(lang, "dimension.card.level"), c.weapon.level+1),
 			Title: i18n.T(lang, "relic."+c.weapon.kind), Rarity: rarity,
-			Text: levelGains(lang, c.weapon.kind, c.weapon.level+1),
+			Text: levelGains(lang, c.weapon, g),
 		}
 	}
 	return ui.PickCard{
 		Icon: formicon.Of(item.NewStack(upIcons[c.common], 1)), Tag: i18n.T(lang, "dimension.card.common"),
 		Title: i18n.T(lang, "dimension.up."+c.common), Rarity: "common",
-		Text: i18n.T(lang, "dimension.up."+c.common+".about"),
+		Text: g.preview(c.common) + "\n" + i18n.T(lang, "dimension.up."+c.common+".about"),
 	}
 }
 
@@ -390,11 +416,13 @@ func (r *Run) choose(p *player.Player, c choice) {
 	}
 }
 
+func (w *weapon) damage(g *gear, level int) float64 {
+	return weaponDamage(w.kind) * (1 + 0.25*float64(w.grade-1)) * (1 + 0.2*float64(level-1)) * g.attack()
+}
+
 // strike lets a weapon do what it does this tick.
 func (w *weapon) strike(s *core.Session, tx *world.Tx, p *player.Player, g *gear, mons []*Monster) {
-	dmg := func(base float64) float64 {
-		return base * (1 + 0.25*float64(w.grade-1)) * (1 + 0.2*float64(w.level-1)) * g.attack()
-	}
+	dmg := w.damage(g, w.level)
 	ready := func(every int) bool {
 		if w.cool > 0 {
 			w.cool--
@@ -406,7 +434,7 @@ func (w *weapon) strike(s *core.Session, tx *world.Tx, p *player.Player, g *gear
 	eye := p.Position().Add(mgl64.Vec3{0, 1.2, 0})
 	switch w.kind {
 	case sgitem.RelicBlade:
-		w.spin(tx, p, g, mons, dmg(weaponDamage(w.kind)))
+		w.spin(tx, p, g, mons, dmg)
 	case sgitem.RelicCrossbow:
 		if !ready(20) {
 			return
@@ -420,7 +448,7 @@ func (w *weapon) strike(s *core.Session, tx *world.Tx, p *player.Player, g *gear
 		}
 		for _, m := range nearest(mons, p.Position(), 16*g.reach(), n) {
 			drawBolt(tx, eye, m.Position().Add(mgl64.Vec3{0, 0.6, 0}))
-			m.Hurt(tx, dmg(weaponDamage(w.kind)), p)
+			m.Hurt(tx, dmg, p)
 		}
 		tx.PlaySound(eye, sound.BowShoot{})
 	case sgitem.RelicFlameRing:
@@ -431,7 +459,7 @@ func (w *weapon) strike(s *core.Session, tx *world.Tx, p *player.Player, g *gear
 		drawFlameRing(tx, p.Position(), radius)
 		for _, m := range mons {
 			if flatDist(m.Position(), p.Position()) <= radius {
-				m.Hurt(tx, dmg(weaponDamage(w.kind)), p)
+				m.Hurt(tx, dmg, p)
 			}
 		}
 	case sgitem.RelicLightning:
@@ -449,10 +477,10 @@ func (w *weapon) strike(s *core.Session, tx *world.Tx, p *player.Player, g *gear
 			at := m.Position()
 			drawLightning(tx, at)
 			tx.PlaySound(at, sound.Thunder{})
-			m.Hurt(tx, dmg(weaponDamage(w.kind)), p)
+			m.Hurt(tx, dmg, p)
 		}
 	case sgitem.RelicBoomerang:
-		w.fly(tx, p, g, mons, dmg(weaponDamage(w.kind)))
+		w.fly(tx, p, g, mons, dmg)
 	}
 }
 

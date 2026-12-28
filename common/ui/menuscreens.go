@@ -459,9 +459,9 @@ func questPage(v questData) *menuPage {
 	}
 	// pieces are the pieces of the lines in a cell: a done line lies over
 	// the others.
-	type pieces [invui.QuestPieces]struct{ drawn, done bool }
+	type pieces [invui.QuestPieces]struct{ drawn, done, open bool }
 	lines := map[int]*pieces{}
-	draw := func(pt questPart, done bool) {
+	draw := func(pt questPart, done, open bool) {
 		i, ok := cell(pt.col, pt.row)
 		if !ok {
 			return
@@ -470,12 +470,13 @@ func questPage(v questData) *menuPage {
 			lines[i] = &pieces{}
 		}
 		st := &lines[i][pt.piece]
+		st.open = st.open || open
 		st.drawn, st.done = true, st.done || done
 	}
 	lanes := questLanes(v.Lines)
 	for i, ln := range v.Lines {
 		for _, pt := range questPath(ln, lanes[i]) {
-			draw(pt, ln.Done)
+			draw(pt, ln.Done, ln.Open)
 		}
 	}
 	// The first cell of a row keeps the row on the page.
@@ -489,7 +490,7 @@ func questPage(v questData) *menuPage {
 			continue
 		}
 		if n.Via {
-			draw(questPart{n.Col, n.Row, invui.QuestThrough}, n.State == QuestDone)
+			draw(questPart{n.Col, n.Row, invui.QuestThrough}, n.State == QuestDone, n.State == QuestOpen)
 			continue
 		}
 		pg.cell(i, dSlot{ID: n.ID, Icon: n.Icon, Tip: n.Tip, Selected: n.Tracked}, invui.KindRow, invui.KindStatic)
@@ -522,7 +523,9 @@ func questPage(v questData) *menuPage {
 		}
 		marks := ""
 		for p, st := range ps {
-			if st.drawn {
+			if st.open && !st.done {
+				marks += invui.QuestOpenLine(invui.QuestPiece(p))
+			} else if st.drawn {
 				marks += invui.QuestLine(invui.QuestPiece(p), st.done)
 			}
 		}
