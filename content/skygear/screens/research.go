@@ -302,7 +302,7 @@ func researchNodeWith(s *core.Session, p *player.Player, r *progress.Research, r
 		if _, ok := codex.ItemByKey(naming.ItemKey(st.Item())); !ok {
 			return ui.ItemSlot{Icon: formicon.Of(st), Tip: tip + "\n§8" + i18n.T(i18n.Of(p), "codex.fromResearch.none")}
 		}
-		return ui.ItemSlot{Icon: formicon.Of(st), Tip: tip + "\n§8" + i18n.T(i18n.Of(p), "codex.fromResearch.go"), Run: func(p *player.Player, tx *world.Tx) {
+		return ui.ItemSlot{Icon: formicon.Of(st), Tip: tip, Run: func(p *player.Player, tx *world.Tx) {
 			if tx.World() == s.World {
 				codex.From(s, p, redo, st)
 			}

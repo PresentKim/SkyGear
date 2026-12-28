@@ -65,7 +65,7 @@ func ShowOptions(s *core.Session, p *player.Player) {
 	if held.MaxDurability() > 0 {
 		line += fmt.Sprintf(" · %s %d / %d", i18n.T(lang, "wand.stat.durability"), held.Durability(), held.MaxDurability())
 	}
-	m := ui.RadialMenu{Title: i18n.T(lang, "name.Wand."+w.WandTier()), Line: line, Info: i18n.T(lang, "wand.note"), BackTip: i18n.T(lang, "wand.close")}
+	m := ui.RadialMenu{Title: i18n.T(lang, "name.Wand."+w.WandTier()), Line: line, BackTip: i18n.T(lang, "wand.close")}
 	replaceIcon, replaceInfo := world.Item(block.ShortGrass{}), "wand.replace.on.info"
 	if o.NoReplace {
 		replaceIcon, replaceInfo = block.Glass{}, "wand.replace.off.info"
@@ -74,15 +74,15 @@ func ShowOptions(s *core.Session, p *player.Player) {
 	if o.Random {
 		randomIcon, randomInfo = block.Wool{Colour: item.ColourLime()}, "wand.random.on.info"
 	}
-	toggle := " " + i18n.T(lang, "wand.toggle")
+
 	m.Items = []ui.RadialItem{
-		{Icon: iconOf(lockIcons[o.Lock]), Label: i18n.T(lang, "wand.opt.lock"), Value: i18n.T(lang, LockKey(o.Lock)), Info: i18n.T(lang, LockKey(o.Lock)+".info") + toggle,
+		{Icon: iconOf(lockIcons[o.Lock]), Label: i18n.T(lang, "wand.opt.lock"), Value: i18n.T(lang, LockKey(o.Lock)), Info: i18n.T(lang, LockKey(o.Lock)+".info"),
 			Run: set(func(o *Options) { o.Lock = NextLock(o.Lock) })},
-		{Icon: iconOf(matchIcons[o.Match]), Label: i18n.T(lang, "wand.opt.match"), Value: i18n.T(lang, MatchKey(o.Match)), Info: i18n.T(lang, MatchKey(o.Match)+".info") + toggle,
+		{Icon: iconOf(matchIcons[o.Match]), Label: i18n.T(lang, "wand.opt.match"), Value: i18n.T(lang, MatchKey(o.Match)), Info: i18n.T(lang, MatchKey(o.Match)+".info"),
 			Run: set(func(o *Options) { o.Match = NextMatch(o.Match) })},
-		{Icon: iconOf(replaceIcon), Label: i18n.T(lang, "wand.opt.replace"), Value: i18n.T(lang, onOffKey(!o.NoReplace)), Info: i18n.T(lang, replaceInfo) + toggle, On: !o.NoReplace,
+		{Icon: iconOf(replaceIcon), Label: i18n.T(lang, "wand.opt.replace"), Value: i18n.T(lang, onOffKey(!o.NoReplace)), Info: i18n.T(lang, replaceInfo), On: !o.NoReplace,
 			Run: set(func(o *Options) { o.NoReplace = !o.NoReplace })},
-		{Icon: iconOf(randomIcon), Label: i18n.T(lang, "wand.opt.random"), Value: i18n.T(lang, onOffKey(o.Random)), Info: i18n.T(lang, randomInfo) + toggle, On: o.Random,
+		{Icon: iconOf(randomIcon), Label: i18n.T(lang, "wand.opt.random"), Value: i18n.T(lang, onOffKey(o.Random)), Info: i18n.T(lang, randomInfo), On: o.Random,
 			Run: set(func(o *Options) { o.Random = !o.Random })},
 	}
 	undo := ui.RadialItem{Icon: formicon.Back, Label: i18n.T(lang, "wand.undo.short"), Value: fmt.Sprintf(i18n.T(lang, "wand.undo.left"), Undoable(s, p)), Info: i18n.T(lang, "wand.undo.info")}

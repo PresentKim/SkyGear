@@ -50,7 +50,12 @@ func guidePage(d guideData) *menuPage {
 	if d.spaced {
 		pg.text(invui.SlotBody, invui.KindBlank)
 	}
-	pg.text(invui.SlotInfo, "§r"+d.footer)
+	if len(d.actions) > 0 || len(d.selector) > 0 {
+		pg.text(invui.SlotLogo, invui.KindBlank)
+	}
+	if d.footer != "" {
+		pg.text(invui.SlotInfo, "§r"+d.footer)
+	}
 	if d.prev != "" || d.next != "" {
 		pg.pageArrows(d.prev, d.next)
 	}

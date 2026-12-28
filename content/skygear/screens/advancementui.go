@@ -109,9 +109,7 @@ func questBook(s *core.Session, lang string, tab advancement.Chapter) ui.QuestBo
 			Name: name, Icon: advancement.ChapterIcon(t), Count: fmt.Sprintf("%d/%d", done, len(list)), On: t == tab, New: unseen && t != tab,
 			Run: inSession(s, func(p *player.Player, _ *world.Tx) { showQuestBook(s, p, t) }),
 		})
-		if t == tab {
-			b.Heading = fmt.Sprintf(i18n.T(lang, "advancement.progress"), name, done, len(list))
-		}
+
 	}
 	l := advancement.LayoutOf(tab)
 	b.Turn = l.Turn

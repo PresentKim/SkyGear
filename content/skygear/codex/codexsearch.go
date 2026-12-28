@@ -289,14 +289,14 @@ func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 			found = Index(lang)
 		} else {
 			found = Find(lang, q)
-			title = ui.SubTitle(title, fmt.Sprintf("%.18s", q))
+			title = fmt.Sprintf("%.18s", q)
 		}
 	} else {
 		entries, key := favs, "codex.search.favourites"
 		if filter == 2 {
 			entries, key = recent, "codex.search.recent"
 		}
-		title = ui.SubTitle(title, i18n.T(lang, key))
+		title = i18n.T(lang, key)
 		for _, st := range entries {
 			found = append(found, codexEntry{Stack: st})
 		}
@@ -331,13 +331,13 @@ func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 		if stars[naming.ItemKey(e.Stack.Item())] {
 			star = "§e★ §r"
 		}
-		cell := ui.SlotCell(ui.ItemSlot{Icon: formicon.Of(e.Stack), Tip: star + decor.TipName(lang, e.Stack) + "\n§7" + i18n.T(lang, "codex.search.tip"),
+		cell := ui.SlotCell(ui.ItemSlot{Icon: formicon.Of(e.Stack), Tip: star + decor.TipName(lang, e.Stack),
 			Run: func(p *player.Player, _ *world.Tx) { codexGo(s, p, func(p *player.Player) { ShowItem(s, p, e.Stack) }) }})
 		rows[len(rows)-1] = append(rows[len(rows)-1], cell)
 	}
 	footer := fmt.Sprintf("§f%d / %d   §8|   §7%d – %d  /  §f%d", page+1, pages, first+1, end, len(found))
 	if pages == 1 {
-		footer = fmt.Sprintf(i18n.T(lang, "codex.search.all"), len(found))
+		footer = ""
 	}
 	if len(found) == 0 {
 		footer = i18n.T(lang, []string{"codex.search.none", "codex.guide.noFav", "codex.guide.noRecent"}[filter])

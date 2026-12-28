@@ -125,7 +125,6 @@ func Fixtures(p *player.Player) map[string]func() {
 			{Name: "광산", Icon: "textures/ui/cancel", Count: "0/8", Run: nop},
 			{Name: "농사", Icon: "textures/ui/confirm", Count: "1/4", Run: nop},
 		},
-		Heading: "시작하기 3/5",
 		Nodes: []QuestNode{
 			{ID: "a", Col: 0, Row: 1, Icon: "textures/ui/confirm", State: QuestDone, Tip: "§a완료\n첫 퀘스트", Run: nop},
 			{ID: "b", Col: 1, Row: 0, Icon: "textures/ui/cancel", State: QuestDone, Tip: "둘", Deps: []string{"a"}, Run: nop},

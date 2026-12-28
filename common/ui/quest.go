@@ -38,14 +38,13 @@ type QuestNode struct {
 	Run       func(p *player.Player, tx *world.Tx)
 }
 
-// QuestBook is the content of QuestBookMenu. Heading is the text over the
-// canvas. Turn is the free row a tree too wide for the canvas goes on under
+// QuestBook is the content of QuestBookMenu. Turn is the free row a tree too wide for the canvas goes on under
 // (0 for none): the line from a quest above it to one below runs back along it.
 type QuestBook struct {
 	Chapters []QuestChapter
-	Heading  string
-	Nodes    []QuestNode
-	Turn     int
+
+	Nodes []QuestNode
+	Turn  int
 }
 
 // questData is the data of the quest screen.
@@ -53,9 +52,9 @@ type questData struct {
 	Bar      []dBarButton   `json:"bar"`
 	Title    string         `json:"title"`
 	Chapters []questChapter `json:"chapters"`
-	Heading  string         `json:"heading"`
-	Lines    []questLine    `json:"lines"`
-	Nodes    []questNodeD   `json:"nodes"`
+
+	Lines []questLine  `json:"lines"`
+	Nodes []questNodeD `json:"nodes"`
 }
 
 // questChapter is a chapter of the list; the chapter shown has no id.
@@ -103,7 +102,7 @@ type questNodeD struct {
 func QuestBookMenu(p *player.Player, title string, b QuestBook, actions ...Option) {
 	l := newOreLayout()
 	chrome, _ := l.chromeOf(title, actions)
-	d := questData{Bar: chrome.Bar, Title: untoken(title), Chapters: []questChapter{}, Heading: b.Heading, Lines: []questLine{}, Nodes: []questNodeD{}}
+	d := questData{Bar: chrome.Bar, Title: untoken(title), Chapters: []questChapter{}, Lines: []questLine{}, Nodes: []questNodeD{}}
 	for _, c := range b.Chapters {
 		ch := questChapter{Name: c.Name, Icon: oreIcon(c.Icon), Count: c.Count, On: c.On, New: c.New}
 		if !c.On {

@@ -443,7 +443,7 @@ func planePage(v planeData) *menuPage {
 func questPage(v questData) *menuPage {
 	pg := newMenuPage(invui.KeyQuest)
 	pg.chrome(dChrome{Title: v.Title, Bar: v.Bar})
-	pg.text(invui.SlotInfo, "§r"+ink(v.Heading))
+
 	for i, ch := range v.Chapters[:min(len(v.Chapters), invui.QuestChapters)] {
 		kind := invui.KindRow
 		if ch.On {

@@ -12071,6 +12071,112 @@
     ],
     "type": "stack_panel"
   },
+  "guide_footer": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "line": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "color": [
+            0.42745098039215684,
+            0.42745098039215684,
+            0.43137254901960786
+          ],
+          "layer": 1,
+          "offset": [
+            4,
+            1
+          ],
+          "size": [
+            306,
+            1
+          ],
+          "texture": "textures/ui/White",
+          "type": "image"
+        }
+      },
+      {
+        "footer": {
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "prev@sg_menu.guide_prev": {
+                "$sg_latch": "sg_latch_45",
+                "collection_index": 45
+              }
+            },
+            {
+              "caption": {
+                "controls": [
+                  {
+                    "s": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "caption@sg_menu.title_slot": {
+                            "$sg_latch": "sg_latch_3",
+                            "collection_index": 3
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        270,
+                        10
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "size": [
+                  270,
+                  18
+                ],
+                "type": "panel"
+              }
+            },
+            {
+              "next@sg_menu.guide_next": {
+                "$sg_latch": "sg_latch_46",
+                "collection_index": 46
+              }
+            }
+          ],
+          "offset": [
+            0,
+            2
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      314,
+      20
+    ],
+    "type": "panel"
+  },
   "guide_gap": {
     "bindings": [
       {
@@ -12093,34 +12199,21 @@
     ],
     "type": "panel"
   },
-  "guide_next": {
-    "controls": [
+  "guide_header": {
+    "bindings": [
       {
-        "arrow@sg_menu.next_cell": {
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "$sg_latch",
-              "source_property_name": "#saved",
-              "target_property_name": "#hover_text"
-            },
-            {
-              "binding_condition": "always",
-              "binding_type": "view",
-              "source_property_name": "(not (#hover_text = ''))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
       }
     ],
-    "size": [
-      18,
-      18
-    ],
-    "type": "panel"
-  },
-  "guide_page": {
     "controls": [
       {
         "actions": {
@@ -12195,116 +12288,77 @@
           ],
           "type": "stack_panel"
         }
+      }
+    ],
+    "size": [
+      314,
+      24
+    ],
+    "type": "panel"
+  },
+  "guide_next": {
+    "controls": [
+      {
+        "arrow@sg_menu.next_cell": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#hover_text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ],
+    "size": [
+      18,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_page": {
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "header@sg_menu.guide_header": {
+          "$sg_latch": "sg_latch_32",
+          "collection_index": 32
+        }
       },
       {
         "grid": {
-          "anchor_from": "top_middle",
-          "anchor_to": "top_middle",
           "controls": [
             {
               "s@sg_menu.guide_scroll": {}
             }
           ],
-          "offset": [
-            0,
-            24
-          ],
           "size": [
             314,
-            98
+            "fill"
           ],
           "type": "panel"
         }
       },
       {
-        "line": {
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "color": [
-            0.42745098039215684,
-            0.42745098039215684,
-            0.43137254901960786
-          ],
-          "layer": 1,
-          "offset": [
-            4,
-            123
-          ],
-          "size": [
-            306,
-            1
-          ],
-          "texture": "textures/ui/White",
-          "type": "image"
-        }
-      },
-      {
-        "footer": {
-          "anchor_from": "top_middle",
-          "anchor_to": "top_middle",
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "prev@sg_menu.guide_prev": {
-                "$sg_latch": "sg_latch_45",
-                "collection_index": 45
-              }
-            },
-            {
-              "caption": {
-                "controls": [
-                  {
-                    "s": {
-                      "collection_name": "container_items",
-                      "controls": [
-                        {
-                          "caption@sg_menu.title_slot": {
-                            "$sg_latch": "sg_latch_3",
-                            "collection_index": 3
-                          }
-                        }
-                      ],
-                      "orientation": "vertical",
-                      "size": [
-                        270,
-                        10
-                      ],
-                      "type": "stack_panel"
-                    }
-                  }
-                ],
-                "size": [
-                  270,
-                  18
-                ],
-                "type": "panel"
-              }
-            },
-            {
-              "next@sg_menu.guide_next": {
-                "$sg_latch": "sg_latch_46",
-                "collection_index": 46
-              }
-            }
-          ],
-          "offset": [
-            0,
-            124
-          ],
-          "orientation": "horizontal",
-          "size": [
-            306,
-            18
-          ],
-          "type": "stack_panel"
+        "footer@sg_menu.guide_footer": {
+          "$sg_latch": "sg_latch_3",
+          "collection_index": 3
         }
       }
     ],
+    "orientation": "vertical",
     "size": [
-      "100%",
-      "100%"
+      314,
+      142
     ],
-    "type": "panel"
+    "type": "stack_panel"
   },
   "guide_page_gate": {
     "bindings": [
@@ -26250,49 +26304,6 @@
     ],
     "type": "panel"
   },
-  "quest_heading": {
-    "controls": [
-      {
-        "l": {
-          "anchor_from": "left_middle",
-          "anchor_to": "left_middle",
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "$sg_latch",
-              "source_property_name": "#saved",
-              "target_property_name": "#hover_text"
-            },
-            {
-              "binding_condition": "visible",
-              "binding_type": "view",
-              "source_property_name": "(#hover_text - '§o' - '§z§a' - '§z§s' - '§z§c' - '§z§h' - '§z§d' - '§z§v' - '§z§x' - '§z§t' - '§z§u' - '§z§b' - '§z§q' - '§z§i' - '§z§f' - '§z§w' - '§z§y' - '§z§m' - '§z§n' - '§z§e' - '§z§j' - '§z§p' - '§z§5' - '§z§6' - '§z§9' - '§z§8' - '§z§0' - '§z§g' - '§z§l' - '§z§k' - '§z§7§0' - '§z§7§1' - '§z§4§0' - '§z§7§2' - '§z§7§3' - '§z§4§1' - '§z§7§4' - '§z§7§5' - '§z§4§2' - '§z§7§6' - '§z§7§7' - '§z§4§3' - '§z§7§8' - '§z§7§9' - '§z§4§4' - '§z§7§h' - '§z§7§i' - '§z§4§5' - '§z§7§j' - '§z§7§m' - '§z§4§6' - '§z§7§n' - '§z§7§p' - '§z§4§7')",
-              "target_property_name": "#text"
-            }
-          ],
-          "color": [
-            1,
-            1,
-            1
-          ],
-          "font_scale_factor": 0.9,
-          "layer": 3,
-          "localize": false,
-          "size": [
-            "100%",
-            "default"
-          ],
-          "text": "#text",
-          "type": "label"
-        }
-      }
-    ],
-    "size": [
-      260,
-      12
-    ],
-    "type": "panel"
-  },
   "quest_page": {
     "bindings": [
       {
@@ -26323,31 +26334,6 @@
             "100%"
           ],
           "type": "panel"
-        }
-      },
-      {
-        "heading": {
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "h@sg_menu.quest_heading": {
-                "$sg_latch": "sg_latch_3",
-                "collection_index": 3
-              }
-            }
-          ],
-          "offset": [
-            104,
-            0
-          ],
-          "orientation": "vertical",
-          "size": [
-            260,
-            12
-          ],
-          "type": "stack_panel"
         }
       },
       {
@@ -26413,11 +26399,11 @@
           ],
           "offset": [
             104,
-            14
+            0
           ],
           "size": [
             260,
-            128
+            142
           ],
           "type": "panel"
         }

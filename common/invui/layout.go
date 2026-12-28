@@ -223,7 +223,7 @@ const (
 	KeyRadial = "rd"
 	// KeyQuest draws a quest book in a wide window: the chapters as rows
 	// down the left (row i its icon and name, the count in row
-	// QuestChapters+i), the chapter's heading in SlotInfo and its quests
+	// QuestChapters+i), and the selected chapter's quests
 	// and lines on a dark canvas of cells, QuestCols wide.
 	KeyQuest = "qk"
 	KeyRows  = "Q"

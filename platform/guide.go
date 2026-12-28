@@ -70,7 +70,7 @@ func (pf *Platform) showGuide(p *player.Player, first bool) {
 // showGuideTopic shows one page of the guide; back returns to its list.
 func (pf *Platform) showGuideTopic(p *player.Player, id string, first bool) {
 	lang := i18n.Of(p)
-	title := ui.SubTitle(i18n.T(lang, "platform.guide.title"), i18n.T(lang, "platform.guide.topic."+id+".title"))
+	title := i18n.T(lang, "platform.guide.topic."+id+".title")
 	ui.Menu(p, title, pf.guideTopicText(lang, id), ui.Back(i18n.T(lang, "platform.guide.back"), func(p *player.Player, _ *world.Tx) {
 		pf.showGuide(p, first)
 	}))

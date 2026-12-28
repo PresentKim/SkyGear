@@ -64,7 +64,7 @@ func guideRow(r []ui.BoardCell) []ui.BoardCell {
 	return append(make([]ui.BoardCell, pad), r...)
 }
 
-func showRecipes(s *core.Session, p *player.Player, tab Tab, g ui.Guide, blocks []codexBlock, page int, hint string, reopen func(*player.Player, int)) {
+func showRecipes(s *core.Session, p *player.Player, tab Tab, g ui.Guide, blocks []codexBlock, page int, reopen func(*player.Player, int)) {
 	lang := i18n.Of(p)
 	pages := recipePages(s, lang, blocks)
 	page = max(0, min(page, len(pages)-1))
@@ -72,12 +72,12 @@ func showRecipes(s *core.Session, p *player.Player, tab Tab, g ui.Guide, blocks 
 	g.Spaced = tab != codexNoTab
 	g.Tabs = append(codexTabs(s, p, tab), codexBack(s, p))
 	g.Rows, g.Page, g.Pages = pages[page], page, len(pages)
-	g.Footer = i18n.T(lang, hint)
+
 	if len(g.Rows) == 0 {
 		g.Footer = i18n.T(lang, "codex.item.nothing")
 	}
 	if g.Pages > 1 {
-		g.Footer = fmt.Sprintf("§f%d / %d    §7%s", page+1, g.Pages, g.Footer)
+		g.Footer = fmt.Sprintf("%d / %d", page+1, g.Pages)
 	}
 	g.Turn = func(p *player.Player, _ *world.Tx, n int) { reopen(p, n) }
 	ui.ShowGuide(p, g)
@@ -122,18 +122,18 @@ func showCodexItemAt(s *core.Session, p *player.Player, it item.Stack, mode, pag
 	} else {
 		cards = SourceCards(s, lang, it)
 	}
-	showRecipes(s, p, codexNoTab, g, detailBlocks(s, lang, cards), page, "codex.guide.recipe", open)
+	showRecipes(s, p, codexNoTab, g, detailBlocks(s, lang, cards), page, open)
 }
 
-func selector(lang, key string, items []item.Stack, which int, pick func(*player.Player, int)) []ui.BoardCell {
+func selector(lang string, items []item.Stack, which int, pick func(*player.Player, int)) []ui.BoardCell {
 	row := make([]ui.BoardCell, invui.GridColumns)
-	row[0] = ui.TextCell("§e" + i18n.T(lang, key))
+
 	for i, st := range items {
 		sl := ui.ItemSlot{Icon: formicon.Of(st), Tip: decor.TipName(lang, st), Selected: i == which}
 		if i != which {
 			sl.Run = func(p *player.Player, _ *world.Tx) { pick(p, i) }
 		}
-		row[len(row)-len(items)+i] = ui.SlotCell(sl)
+		row[(len(row)-len(items))/2+i] = ui.SlotCell(sl)
 	}
 	return row
 }
@@ -172,13 +172,13 @@ func showCodexSieveAt(s *core.Session, p *player.Player, which, page int) {
 	for _, in := range ins {
 		items = append(items, item.NewStack(in, 1))
 	}
-	g := ui.Guide{Title: ui.SubTitle(i18n.T(lang, "codex.sieve"), naming.UIItemName(lang, items[which])),
-		Selector: selector(lang, "codex.guide.block", items, which, func(p *player.Player, i int) { showCodexSieveAt(s, p, i, 0) })}
+	g := ui.Guide{Title: naming.UIItemName(lang, items[which]),
+		Selector: selector(lang, items, which, func(p *player.Player, i int) { showCodexSieveAt(s, p, i, 0) })}
 	var blocks []codexBlock
 	for i, c := range SieveCards(s, lang, ins[which]) {
 		blocks = append(blocks, namedBlock(lang, item.NewStack(sgitem.Mesh{Tier: sgitem.MeshTiers[i].Tier}, 1), c, 5))
 	}
-	showRecipes(s, p, codexSieveTab, g, blocks, page, "codex.guide.drop", func(p *player.Player, n int) { showCodexSieveAt(s, p, which, n) })
+	showRecipes(s, p, codexSieveTab, g, blocks, page, func(p *player.Player, n int) { showCodexSieveAt(s, p, which, n) })
 }
 
 func showCodexProcess(s *core.Session, p *player.Player) { showCodexProcessAt(s, p, 0, 0) }
@@ -189,13 +189,13 @@ func showCodexProcessAt(s *core.Session, p *player.Player, which, page int) {
 	for _, pr := range procs {
 		items = append(items, pr.Head)
 	}
-	g := ui.Guide{Title: ui.SubTitle(i18n.T(lang, "codex.process"), naming.UIItemName(lang, items[which])),
-		Selector: selector(lang, "codex.guide.machine", items, which, func(p *player.Player, i int) { showCodexProcessAt(s, p, i, 0) })}
+	g := ui.Guide{Title: naming.UIItemName(lang, items[which]),
+		Selector: selector(lang, items, which, func(p *player.Player, i int) { showCodexProcessAt(s, p, i, 0) })}
 	cards := procs[which].Cards(s, lang)
 	for i := range cards {
 		cards[i].name = ""
 	}
-	showRecipes(s, p, codexProcessTab, g, Blocks(cards), page, "codex.guide.recipe", func(p *player.Player, n int) { showCodexProcessAt(s, p, which, n) })
+	showRecipes(s, p, codexProcessTab, g, Blocks(cards), page, func(p *player.Player, n int) { showCodexProcessAt(s, p, which, n) })
 }
 
 func showCodexMobs(s *core.Session, p *player.Player) { showMobsAt(s, p, 0, 0) }
@@ -210,8 +210,8 @@ func showMobsAt(s *core.Session, p *player.Player, group, page int) {
 	for i := range cards {
 		cards[i].name = ""
 	}
-	hint := []string{"codex.guide.simHint", "codex.guide.magicHint", "codex.guide.huntHint"}[group]
-	showRecipes(s, p, codexMobsTab, g, packCards(cards, invui.GridColumns), page, hint, func(p *player.Player, n int) { showMobsAt(s, p, group, n) })
+
+	showRecipes(s, p, codexMobsTab, g, packCards(cards, invui.GridColumns), page, func(p *player.Player, n int) { showMobsAt(s, p, group, n) })
 }
 
 func showCodexPlants(s *core.Session, p *player.Player) { showPlantsAt(s, p, 0) }
@@ -224,15 +224,6 @@ func showPlantsAt(s *core.Session, p *player.Player, page int) {
 		cards = append(cards, card)
 	}
 	blocks := packCards(cards, invui.GridColumns)
-	header := make([]ui.BoardCell, invui.GridColumns)
-	// Match the headings to the input slots of the packed recipe columns.
-	if len(blocks) > 0 && len(blocks[0].Rows) > 0 {
-		for i, cell := range guideRow(blocks[0].Rows[0]) {
-			if i > 0 && cell.IsArrow() {
-				header[i-1] = ui.TextCell("§e" + i18n.T(lang, "codex.guide.seed") + " → " + i18n.T(lang, "codex.guide.yield"))
-			}
-		}
-	}
-	g := ui.Guide{Title: i18n.T(lang, "codex.plants"), Selector: header}
-	showRecipes(s, p, codexPlantsTab, g, blocks, page, "codex.guide.plantHint", func(p *player.Player, n int) { showPlantsAt(s, p, n) })
+	g := ui.Guide{Title: i18n.T(lang, "codex.plants")}
+	showRecipes(s, p, codexPlantsTab, g, blocks, page, func(p *player.Player, n int) { showPlantsAt(s, p, n) })
 }

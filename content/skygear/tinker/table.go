@@ -42,7 +42,7 @@ func showToolKinds(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos
 			Run:  func(p *player.Player, tx *world.Tx) { showToolHeads(s, p, tx, pos, k) },
 		})
 	}
-	ui.ItemGrid(p, ui.SubTitle(i18n.T(lang, "tinker.title"), i18n.T(lang, "tinker.make")), i18n.T(lang, "tinker.pickKind"), slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { ShowTable(s, p, tx, pos) }))
+	ui.ItemGrid(p, i18n.T(lang, "tinker.make"), "", slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { ShowTable(s, p, tx, pos) }))
 }
 
 // showToolHeads lists the head metals open to the save.
@@ -67,7 +67,7 @@ func showToolHeads(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos
 			Run: func(p *player.Player, tx *world.Tx) { showToolHandles(s, p, tx, pos, kind, h) },
 		})
 	}
-	ui.ItemGrid(p, ui.SubTitle(i18n.T(lang, "tinker.title"), i18n.T(lang, "tool."+kind)), i18n.T(lang, "tinker.pickHead"), slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { showToolKinds(s, p, tx, pos) }))
+	ui.ItemGrid(p, i18n.T(lang, "tool."+kind), i18n.T(lang, "tinker.pickHead"), slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { showToolKinds(s, p, tx, pos) }))
 }
 
 // showToolHandles lists the handles and makes the tool on a pick.
@@ -90,7 +90,7 @@ func showToolHandles(s *core.Session, p *player.Player, tx *world.Tx, pos cube.P
 			},
 		})
 	}
-	ui.ItemGrid(p, ui.SubTitle(i18n.T(lang, "tinker.title"), i18n.T(lang, "tmat."+head.ID)+" "+i18n.T(lang, "tool."+kind)), i18n.T(lang, "tinker.pickHandle"), slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { showToolHeads(s, p, tx, pos, kind) }))
+	ui.ItemGrid(p, i18n.T(lang, "tmat."+head.ID)+" "+i18n.T(lang, "tool."+kind), i18n.T(lang, "tinker.pickHandle"), slots, ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { showToolHeads(s, p, tx, pos, kind) }))
 }
 
 // MakeTool takes the materials and gives the tool; it does nothing when they are
@@ -117,7 +117,7 @@ func showModifiers(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos
 	held, _ := p.HeldItems()
 	t, ok := held.Item().(Tool)
 	if !ok {
-		ui.Menu(p, ui.SubTitle(i18n.T(lang, "tinker.title"), i18n.T(lang, "tinker.modify")), i18n.T(lang, "tinker.holdTool"),
+		ui.Menu(p, i18n.T(lang, "tinker.modify"), i18n.T(lang, "tinker.holdTool"),
 			ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { ShowTable(s, p, tx, pos) }))
 		return
 	}
@@ -142,7 +142,7 @@ func showModifiers(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos
 			},
 		})
 	}
-	ui.ItemGrid(p, ui.SubTitle(i18n.T(lang, "tinker.title"), t.Name()+fmt.Sprintf(" Lv.%d", lvl)), fmt.Sprintf(i18n.T(lang, "tinker.slots"), ModsUsed(mods), ToolSlots(lvl)), slots,
+	ui.ItemGrid(p, t.Name()+fmt.Sprintf(" Lv.%d", lvl), fmt.Sprintf(i18n.T(lang, "tinker.slots"), ModsUsed(mods), ToolSlots(lvl)), slots,
 		ui.Back(i18n.T(lang, "conduitplate.back"), func(p *player.Player, tx *world.Tx) { ShowTable(s, p, tx, pos) }))
 }
 

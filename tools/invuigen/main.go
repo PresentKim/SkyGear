@@ -983,12 +983,15 @@ func defs() obj {
 	}
 	d["guide_body"] = with(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{2, 0}})
 	scroll("guide_scroll", "guide_body")
-	d["guide_page"] = panel([]any{"100%", "100%"},
+	d["guide_header"] = with(panel([]any{314, 24},
 		obj{"actions": guideAt(slots("horizontal", []any{306, 21}, guideActions), 0)},
-		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)},
-		obj{"grid": guideAt(panel([]any{314, 98}, ref("s", "guide_scroll", nil)), 24)},
-		obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 123}, 1)},
-		obj{"footer": guideAt(guideFoot, 124)})
+		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)}), obj{"bindings": shown(filled)})
+	d["guide_footer"] = with(panel([]any{314, 20}, obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 1}, 1)}, obj{"footer": guideAt(guideFoot, 2)}), obj{"bindings": shown(filled)})
+	d["guide_page"] = slots("vertical", []any{314, 142}, []any{
+		at("header", "guide_header", invui.SlotLogo, nil),
+		obj{"grid": panel([]any{314, "fill"}, ref("s", "guide_scroll", nil))},
+		at("footer", "guide_footer", invui.SlotInfo, nil),
+	})
 	layout = invui.KeySplit
 	d["split_right_body"] = column("100% - 8px",
 		obj{"head": slots("horizontal", []any{"100%", 28}, []any{
@@ -1664,15 +1667,13 @@ func questDefs(d obj, gap func(int) obj) {
 		"$scroll_size": []any{4, "100%"}, "$scrolling_pane_size": []any{"100%", "100%"}, "$scrolling_pane_offset": []any{0, 0},
 		"$scroll_bar_right_padding_size": []any{0, 0}, "$scrolling_content": "sg_menu.quest_side_body",
 	}
-	d["quest_heading"] = panel([]any{canvasW, 12}, obj{"l": label(ink, 0.9, []any{"100%", "default"}, obj{"anchor_from": "left_middle", "anchor_to": "left_middle"})})
 	d["quest_page"] = with(panel([]any{"100%", "100%"},
 		obj{"side": with(panel([]any{questSideW, "100%"}, ref("s", "quest_side_scroll", nil)), top)},
-		obj{"heading": with(slots("vertical", []any{canvasW, 12}, []any{at("h", "quest_heading", invui.SlotInfo, nil)}), with(obj{"offset": []any{questSideW + 4, 0}}, top))},
-		obj{"canvas": with(panel([]any{canvasW, questH - 24 - 14},
+		obj{"canvas": with(panel([]any{canvasW, questH - 24},
 			obj{"bg": rect(canvasDark, []any{"100%", "100%"}, nil, 0)},
 			obj{"edge": with(rect(cardEdge, []any{"100% + 2px", "100% + 2px"}, []any{-1, -1}, -1), top)},
 			obj{"grid": with(panel([]any{"100%", "100%"}, ref("s", "quest_scroll", nil)), obj{"layer": 1})},
-		), with(obj{"offset": []any{questSideW + 4, 14}}, top))},
+		), with(obj{"offset": []any{questSideW + 4, 0}}, top))},
 	), obj{"bindings": shown(has(invui.KeyQuest))})
 }
 

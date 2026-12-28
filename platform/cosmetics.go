@@ -144,7 +144,7 @@ func (pf *Platform) showTitleGroup(p *player.Player, group string, page int) {
 	}
 	opts = append(opts, ui.Pager(p, page, max(1, (len(list)+pageSize-1)/pageSize), func(p *player.Player, _ *world.Tx, to int) { pf.showTitleGroup(p, group, to) })...)
 	opts = append(opts, ui.Back(i18n.T(i18n.Of(p), "platform.back"), func(p *player.Player, _ *world.Tx) { pf.showTitles(p) }))
-	ui.Menu(p, ui.SubTitle(i18n.T(lang, "platform.cosmetics.title"), i18n.T(lang, group)), i18n.T(lang, "platform.cosmetics.titles.body"), opts...)
+	ui.Menu(p, i18n.T(lang, group), "", opts...)
 }
 
 func (pf *Platform) setTitle(p *player.Player, id string) {
@@ -224,7 +224,7 @@ func (pf *Platform) showAchievementGroup(p *player.Player, group string) {
 		}
 		b.WriteString("\n")
 	}
-	ui.Menu(p, ui.SubTitle(i18n.T(lang, "platform.cosmetics.title"), i18n.T(lang, group)), b.String(), ui.Back(i18n.T(i18n.Of(p), "platform.back"), func(p *player.Player, _ *world.Tx) { pf.showAchievements(p) }))
+	ui.Menu(p, i18n.T(lang, group), b.String(), ui.Back(i18n.T(i18n.Of(p), "platform.back"), func(p *player.Player, _ *world.Tx) { pf.showAchievements(p) }))
 }
 
 // commas writes n with thousands separators.

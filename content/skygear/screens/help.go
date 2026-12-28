@@ -155,7 +155,7 @@ func showHelpTopic(s *core.Session, p *player.Player, i int) {
 	}
 	back := ui.Back(i18n.T(lang, "help.title"), func(p *player.Player, _ *world.Tx) { showHelpTab(s, p, h.tab) })
 	opts = append(opts, s.Opt(back.Label, back.Icon, back.Run))
-	title := ui.SubTitle(i18n.T(lang, "help.title"), i18n.T(lang, "help."+h.id+".title"))
+	title := i18n.T(lang, "help."+h.id+".title")
 	ui.Menu(p, title, text, opts...)
 }
 
