@@ -585,7 +585,7 @@
     "$sg_machine_bar": "sg_terminal.bar"
   },
   // A button slot of the terminal, hidden while empty so it takes no room
-  // in the button column (the page arrows on a single page). It reads the slot as
+  // in the button column. It reads the slot as
   // #item_id_aux, which stays while the slot is pressed (bar_button).
   "net_button@sg_machine.net_slot": {
     "bindings": [

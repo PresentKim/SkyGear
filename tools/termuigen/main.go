@@ -114,21 +114,10 @@ func main() {
 	d["lost_list"] = kindList(54, 0, 54, "recover")
 	d["lost_panel"] = lostList()
 
-	// The insert slots, all at the middle of the list, where what is put in
-	// flies.
-	inserts := []any{}
-	for i := 0; i < termlayout.Inserts; i++ {
-		inserts = append(inserts, at(fmt.Sprintf("i%d", i), "insert", termlayout.Insert0+i, obj{"anchor_from": "center", "anchor_to": "center"}))
-	}
-	d["insert@chest.chest_grid_item"] = obj{
-		"size": []any{1, 1}, "$item_renderer": "sg_terminal.none", "$background_images": "sg_machine.no_bg",
-		"$stack_count_required": false, "$durability_bar_required": false, "$storage_bar_required": false,
-		"$highlight_control": "sg_terminal.none",
-	}
-
 	buttons := []any{}
 	for i := 0; i < termlayout.Buttons; i++ {
-		if termlayout.Button0+i == termlayout.Info {
+		switch termlayout.Button0 + i {
+		case termlayout.Info, termlayout.Prev, termlayout.Next:
 			continue
 		}
 		buttons = append(buttons, obj{fmt.Sprintf("b%d@sg_machine.net_button", i): obj{"collection_index": termlayout.Button0 + i}})
@@ -153,14 +142,34 @@ func main() {
 		}}},
 	}
 
-	d["slots"] = obj{"type": "panel", "size": []any{168, 90}, "anchor_from": "top_left", "anchor_to": "top_left", "controls": []any{
-		obj{"list@common.container_scroll_panel": obj{
-			"$touch": false, "$scrolling_panel_size": []any{168, 90}, "size": []any{168, 90},
-			"$scroll_view_port_size": []any{168, 90}, "$scroll_view_port_size_touch": []any{168, 90},
-			"$scroll_view_port_offset": []any{0, 0}, "$scroll_view_port_offset_touch": []any{0, 0},
-			"$scrolling_content": "sg_terminal.list", "anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{4, 0},
-		}},
-		obj{"inserts": with(slots("collection_panel", "", []any{1, 1}, inserts), obj{"anchor_from": "center", "anchor_to": "center", "offset": []any{4, 0}})},
+	// The pager lives above the left edge, opposite help and close.
+	// Page buttons issue a single cancelled drop, without selecting a slot.
+	d["page_button"] = obj{"type": "button", "size": []any{18, 18}, "layer": 5,
+		"property_bag": obj{"#inventory_selected_item": 0},
+		"bindings": []any{
+			obj{"binding_type": "collection_details", "binding_collection_name": "container_items"},
+			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux"},
+			obj{"binding_type": "view", "source_property_name": "(#item_id_aux > 0)", "target_property_name": "#visible"},
+			obj{"binding_type": "global", "binding_name": "#inventory_selected_item"},
+			obj{"binding_type": "view", "source_property_name": "((#inventory_selected_item = 0) or (#inventory_selected_item = -1))", "target_property_name": "#enabled"}},
+		"button_mappings": []any{
+			obj{"from_button_id": "button.menu_select", "to_button_id": "button.drop_one", "mapping_type": "pressed"},
+			obj{"from_button_id": "button.menu_ok", "to_button_id": "button.drop_one", "mapping_type": "focused"}},
+		"hover_control": "highlight", "controls": []any{
+			obj{"highlight@common.highlight_slot": obj{}},
+			obj{"icon": obj{"type": "custom", "renderer": "inventory_item_renderer", "size": []any{16, 16}, "layer": 2, "bindings": []any{obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux"}}}},
+		}}
+	arrow := func(name string, index int) obj {
+		return obj{name: slots("collection_panel", "", []any{18, 18}, []any{at("icon", "page_button", index, nil)})}
+	}
+	counter := slots("collection_panel", "", []any{48, 18}, []any{
+		obj{"number@sg_menu.latch": obj{"type": "label", "size": []any{48, 12}, "text_alignment": "center", "collection_index": termlayout.Page, "layer": 4, "text": "#saved", "localize": false, "color": []any{1, 1, 1}}},
+	})
+	d["slots"] = obj{"type": "panel", "size": []any{170, 90}, "anchor_from": "top_left", "anchor_to": "top_left", "controls": []any{
+		obj{"list@sg_terminal.list": obj{"offset": []any{4, 0}}},
+		obj{"pager": obj{"type": "image", "texture": "textures/ui/toolbar_background", "anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{-7, -43}, "size": []any{92, 22}, "layer": 3, "controls": []any{
+			obj{"row": obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{84, 18}, "controls": []any{arrow("prev", termlayout.Prev), obj{"page": counter}, arrow("next", termlayout.Next)}}},
+		}}},
 		obj{"buttons": obj{
 			"type": "image", "texture": "textures/ui/toolbar_background", "size": []any{26, "100%c + 8px"},
 			"anchor_from": "top_left", "anchor_to": "top_right", "offset": []any{-10, -21},
@@ -212,6 +221,18 @@ func lostList() obj {
 	}}
 }
 
+// Gate the parent instead of replacing the vanilla slot's own bindings.
+func cursorTarget(slot obj, carrying bool) obj {
+	empty := "((#inventory_selected_item = 0) or (#inventory_selected_item = -1))"
+	if carrying {
+		empty = "(not " + empty + ")"
+	}
+	return with(slots("stack_panel", "vertical", []any{18, 18}, []any{slot}), obj{
+		"property_bag": obj{"#inventory_selected_item": 0},
+		"bindings":     []any{obj{"binding_type": "global", "binding_name": "#inventory_selected_item"}, obj{"binding_type": "view", "source_property_name": empty, "target_property_name": "#visible"}},
+	})
+}
+
 func kindList(kinds, take0, show0 int, action string) obj {
 	rows := []any{}
 	for r := 0; r*columns < kinds; r++ {
@@ -228,10 +249,14 @@ func kindList(kinds, take0, show0 int, action string) obj {
 				from, to, dx = to, from, -4
 			}
 			take := at("take", action, take0+k, obj{"$sg_kind_latch": name, "$tip_from": from, "$tip_to": to, "$tip_offset": []any{dx, 0}})
-			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
-				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{latch, show})},
-				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{take})},
-			}}})
+			targets := []any{obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{latch, show})}}
+			if action == "take" {
+				put := at("put", "take", termlayout.Insert0+k, obj{"$sg_kind_latch": name, "$tip_from": from, "$tip_to": to, "$tip_offset": []any{dx, 0}})
+				targets = append(targets, obj{"t": cursorTarget(take, false)}, obj{"p": cursorTarget(put, true)})
+			} else {
+				targets = append(targets, obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{take})})
+			}
+			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": targets}})
 		}
 		rows = append(rows, obj{fmt.Sprintf("r%d", r): obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{columns * 18, 18}, "controls": cells}})
 	}

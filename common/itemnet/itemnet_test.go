@@ -480,3 +480,52 @@ func TestPlaceBreakEditsInPlace(t *testing.T) {
 		sameAsFresh(t, tx, g, start)
 	})
 }
+
+// The first destination is full on the first probe. A source on a
+// different face of that same block frees space during this step.
+func TestRetryAfterOutputDrains(t *testing.T) {
+	withWorld(t, func(tx *world.Tx) {
+		a, b, c := cube.Pos{0, 64, 0}, cube.Pos{4, 64, 0}, cube.Pos{8, 64, 0}
+		st := item.NewStack(block.Stone{}, 64)
+		_, _ = chestAt(tx, a).Inventory(tx, a).AddItem(st)
+		inv := chestAt(tx, b).Inventory(tx, b)
+		for i := range inv.Size() {
+			_ = inv.SetItem(i, st)
+		}
+		chestAt(tx, c)
+		n := Network{Tier: 1, Ends: []Endpoint{
+			{Pos: a, Mode: Input},
+			{Pos: b, Mode: Output},
+			{Pos: b, Mode: Input, Face: cube.FaceDown, Extract: 1},
+			{Pos: c, Mode: Output, Insert: 1},
+		}}
+		if got := n.Step(tx); got != 2 || count(tx, a, st) != 63 || count(tx, b, st) != inv.Size()*64 || count(tx, c, st) != 1 {
+			t.Fatalf("moved %d, want one out and one back in", got)
+		}
+	})
+}
+
+// A receiver with one free item of capacity must skip a refused kind.
+// When emptied next step it can take the original kind again.
+func TestRefusedKindAndPartialCapacity(t *testing.T) {
+	withWorld(t, func(tx *world.Tx) {
+		a, b := cube.Pos{0, 64, 0}, cube.Pos{4, 64, 0}
+		stone, dirt := item.NewStack(block.Stone{}, 64), item.NewStack(block.Dirt{}, 64)
+		src := chestAt(tx, a).Inventory(tx, a)
+		_ = src.SetItem(0, stone)
+		_ = src.SetItem(1, dirt)
+		dst := chestAt(tx, b).Inventory(tx, b)
+		for i := range dst.Size() {
+			_ = dst.SetItem(i, dirt)
+		}
+		_ = dst.SetItem(0, dirt.Grow(-1))
+		n := Network{Tier: 1, Ends: []Endpoint{{Pos: a, Mode: Input}, {Pos: b, Mode: Output}}}
+		if got := n.Step(tx); got != 1 || count(tx, a, dirt) != 63 || count(tx, b, dirt) != 64*dst.Size() {
+			t.Fatalf("partial move: %d", got)
+		}
+		dst.Clear()
+		if got := n.Step(tx); got != RateOf(1) || count(tx, b, stone) != got || count(tx, a, stone) != 64-got {
+			t.Fatalf("retry: %d", got)
+		}
+	})
+}

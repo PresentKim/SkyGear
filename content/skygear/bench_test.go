@@ -1,6 +1,8 @@
 package skygear
 
 import (
+	"github.com/presentkim/skygear/common/itemnet"
+	"github.com/presentkim/skygear/content/skygear/netstore"
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/block"
@@ -139,4 +141,103 @@ func BenchmarkControllerPeek(b *testing.B) {
 	for range b.N {
 		s.World.Do(func(tx *world.Tx) { storage.ControllerPeek(tx, ctl, nil) })
 	}
+}
+
+// A terminal feeds a line of filtered drawers, their controller, a machine
+// and an overflow chest. Include failed probes before the successful route.
+func BenchmarkMixedConduits(b *testing.B) {
+	b.Run("Idle", func(b *testing.B) { benchMixedConduits(b, 0, false) })
+	b.Run("17Kinds", func(b *testing.B) { benchMixedConduits(b, 17, false) })
+	b.Run("257Kinds", func(b *testing.B) { benchMixedConduits(b, 257, false) })
+	b.Run("257KindsSplit", func(b *testing.B) { benchMixedConduits(b, 257, true) })
+}
+
+func benchMixedConduits(b *testing.B, kinds int, split bool) {
+	s := benchSession(b)
+	ctl := machinePos
+	placeTestMachine(s, ctl, machine.KindDrawerController)
+	s.World.Do(func(tx *world.Tx) {
+		term, ok := netstore.BuildTestNet(tx, ctl.Add(cube.Pos{0, 4, 0}), 0)
+		if !ok {
+			b.Fatal("test terminal")
+		}
+		n := itemnet.Network{Tier: 3, Ends: []itemnet.Endpoint{{Pos: term, Mode: itemnet.Input}}}
+		output := func(p cube.Pos) {
+			n.Ends = append(n.Ends, itemnet.Endpoint{Pos: p, Mode: itemnet.Output, Face: cube.FaceUp})
+		}
+		for i := range 50 {
+			p := ctl.Add(cube.Pos{1 + i%5, i / 25, (i / 5) % 5})
+			tx.SetBlock(p, storage.Drawer{Facing: cube.South, Locked: true}, nil)
+			output(p)
+		}
+		output(ctl)
+		m := ctl.Add(cube.Pos{0, 0, 6})
+		tx.SetBlock(m, machine.New(machine.KindCrusher), nil)
+		output(m)
+		chest := ctl.Add(cube.Pos{0, 0, 8})
+		tx.SetBlock(chest, block.NewChest(), nil)
+		output(chest)
+		second := chest.Add(cube.Pos{2, 0, 0})
+		if split {
+			tx.SetBlock(second, block.NewChest(), nil)
+			output(second)
+		}
+		if len(storage.Network(tx, ctl)) != 50 {
+			b.Fatal("drawer network")
+		}
+		source := tx.Block(term).(machine.Machine)
+		chestInv := tx.Block(chest).(block.Chest).Inventory(tx, chest)
+		for i := 0; i < kinds-1; i++ {
+			if source.InsertItems(tx, term, cube.FaceUp, item.NewStack(item.Stick{}, 64).WithValue("variant", int32(i))) != 64 {
+				b.Fatal("test disk full")
+			}
+		}
+		want := 0
+		if kinds > 0 {
+			want = itemnet.RateOf(n.Tier)
+			for range 2 {
+				source.InsertItems(tx, term, cube.FaceUp, item.NewStack(block.Stone{}, 64))
+			}
+		}
+		b.ResetTimer()
+		for range b.N {
+			moved := n.Step(tx)
+			b.StopTimer()
+			if moved != want {
+				b.Fatalf("moved %d, want %d", moved, want)
+			}
+			returned := 0
+			crusher := tx.Block(m).(machine.Machine).State
+			for _, slot := range crusher.Def.Input {
+				if st, _ := crusher.Inv().Item(slot); !st.Empty() {
+					returned += source.InsertItems(tx, term, cube.FaceUp, st)
+					_ = crusher.Inv().SetItem(slot, item.Stack{})
+				}
+			}
+			for _, st := range chestInv.Slots() {
+				if !st.Empty() {
+					returned += source.InsertItems(tx, term, cube.FaceUp, st)
+				}
+			}
+			if split {
+				other := tx.Block(second).(block.Chest).Inventory(tx, second)
+				count := 0
+				for _, st := range other.Slots() {
+					if !st.Empty() {
+						count += source.InsertItems(tx, term, cube.FaceUp, st)
+					}
+				}
+				if count != want/2 {
+					b.Fatalf("uneven distribution: %d", count)
+				}
+				returned += count
+				other.Clear()
+			}
+			if returned != want {
+				b.Fatalf("returned %d, want %d", returned, want)
+			}
+			chestInv.Clear()
+			b.StartTimer()
+		}
+	})
 }

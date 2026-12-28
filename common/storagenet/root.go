@@ -21,6 +21,7 @@ type Root struct {
 	byID    map[string]*source
 	holders map[Key]map[string]struct{}
 	totals  map[Key]int64
+	ordered []Key // invalidated only when a kind appears or disappears
 	subs    []listener
 	nextSub int
 }
@@ -115,6 +116,9 @@ func (r *Root) apply(src *source, k Key, delta, newCount int64) {
 			}
 		}
 	}
+	if old := r.totals[k]; (old > 0) != (old+delta > 0) {
+		r.ordered = nil
+	}
 	if t := r.totals[k] + delta; t > 0 {
 		r.totals[k] = t
 	} else {
@@ -156,6 +160,23 @@ func (r *Root) Count(k Key) int64 { return r.totals[k] }
 func (r *Root) Each(fn func(Key, int64)) {
 	for k, v := range r.totals {
 		fn(k, v)
+	}
+}
+
+// Ordered visits live counts in key order until yield returns false.
+// Conduits inspect the same keys repeatedly while stack counts change.
+func (r *Root) Ordered(yield func(Key, int64) bool) {
+	if r.ordered == nil {
+		r.ordered = make([]Key, 0, len(r.totals))
+		for k := range r.totals {
+			r.ordered = append(r.ordered, k)
+		}
+		sort.Slice(r.ordered, func(i, j int) bool { return r.ordered[i] < r.ordered[j] })
+	}
+	for _, k := range r.ordered {
+		if !yield(k, r.totals[k]) {
+			return
+		}
 	}
 }
 

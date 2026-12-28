@@ -24,14 +24,8 @@ import (
 	"github.com/presentkim/skygear/content/skygear/storage"
 )
 
-// The terminal window (after Refined Storage's grid): the network's items a
-// page of twelve rows the pack scrolls apart from the vanilla inventory, and
-// the buttons in a column left of it. An item of the list never leaves the window: taking
-// it puts a stack of its kind into the inventory. An item put on an empty
-// slot of the list, or moved there with a shift click, goes into the
-// network. The terminal's 3×3 crafting grid has a window of its own; its
-// items are the terminal's inventory slots 0-8, so they stay with the block.
-
+// The terminal shows five rows per page. The visible total stays in place
+// while the cursor switches between the withdrawal and deposit targets.
 // gridSlots are the terminal's slots that hold its crafting grid.
 const gridSlots = 9
 
@@ -228,11 +222,12 @@ func (w *termWindow) fill(p *player.Player, tx *world.Tx) {
 		set(slot, item.Stack{})
 	}
 	page := fmt.Sprintf(i18n.T(lang, "netstore.terminal.page"), w.page+1, pages)
+	set(termlayout.Page, item.NewStack(machine.Info{}, 1).WithCustomName(fmt.Sprintf("§r§f%d / %d", w.page+1, pages)).WithValue(termShown, true))
 	if w.page > 0 {
-		set(termlayout.Prev, termButton(machine.Button{Icon: "page_left"}, i18n.T(lang, "netstore.terminal.prev"), page))
+		set(termlayout.Prev, termButton(machine.Button{Icon: "page_left"}, i18n.T(lang, "netstore.terminal.prev")))
 	}
 	if w.page < pages-1 {
-		set(termlayout.Next, termButton(machine.Button{Icon: "page_right"}, i18n.T(lang, "netstore.terminal.next"), page))
+		set(termlayout.Next, termButton(machine.Button{Icon: "page_right"}, i18n.T(lang, "netstore.terminal.next")))
 	}
 	search := i18n.T(lang, "netstore.terminal.search")
 	if w.query != "" {
@@ -314,6 +309,7 @@ func (w *termWindow) press(slot int) {
 		case slot == termlayout.Sort:
 			orders.Of(w.s)[w.h] = (orders.Of(w.s)[w.h] + 1) % len(sortKeys)
 			w.kept = nil
+			w.page = 0
 		case slot == termlayout.Grid:
 			if _, ok := gridOf(tx, w.pos); ok {
 				showGrid(w.s, p, tx, w.pos, w.query)
@@ -400,6 +396,13 @@ func (h termHandler) HandlePlace(ctx *inventory.Context, slot int, it item.Stack
 }
 
 func (h termHandler) HandleDrop(ctx *inventory.Context, slot int, it item.Stack) {
+	if slot == termlayout.Prev || slot == termlayout.Next {
+		ctx.Cancel()
+		if _, ok := it.Value(termShown); ok {
+			h.w.press(slot)
+		}
+		return
+	}
 	if _, craft := it.Value(termCraft); slot >= termlayout.Take0 && slot < termlayout.Show0 && !craft {
 		return
 	}

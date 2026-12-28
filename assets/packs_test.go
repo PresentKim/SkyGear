@@ -253,8 +253,8 @@ func TestTerminalDisplayNames(t *testing.T) {
 			action = "take@sg_terminal.recover"
 		}
 		rows := root.Controls
-		if len(rows) == 0 {
-			t.Fatal("missing rows in", list)
+		if (list == "list" && len(rows) != 5) || (list == "lost_list" && len(rows) != 6) {
+			t.Fatal("unexpected rows in", list, len(rows))
 		}
 		for i, row := range rows {
 			cells := row[fmt.Sprintf("r%d", i)].Controls
@@ -263,12 +263,23 @@ func TestTerminalDisplayNames(t *testing.T) {
 			}
 			for j, cell := range cells {
 				parts := cell[fmt.Sprintf("c%d", j)].Controls
-				if len(parts) != 2 || len(parts[0]["s"].Controls) != 2 || len(parts[1]["t"].Controls) != 1 {
+				wantParts := 2
+				if list == "list" {
+					wantParts = 3
+				}
+				if len(parts) != wantParts || len(parts[0]["s"].Controls) != 2 || len(parts[1]["t"].Controls) != 1 {
 					t.Fatalf("%s row %d column %d: missing display or take slot", list, i, j)
 				}
 				display := parts[0]["s"].Controls
 				show := display[1]["show@sg_terminal.show"]
 				take := parts[1]["t"].Controls[0][action]
+				if list == "list" {
+					put := parts[2]["p"].Controls[0]["put@sg_terminal.take"]
+					k := i*9 + j
+					if put.Index != k || take.Index != 45+k || show.Index != 90+k || put.Latch != show.Latch {
+						t.Fatalf("terminal cell %d: mismatched deposit, withdrawal or total", k)
+					}
+				}
 				reader, ok := display[0][show.Latch+"@sg_menu.latch"]
 				if !ok || seen[show.Latch] || reader.Index != show.Index || take.Latch != show.Latch {
 					t.Fatalf("%s row %d column %d: display and tooltip must share a unique display slot reader", list, i, j)

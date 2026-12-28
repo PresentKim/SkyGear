@@ -223,3 +223,36 @@ func TestDiskLoad(t *testing.T) {
 		t.Fatal("cap")
 	}
 }
+
+func TestOrderedTracksLiveCountsAndMembership(t *testing.T) {
+	r, _, _ := newPair()
+	r.Insert("b", 2, false)
+	r.Insert("a", 3, false)
+	for k, n := range r.Ordered {
+		if k != "a" || n != 3 {
+			t.Fatal(k, n)
+		}
+		break
+	}
+	r.Extract("a", 1, false)
+	r.Insert("b", 1, false)
+	check := func(want string) {
+		t.Helper()
+		var got string
+		for k, n := range r.Ordered {
+			if n <= 0 || n != r.Count(k) {
+				t.Fatal(k, n)
+			}
+			got += string(k)
+		}
+		if got != want {
+			t.Fatalf("got %q, want %q", got, want)
+		}
+	}
+	check("ab")
+	r.Extract("b", 3, false)
+	r.Insert("c", 1, false)
+	check("ac")
+	r.Remove("B")
+	check("")
+}

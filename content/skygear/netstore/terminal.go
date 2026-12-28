@@ -19,9 +19,6 @@ import (
 // The terminal (spec §5): a click opens the terminal window (terminalui.go);
 // a click on the controller lists the network (controllerui.go).
 
-// terminalSlots is how many kinds a terminal list shows.
-const terminalSlots = 240
-
 // Hooks set by the crafting part; nil means that part is absent.
 var (
 	// CraftableHook lists the keys the network can craft; the terminal shows
@@ -78,8 +75,8 @@ func netExtract(n *Network, k storagenet.Key, cnt int) item.Stack {
 	return proto.Grow(int(got) - 1)
 }
 
-// terminalList is the entries of n in the order o, filtered by query and cut
-// to terminalSlots; found is the number of matching kinds before the cut.
+// terminalList is the entries of n in the order o, filtered by query. Only the
+// visible page is materialised into container slots.
 func terminalList(n *Network, lang, query string, o int) (list []storage.Entry, keys []storagenet.Key, found int) {
 	found0 := storage.Filter(lang, entriesOf(n), query)
 	found = len(found0)
@@ -93,9 +90,6 @@ func terminalList(n *Network, lang, query string, o int) (list []storage.Entry, 
 		ord = storage.OrderNameDesc
 	}
 	list = storage.Sort(lang, found0, ord)
-	if len(list) > terminalSlots {
-		list = list[:terminalSlots]
-	}
 	for _, e := range list {
 		keys = append(keys, KeyOf(e.Item))
 	}
@@ -103,8 +97,7 @@ func terminalList(n *Network, lang, query string, o int) (list []storage.Entry, 
 }
 
 // keepOrder is the list in the order of kept, each kind with what n holds
-// now (0 when it ran out), then the kinds of list not in kept, cut to the
-// terminal's slots.
+// now (0 when it ran out), then the kinds of list not in kept.
 func keepOrder(n *Network, kept []storagenet.Key, list []storage.Entry) ([]storage.Entry, []storagenet.Key) {
 	var out []storage.Entry
 	var keys []storagenet.Key
@@ -122,21 +115,14 @@ func keepOrder(n *Network, kept []storagenet.Key, list []storage.Entry) ([]stora
 			keys = append(keys, k)
 		}
 	}
-	if len(out) > terminalSlots {
-		out, keys = out[:terminalSlots], keys[:terminalSlots]
-	}
 	return out, keys
 }
 
-// terminalInfo is the line over the list: kind and item totals, the search
-// and the hint when the list is cut.
+// terminalInfo is the line over the list: kind and item totals, and the search.
 func terminalInfo(lang string, kinds int, items int64, query string, found int) string {
 	info := fmt.Sprintf(i18n.T(lang, "netstore.terminal.lines"), kinds, items)
 	if query != "" {
 		info += "\n" + fmt.Sprintf(i18n.T(lang, "storage.search.found"), query, found)
-	}
-	if found > terminalSlots {
-		info += "\n" + fmt.Sprintf(i18n.T(lang, "netstore.terminal.cap"), terminalSlots)
 	}
 	return info
 }
@@ -268,17 +254,10 @@ func ShowTerminal(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos)
 
 // entriesOf is every entry of n, in key order.
 func entriesOf(n *Network) []storage.Entry {
-	var ks []storagenet.Key
-	n.Root.Each(func(k storagenet.Key, c int64) {
-		if c > 0 {
-			ks = append(ks, k)
-		}
-	})
-	sort.Slice(ks, func(i, j int) bool { return ks[i] < ks[j] })
 	var out []storage.Entry
-	for _, k := range ks {
+	for k, count := range n.Root.Ordered {
 		if p := Proto(n.Sess, k); !p.Empty() {
-			out = append(out, storage.Entry{Item: p, Count: n.Root.Count(k)})
+			out = append(out, storage.Entry{Item: p, Count: count})
 		}
 	}
 	return out
@@ -314,9 +293,14 @@ func peekAt(tx *world.Tx, pos cube.Pos, want func(item.Stack) bool) item.Stack {
 	if n == nil || !n.Online() {
 		return item.Stack{}
 	}
-	for _, e := range entriesOf(n) {
-		if want == nil || want(e.Item) {
-			return e.Item.Grow(int(min(e.Count, int64(e.Item.MaxCount()))) - 1)
+	for k, count := range n.Root.Ordered {
+		st := Proto(n.Sess, k)
+		if st.Empty() {
+			continue
+		}
+		st = st.Grow(int(min(count, int64(st.MaxCount()))) - st.Count())
+		if want == nil || want(st) {
+			return st
 		}
 	}
 	return item.Stack{}
