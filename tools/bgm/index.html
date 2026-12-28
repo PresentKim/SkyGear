@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Gear · Loop player</title>
+<style>
+  :root { color-scheme:dark; --ink:#f3f6f1; --mint:#9be4bc; --dim:#b6c4ca; --rule:#38505b }
+  * { box-sizing:border-box }
+  body { margin:0; background:#0f1b22; color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  main { width:min(920px,92%); margin:4vh auto }
+  header { display:flex; gap:1rem; align-items:center; margin-bottom:1.4rem }
+  img { width:68px; height:68px }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(1.6rem,5vw,2.2rem); line-height:1.2; letter-spacing:-.03em }
+  h2 { font-size:1.35rem; margin-bottom:.35rem; overflow-wrap:anywhere }
+  p,small { color:var(--dim) }
+  .label { color:var(--mint); font:bold .8rem/1.8 monospace; text-transform:uppercase; letter-spacing:.12em }
+  .deck { display:grid; grid-template-columns:1fr 1fr; background:#1c303b; border:1px solid var(--rule) }
+  .player { padding:1.6rem; align-self:center; min-width:0 }
+  audio { display:block; width:100%; margin:.9rem 0 }
+  button,select,input::file-selector-button { background:#223b47; color:inherit; font:inherit; cursor:pointer; border:1px solid #506a75; padding:.6rem .9rem; border-radius:5px }
+  button:disabled,select:disabled { opacity:.55; cursor:default }
+  button:enabled:hover,input::file-selector-button:hover { background:#335467 }
+  :focus-visible { outline:3px solid #ffcc72; outline-offset:2px }
+  #tracks { display:grid; padding:.6rem; background:#15262f }
+  #tracks button { text-align:left; display:flex; align-items:center; justify-content:space-between; border-color:transparent; background:none; gap:.5rem }
+  #tracks button:hover { background:#243e4b }
+  button[aria-pressed=true],#tracks button[aria-pressed=true],#reveal:enabled { background:var(--mint); color:#102328 }
+  button[aria-pressed=true] small { color:inherit }
+  #seam { font-size:.9rem; margin-right:.5rem }
+  #error { color:#ffcc72 }
+  section { margin-top:1.8rem }
+  input { margin:1rem 0; display:block; width:100%; font:inherit; color:transparent }
+  input::file-selector-button { color:var(--ink); margin-right:.8rem }
+  .sample { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; padding:.65rem 0; border-top:1px solid var(--rule) }
+  .sample span { overflow-wrap:anywhere; flex:1 1 12rem }
+  #reveal { margin:.75rem 0 }
+  #result { color:var(--mint); overflow-wrap:anywhere }
+  @media(max-width:700px) { .deck { grid-template-columns:1fr } .player { padding:1.1rem } }
+</style>
+<main>
+  <header>
+    <img src="../../docs/images/logo-1024.png" alt="">
+    <div><p class="label">Sky Gear · Soundtrack</p><h1>Loop player</h1></div>
+  </header>
+  <div class="deck">
+    <div class="player">
+      <p class="label" id="state">Ready to loop</p>
+      <h2 id="title" aria-live="polite">Cloudmill</h2>
+      <audio controls loop preload="metadata" aria-labelledby="title"></audio>
+      <button id="seam" disabled>Hear the join</button><small>Last 2s → first beat</small>
+      <p id="error" role="alert"></p>
+    </div>
+    <div id="tracks" role="group" aria-label="Resource pack loops"></div>
+  </div>
+  <small>These are the raw Ogg files. Bedrock applies a separate volume setting for each track.</small>
+  <section>
+    <h2>Blind comparison</h2>
+    <p>Choose two or more encodings of the same loop at the same loudness. Listen for rough high notes, clipped tails and a bump at the join. Files and scores stay on this page.</p>
+    <input type="file" accept="audio/*,.ogg" multiple aria-label="Choose local audio files">
+    <p id="hint" role="status">Rate each shuffled sample from 1 (severe damage) to 5 (sounds like the original). The smallest file scoring at least 4 wins.</p>
+    <div id="samples"></div>
+    <button id="reveal" disabled>Reveal results</button>
+    <p id="result" role="status"></p>
+  </section>
+</main>
+<script>
+  const find = selector => document.querySelector(selector)
+  const audio = find('audio')
+  const reveal = find('#reveal')
+  const seam = find('#seam')
+  const error = find('#error')
+  const tracks = [
+    ['Cloudmill', 'Island'], ['Sailwind Morning', 'Island'],
+    ['Sky Conveyor', 'Island'], ['Gear Garden', 'Island'],
+    ['Lantern Tree', 'Lobby'], ['Iron Horde', 'Hunt']
+  ]
+  audio.volume = 0.25
+  audio.onloadedmetadata = () => { seam.disabled = !Number.isFinite(audio.duration) }
+  let samples = []
+  let revealed = false
+  audio.onplaying = () => {
+    find('#state').textContent = 'Looping'
+    const sample = samples.find(s => s.url === audio.currentSrc)
+    if (sample && !revealed) sample.score.disabled = false
+  }
+  audio.onpause = () => { find('#state').textContent = 'Paused' }
+  audio.onerror = () => {
+    seam.disabled = true
+    error.textContent = 'Cannot read this track. Check the file path and browser audio support.'
+  }
+
+  function play() {
+    audio.play().catch(e => {
+      if (e.name !== 'AbortError' && !audio.error) error.textContent = 'Use the player controls to start playback.'
+    })
+  }
+
+  seam.onclick = () => {
+    audio.currentTime = Math.max(0, audio.duration - 2)
+    play()
+  }
+
+  function select(button, name, url, start = true) {
+    const previous = find('[aria-pressed=true]')
+    if (previous) previous.setAttribute('aria-pressed', 'false')
+    button.setAttribute('aria-pressed', 'true')
+    find('#title').textContent = name
+    find('#state').textContent = 'Ready to loop'
+    error.textContent = ''
+    seam.disabled = true
+    audio.src = url
+    if (start) play()
+  }
+
+  const library = tracks.map(([name, scene]) => {
+    const url = '../../assets/resourcepack/skygear/sounds/' + name.toLowerCase().replaceAll(' ', '_') + '.ogg'
+    const button = document.createElement('button')
+    button.textContent = name
+    const tag = document.createElement('small')
+    tag.textContent = scene
+    button.append(tag)
+    button.setAttribute('aria-pressed', 'false')
+    button.onclick = () => select(button, name, url)
+    find('#tracks').append(button)
+    return () => select(button, name, url, false)
+  })
+  library[0]()
+
+  find('input').onchange = event => {
+    const files = Array.from(event.target.files)
+    event.target.value = ''
+    if (find('#samples [aria-pressed=true]')) library[0]()
+    for (const sample of samples) URL.revokeObjectURL(sample.url)
+    samples = []
+    revealed = false
+    find('#samples').replaceChildren()
+    find('#result').textContent = ''
+    reveal.disabled = true
+    if (files.length < 2) {
+      find('#hint').textContent = 'Select at least two files together.'
+      return
+    }
+    find('#hint').textContent = 'Rate from 1 (severe damage) to 5 (sounds like the original). A score of 4 or 5 qualifies.'
+    for (let i = files.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[files[i], files[j]] = [files[j], files[i]]
+    }
+    samples = files.map((file, i) => {
+      const label = 'Sample ' + (i + 1)
+      const url = URL.createObjectURL(file)
+      const row = document.createElement('div')
+      row.className = 'sample'
+      const button = document.createElement('button')
+      button.textContent = label
+      button.setAttribute('aria-pressed', 'false')
+      const score = document.createElement('select')
+      score.setAttribute('aria-label', 'Score for ' + label)
+      score.add(new Option('Rate…', ''))
+      for (let n = 1; n <= 5; n++) score.add(new Option(n + ' / 5', n))
+      score.disabled = true
+      button.onclick = () => select(button, label, url)
+      score.onchange = () => { reveal.disabled = !samples.every(s => s.score.value) }
+      const info = document.createElement('span')
+      row.append(button, score, info)
+      find('#samples').append(row)
+      return {label, file, url, score, info}
+    })
+  }
+
+  reveal.onclick = () => {
+    revealed = true
+    let best
+    for (const {label, file, score, info} of samples) {
+      score.disabled = true
+      info.textContent = file.name + ' · ' + file.size.toLocaleString('en-US') + ' bytes'
+      if (Number(score.value) >= 4 && (!best || file.size < best.file.size)) best = {label, file}
+    }
+    find('#result').textContent = best
+      ? 'Smallest qualifying file — ' + best.label + ' · ' + best.file.name
+      : 'No sample scored 4 or higher. Try a different setting or loop point.'
+    reveal.disabled = true
+  }
+</script>
+</html>

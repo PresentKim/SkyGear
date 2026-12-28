@@ -313,4 +313,3 @@ func Fixtures(p *player.Player) map[string]func() {
 		},
 	}
 }
-

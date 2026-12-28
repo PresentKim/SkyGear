@@ -282,8 +282,8 @@ type bundleGeo struct {
 		Bones []struct {
 			Name  string `json:"name"`
 			Cubes []struct {
-				Origin []float64                  `json:"origin"`
-				Size   []float64                  `json:"size"`
+				Origin []float64                 `json:"origin"`
+				Size   []float64                 `json:"size"`
 				UV     map[string]map[string]any `json:"uv"`
 			} `json:"cubes"`
 		} `json:"bones"`

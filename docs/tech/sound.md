@@ -1,17 +1,54 @@
 # 사운드와 BGM
 
-커스텀 사운드를 더하거나 음량을 맞출 때 이 문서를 따른다. 소리 파일과 정의는 `assets/resourcepack/skygear/sounds/`에 있다. 한 플레이어에게만 들리는 효과음은 `sghook.PlayLocalSound`로, BGM은 `sghook.PlayMusic`으로 재생한다.
+[기술 안내](README.md#짧은-루프-bgm) · [위키의 사운드 실험](https://wiki.mcbe.dev/rendering/sounds/) · [사운드 정의](../../assets/resourcepack/skygear/sounds/sound_definitions.json) · [로컬 청취 도구](../../tools/bgm/index.html)
+
+## 리소스팩에 들어 있는 여섯 곡
+
+접속할 때는 아래 Ogg Vorbis 파일을 포함한 팩을 받는다. 플레이 중에는 [서버가 고른 곡](../../content/skygear/bgm/music.go#L37)의 이름과 반복 설정을 보내고 클라이언트가 파일을 반복 재생한다. 섬에서는 네 곡을 한 번씩 섞어 하루에 한 곡씩 튼다. 네 번째 날과 그다음 날에도 같은 곡이 연달아 나오지 않게 순서를 조정한다.
+
+| 파일 | 장면 | 길이 | 샘플 레이트와 채널 | 파일 크기(바이트) |
+| --- | --- | ---: | --- | ---: |
+| [Lantern Tree](../../assets/resourcepack/skygear/sounds/lantern_tree.ogg) | [로비](../../platform/lobby.go) | 15초 | 48 kHz 스테레오 | 117,115 |
+| [Cloudmill](../../assets/resourcepack/skygear/sounds/cloudmill.ogg) | 섬 | 20초 | 44.1 kHz 스테레오 | 238,876 |
+| [Sailwind Morning](../../assets/resourcepack/skygear/sounds/sailwind_morning.ogg) | 섬 | 20초 | 48 kHz 스테레오 | 197,639 |
+| [Sky Conveyor](../../assets/resourcepack/skygear/sounds/sky_conveyor.ogg) | 섬 | 20초 | 48 kHz 스테레오 | 204,392 |
+| [Gear Garden](../../assets/resourcepack/skygear/sounds/gear_garden.ogg) | 섬 | 20초 | 48 kHz 스테레오 | 210,197 |
+| [Iron Horde](../../assets/resourcepack/skygear/sounds/iron_horde.ogg) | 사냥 | 22.5초 | 32 kHz 모노 | 157,899 |
+
+여섯 곡을 합치면 **1,126,118바이트**다. 리소스팩을 묶기 전의 파일 크기다. 저장소를 내려받아 [`tools/bgm/index.html`](../../tools/bgm/index.html)을 브라우저로 열면 서버를 실행하지 않고 모두 들어 볼 수 있다. **Hear the join**을 누르면 마지막 2초부터 첫 박자로 넘어간다. 브라우저에서는 게임의 곡별 음량 보정이 적용되지 않으며, 실제 반복 경계는 게임에서도 확인한다.
+
+## Cloudmill 한 곡의 길이와 음질을 따로 비교하기
+
+96 BPM의 4분의 4박자 곡에서 8마디는 `8 × 4 × 60 ÷ 96 = 20초`다. 이 안에 건반과 플루트 선율, 기계처럼 규칙적인 리듬을 담고 마지막 박자가 첫 박자로 돌아오게 편곡한다. [100초 길이의 비교용 편곡](https://github.com/PresentKim/SkyGear/blob/314a0c11cf263fd45b240801d72d2ba5212ec14a/assets/resourcepack/skygear/sounds/cloudmill.ogg)(48 kHz 스테레오 Q3, 1,176,713바이트)과 [20초짜리 배포본](../../assets/resourcepack/skygear/sounds/cloudmill.ogg)을 비교하면 **한 곡의 파일 크기가 79.7% 작아진다**. 길이, 편곡, 샘플 레이트가 함께 달라진 결과다.
+
+인코더 설정의 영향만 보려면 같은 무손실 원본을 쓴다. 아래는 20초짜리 Cloudmill WAV로 비교한 예다. WAV는 직접 준비하고, 배포용 Ogg를 다시 압축하지 않는다.
+
+```sh
+ffmpeg -i Cloudmill-20s.wav -ar 44100 -ac 2 -c:a libvorbis -q:a 2 cloudmill-q2.ogg
+ffmpeg -i Cloudmill-20s.wav -ar 44100 -ac 2 -c:a libvorbis -q:a 3 cloudmill-q3.ogg
+ffmpeg -i Cloudmill-20s.wav -af "pan=mono|c0=0.5*c0+0.5*c1" -ar 32000 -c:a libvorbis -q:a 2 cloudmill-mono-q2.ogg
+```
+
+같은 구간에서 Q2는 205,084바이트, 배포 설정인 Q3는 238,876바이트다. Q2가 33,792바이트 작다. 양쪽 채널을 평균 내어 32 kHz 모노 Q2로 만들면 139,398바이트까지 줄지만 좌우 공간감도 달라진다. **Q는 인코더 설정**, **LUFS는 측정 음량**, **청취 점수는 사람이 매긴 음질 평가**다. 크기만으로 플루트의 잔향이나 타격음의 선명도가 얼마나 남았는지 알 수 없다.
+
+### 청취 점수로 후보 고르기
+
+다음은 새 곡을 평가할 때 쓸 수 있는 예시 기준이다. 위 표에는 배포 파일에서 측정한 값만 담았다.
+
+1. [청취 도구](../../tools/bgm/index.html)의 **Blind comparison**에서 같은 구간, 같은 음량으로 만든 후보를 두 개 이상 고른다. 도구가 순서를 섞고 파일명과 용량을 가린다.
+2. 같은 출력 기기와 볼륨으로 각각 여러 번 반복해 듣는다. 고음이 거칠어지는지, 잔향이 끊기는지, 반복 경계에서 박자가 튀는지 확인한다. 1점은 손상이 심함, 3점은 손상이 들리고 거슬림, 4점은 반복해도 거슬리지 않음, 5점은 원본과 구별하기 어려움으로 둔다.
+3. 모든 후보에 점수를 매기고 **Reveal results**를 누르면 4점 이상 중 가장 작은 파일을 표시한다. 기준을 넘긴 후보가 없으면 인코딩 설정이나 반복 구간을 바꿔 다시 듣는다. 선택한 파일은 아래 방식으로 볼륨을 맞추고 실제 클라이언트에서 효과음과 함께 확인한다.
 
 ## BGM 재생
 
-BGM은 `PlaySound`가 아니라 애드온의 `playMusic`과 같은 `LevelEventGeneric` 패킷으로 보낸다. 클라이언트의 음악 관리자가 음악 채널로 재생하고, 나오던 음악은 새 곡으로 바뀐다.
+한 플레이어에게만 들리는 효과음은 `sghook.PlayLocalSound`로 재생한다. [`sghook.PlayMusic`](../../common/sghook/music.go)는 애드온의 `playMusic`과 같은 `LevelEventGeneric` 패킷으로 BGM을 전환한다. 클라이언트의 음악 관리자가 음악 채널로 재생하고, 나오던 음악은 새 곡으로 바뀐다.
 
 | 함수 | 이벤트 ID | 필드 |
 |---|---|---|
 | `sghook.PlayMusic` | 1901 | `fadeSeconds`(float), `repeatMode`(byte, 반복은 1), `trackName`(string), `volume`(float) |
 | `sghook.StopMusic` | 1902 | `fadeSeconds`(float) |
 
-- 데이터는 네트워크 NBT에서 맨 앞의 컴파운드 태그와 빈 이름(2바이트)을 뺀 것이다. 끝의 `00`은 남긴다. `common/sghook/music_test.go`가 클라이언트 1.26.71의 `playMusic`에서 기록한 바이트와 비교한다.
+- 데이터는 네트워크 NBT에서 맨 앞의 컴파운드 태그와 빈 이름(2바이트)을 뺀 것이다. 끝의 `00`은 남긴다. [이벤트 테스트](../../common/sghook/music_test.go)가 클라이언트 1.26.71의 `playMusic`에서 기록한 바이트와 비교한다.
 - 이렇게 튼 곡은 `StopSound`로 꺼지지 않는다. `StopMusic`으로 끈다.
 - 플레이어가 스폰한 뒤에 보낸다. 로비에서는 `sghook.AfterClientReady`를 기다린다.
 
