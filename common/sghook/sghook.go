@@ -28,6 +28,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/go-gl/mathgl/mgl64"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
@@ -41,8 +42,8 @@ type Conn struct {
 	join      joinMarks
 	// locatorBar is whether SetLocatorBar turned the bar on.
 	locatorBar atomic.Bool
-	// bodyHeld is whether HoldBody keeps the client's player in place.
-	bodyHeld atomic.Bool
+	// heldAt is the client position before the first server-only teleport.
+	heldAt atomic.Pointer[mgl64.Vec3]
 }
 
 // Session returns the session of the connection, once Of found it.

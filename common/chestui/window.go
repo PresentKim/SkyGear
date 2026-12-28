@@ -222,7 +222,7 @@ func (cl *client) spawn(p *player.Player, inv *inventory.Inventory, title string
 	if Options.Ride {
 		links = []protocol.EntityLink{rideLink(id)}
 	}
-	pos := p.Position()
+	pos := cl.c.ClientPosition(p.Position())
 	pos32 := mgl32.Vec3{float32(pos[0]), float32(pos[1]), float32(pos[2])}
 	cl.lastPos.Store(&pos32)
 	sghook.WritePacket(cl.s, &packet.AddActor{
@@ -374,9 +374,15 @@ func clientPacket(c *sghook.Conn, pk packet.Packet) bool {
 		debug("client close", "window", pk.WindowID, "type", pk.ContainerType, "opening", w.opening())
 		if pk.WindowID == 0xff {
 			if _, strict := strictInventories.Load(w.inv); strict {
+				// Decide at receipt, before the world queue can cross the grace
+				// period. A delayed close must never target a replacement window.
+				settled := w.settled()
 				w.h.Do(func(_ *world.Tx, e world.Entity) {
+					if cl.win.Load() != w {
+						return
+					}
 					p := e.(*player.Player)
-					if w.settled() {
+					if settled {
 						Close(p)
 						return
 					}

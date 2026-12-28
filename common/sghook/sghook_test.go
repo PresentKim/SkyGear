@@ -11,6 +11,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/go-gl/mathgl/mgl64"
 	"github.com/google/uuid"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
@@ -129,10 +130,18 @@ func TestBodyHeldDropsOwnMoves(t *testing.T) {
 	f := &fakeConn{}
 	c := conn{&Conn{Conn: f}}
 	own, other := &packet.MovePlayer{EntityRuntimeID: selfRuntimeID}, &packet.MovePlayer{EntityRuntimeID: 2}
-	c.bodyHeld.Store(true)
+	home, remote := mgl64.Vec3{9.5, 69, 8.5}, mgl64.Vec3{30008, 139, 30008}
+	c.holdAt(home)
+	c.holdAt(remote)
+	if got := c.ClientPosition(remote); got != home {
+		t.Fatalf("map window follows remote camera: %v", got)
+	}
 	_ = c.WritePacket(own)
 	_ = c.WritePacket(other)
-	c.bodyHeld.Store(false)
+	c.heldAt.Store(nil)
+	if got := c.ClientPosition(remote); got != remote {
+		t.Fatalf("stale body after release: %v", got)
+	}
 	_ = c.WritePacket(own)
 	if len(f.out) != 2 || f.out[0] != other || f.out[1] != own {
 		t.Fatalf("written %v", f.out)

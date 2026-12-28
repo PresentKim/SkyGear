@@ -94,7 +94,7 @@ const selfRuntimeID = 1
 func init() {
 	OnServerPacket(func(c *Conn, pk packet.Packet) bool {
 		move, ok := pk.(*packet.MovePlayer)
-		return ok && move.EntityRuntimeID == selfRuntimeID && c.bodyHeld.Load()
+		return ok && move.EntityRuntimeID == selfRuntimeID && c.heldAt.Load() != nil
 	})
 }
 
@@ -104,8 +104,28 @@ func init() {
 // brings p back.
 func HoldBody(p *player.Player, hold bool) {
 	if c := Of(p); c != nil {
-		c.bodyHeld.Store(hold)
+		if !hold {
+			c.heldAt.Store(nil)
+			return
+		}
+		c.holdAt(p.Position())
 	}
+}
+
+// holdAt keeps the original position even as the map cursor moves.
+func (c *Conn) holdAt(pos mgl64.Vec3) {
+	if c.heldAt.Load() == nil {
+		c.heldAt.CompareAndSwap(nil, &pos)
+	}
+}
+
+// ClientPosition returns the feet position the client sees while the server
+// visits a remote map. Client-only actors must spawn beside that body.
+func (c *Conn) ClientPosition(serverPos mgl64.Vec3) mgl64.Vec3 {
+	if pos := c.heldAt.Load(); pos != nil {
+		return *pos
+	}
+	return serverPos
 }
 
 // Animate plays the resource pack animation name once on p's own player for
