@@ -1,6 +1,7 @@
 package session
 
 import (
+	"errors"
 	"fmt"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/creative"
@@ -10,6 +11,20 @@ import (
 	"math"
 	"slices"
 )
+
+// skygear patch: classify failures without exposing protocol details to players.
+var (
+	ErrCraftMaterials = errors.New("could not consume expected item")
+	ErrCraftShape     = errors.New("the items are not arranged in the shape of the recipe")
+	ErrCraftSpace     = errors.New("craft destination stack full")
+)
+
+// HandleCraftRejection installs a callback invoked after a failed craft rolls back.
+func (s *Session) HandleCraftRejection(f func(Controllable, error)) {
+	if s != Nop {
+		s.craftRejected = f
+	}
+}
 
 // handleCraft handles the CraftRecipe request action.
 func (h *ItemStackRequestHandler) handleCraft(a *protocol.CraftRecipeStackRequestAction, s *Session, tx *world.Tx) error {
@@ -46,7 +61,7 @@ func (h *ItemStackRequestHandler) handleCraft(a *protocol.CraftRecipeStackReques
 			cols = 2
 		}
 		if !shapedArrangementOK(cells, cols, sh) {
-			return fmt.Errorf("recipe %v: the items are not arranged in the shape of the recipe", a.RecipeNetworkID)
+			return fmt.Errorf("recipe %v: %w", a.RecipeNetworkID, ErrCraftShape)
 		}
 	}
 	consumed := make([]bool, size)
@@ -75,7 +90,7 @@ func (h *ItemStackRequestHandler) handleCraft(a *protocol.CraftRecipeStackReques
 			break
 		}
 		if !processed {
-			return fmt.Errorf("recipe %v: could not consume expected item: %v", a.RecipeNetworkID, expected)
+			return fmt.Errorf("recipe %v: %w: %v", a.RecipeNetworkID, ErrCraftMaterials, expected)
 		}
 	}
 	return h.createResults(s, tx, repeatStacks(craft.Output(), timesCrafted)...)
@@ -136,7 +151,7 @@ func (h *ItemStackRequestHandler) handleAutoCraft(a *protocol.AutoCraftRecipeSta
 			}
 		}
 		if remaining != 0 {
-			return fmt.Errorf("recipe %v: could not consume expected item: %v", a.RecipeNetworkID, expected)
+			return fmt.Errorf("recipe %v: %w: %v", a.RecipeNetworkID, ErrCraftMaterials, expected)
 		}
 	}
 

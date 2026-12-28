@@ -63,9 +63,13 @@ func (h *ItemStackRequestHandler) Handle(p packet.Packet, s *Session, tx *world.
 // handleRequest resolves a single item stack request from the client.
 func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s *Session, tx *world.Tx, c Controllable) (err error) {
 	h.currentRequest = req.RequestID
+	crafting := false
 	defer func() {
 		if err != nil {
 			h.reject(req.RequestID, s, tx)
+			if crafting && s.craftRejected != nil {
+				s.craftRejected(c, err)
+			}
 			return
 		}
 		h.resolve(req.RequestID, s)
@@ -109,8 +113,10 @@ func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s
 					break
 				}
 			}
+			crafting = true
 			err = h.handleCraft(a, s, tx)
 		case *protocol.AutoCraftRecipeStackRequestAction:
+			crafting = true
 			err = h.handleAutoCraft(a, s, tx, req.Actions[actionIndex+1:])
 		case *protocol.CraftRecipeOptionalStackRequestAction:
 			err = h.handleCraftRecipeOptional(a, s, req.FilterStrings, c, tx)
@@ -163,7 +169,7 @@ func (h *ItemStackRequestHandler) handleTransfer(from, to protocol.StackRequestS
 		return fmt.Errorf("client tried subtracting %v from item count, but there are only %v", count, i.Count())
 	}
 	if (dest.Count()+int(count) > dest.MaxCount()) && !dest.Empty() {
-		return fmt.Errorf("client tried adding %v to item count %v, but max is %v", count, dest.Count(), dest.MaxCount())
+		return fmt.Errorf("%w: client tried adding %v to item count %v, but max is %v", ErrCraftSpace, count, dest.Count(), dest.MaxCount())
 	}
 	if dest.Empty() {
 		dest = i.Grow(-math.MaxInt32)

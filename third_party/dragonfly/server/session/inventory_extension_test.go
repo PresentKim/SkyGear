@@ -2,6 +2,7 @@ package session
 
 // skygear patch: exercise the same request and packet paths as the client.
 import (
+	"errors"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -234,5 +235,26 @@ func TestBatchCraftReusesPredictedSlot(t *testing.T) {
 	}
 	if got, _ := s.inv.Item(9); !got.Equal(sticks) {
 		t.Fatal("wrong source consumed")
+	}
+}
+
+func TestRejectedCraftReportsMissingMaterialsAfterRollback(t *testing.T) {
+	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
+	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
+	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
+	stick := item.NewStack(item.Stick{}, 1)
+	_ = s.inv.SetItem(9, stick)
+	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{stick, stick}, item.NewStack(item.Coal{}, 1), "crafting_table")}
+	reports := 0
+	s.HandleCraftRejection(func(_ Controllable, err error) {
+		reports++
+		got, _ := s.inv.Item(9)
+		if !errors.Is(err, ErrCraftMaterials) || !got.Equal(stick) {
+			t.Fatalf("report %v after rollback: %v", err, got)
+		}
+	})
+	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{&protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 1}}}
+	if h.handleRequest(req, s, nil, nil) == nil || reports != 1 {
+		t.Fatal("expected one rejection")
 	}
 }

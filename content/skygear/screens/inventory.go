@@ -1,7 +1,9 @@
 package screens
 
 import (
+	"errors"
 	"strconv"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
@@ -9,8 +11,10 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/invext"
 	"github.com/presentkim/skygear/common/sghook"
+	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/handwork"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -59,9 +63,29 @@ func linkedInventory() session.InventoryExtension {
 
 func subscribeInventory() {
 	core.Join.On(core.Normal, "screens.inventory", func(e core.Presence) {
-		sghook.Session(e.P).SetInventoryExtension(e.Tx, linkedInventory())
+		sess := sghook.Session(e.P)
+		sess.SetInventoryExtension(e.Tx, linkedInventory())
+		var last time.Time
+		sess.HandleCraftRejection(func(c session.Controllable, err error) {
+			if time.Since(last) < 2*time.Second {
+				return
+			}
+			last = time.Now()
+			key := "craft.retry"
+			switch {
+			case errors.Is(err, session.ErrCraftMaterials):
+				key = "craft.materials"
+			case errors.Is(err, session.ErrCraftShape):
+				key = "craft.shape"
+			case errors.Is(err, session.ErrCraftSpace):
+				key = "craft.space"
+			}
+			p := c.(*player.Player)
+			ui.Notify(p, "%s", i18n.T(i18n.Of(p), key))
+		})
 	})
 	core.Leave.On(core.Normal, "screens.inventory", func(e core.Presence) {
+		sghook.Session(e.P).HandleCraftRejection(nil)
 		sghook.Session(e.P).SetInventoryExtension(e.Tx, nil)
 	})
 }

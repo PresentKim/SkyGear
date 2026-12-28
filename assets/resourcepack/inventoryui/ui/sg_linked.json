@@ -40,6 +40,41 @@
       }
     ]
   },
+  "ingredient": {
+    "type": "panel", "size": [ 0, 0 ],
+    "bindings": [ { "binding_type": "collection", "binding_collection_name": "crafting_input_items", "binding_name": "#item_id_aux" } ]
+  },
+  "ingredients": {
+    "type": "collection_panel", "collection_name": "crafting_input_items", "size": [ 0, 0 ],
+    "controls": [
+      { "sg_ingredient0@sg_linked.ingredient": { "collection_index": 0 } },
+      { "sg_ingredient1@sg_linked.ingredient": { "collection_index": 1 } },
+      { "sg_ingredient2@sg_linked.ingredient": { "collection_index": 2 } },
+      { "sg_ingredient3@sg_linked.ingredient": { "collection_index": 3 } },
+      { "sg_ingredient4@sg_linked.ingredient": { "collection_index": 4 } },
+      { "sg_ingredient5@sg_linked.ingredient": { "collection_index": 5 } },
+      { "sg_ingredient6@sg_linked.ingredient": { "collection_index": 6 } },
+      { "sg_ingredient7@sg_linked.ingredient": { "collection_index": 7 } },
+      { "sg_ingredient8@sg_linked.ingredient": { "collection_index": 8 } }
+    ]
+  },
+  "match": {
+    "type": "image", "texture": "textures/ui/White", "color": [ 0.41, 0.89, 0.65 ],
+    "size": [ 16, 1 ], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 8,
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items", "binding_name": "#item_id_aux" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient0", "source_property_name": "#item_id_aux", "target_property_name": "#in0" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient1", "source_property_name": "#item_id_aux", "target_property_name": "#in1" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient2", "source_property_name": "#item_id_aux", "target_property_name": "#in2" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient3", "source_property_name": "#item_id_aux", "target_property_name": "#in3" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient4", "source_property_name": "#item_id_aux", "target_property_name": "#in4" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient5", "source_property_name": "#item_id_aux", "target_property_name": "#in5" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient6", "source_property_name": "#item_id_aux", "target_property_name": "#in6" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient7", "source_property_name": "#item_id_aux", "target_property_name": "#in7" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient8", "source_property_name": "#item_id_aux", "target_property_name": "#in8" },
+      { "binding_type": "view", "source_property_name": "((#item_id_aux > 0) and ((#item_id_aux = #in0) or (#item_id_aux = #in1) or (#item_id_aux = #in2) or (#item_id_aux = #in3) or (#item_id_aux = #in4) or (#item_id_aux = #in5) or (#item_id_aux = #in6) or (#item_id_aux = #in7) or (#item_id_aux = #in8)))", "target_property_name": "#visible" }
+    ]
+  },
   "sidebar": {
     "type": "panel", "size": [ 76, 166 ], "layer": 5,
     "bindings": [
@@ -49,6 +84,9 @@
       { "binding_type": "view", "source_property_name": "((#linked > 0) and (not #is_creative_layout))", "target_property_name": "#visible" }
     ],
     "controls": [
+      {
+        "inputs@sg_linked.ingredients": {}
+      },
       {
         "window": {
           "type": "image", "texture": "textures/ui/sg/window",
@@ -93,6 +131,9 @@
         "source_property_name": "$show", "target_property_name": "#visible" }
     ],
     "controls": [
+      { "match_a@sg_linked.match": { "collection_index": "$a", "offset": [ 1, 1 ] } },
+      { "match_b@sg_linked.match": { "collection_index": "$b", "offset": [ 19, 1 ] } },
+      { "match_c@sg_linked.match": { "collection_index": "$c", "offset": [ 37, 1 ] } },
       { "a@sg_linked.cell": { "collection_index": "$a" } },
       { "b@sg_linked.cell": { "collection_index": "$b", "offset": [ 18, 0 ] } },
       { "c@sg_linked.cell": { "collection_index": "$c", "offset": [ 36, 0 ] } }
