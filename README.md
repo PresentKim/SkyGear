@@ -112,6 +112,8 @@ Complete all three at the Research Table. The final **Dragon Egg** research cost
 
 Sky Gear is also a working example of Bedrock techniques documented with [mcbe-dev/wiki](https://github.com/mcbe-dev/wiki). The wiki explains client behaviour and experiments. The links below lead to the Go server, JSON UI and resource packs that work together here.
 
+[All registered game features](docs/tech/gameplay.md#기능별-코드-표) · [Client UI and rendering](docs/tech/interaction.md) · [Worlds and saves](docs/tech/saves.md) · [Server internals and tests](docs/tech/runtime.md) · [Technical documentation index](docs/tech/README.md#주제별-상세-문서)
+
 | Try it in game | Read the Bedrock experiments | Follow the implementation |
 | --- | --- | --- |
 | Pick a save against a live island backdrop | [Camera and input](https://wiki.mcbe.dev/en/server/camera-and-input/) | [Stage the lobby](platform/lobby.go) → [build its menu](platform/home.go) → [map the buttons](common/ui/menu.go#L429) |
@@ -123,6 +125,26 @@ Sky Gear is also a working example of Bedrock techniques documented with [mcbe-d
 | Sort a backpack or an open chest | [Inventory buttons](https://wiki.mcbe.dev/en/design/invui/inventory-buttons/) | [Button slots](common/invext/layout.go) → [callbacks](content/skygear/screens/inventory.go) · [client controls](assets/resourcepack/inventoryui/ui/sg_quick.json) |
 | Craft from a neighbouring chest | [Inventory size](https://wiki.mcbe.dev/en/design/invui/player-inventory-slot-count/) | [Chest selection](content/skygear/screens/inventory.go) → [linked slots](assets/resourcepack/inventoryui/ui/sg_linked.json) → [batch crafting](third_party/dragonfly/server/session/handler_crafting.go#L100) |
 | Switch looping music by save and day | [Sound and music](https://wiki.mcbe.dev/en/rendering/sounds/) | [Daily shuffle](content/skygear/bgm/music.go) → [playback events](common/sghook/music.go) · [track definitions](assets/resourcepack/skygear/sounds/sound_definitions.json) |
+| Buy a chunk from a bird's-eye map | [Fake blocks and chunks](https://wiki.mcbe.dev/en/server/fake-blocks-and-chunks/) | [Flatten terrain](content/skygear/expand/expandmap.go#L103) → [send per-player chunks](third_party/dragonfly/server/session/fake_chunk.go) · [pay with compressed blocks](content/skygear/island/pay.go) |
+| Preview a wall before placing it | [Block ghosts](https://wiki.mcbe.dev/en/rendering/block-ghosts/) | [Plan placements](content/skygear/wand/build.go#L285) → [resolve overlapping previews](content/skygear/preview/preview.go#L112) → [render ghosts](assets/resourcepack/skygear/entity/block_ghost.entity.json) |
+| Read a tool's tier and rarity | [Item rendering](https://wiki.mcbe.dev/en/json-ui/renderers/item/) | [Item traits](content/skygear/decor/decor.go) → [slot markers](common/slotdeco/slotdeco.go) → [overlays](assets/resourcepack/slotdeco/ui/slotdeco/slotdeco.json) |
+| See a machine start and stop | [Textures and atlases](https://wiki.mcbe.dev/en/rendering/textures-and-atlases/) | [Active state](content/skygear/machine/animate.go) → [frame strips](tools/animtex/main.go) → [flipbooks](assets/resourcepack/skygear/textures/flipbook_textures.json) |
+
+### Inside the server
+
+These examples cover rules and engineering choices specific to Sky Gear. Each row links the mechanism to a test you can read or run.
+
+| Problem | Implementation | Check |
+| --- | --- | --- |
+| How does the game know you've finished? | [Project requirements](content/skygear/catalog/research.go#L188) → [essence costs](content/skygear/progress/essence.go#L51) → [egg placement](content/skygear/progress/subscribe.go#L52) | [Unlock and completion](content/skygear/project_test.go#L17) |
+| Where did the gravel go? | [Mine the facing block](content/skygear/machine/machine.go#L2020) → [process it](content/skygear/machine/machine.go#L1902) → [move drops through hoppers](content/skygear/hopper/itemlink.go#L28) | [A working production line](content/skygear/machine_test.go#L19) |
+| Can a crafting request use another pattern? | [Plan from a stock snapshot](content/skygear/netstore/craft.go#L351) → [resolve dependencies](common/storagenet/calc.go#L160) → [reserve materials](common/storagenet/task.go#L84) | [Cycles and alternatives](common/storagenet/calc_test.go) · [reload jobs](content/skygear/netstore/craft_test.go#L128) |
+| What grows while the island is active? | [Island clock](platform/instance/clock.go) → [weather](content/skygear/climate/climate.go) → [queue due crops](content/skygear/farm/crops.go#L193) | [Growth and weather](content/skygear/climate/fairyspell_test.go) |
+| Can a friend enter a closed island? | [Invitations](platform/invite.go#L139) → [membership and activation](platform/instance/manager.go#L209) → [per-save inventory](common/playerstate/state.go) | [Guest and host lifecycle](platform/instance/manager_test.go#L193) |
+| What happens when a stored item gets a new ID? | [Stable NBT keys](common/nbtcanon/nbtcanon.go) · [chunk palettes](common/nbtrewrite/nbtrewrite.go#L110) · [disk key conversion](content/skygear/migrate/diskkeys.go) | [Merged stacks and overflow](content/skygear/migrate/diskkeys_test.go) |
+| How do features share events? | [Feature registry](content/skygear/features.go) → [priorities and cancellation](content/skygear/core/hook.go) · [persistent state](content/skygear/core/saved.go) | [Event order](content/skygear/pin_order_test.go) · [package boundaries](content/skygear/layers_test.go) |
+| What reaches a joining client? | [Packet compression](common/netcompress/flate.go#L40) → [connection hooks](common/sghook/sghook.go#L127) → [test client](common/sghook/hooktest/hooktest.go#L40) | [Registry and recipe snapshots](content/skygear/wire/wire_test.go#L65) |
+| How do large saves spread out disk writes? | [Tick statistics](third_party/dragonfly/server/world/tick_stats.go) · [incremental saves](third_party/dragonfly/server/world/world.go#L1332) | [Save and close](third_party/dragonfly/server/world/save_test.go#L63) · [unchanged chunks](third_party/dragonfly/server/world/mcdb/skipwrite_test.go) |
 
 The [implementation guide](docs/tech/README.md) pairs each example with tests, dependencies and smaller pieces you can reuse. Start with [shared packages](common/README.md), [accounts and instances](platform/README.md) or [game features](content/skygear/README.md). The [Dragonfly fork](third_party/README.md) carries the session and world changes these examples use.
 

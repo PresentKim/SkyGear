@@ -4,6 +4,8 @@
 
 [MCBE Dev Wiki](https://wiki.mcbe.dev/)에서 Bedrock의 동작과 실험 조건을 확인하고, 여기서 같은 기술을 서버에 적용한 코드를 따라갈 수 있습니다. 예를 들어 **상자에 버튼을 붙이는 방법**은 위키에서, **정렬 버튼을 눌렀을 때 실제 보관함을 찾아 정리하는 과정**은 이 저장소에서 읽습니다. 기계의 처리 순서와 도관의 분배 규칙은 스카이기어가 정합니다.
 
+[분야별 구현과 테스트](#분야별-구현과-테스트) · [기능별 코드 표](gameplay.md#기능별-코드-표) · [주제별 상세 문서](#주제별-상세-문서)
+
 | 관심 있는 장면 | 먼저 열어 볼 코드 | 확인할 것 |
 | --- | --- | --- |
 | [접속 직후의 섬과 메뉴](#로비와-invui) | [로비 연출](../../platform/lobby.go#L89) | 카메라, 입력 잠금, 메뉴 칸 배치 |
@@ -14,6 +16,26 @@
 | [같은 칸에 겹친 네 가지 도관](#도관과-저장망) | [블록 변경 감지](../../content/skygear/conduit/events.go) | 연결망 분할, 운송 주기, 화면 표현 |
 | [섬에서 반복되는 음악](#짧은-루프-bgm) | [곡 선택](../../content/skygear/bgm/music.go#L37) | Ogg 용량, 청취 비교, 플레이어별 재생 |
 | [다른 기능과 운영](#기능을-옮길-때) | [서버 조립](../../cmd/skygear/main.go) | 코드, 팩, Dragonfly 패치의 경계 |
+
+## 분야별 구현과 테스트
+
+| 만들고 싶은 것 | 코드에서 따라갈 동작 |
+| --- | --- |
+| [게임 기능 전체 찾아보기](gameplay.md#기능별-코드-표) | 등록부의 각 기능을 실제 구현과 테스트에 연결합니다. [철광석 수율](gameplay.md#철광석-하나의-수율이-바뀌는-과정), [주문 제작](gameplay.md#서랍에서-주문-제작까지), [드래곤 알 완주](gameplay.md#연구를-완주-조건으로-쓰기)를 예로 살펴보세요. |
+| [플레이어마다 다른 화면](interaction.md) | 섬 확장 지도, 가상 청크, 지팡이와 광맥 미리보기, 클릭·드래그, 단말, 초성 검색, 아이콘과 생성 도구 |
+| [한 서버 안의 여러 섬](saves.md) | 친구 초대와 권한, 월드 이동, 개인 인벤토리, 만료 시각, NBT 아이템 키, 저장 데이터 변환 |
+| [서버 접속과 부하 관리](runtime.md) | 팩 전달, 압축, 패킷 훅, 로딩 종료, 틱 대상 캐시, 증분 저장, 가상 클라이언트와 회귀 검사 |
+
+## 주제별 상세 문서
+
+| 주제 | 상세 문서 |
+| --- | --- |
+| 게임 구성 | [애드온의 역할 분담](addon.md) · [기능 등록과 구독](extension.md) · [Dragonfly 확장](dragonfly.md) · [패킷별 구현과 관찰](new-packets.md) |
+| 화면과 입력 | [JSON UI](json-ui.md) · [UI 스타일](ui-style.md) · [바닐라 화면 분석](vanilla-ui.md) · [엔티티 상자](chestui.md) · [슬롯 장식](slotdeco.md) · [WAILA](waila.md) |
+| 연구와 안내 | [연구 화면](research-screen.md) · [레시피 잠금](recipes.md) · [발전과제 트리](advancement-tree.md) · [도감과 검색](codex-jei.md) · [업적과 칭호](achievements.md) |
+| 자동화 | [기계](machines.md) · [생산 통계](monitor.md) · [아이템 입출력](itemio.md) · [도관](conduits.md) · [서랍](drawer.md) · [스토리지 망](storagenet.md) |
+| 리소스팩 | [팩 처리](resourcepack.md) · [텍스처 출처](asset-credits.md) · [블록 애니메이션](block-animation.md) · [번역](i18n.md) · [사운드와 BGM](sound.md) |
+| 저장과 운영 | [기간제 아이템](timed-items.md) · [저장 데이터 패치](migrate.md) · [백업](backup.md) · [운영자 도구](admin.md) · [성능 측정](performance.md) |
 
 ## 로비와 InvUI
 
