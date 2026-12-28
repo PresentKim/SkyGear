@@ -190,6 +190,7 @@ const PreviewY = 256
 const (
 	KeyList      = "L"
 	KeyMenu      = "mn"
+	KeyGuide     = "gu" // Paged reference screen with fixed navigation.
 	KeyPaged     = "pg" // Menu rows above a fixed page selector.
 	KeyCards     = "cd"
 	KeyGrid      = "gd"
@@ -236,7 +237,7 @@ const (
 var ListLayouts = []string{KeyMenu, KeyCards, KeyGrid, KeyBoard, KeyPick, KeyResult}
 
 // WindowLayouts are the layouts drawn in the window with tabs and a bar.
-var WindowLayouts = append([]string{KeySplit, KeyListSplit, KeyRange, KeySides, KeyPaged}, ListLayouts...)
+var WindowLayouts = append([]string{KeySplit, KeyListSplit, KeyRange, KeySides, KeyPaged, KeyGuide}, ListLayouts...)
 
 // LayoutOf returns the layout of a screen's key: its first two letters, and
 // for a quest book or a radial menu the digit after them (its canvas or its
@@ -295,6 +296,8 @@ const (
 // The columns of the cell grids of the layouts.
 const (
 	GridColumns  = 17
+	GuideRows    = 5
+	GuideActions = 3
 	BoardColumns = 11
 	SplitColumns = 8
 	SplitCells   = 48

@@ -412,8 +412,8 @@ func planePage(v planeData) *menuPage {
 	if v.Legend != "" {
 		pg.text(invui.SlotTitle, "§r"+i18n.Plain(v.Legend))
 	}
-	if v.Corner != "" {
-		pg.text(invui.SlotBody, "§r"+i18n.Plain(v.Corner))
+	if v.Summary != "" {
+		pg.text(invui.SlotBody, "§r"+i18n.Plain(v.Summary))
 	}
 	pg.text(invui.SlotInfo, "§r"+i18n.Plain(v.Info))
 	half := invui.PlaneSize / 2
@@ -423,7 +423,14 @@ func planePage(v planeData) *menuPage {
 		if c < 0 || r < 0 || c >= invui.PlaneSize || r >= invui.PlaneSize {
 			continue
 		}
-		pg.cell(r*invui.PlaneSize+c, dSlot{ID: s.ID, Tip: s.Tip, Selected: s.On}, invui.KindRow, invui.KindStatic)
+		// Native cursor tooltips read the name directly, without a cell icon prefix.
+		kind := invui.KindRow
+		if s.On {
+			kind = invui.KindChosen
+		} else if s.ID == "" {
+			kind = invui.KindStatic
+		}
+		pg.button(invui.Cell0+r*invui.PlaneSize+c, s.Tip, kind, s.ID)
 	}
 	pg.buttons(0, invui.KindRow, v.Actions[:min(len(v.Actions), invui.PlaneActions)])
 	pg.button(invui.RowBtn0+invui.PlaneOK, "", invui.KindStatic, "")

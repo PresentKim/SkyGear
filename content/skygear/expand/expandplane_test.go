@@ -24,8 +24,8 @@ func TestExpansionPlanePurchase(t *testing.T) {
 		e, _ := Of(s.Session, p)
 		Step(s.Session, -1, 0)(p, tx)
 		plane := expansionPlane(s.Session, p, e)
-		if plane.Legend == "" || !strings.Contains(plane.Info, "X -1  Z 0") || !strings.Contains(plane.Corner, "64") || len(plane.Actions) != 2 || plane.Actions[0].Run != nil || plane.Keys[ui.KeyOK] != nil {
-			t.Fatalf("short: %+v %s", plane.Actions, plane.Corner)
+		if plane.Legend == "" || !strings.Contains(plane.Info, "X -1  Z 0") || !strings.Contains(plane.Summary, "64") || len(plane.Actions) != 2 || plane.Actions[0].Run != nil || plane.Keys[ui.KeyOK] != nil {
+			t.Fatalf("short: %+v %s", plane.Actions, plane.Summary)
 		}
 		if _, err := p.Inventory().AddItem(item.NewStack(sgitem.CompactBlock{Kind: "cobblestone", Level: 1}, 8)); err != nil {
 			t.Fatal(err)

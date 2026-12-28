@@ -267,65 +267,79 @@ func Find(lang, query string) []codexEntry {
 	return out
 }
 
-// showCodexSearch is the search tab: the search box in the window and the
-// items matching query (all when it is empty), all of them in one scrolling
-// grid, drawn again as the player types; with an empty query the favourites
-// and the items looked at last come first. Pressing one opens its page, and
-// going back from it returns to the last query.
-func showCodexSearch(s *core.Session, p *player.Player, query string) {
+const indexSize = invui.GridColumns * invui.GuideRows
+
+func indexRange(n, page int) (first, end, pages int) {
+	pages = max(1, (n+indexSize-1)/indexSize)
+	first = max(0, min(page, pages-1)) * indexSize
+	return first, min(first+indexSize, n), pages
+}
+
+func showCodexSearch(s *core.Session, p *player.Player, q string) {
+	showIndex(s, p, strings.TrimSpace(q), 0, 0)
+}
+
+func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 	lang := i18n.Of(p)
-	find := func(p *player.Player, query string) ui.SearchResult {
-		query = strings.TrimSpace(query)
-		codexAt(s, p, func(p *player.Player) { showCodexSearch(s, p, query) })
-		found := Find(lang, query)
-		// Keep the full match count, but skip tooltip and icon work for
-		// items outside the window's addressable grid.
-		visible := found[:min(len(found), invui.GridCells)]
-		slots := make([]ui.ItemSlot, 0, len(visible))
-		stars := map[string]bool{}
-		for _, st := range Favourites(s, p) {
-			stars[naming.ItemKey(st.Item())] = true
-		}
-		for _, e := range visible {
-			star := ""
-			if stars[naming.ItemKey(e.Stack.Item())] {
-				star = "§e★ §r"
-			}
-			slots = append(slots, ui.ItemSlot{
-				Icon: formicon.Of(e.Stack), Tip: star + decor.TipName(lang, e.Stack) + "\n§7" + i18n.T(lang, "codex.search.tip"),
-				Run: func(p *player.Player, _ *world.Tx) {
-					codexGo(s, p, func(p *player.Player) { ShowItem(s, p, e.Stack) })
-				},
-			})
-		}
-		r := ui.SearchResult{Info: fmt.Sprintf(i18n.T(lang, "codex.search.all"), len(found))}
-		if query != "" {
-			r.Info = fmt.Sprintf(i18n.T(lang, "codex.search.found"), query, len(found))
+	favs, recent := Favourites(s, p), codexRecent.Of(s)[p.H()]
+	title := i18n.T(lang, "codex.title")
+	var found []codexEntry
+	if filter == 0 {
+		if q == "" {
+			found = Index(lang)
 		} else {
-			if favs := favouriteSlots(s, p, lang); len(favs) > 0 {
-				r.Sections = append(r.Sections, ui.GridSection{Heading: "§e★ " + i18n.T(lang, "codex.search.favourites"), Slots: favs})
-			}
-			if recent := codexRecent.Of(s)[p.H()]; len(recent) > 0 {
-				var links []codexLink
-				for _, st := range recent {
-					links = append(links, codexLink{Stack: st})
-				}
-				r.Sections = append(r.Sections, ui.GridSection{Heading: i18n.T(lang, "codex.search.recent"), Slots: codexLinkSlots(s, lang, links)})
-			}
+			found = Find(lang, q)
+			title = ui.SubTitle(title, fmt.Sprintf("%.18s", q))
 		}
-		heading := "codex.search.list"
-		if query != "" {
-			heading = "codex.search.matches"
-			if len(found) == 0 {
-				r.Info = i18n.T(lang, "codex.search.none")
-				return r
-			}
+	} else {
+		entries, key := favs, "codex.search.favourites"
+		if filter == 2 {
+			entries, key = recent, "codex.search.recent"
 		}
-		r.Sections = append(r.Sections, ui.GridSection{Heading: i18n.T(lang, heading), Slots: slots})
-		return r
+		title = ui.SubTitle(title, i18n.T(lang, key))
+		for _, st := range entries {
+			found = append(found, codexEntry{Stack: st})
+		}
 	}
-	actions := append(codexTabs(s, p, codexSearchTab), codexBack(s, p))
-	ui.SearchGrid(p, i18n.T(lang, "codex.title"), i18n.T(lang, "codex.search.label"), query, find, actions...)
+	first, end, pages := indexRange(len(found), page)
+	page = first / indexSize
+	turn := func(p *player.Player, _ *world.Tx, n int) { showIndex(s, p, q, filter, n) }
+	codexAt(s, p, func(p *player.Player) { turn(p, nil, page) })
+	search := ui.Option{Label: i18n.T(lang, "codex.guide.search"), Icon: "textures/ui/sg/icon_search", Run: func(p *player.Player, _ *world.Tx) {
+		ui.Input(p, i18n.T(lang, "codex.title"), i18n.T(lang, "codex.search.label"), q, func(p *player.Player, _ *world.Tx, v string) { showCodexSearch(s, p, v) }, func(p *player.Player, _ *world.Tx) { turn(p, nil, page) })
+	}}
+	pick := func(n int, key, icon string, count int) ui.Option {
+		label := fmt.Sprintf("%s §e%d", i18n.T(lang, key), count)
+		if n == filter || (q != "" && n == 2 && filter == 0) {
+			n = 0
+			label = i18n.T(lang, "codex.search.list")
+			icon = codexTabIcon(codexSearchTab)
+		}
+		return ui.Option{Label: label, Icon: icon, Run: func(p *player.Player, _ *world.Tx) { showIndex(s, p, "", n, 0) }}
+	}
+	actions := []ui.Option{search, pick(1, "codex.search.favourites", "textures/ui/sg/icon_fav_on", len(favs)), pick(2, "codex.guide.recent", "textures/ui/sg/menu_stats", len(recent))}
+	stars := map[string]bool{}
+	for _, st := range favs {
+		stars[naming.ItemKey(st.Item())] = true
+	}
+	var rows [][]ui.BoardCell
+	for i, e := range found[first:end] {
+		if i%invui.GridColumns == 0 {
+			rows = append(rows, nil)
+		}
+		star := ""
+		if stars[naming.ItemKey(e.Stack.Item())] {
+			star = "§e★ §r"
+		}
+		cell := ui.SlotCell(ui.ItemSlot{Icon: formicon.Of(e.Stack), Tip: star + decor.TipName(lang, e.Stack) + "\n§7" + i18n.T(lang, "codex.search.tip"),
+			Run: func(p *player.Player, _ *world.Tx) { codexGo(s, p, func(p *player.Player) { ShowItem(s, p, e.Stack) }) }})
+		rows[len(rows)-1] = append(rows[len(rows)-1], cell)
+	}
+	footer := fmt.Sprintf("§f%d / %d   §8|   §7%d – %d  /  §f%d", page+1, pages, first+1, end, len(found))
+	if len(found) == 0 {
+		footer = i18n.T(lang, []string{"codex.search.none", "codex.guide.noFav", "codex.guide.noRecent"}[filter])
+	}
+	ui.ShowGuide(p, ui.Guide{Title: title, Tabs: append(codexTabs(s, p, codexSearchTab), codexBack(s, p)), Actions: actions, Rows: rows, Footer: footer, Page: page, Pages: pages, Turn: turn})
 }
 
 // codexLink is an item linked from a page with how many of it the recipe
@@ -333,22 +347,4 @@ func showCodexSearch(s *core.Session, p *player.Player, query string) {
 type codexLink struct {
 	Stack item.Stack
 	Count int
-}
-
-// codexLinkSlots are slots that open the codex page of each linked item. A
-// recipe count shows on the slot like a stack size.
-func codexLinkSlots(s *core.Session, lang string, links []codexLink) []ui.ItemSlot {
-	var slots []ui.ItemSlot
-	for _, l := range links {
-		st := l.Stack
-		count := ""
-		if l.Count > 1 {
-			count = "§f" + ui.CountText(l.Count)
-		}
-		slots = append(slots, ui.ItemSlot{
-			Icon: formicon.Of(st), Count: count, Tip: decor.TipName(lang, st),
-			Run: func(p *player.Player, _ *world.Tx) { codexGo(s, p, func(p *player.Player) { ShowItem(s, p, st) }) },
-		})
-	}
-	return slots
 }

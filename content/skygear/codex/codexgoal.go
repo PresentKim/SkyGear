@@ -7,7 +7,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/presentkim/skygear/common/i18n"
-	"github.com/presentkim/skygear/common/ui"
+
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/naming"
@@ -164,15 +164,6 @@ func ToggleFavourite(s *core.Session, p *player.Player, it item.Stack) {
 		return
 	}
 	codexStateOf(s).Favourites[acc] = list
-}
-
-// favouriteSlots are p's favourites as slots that open their pages.
-func favouriteSlots(s *core.Session, p *player.Player, lang string) []ui.ItemSlot {
-	var links []codexLink
-	for _, it := range Favourites(s, p) {
-		links = append(links, codexLink{Stack: it})
-	}
-	return codexLinkSlots(s, lang, links)
 }
 
 // codexReverses reports whether a recipe takes an ingredient that a crafting

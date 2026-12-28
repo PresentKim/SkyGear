@@ -2,6 +2,7 @@ package codex
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -253,7 +254,7 @@ func Blocks(cards []Card) []codexBlock {
 			j++
 		}
 		perRow, gap := 1, 0
-		if 2*w+1 <= ui.BoardColumns {
+		if j-i > 1 && 2*w+1 <= ui.BoardColumns {
 			perRow, gap = 2, min(3, ui.BoardColumns-2*w)
 		}
 		offset := (ui.BoardColumns - (perRow*w + (perRow-1)*gap)) / 2
@@ -301,11 +302,6 @@ func shiftRow(row []ui.BoardCell, n int) []ui.BoardCell {
 		}
 	}
 	return out
-}
-
-// centredRow is a row of the cells centred in the window.
-func centredRow(cells []ui.BoardCell) []ui.BoardCell {
-	return shiftRow(cells, (ui.BoardColumns-len(cells))/2)
 }
 
 var (
@@ -708,15 +704,24 @@ func codexGearCards(s *core.Session, lang string) []Card {
 // MobCards are the mobs tab: the simulator, the magic sieve's themes
 // and the second dimension's hunts.
 func MobCards(s *core.Session, lang string) []Card {
+	return slices.Concat(mobGroup(s, lang, 0), mobGroup(s, lang, 1), mobGroup(s, lang, 2))
+}
+
+func mobGroup(s *core.Session, lang string, group int) []Card {
 	var cards []Card
-	for _, mob := range sgitem.MobKinds {
-		cards = append(cards, simCard(s, lang, mob, sgitem.SimDrops[mob]))
-	}
-	for _, mob := range sgitem.MobKinds {
-		cards = append(cards, themeCards(s, lang, mob)...)
-	}
-	for i := range dimension.Hunts {
-		cards = append(cards, huntCard(s, lang, i))
+	switch group {
+	case 0:
+		for _, mob := range sgitem.MobKinds {
+			cards = append(cards, simCard(s, lang, mob, sgitem.SimDrops[mob]))
+		}
+	case 1:
+		for _, mob := range sgitem.MobKinds {
+			cards = append(cards, themeCards(s, lang, mob)...)
+		}
+	case 2:
+		for i := range dimension.Hunts {
+			cards = append(cards, huntCard(s, lang, i))
+		}
 	}
 	return cards
 }

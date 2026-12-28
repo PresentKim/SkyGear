@@ -215,14 +215,18 @@ func (l *oreLayout) slotsOf(slots []ItemSlot) []dSlot {
 // cellsOf is the data of a board row: BoardColumns columns, a text cell
 // covering the blank cells after it in its span.
 func (l *oreLayout) cellsOf(row []BoardCell) []dCell {
+	return l.cellsAcross(row, BoardColumns)
+}
+
+func (l *oreLayout) cellsAcross(row []BoardCell, cols int) []dCell {
 	at := func(i int) BoardCell {
 		if i < len(row) {
 			return row[i]
 		}
 		return BoardCell{}
 	}
-	out := make([]dCell, 0, BoardColumns)
-	for i := 0; i < BoardColumns; i++ {
+	out := make([]dCell, 0, cols)
+	for i := 0; i < cols; i++ {
 		c := at(i)
 		switch c.kind {
 		case cellSlot, cellMini:
@@ -238,7 +242,7 @@ func (l *oreLayout) cellsOf(row []BoardCell) []dCell {
 			out = append(out, dCell{K: "arrow"})
 		case cellText:
 			span := 1
-			for i+span < BoardColumns && at(i+span).kind == cellBlank {
+			for i+span < cols && at(i+span).kind == cellBlank {
 				span++
 			}
 			out = append(out, dCell{K: "text", Text: c.text, Span: span})

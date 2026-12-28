@@ -258,6 +258,8 @@ func (pg *menuPage) pageArrows(prev, next string) {
 // can be pressed (pressRows).
 func menuPageOf(name string, data any) *menuPage {
 	switch v := data.(type) {
+	case guideData:
+		return guidePage(v)
 	case menuData:
 		layout := invui.KeyMenu
 		if v.Page != "" {

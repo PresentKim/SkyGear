@@ -37,7 +37,7 @@ func expansionPlane(s *core.Session, p *player.Player, e *expansion) ui.Plane {
 	buyable := island.Purchasable(s)
 	cost := island.ChunkCost(len(island.StateOf(s).Chunks))
 	price, short := costLine(lang, p, cost)
-	hover := i18n.T(lang, "expand.plane.hover")
+
 	describe := func(c island.ChunkPos) string {
 		if short && slices.Contains(buyable, c) {
 			return i18n.T(lang, "expand.plane.eligible")
@@ -52,7 +52,7 @@ func expansionPlane(s *core.Session, p *player.Player, e *expansion) ui.Plane {
 			if c[0] < -r || c[0] > r || c[1] < -r || c[1] > r {
 				continue
 			}
-			sp := ui.PlaneSpot{X: float64(c[0])*16 - cx, Z: float64(c[1])*16 - cz, W: 16, H: 16, On: c == t, Tip: fmt.Sprintf("%s  §fX %d  Z %d\n%s", hover, c[0], c[1], describe(c))}
+			sp := ui.PlaneSpot{X: float64(c[0])*16 - cx, Z: float64(c[1])*16 - cz, W: 16, H: 16, On: c == t, Tip: fmt.Sprintf("§fX %d  Z %d\n%s", c[0], c[1], describe(c))}
 			if c != t {
 				sp.Run = func(p *player.Player, tx *world.Tx) {
 					if e, ok := Of(s, p); ok && tx.World() == s.World {
@@ -64,7 +64,7 @@ func expansionPlane(s *core.Session, p *player.Player, e *expansion) ui.Plane {
 			spots = append(spots, sp)
 		}
 	}
-	corner := fmt.Sprintf(i18n.T(lang, "expand.plane.owned"), len(island.StateOf(s).Chunks)) + "\n" + price
+	owned := i18n.T(lang, "expand.plane.owned", len(island.StateOf(s).Chunks))
 	var actions []ui.Option
 	keys := map[ui.Key]func(p *player.Player, tx *world.Tx){
 		ui.KeyUp: Step(s, 0, -1), ui.KeyDown: Step(s, 0, 1), ui.KeyLeft: Step(s, -1, 0), ui.KeyRight: Step(s, 1, 0),
@@ -93,7 +93,7 @@ func expansionPlane(s *core.Session, p *player.Player, e *expansion) ui.Plane {
 	return ui.Plane{
 		FOV: expandMapFOV, Distance: expandMapCameraHeight, Spots: spots,
 		Info:   fmt.Sprintf("%s  §fX %d  Z %d  §7· %s", i18n.T(lang, "expand.plane.selected"), t[0], t[1], describe(t)),
-		Legend: i18n.T(lang, "expand.plane.legend"), Actions: actions, Corner: corner, Close: leave, Keys: keys,
+		Legend: i18n.T(lang, "expand.plane.legend") + "\n" + owned, Actions: actions, Summary: price, Close: leave, Keys: keys,
 	}
 }
 
@@ -130,7 +130,7 @@ func costLine(lang string, p *player.Player, cost progress.Requirement) (string,
 		line += "\n" + i18n.T(lang, "expand.plane.costCompact", textfmt.Int(int64(compressed)))
 	}
 	if missing := cost.Count - have; missing > 0 {
-		return line + "\n" + i18n.T(lang, "expand.plane.missing", textfmt.Int(int64(missing))), true
+		return line + "  " + i18n.T(lang, "expand.plane.missing", textfmt.Int(int64(missing))), true
 	}
 	return line, false
 }

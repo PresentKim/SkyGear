@@ -684,6 +684,13 @@ func defs() obj {
 		d[name] = panel([]any{18, 18}, parts...)
 	}
 	cellDef("cell", "cell_button", "slot", "mini", "frame", "arrow", "text", "heading")
+	// The guide fills the window width. Open tips towards its centre.
+	guideButton := button([]any{18, 18}, "", "", "", false)
+	guideButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(guideButton["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
+		obj{"lit": image("textures/ui/White", []any{16, 16}, 4, obj{"alpha": 0.3})},
+		obj{"tip": with(cellTip(), obj{"anchor_from": "$tip_from", "anchor_to": "$tip_to", "offset": "$tip_delta"})})
+	d["guide_button"] = guideButton
+	cellDef("guide_cell", "guide_button", "slot", "mini", "frame", "arrow", "text")
 	cellDef("cell_list", "cell_button", "slot", "heading")
 	cellDef("cell_pick", "cell_button", "slot", "frame")
 	// A row of a cell grid shows while its first cell holds something, so
@@ -695,6 +702,13 @@ func defs() obj {
 			cells := []any{}
 			for c := 0; c < columns; c++ {
 				var props obj
+				if def == "guide_cell" {
+					from, to, x := "top_right", "top_left", 3
+					if c >= columns/2 {
+						from, to, x = to, from, -3
+					}
+					props = obj{"$tip_from": from, "$tip_to": to, "$tip_delta": []any{x, 0}}
+				}
 				if pressedAt[def] {
 					props = obj{"$press_index": ix(start + c + invui.SplitPress0)}
 				}
@@ -936,6 +950,32 @@ func defs() obj {
 		obj{"i": with(icon(22), obj{"layer": 2})},
 	)
 	d["detail_name"] = panel([]any{"fill", 28}, obj{"l": faceLabel(ink, 0.8, []any{"100% - 4px", "default"}, obj{"offset": []any{4, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})})
+	layout = invui.KeyGuide
+	d["guide_action"] = with(panel([]any{102, 21},
+		obj{"b": press(button([]any{100, 20}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
+		obj{"active": image("textures/ui/sg/panel", []any{100, 20}, 1, obj{"bindings": shown(has(invui.KindStatic))})},
+		obj{"line": with(rect(chosenGreen, []any{98, 1}, []any{2, 18}, 2), obj{"bindings": shown(has(invui.KindStatic))})},
+		obj{"i": with(panel([]any{14, 14}, obj{"i": icon(14)}), obj{"layer": 3, "offset": []any{6, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
+		obj{"l": faceLabel(white, 0.85, []any{77, "default"}, obj{"layer": 4, "offset": []any{22, -1}, "anchor_from": "left_middle", "anchor_to": "left_middle", "text_alignment": "center"})},
+	), obj{"bindings": shown(filled)})
+	var guideActions []any
+	for i := range invui.GuideActions {
+		guideActions = append(guideActions, at(fmt.Sprintf("a%d", i), "guide_action", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
+	}
+	guideFoot := slots("horizontal", []any{306, 18}, []any{
+		at("prev", "prev_cell", invui.SlotPrev, nil),
+		obj{"caption": panel([]any{270, 18}, obj{"s": slots("vertical", []any{270, 10}, []any{at("caption", "title_slot", invui.SlotInfo, nil)})})},
+		at("next", "next_cell", invui.SlotNext, nil),
+	})
+	guideAt := func(o obj, y int) obj {
+		return with(o, obj{"anchor_from": "top_middle", "anchor_to": "top_middle", "offset": []any{0, y}})
+	}
+	d["guide_page"] = panel([]any{"100%", "100%"},
+		obj{"actions": guideAt(slots("horizontal", []any{306, 21}, guideActions), 0)},
+		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)},
+		obj{"grid": guideAt(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), 26)},
+		obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 120}, 1)},
+		obj{"footer": guideAt(guideFoot, 124)})
 	layout = invui.KeySplit
 	d["split_right_body"] = column("100% - 8px",
 		obj{"head": slots("horizontal", []any{"100%", 28}, []any{
@@ -1079,7 +1119,7 @@ func defs() obj {
 		pages = append(pages, layoutGate(d, "list_"+l, "list_page_"+l, []any{"100%", "100%"}, l))
 	}
 	for _, p := range []struct{ layout, def string }{
-		{invui.KeyPaged, "paged_page"}, {invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"}, {invui.KeySides, "sides_page"},
+		{invui.KeyGuide, "guide_page"}, {invui.KeyPaged, "paged_page"}, {invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"}, {invui.KeySides, "sides_page"},
 	} {
 		pages = append(pages, layoutGate(d, strings.ReplaceAll(p.def, "_page", ""), p.def, []any{"100%", "100%"}, p.layout))
 	}
@@ -1418,14 +1458,10 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	pct := func(v float64) string { return fmt.Sprintf("%.4f%%", v) }
 
 	b := button([]any{"100%", "100%"}, "", "", "", false)
-	b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
+	hover := b["controls"].([]any)[1].(obj)["hover"].(obj)
+	hover["controls"] = append(hover["controls"].([]any),
 		obj{"lit": image("textures/ui/White", []any{"100%", "100%"}, 4, obj{"alpha": 0.15})},
-		// A map cell can be almost entirely off screen. Move the hover
-		// text to the top edge of the selected (centre) cell.
-		obj{"tip_anchor": with(panel([]any{"100%", "100%"}, obj{"tip": with(cellTip(), obj{
-			"anchor_from": "top_middle", "anchor_to": "bottom_middle", "offset": []any{0, -4},
-		})}), obj{"offset": "$tip_offset"})},
-	)
+		obj{"tip": obj{"type": "custom", "renderer": "hover_text_renderer", "allow_clipping": false, "layer": 30, "bindings": []any{slotText()}}})
 	d["plane_button"] = b
 	// A hidden child of a stack panel takes no room, so a cell keeps its place
 	// and only its content shows while it holds something.
@@ -1440,8 +1476,7 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	for r := 0; r < invui.PlaneSize; r++ {
 		cells := []any{}
 		for c := 0; c < invui.PlaneSize; c++ {
-			cells = append(cells, at(fmt.Sprintf("c%d", c), "plane_cell", invui.Cell0+r*invui.PlaneSize+c, obj{"size": []any{pct(side), "100%"},
-				"$tip_offset": []any{fmt.Sprintf("%d%%", 100*(invui.PlaneSize/2-c)), fmt.Sprintf("%d%%", 100*(invui.PlaneSize/2-r))}}))
+			cells = append(cells, at(fmt.Sprintf("c%d", c), "plane_cell", invui.Cell0+r*invui.PlaneSize+c, obj{"size": []any{pct(side), "100%"}}))
 		}
 		rows = append(rows, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{"100%", pct(side)}, cells)})
 	}
@@ -1459,13 +1494,7 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	}
 	// The client rejects collection_index on an image, so the slot's index
 	// goes on a panel around the box.
-	corner := func(name, anchor string, slot, x int) obj {
-		d[name] = with(panel([]any{"100%c", "100%c"},
-			obj{"b": box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(slot)}}},
-				obj{"anchor_from": anchor, "anchor_to": anchor})},
-		), obj{"anchor_from": "top_left", "anchor_to": "top_left", "bindings": shown(filled)})
-		return with(slots("vertical", []any{"100%c", "100%c"}, []any{at("g", name, slot, nil)}), obj{"offset": []any{x, 8}, "anchor_from": anchor, "anchor_to": anchor})
-	}
+	d["plane_legend"] = with(panel([]any{"100%c", "100%c"}, obj{"b": box(text(invui.SlotTitle), obj{"anchor_from": "top_left", "anchor_to": "top_left"})}), obj{"bindings": shown(filled)})
 	d["plane_action"] = with(panel([]any{40, 14},
 		obj{"b": press(button([]any{40, 14}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 		// Consume clicks over a locked action so the map beneath it cannot move.
@@ -1480,15 +1509,16 @@ func planeDefs(d obj, keyButton func(string) obj) {
 			at(fmt.Sprintf("a%d", i), "plane_action", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
 	}
 	bottom := box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{
-		obj{"info": text(invui.SlotInfo)},
+		obj{"info": obj{"type": "stack_panel", "orientation": "vertical", "size": []any{"100%cm", "100%c"}, "controls": []any{
+			obj{"selection": text(invui.SlotInfo)}, obj{"cost": text(invui.SlotBody)},
+		}}},
 		obj{"gap": panel([]any{3, 14})},
 		obj{"actions": slots("horizontal", []any{"100%c", 14}, actions)},
 	}}, obj{"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": []any{0, -10}})
 
 	d["plane_page"] = panel([]any{"100%", "100%"},
 		obj{"square": square},
-		obj{"corner": corner("plane_corner", "top_left", invui.SlotBody, 8)},
-		obj{"legend": corner("plane_legend", "top_right", invui.SlotTitle, -8)},
+		obj{"legend": with(slots("vertical", []any{"100%c", "100%c"}, []any{at("g", "plane_legend", invui.SlotTitle, nil)}), obj{"offset": []any{-8, 8}, "anchor_from": "top_right", "anchor_to": "top_right"})},
 		obj{"bottom": bottom},
 		ref("arrow_keys", "arrow_keys", nil),
 		obj{"ok": slots("vertical", []any{1, 1}, []any{obj{"b": with(keyButton("button.menu_ok"), obj{"collection_index": ix(invui.RowBtn0 + invui.PlaneOK)})}})},

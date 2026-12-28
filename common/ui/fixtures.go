@@ -253,7 +253,7 @@ func Fixtures(p *player.Player) map[string]func() {
 				},
 				Info:    "§e땅을 고르세요\n§7왼쪽 위 칸이 선택되어 있습니다",
 				Actions: []Option{{Label: "확정", Icon: "textures/ui/confirm", Run: nop}, {Label: "취소", Run: nop}},
-				Corner:  "§a12/20 칸",
+				Summary: "§a12/20 칸",
 				Close:   nop,
 				Keys:    map[Key]func(*player.Player, *world.Tx){KeyUp: nop, KeyDown: nop, KeyLeft: nop, KeyRight: nop, KeyOK: nop},
 			})

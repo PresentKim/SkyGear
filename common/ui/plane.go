@@ -7,7 +7,7 @@ import (
 
 // PlaneSpot is a button over a place of the ground a straight-down camera
 // shows: its rectangle in blocks from the point under the camera (X east, Z
-// south, from the north-west corner), whether it is highlighted, its tooltip
+// south, from the north-west summary), whether it is highlighted, its tooltip
 // and what pressing it does.
 type PlaneSpot struct {
 	X, Z, W, H float64
@@ -26,8 +26,8 @@ type Plane struct {
 	// Info is the text of the panel at the bottom; Actions its buttons.
 	Info    string
 	Actions []Option
-	// Corner is the text of a panel at the top left (none: no panel).
-	Corner string
+	// Summary sits under the selected location beside the actions.
+	Summary string
 	// Legend is the optional key at the top right.
 	Legend string
 	// Close runs when the player closes the screen (Esc).
@@ -48,7 +48,7 @@ func PlaneMenu(p *player.Player, v Plane) {
 	for _, k := range keyOrder {
 		l.key(k, v.Keys[k])
 	}
-	d := planeData{FOV: v.FOV, Dist: v.Distance, Spots: make([]dSpot, 0, len(v.Spots)), Info: v.Info, Corner: v.Corner, Legend: v.Legend}
+	d := planeData{FOV: v.FOV, Dist: v.Distance, Spots: make([]dSpot, 0, len(v.Spots)), Info: v.Info, Summary: v.Summary, Legend: v.Legend}
 	for _, sp := range v.Spots {
 		d.Spots = append(d.Spots, dSpot{ID: l.id(sp.Run), At: [4]float64{sp.X, sp.Z, sp.W, sp.H}, On: sp.On, Tip: sp.Tip})
 	}
@@ -63,7 +63,7 @@ type planeData struct {
 	Spots   []dSpot   `json:"spots"`
 	Info    string    `json:"info"`
 	Actions []dButton `json:"actions"`
-	Corner  string    `json:"corner"`
+	Summary string    `json:"summary"`
 	Legend  string    `json:"legend,omitempty"`
 }
 
