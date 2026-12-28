@@ -6,6 +6,7 @@ import (
 
 	"github.com/presentkim/skygear/common/invui"
 	"github.com/presentkim/skygear/common/ui"
+	"github.com/presentkim/skygear/content/skygear/farm"
 )
 
 func TestIndexRange(t *testing.T) {
@@ -79,5 +80,82 @@ func TestMeshDropsReflow(t *testing.T) {
 				t.Fatal("drops changed", want, got)
 			}
 		}
+	}
+}
+
+func TestCompactRecipeColumns(t *testing.T) {
+	var plants []Card
+	for _, pk := range farm.PlantKinds {
+		plants = append(plants, plantCard(nil, "ko", pk))
+	}
+	for _, cards := range [][]Card{plants, mobGroup(nil, "ko", 0)} {
+		blocks := packCards(cards, invui.GridColumns)
+		if len(blocks) != (len(cards)+1)/2 {
+			t.Fatalf("%d recipes packed into %d rows", len(cards), len(blocks))
+		}
+		n := 0
+		for _, b := range blocks {
+			for _, r := range b.Rows {
+				for i, c := range r {
+					if !c.IsArrow() {
+						continue
+					}
+					input, ok := r[i-1].SlotOf()
+					if !ok || input.Tip == "" || input.Run == nil {
+						t.Fatal("missing interactive input")
+					}
+					n++
+				}
+			}
+		}
+		if n != len(cards) {
+			t.Fatal(n, len(cards))
+		}
+	}
+}
+
+func TestDetailLayout(t *testing.T) {
+	makeCard := func(name string, h, w int) Card {
+		c := Card{name: name}
+		for range h {
+			row := BlankRow()
+			for i := range w {
+				row[i] = ui.Frame()
+			}
+			c.Rows = append(c.Rows, row)
+		}
+		return c
+	}
+	cards := []Card{makeCard("A", 3, 5), makeCard("B", 1, 4), makeCard("C", 1, 2)}
+	for n := 1; n <= 3; n++ {
+		pages := recipePages(nil, "ko", detailBlocks(nil, "ko", cards[:n]))
+		if len(pages) != 1 || len(pages[0]) != 4 {
+			t.Fatal("unexpected pagination", n)
+		}
+		heads := 0
+		for _, cell := range pages[0][0] {
+			if cell.IsText() {
+				heads++
+			}
+		}
+		if heads != n {
+			t.Fatal("missing heading", n)
+		}
+	}
+	cards[1] = makeCard("B", 1, 8)
+	pages := recipePages(nil, "ko", detailBlocks(nil, "ko", cards))
+	if len(pages) != 1 {
+		t.Fatal("short recipes should stack")
+	}
+	cells := 0
+	for _, row := range pages[0] {
+		for _, cell := range row {
+			if !cell.IsBlank() {
+				cells++
+			}
+		}
+	}
+	if cells != 3+15+8+2 {
+		t.Fatal("lost recipe cells", cells)
 	}
 }

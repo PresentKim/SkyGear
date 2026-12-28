@@ -245,6 +245,10 @@ type codexBlock struct {
 // widest one's), so their arrows line up, and are centred; two go side by
 // side, with a gap of up to three cells, when both fit a row.
 func Blocks(cards []Card) []codexBlock {
+	return packCards(cards, ui.BoardColumns)
+}
+
+func packCards(cards []Card, columns int) []codexBlock {
 	var out []codexBlock
 	for i := 0; i < len(cards); {
 		j := i
@@ -254,16 +258,16 @@ func Blocks(cards []Card) []codexBlock {
 			j++
 		}
 		perRow, gap := 1, 0
-		if j-i > 1 && 2*w+1 <= ui.BoardColumns {
-			perRow, gap = 2, min(3, ui.BoardColumns-2*w)
+		if j-i > 1 && 2*w+1 <= columns {
+			perRow, gap = 2, min(3, columns-2*w)
 		}
-		offset := (ui.BoardColumns - (perRow*w + (perRow-1)*gap)) / 2
+		offset := (columns - (perRow*w + (perRow-1)*gap)) / 2
 		for k := i; k < j; k += perRow {
 			b := codexBlock{Head: cards[k].Head, name: cards[k].name, Offset: offset}
 			for n, c := range cards[k:min(k+perRow, j)] {
 				for r, row := range c.Rows {
 					if r == len(b.Rows) {
-						b.Rows = append(b.Rows, BlankRow())
+						b.Rows = append(b.Rows, make([]ui.BoardCell, columns))
 					}
 					at := offset + n*(w+gap)
 					copy(b.Rows[r][at:], row[:min(len(row), w)])

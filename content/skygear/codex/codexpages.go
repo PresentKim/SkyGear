@@ -69,6 +69,7 @@ func showRecipes(s *core.Session, p *player.Player, tab Tab, g ui.Guide, blocks 
 	pages := recipePages(s, lang, blocks)
 	page = max(0, min(page, len(pages)-1))
 	codexAt(s, p, func(p *player.Player) { reopen(p, page) })
+	g.Spaced = tab != codexNoTab
 	g.Tabs = append(codexTabs(s, p, tab), codexBack(s, p))
 	g.Rows, g.Page, g.Pages = pages[page], page, len(pages)
 	g.Footer = i18n.T(lang, hint)
@@ -120,33 +121,8 @@ func showCodexItemAt(s *core.Session, p *player.Player, it item.Stack, mode, pag
 		cards = UseCards(s, lang, it)
 	} else {
 		cards = SourceCards(s, lang, it)
-		if raw, ok := codexRawCard(s, p, lang, it); ok {
-			cards = append(cards, raw)
-		}
 	}
-	showRecipes(s, p, codexNoTab, g, Blocks(cards), page, "codex.guide.recipe", open)
-}
-
-// codexRawCard is what an item takes in raw materials, down the recipe
-// chain: each with how many it takes on the slot and how many p holds in the
-// tooltip.
-func codexRawCard(s *core.Session, p *player.Player, lang string, it item.Stack) (Card, bool) {
-	if _, ok := codexRecipeOf(it); !ok {
-		return Card{}, false
-	}
-	var rows [][]ui.BoardCell
-	for i, l := range Raw(it, 1) {
-		if i%ui.BoardColumns == 0 {
-			rows = append(rows, BlankRow())
-		}
-		have := core.CountPlain(p.Inventory(), l.Stack.Item())
-		colour := "§c"
-		if have >= max(1, l.Count) {
-			colour = "§a"
-		}
-		rows[len(rows)-1][i%ui.BoardColumns] = codexCell(s, lang, l.Stack, countLabel(l.Count), colour+fmt.Sprintf(i18n.T(lang, "codex.card.have"), have))
-	}
-	return Card{name: i18n.T(lang, "codex.card.raw"), Rows: rows}, len(rows) > 0
+	showRecipes(s, p, codexNoTab, g, detailBlocks(s, lang, cards), page, "codex.guide.recipe", open)
 }
 
 func selector(lang, key string, items []item.Stack, which int, pick func(*player.Player, int)) []ui.BoardCell {
@@ -234,28 +210,29 @@ func showMobsAt(s *core.Session, p *player.Player, group, page int) {
 	for i := range cards {
 		cards[i].name = ""
 	}
-	var blocks []codexBlock
-	if group == 0 {
-		for i, c := range cards {
-			blocks = append(blocks, namedBlock(lang, item.NewStack(sgitem.Essence{Mob: sgitem.MobKinds[i]}, 1), c, 8))
-		}
-	} else {
-		blocks = Blocks(cards)
-	}
 	hint := []string{"codex.guide.simHint", "codex.guide.magicHint", "codex.guide.huntHint"}[group]
-	showRecipes(s, p, codexMobsTab, g, blocks, page, hint, func(p *player.Player, n int) { showMobsAt(s, p, group, n) })
+	showRecipes(s, p, codexMobsTab, g, packCards(cards, invui.GridColumns), page, hint, func(p *player.Player, n int) { showMobsAt(s, p, group, n) })
 }
 
 func showCodexPlants(s *core.Session, p *player.Player) { showPlantsAt(s, p, 0) }
 func showPlantsAt(s *core.Session, p *player.Player, page int) {
 	lang := i18n.Of(p)
-	var blocks []codexBlock
+	var cards []Card
 	for _, pk := range farm.PlantKinds {
-		blocks = append(blocks, namedBlock(lang, item.NewStack(farm.PlantSeed{Seed: pk.Seed}, 1), plantCard(s, lang, pk), 7))
+		card := plantCard(s, lang, pk)
+		card.name = ""
+		cards = append(cards, card)
 	}
+	blocks := Blocks(cards)
 	header := make([]ui.BoardCell, invui.GridColumns)
-	header[0] = ui.TextCell("§e" + i18n.T(lang, "codex.guide.seed"))
-	header[8] = ui.TextCell("§e" + i18n.T(lang, "codex.guide.yield"))
+	// Match the headings to the input slots of the packed recipe columns.
+	if len(blocks) > 0 && len(blocks[0].Rows) > 0 {
+		for i, cell := range guideRow(blocks[0].Rows[0]) {
+			if i > 0 && cell.IsArrow() {
+				header[i-1] = ui.TextCell("§e" + i18n.T(lang, "codex.guide.seed") + " → " + i18n.T(lang, "codex.guide.yield"))
+			}
+		}
+	}
 	g := ui.Guide{Title: i18n.T(lang, "codex.plants"), Selector: header}
 	showRecipes(s, p, codexPlantsTab, g, blocks, page, "codex.guide.plantHint", func(p *player.Player, n int) { showPlantsAt(s, p, n) })
 }

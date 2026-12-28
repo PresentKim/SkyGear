@@ -10461,6 +10461,28 @@
     ],
     "type": "panel"
   },
+  "guide_gap": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [],
+    "size": [
+      306,
+      2
+    ],
+    "type": "panel"
+  },
   "guide_page": {
     "controls": [
       {
@@ -10550,9 +10572,21 @@
               }
             },
             {
+              "gap1@sg_menu.guide_gap": {
+                "$sg_latch": "sg_latch_2",
+                "collection_index": 2
+              }
+            },
+            {
               "r1@sg_menu.guide_cell_row_64_17": {
                 "$sg_latch": "sg_latch_64",
                 "collection_index": 64
+              }
+            },
+            {
+              "gap2@sg_menu.guide_gap": {
+                "$sg_latch": "sg_latch_2",
+                "collection_index": 2
               }
             },
             {
@@ -10562,9 +10596,21 @@
               }
             },
             {
+              "gap3@sg_menu.guide_gap": {
+                "$sg_latch": "sg_latch_2",
+                "collection_index": 2
+              }
+            },
+            {
               "r3@sg_menu.guide_cell_row_98_17": {
                 "$sg_latch": "sg_latch_98",
                 "collection_index": 98
+              }
+            },
+            {
+              "gap4@sg_menu.guide_gap": {
+                "$sg_latch": "sg_latch_2",
+                "collection_index": 2
               }
             },
             {
@@ -10576,7 +10622,7 @@
           ],
           "offset": [
             0,
-            26
+            24
           ],
           "orientation": "vertical",
           "size": [
@@ -10598,7 +10644,7 @@
           "layer": 1,
           "offset": [
             4,
-            120
+            123
           ],
           "size": [
             306,

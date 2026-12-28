@@ -716,6 +716,9 @@ func defs() obj {
 			}
 			name := fmt.Sprintf("%s_row_%d_%d", def, ix(start), columns)
 			d[name] = with(panel([]any{columns * 18, 18}, obj{"cells": slots("horizontal", []any{columns * 18, 18}, cells)}), obj{"bindings": shown(filled)})
+			if def == "guide_cell" && r > 0 {
+				out = append(out, at(fmt.Sprintf("gap%d", r), "guide_gap", invui.SlotBody, nil))
+			}
 			out = append(out, at(fmt.Sprintf("r%d", r), name, start, nil))
 		}
 		return slots("vertical", []any{columns * 18, "100%c"}, out)
@@ -951,6 +954,8 @@ func defs() obj {
 	)
 	d["detail_name"] = panel([]any{"fill", 28}, obj{"l": faceLabel(ink, 0.8, []any{"100% - 4px", "default"}, obj{"offset": []any{4, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})})
 	layout = invui.KeyGuide
+	// Four optional gaps between five rows keep the last slot above the footer.
+	d["guide_gap"] = with(panel([]any{306, 2}), obj{"bindings": shown(filled)})
 	d["guide_action"] = with(panel([]any{102, 21},
 		obj{"b": press(button([]any{100, 20}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
 		obj{"active": image("textures/ui/sg/panel", []any{100, 20}, 1, obj{"bindings": shown(has(invui.KindStatic))})},
@@ -973,8 +978,8 @@ func defs() obj {
 	d["guide_page"] = panel([]any{"100%", "100%"},
 		obj{"actions": guideAt(slots("horizontal", []any{306, 21}, guideActions), 0)},
 		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)},
-		obj{"grid": guideAt(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), 26)},
-		obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 120}, 1)},
+		obj{"grid": guideAt(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), 24)},
+		obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 123}, 1)},
 		obj{"footer": guideAt(guideFoot, 124)})
 	layout = invui.KeySplit
 	d["split_right_body"] = column("100% - 8px",

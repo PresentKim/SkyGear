@@ -13,6 +13,7 @@ type Guide struct {
 	Tabs, Actions []Option
 	Selector      []BoardCell
 	Rows          [][]BoardCell
+	Spaced        bool // Separate recipe rows without breaking up crafting grids.
 	Page, Pages   int
 	Turn          func(*player.Player, *world.Tx, int)
 }
@@ -22,13 +23,14 @@ type guideData struct {
 	actions            []dButton
 	selector           []dCell
 	rows               [][]dCell
+	spaced             bool
 	footer, prev, next string
 }
 
 func ShowGuide(p *player.Player, g Guide) {
 	l := newOreLayout()
 	chrome, _ := l.chromeOf(g.Title, g.Tabs)
-	d := guideData{chrome: chrome, actions: l.buttonsOf(g.Actions), footer: g.Footer}
+	d := guideData{spaced: g.Spaced, chrome: chrome, actions: l.buttonsOf(g.Actions), footer: g.Footer}
 	if len(g.Selector) > 0 {
 		d.selector = l.cellsAcross(g.Selector, invui.GridColumns)
 	}
@@ -45,6 +47,9 @@ func ShowGuide(p *player.Player, g Guide) {
 func guidePage(d guideData) *menuPage {
 	pg := newMenuPage(invui.KeyGuide)
 	pg.chrome(d.chrome)
+	if d.spaced {
+		pg.text(invui.SlotBody, invui.KindBlank)
+	}
 	pg.text(invui.SlotInfo, "§r"+d.footer)
 	pg.pageArrows(d.prev, d.next)
 	pg.buttons(0, invui.KindRow, d.actions)
