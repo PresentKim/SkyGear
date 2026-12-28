@@ -141,41 +141,45 @@ func StalledCount(s *core.Session) int {
 // TickMonitor runs every second: it judges the machines, sends the alerts
 // and passes the production to the players' counters.
 func TickMonitor(s *core.Session, tx *world.Tx) {
-	FactoryOf(s).now++
-	st := FactoryOf(s).Stats
+	f := FactoryOf(s)
+	f.now++
+	st := f.Stats
 	for k, n := range st.fresh {
 		achievement.CountAll(tx, k, n)
 		delete(st.fresh, k)
 	}
-	working, newAlerts := 0, 0
+	working, newAlerts, fixed := 0, 0, 0
 	var alerts []*alertLine
-	for pos, ms := range FactoryOf(s).machines {
-		if FactoryOf(s).lastTick-ms.Mon.seen > machineStale*20 {
-			if FactoryOf(s).lastTick-ms.Mon.seen > machineForget*20 {
-				delete(FactoryOf(s).machines, pos)
+	for pos, ms := range f.machines {
+		if f.lastTick-ms.Mon.seen > machineStale*20 {
+			if f.lastTick-ms.Mon.seen > machineForget*20 {
+				delete(f.machines, pos)
+			} else if ms.Mon.Alerted {
+				newAlerts++
 			}
 			continue
 		}
-		cur := ms.judge(FactoryOf(s).now)
+		cur := ms.judge(f.now)
 		m := &ms.Mon
 		switch {
 		case cur == StatusWorking:
 			working++
 			if m.Alerted {
 				m.Alerted = false
-				achievement.CountAll(tx, "stall_fixed", 1)
+				fixed++
 			}
-		case cur.alerts() && !m.Alerted && FactoryOf(s).now-m.since >= AlertAfter && (m.LastAlert == 0 || FactoryOf(s).now-m.LastAlert >= alertSpacing):
-			m.Alerted, m.LastAlert = true, FactoryOf(s).now
+		case cur.alerts() && !m.Alerted && f.now-m.since >= AlertAfter && (m.LastAlert == 0 || f.now-m.LastAlert >= alertSpacing):
+			m.Alerted, m.LastAlert = true, f.now
 			alerts = append(alerts, &alertLine{pos: pos, State: ms})
 		case !cur.alerts() && m.Alerted:
 			m.Alerted = false
 		}
-	}
-	for _, ms := range FactoryOf(s).machines {
 		if ms.Mon.Alerted {
 			newAlerts++
 		}
+	}
+	if fixed > 0 {
+		achievement.CountAll(tx, "stall_fixed", int64(fixed))
 	}
 	sendAlerts(s, tx, alerts)
 	tickRecords(s, tx, working, newAlerts, len(alerts) > 0)

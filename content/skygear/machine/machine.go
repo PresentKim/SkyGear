@@ -598,6 +598,7 @@ type State struct {
 	// shownRecipe is the one the recipe slot shows; sample is an item put on
 	// the recipe slot to choose by, dropRecipe a request to clear it.
 	Recipe      *machinerecipe.Crafter
+	craftCheck  *craftCheck
 	RecipeID    string
 	shownRecipe string
 	Sample      item.Stack
@@ -1817,15 +1818,17 @@ func (m Machine) Tick(currentTick int64, pos cube.Pos, tx *world.Tx) {
 		tx.SetBlock(pos, New(m.Kind), nil)
 		return
 	}
-	if NetShaped(m.Kind) && currentTick%40 == 0 {
+	if NetShaped(m.Kind) && (currentTick+int64(posHash(pos)))%40 == 0 {
 		showNetShape(tx, pos, m)
 	}
 	st := m.State
 	st.Sess, st.pos, st.Stuck, st.curTick = s, pos, stuckNone, currentTick
-	st.Mon.seen, FactoryOf(s).lastTick = currentTick, currentTick
-	FactoryOf(s).machines[pos] = st
+	factory := FactoryOf(s)
+	st.Mon.seen, factory.lastTick = currentTick, currentTick
+	factory.machines[pos] = st
 	st.DrainLegacy()
-	reps := st.Reps()
+	base := st.Reps()
+	reps := base
 	if st.hourglassable() {
 		reps += climate.SnowReps(s, reps, currentTick) + st.HourglassReps(reps)
 	}
@@ -1833,7 +1836,7 @@ func (m Machine) Tick(currentTick int64, pos cube.Pos, tx *world.Tx) {
 		st.Boost--
 	}
 	for i := range reps {
-		st.free = i >= st.Reps()
+		st.free = i >= base
 		full := st.Def.Interval > 1 && st.Progress >= st.Def.Interval
 		before, at := st.worked, st.Progress
 		runMachine(s, st, pos, tx)

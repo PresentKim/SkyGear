@@ -12,6 +12,7 @@ import (
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/content/skygear/machine"
+	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
 )
@@ -121,4 +122,37 @@ func rangeBoxAt(s *session, pos cube.Pos) (at mgl64.Vec3, ok bool) {
 		}
 	})
 	return at, ok
+}
+
+func TestCrafterRechecksInventoryDuringCycle(t *testing.T) {
+	s := testSession(t)
+	loadAround(s)
+	st := placeTestMachine(s, machinePos, machine.KindCrafter)
+	in := st.Def.Input[0]
+	stone := item.NewStack(block.Stone{}, 1)
+	st.SetRecipe(&machinerecipe.Crafter{ID: "test", Out: stone, Reqs: []machinerecipe.CrafterReq{{Need: item.NewStack(block.Cobblestone{}, 1), Count: 1}}})
+	_ = st.Inv().SetItem(in, item.NewStack(block.Cobblestone{}, 2))
+	tick(s, 3)
+	if st.Progress == 0 {
+		t.Fatal("did not start")
+	}
+	_ = st.Inv().SetItem(in, item.Stack{})
+	tick(s, 1)
+	if st.Progress != 0 {
+		t.Fatal("missing input did not reset progress")
+	}
+	for _, slot := range st.Def.Output {
+		_ = st.Inv().SetItem(slot, item.NewStack(block.Dirt{}, 64))
+	}
+	_ = st.Inv().SetItem(in, item.NewStack(block.Cobblestone{}, 2))
+	tick(s, 2)
+	if st.Progress != 0 {
+		t.Fatal("advanced with blocked output")
+	}
+	_ = st.Inv().SetItem(st.Def.Output[0], item.Stack{})
+	tick(s, st.Def.Interval+1)
+	left, _ := st.Inv().Item(in)
+	if left.Count() != 1 || machine.OutputCount(st, block.Stone{}) != 1 {
+		t.Fatal("incorrect consumption or output")
+	}
 }

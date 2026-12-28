@@ -29,10 +29,13 @@ const rangeShowTicks = 60 * 20
 // rangeKind is the kind of the machine st when it works on an area, and
 // false otherwise.
 func (st *State) rangeKind() (string, bool) {
-	for kind := range tierRanges {
-		if Kinds[kind].ID == st.Def.ID {
-			return kind, true
-		}
+	switch st.Def.ID {
+	case idHarvester:
+		return KindHarvester, true
+	case idVacuum:
+		return KindVacuum, true
+	case idFeller:
+		return KindFeller, true
 	}
 	return "", false
 }

@@ -247,3 +247,30 @@ func TestRangeBoxFollowsAMovedCentre(t *testing.T) {
 		t.Fatalf("box at %v after moving the centre 3 east, was at %v", after, before)
 	}
 }
+
+func TestFellerSearchBoundsAndOrder(t *testing.T) {
+	for _, r := range []int{2, 5} {
+		s := coretest.Session(t)
+		coretest.LoadAround(s)
+		at := machinetest.Pos
+		st := machinetest.Place(s, at, machine.KindFeller)
+		st.RangeX, st.RangeZ, st.RangeY = r, r, 4
+		st.Progress = st.Def.Interval
+		s.World.Do(func(tx *world.Tx) {
+			first := at.Add(cube.Pos{-r, 4, -r})
+			others := []cube.Pos{at.Add(cube.Pos{-r - 1, 4, 0}), at.Add(cube.Pos{0, 5, 0}), at.Add(cube.Pos{r, 4, r}), at.Add(cube.Pos{-r, 4, r}), at.Add(cube.Pos{0, 2, 0})}
+			for _, p := range append(others, first) {
+				tx.SetBlock(p, block.Log{Wood: block.OakWood(), Stripped: true, Axis: cube.Axis(0)}, nil)
+			}
+			tx.Block(at).(machine.Machine).Tick(1, at, tx)
+			if _, ok := tx.Block(first).(block.Air); !ok {
+				t.Fatalf("radius %d: missed first log", r)
+			}
+			for _, p := range others {
+				if _, ok := tx.Block(p).(block.Log); !ok {
+					t.Fatalf("radius %d: touched %v", r, p)
+				}
+			}
+		})
+	}
+}

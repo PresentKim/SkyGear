@@ -104,6 +104,67 @@ func inFellerReach(centre, at cube.Pos, a Area) bool {
 	return d[0] >= -a.X && d[0] <= a.X && d[2] >= -a.Z && d[2] <= a.Z && d[1] >= -a.Down && d[1] <= a.Up
 }
 
+// logStates covers the primary-layer states of block.Log, including
+// stripped logs and all three axes.
+var logStates = func() []world.Block {
+	var states []world.Block
+	for _, wood := range block.WoodTypes() {
+		if wood == block.BambooWood() {
+			continue
+		}
+		for axis := cube.Axis(0); axis < 3; axis++ {
+			states = append(states, block.Log{Wood: wood, Axis: axis}, block.Log{Wood: wood, Axis: axis, Stripped: true})
+		}
+	}
+	return states
+}()
+
+// BlocksWithin reads missing chunks from disk. Use its palette search only
+// when the entire horizontal square is already resident. Its upper bound
+// is exclusive, so the square includes an extra row on the negative side.
+func loadedSquare(tx *world.Tx, c cube.Pos, r int) bool {
+	for x := (c.X() - r) >> 4; x <= (c.X()+r-1)>>4; x++ {
+		for z := (c.Z() - r) >> 4; z <= (c.Z()+r-1)>>4; z++ {
+			if _, ok := tx.BlockLoaded(cube.Pos{x << 4, c.Y(), z << 4}); !ok {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func highestLog(tx *world.Tx, centre cube.Pos, reach Area) (logAt cube.Pos, found bool) {
+	radius := max(reach.X, reach.Z) + 1
+	if min(reach.X, reach.Z) >= 4 && loadedSquare(tx, centre, radius) {
+		for at := range tx.BlocksWithin(centre, radius, logStates...) {
+			if !inFellerReach(centre, at, reach) {
+				continue
+			}
+			if !found || at.Y() > logAt.Y() || at.Y() == logAt.Y() && (at.X() < logAt.X() || at.X() == logAt.X() && at.Z() < logAt.Z()) {
+				logAt, found = at, true
+			}
+		}
+		return
+	}
+	// Scan only the occupied height of each column. Once a log is
+	// found, later columns can win only with a strictly higher log.
+	// This preserves the original highest-Y, lowest-X, lowest-Z order.
+	bottom, top := centre.Y()-reach.Down, centre.Y()+reach.Up
+
+	for x := centre.X() - reach.X; x <= centre.X()+reach.X && bottom <= top; x++ {
+		for z := centre.Z() - reach.Z; z <= centre.Z()+reach.Z && bottom <= top; z++ {
+			for y := min(top, tx.HighestBlock(x, z)); y >= bottom; y-- {
+				at := cube.Pos{x, y, z}
+				if _, ok := tx.Block(at).(block.Log); ok {
+					logAt, found, bottom = at, true, y+1
+					break
+				}
+			}
+		}
+	}
+	return
+}
+
 // runFeller fells the highest log in reach every interval; with no log left
 // it plants a sapling from its input.
 func runFeller(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
@@ -124,15 +185,8 @@ func runFeller(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
 			delete(rem.logAt, pos)
 		}
 	}
-	for dy := reach.Up; dy >= -reach.Down && !found; dy-- {
-		for dx := -reach.X; dx <= reach.X && !found; dx++ {
-			for dz := -reach.Z; dz <= reach.Z && !found; dz++ {
-				at := centre.Add(cube.Pos{dx, dy, dz})
-				if _, ok := tx.Block(at).(block.Log); ok {
-					logAt, found = at, true
-				}
-			}
-		}
+	if !found {
+		logAt, found = highestLog(tx, centre, reach)
 	}
 	if found {
 		b := tx.Block(logAt)

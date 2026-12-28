@@ -15,6 +15,10 @@ import (
 // tick of the interval, and finishes when the output has room.
 func (st *State) runAlloy() {
 	a, _ := st.Inv().Item(st.Def.Input[0])
+	if a.Empty() {
+		st.Progress = 0
+		return
+	}
 	b, _ := st.Inv().Item(st.Def.Input[1])
 	r, ok := machinerecipe.MatchAlloy(a, b)
 	if !ok {

@@ -110,10 +110,20 @@ func collectorGauge(st *machine.State) (item.Stack, int) {
 func handOut(s *core.Session) int {
 	given := 0
 	st := dimensionSaved.Of(s)
+	ready := false
+	for _, amount := range st.Pool {
+		if amount >= 1 {
+			ready = true
+			break
+		}
+	}
+	if !ready {
+		return 0
+	}
 	byMob := map[string][]*machine.State{}
 	collectors := machine.Ticking(s, machine.KindCollector)
 	for _, pos := range slices.SortedFunc(maps.Keys(collectors), comparePos) {
-		if c := collectors[pos]; c.Mob != "" {
+		if c := collectors[pos]; c.Mob != "" && st.Pool[c.Mob] >= 1 {
 			byMob[c.Mob] = append(byMob[c.Mob], c)
 		}
 	}
@@ -137,6 +147,8 @@ func handOut(s *core.Session) int {
 				break // every collector of the monster is full
 			}
 		}
+	}
+	if given > 0 {
 		s.MarkDirty()
 	}
 	return given

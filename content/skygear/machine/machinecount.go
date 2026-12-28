@@ -41,9 +41,12 @@ func (st *State) countWork(tx *world.Tx, kind string, tick int64) {
 		delete(st.tallyCounts, key)
 	}
 	if st.made > 0 && tick%20 == 0 {
-		achievement.CountAll(tx, "energy_made", int64(st.made))
 		if st.Sess != nil {
-			FactoryOf(st.Sess).Stats.Buckets[FactoryOf(st.Sess).Stats.Head].gen += st.made
+			stats := FactoryOf(st.Sess).Stats
+			stats.fresh["energy_made"] += int64(st.made)
+			stats.Buckets[stats.Head].gen += st.made
+		} else {
+			achievement.CountAll(tx, "energy_made", int64(st.made))
 		}
 		st.made = 0
 	}

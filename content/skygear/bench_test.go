@@ -12,6 +12,7 @@ import (
 	"github.com/presentkim/skygear/content/skygear/conduit"
 	"github.com/presentkim/skygear/content/skygear/farm"
 	"github.com/presentkim/skygear/content/skygear/machine"
+	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/storage"
 )
 
@@ -240,4 +241,37 @@ func benchMixedConduits(b *testing.B, kinds int, split bool) {
 			b.StartTimer()
 		}
 	})
+}
+
+func BenchmarkFactoryScale(b *testing.B) {
+	for _, kind := range []string{machine.KindFeller, machine.KindCrusher, machine.KindSolarGenerator, machine.KindVacuum, machine.KindAlloy, machine.KindHarvester, machine.KindCrafter, machine.KindAutoSieve, machine.KindFurnace, machine.KindHydroGenerator, machine.KindMiner, machine.KindLab, machine.KindCollector} {
+		b.Run(kind, func(b *testing.B) {
+			s := benchSession(b)
+			s.World.Do(func(tx *world.Tx) {
+				var machines [256]machine.Machine
+				var positions [256]cube.Pos
+				for i := range machines {
+					m := machine.New(kind)
+					m.State.Unlimited = true
+					if kind == machine.KindCrafter {
+						m.State.SetRecipe(&machinerecipe.Crafter{ID: "bench", Out: item.NewStack(block.Stone{}, 1), Reqs: []machinerecipe.CrafterReq{{Need: item.NewStack(block.Cobblestone{}, 1), Count: 1}}})
+						_ = m.State.Inv().SetItem(m.State.Def.Input[0], item.NewStack(block.Cobblestone{}, 64))
+					}
+					pos := machinePos.Add(cube.Pos{i % 16, 0, i / 16})
+					tx.SetBlock(pos, m, nil)
+					machines[i], positions[i] = m, pos
+				}
+				tick := int64(0)
+				for b.Loop() {
+					tick++
+					for i, m := range machines {
+						if kind == machine.KindFeller || kind == machine.KindVacuum || kind == machine.KindHarvester {
+							m.State.Progress = m.State.Def.Interval
+						}
+						tx.Block(positions[i]).(machine.Machine).Tick(tick, positions[i], tx)
+					}
+				}
+			})
+		})
+	}
 }

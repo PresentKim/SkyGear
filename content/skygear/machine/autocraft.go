@@ -31,6 +31,13 @@ const CrafterRecipeSlot = 4
 // crafterStore is how many slots the 3×3 store has.
 const crafterStore = 9
 
+type craftCheck struct {
+	recipe       *machinerecipe.Crafter
+	version      uint64
+	valid, ready bool
+	plan         [][2]int
+}
+
 // crafterPlan finds the stacks of the store that make one run of the recipe:
 // the slot and how many of it to take. ok is false when something is
 // missing.
@@ -142,19 +149,29 @@ func runCrafter(s *core.Session, st *State) {
 		st.Progress = 0
 		return
 	}
-	plan, ok := st.CrafterPlan(cr)
-	if !ok {
+	// Reuse ingredient and output checks between inventory changes.
+	// Always validate again on the tick that actually consumes items.
+	if st.craftCheck == nil {
+		st.craftCheck = &craftCheck{}
+	}
+	check := st.craftCheck
+	if check.recipe != cr || check.version != st.invVer || st.Progress >= st.Def.Interval && check.ready {
+		plan, ok := st.CrafterPlan(cr)
+		*check = craftCheck{recipe: cr, version: st.invVer, plan: plan, valid: ok, ready: ok && Fits(st.Inv(), st.Def.Output, []item.Stack{cr.Out})}
+	}
+	if !check.valid {
 		st.Progress = 0
 		return
 	}
-	if !st.RoomFor([]item.Stack{cr.Out}) {
+	if !check.ready {
+		st.Stuck = StuckOutput
 		return
 	}
 	if st.Progress < st.Def.Interval {
 		st.TickWork()
 		return
 	}
-	for _, p := range plan {
+	for _, p := range check.plan {
 		it, _ := st.Inv().Item(p[0])
 		_ = st.Inv().SetItem(p[0], it.Grow(-p[1]))
 	}
