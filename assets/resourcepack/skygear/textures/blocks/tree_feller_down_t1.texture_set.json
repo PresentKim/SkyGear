@@ -1,8 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "tree_feller_down_t1",
-    "metalness_emissive_roughness": "tree_feller_down_t1_mer",
-    "heightmap": "tree_feller_down_t1_height"
-  }
-}

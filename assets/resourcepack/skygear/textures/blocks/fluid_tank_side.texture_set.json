@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "fluid_tank_side",
-    "metalness_emissive_roughness": "fluid_tank_side_mer"
-  }
-}

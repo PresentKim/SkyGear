@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "net_autocrafter_back",
-    "metalness_emissive_roughness": "net_autocrafter_back_mer"
-  }
-}

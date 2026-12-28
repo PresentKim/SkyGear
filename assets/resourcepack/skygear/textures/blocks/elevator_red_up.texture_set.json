@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "elevator_red_up",
-    "metalness_emissive_roughness": "elevator_brown_up_mer"
-  }
-}

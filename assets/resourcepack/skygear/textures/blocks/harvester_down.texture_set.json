@@ -1,8 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "harvester_down",
-    "metalness_emissive_roughness": "harvester_down_mer",
-    "heightmap": "harvester_down_height"
-  }
-}

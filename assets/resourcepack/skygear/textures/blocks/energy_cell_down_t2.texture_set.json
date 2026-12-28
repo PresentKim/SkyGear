@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "energy_cell_down_t2",
-    "metalness_emissive_roughness": "energy_cell_down_mer"
-  }
-}

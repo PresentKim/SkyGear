@@ -136,8 +136,7 @@ func TestThemeStandsAlone(t *testing.T) {
 }
 
 // TestPNGNotGrayscale fails on grayscale PNGs (IHDR color type 0 or 4): the
-// client draws them translucent. Bedrock heightmaps are single-channel
-// data, never colour textures. Only exempt layers referenced as such.
+// client draws them translucent, so pack textures must be RGB or RGBA.
 func TestPNGNotGrayscale(t *testing.T) {
 	var gray []string
 	packs, err := files.ReadDir("resourcepack")
@@ -147,29 +146,7 @@ func TestPNGNotGrayscale(t *testing.T) {
 	for _, e := range packs {
 		name := e.Name()
 		dir := sub(t, name)
-		heights := map[string]bool{}
-		sets, err := fs.Glob(dir, "textures/blocks/*.texture_set.json")
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, path := range sets {
-			var doc struct {
-				Set struct {
-					Height string `json:"heightmap"`
-				} `json:"minecraft:texture_set"`
-			}
-			b, err := fs.ReadFile(dir, path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err = json.Unmarshal(b, &doc); err != nil {
-				t.Fatalf("%s: %v", path, err)
-			}
-			if strings.HasSuffix(doc.Set.Height, "_height") {
-				heights["textures/blocks/"+doc.Set.Height+".png"] = true
-			}
-		}
-		err = fs.WalkDir(dir, ".", func(p string, d fs.DirEntry, err error) error {
+		err := fs.WalkDir(dir, ".", func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(p, ".png") {
 				return err
 			}
@@ -180,10 +157,6 @@ func TestPNGNotGrayscale(t *testing.T) {
 			// 8-byte signature, then IHDR: length, type, width, height, bit depth, color type.
 			if len(b) < 26 {
 				t.Errorf("%s/%s: too short for a PNG header", name, p)
-			} else if heights[p] {
-				if b[24] != 8 || b[25] != 0 {
-					t.Errorf("%s/%s: expected single-channel 8-bit heightmap", name, p)
-				}
 			} else if ct := b[25]; ct == 0 || ct == 4 {
 				gray = append(gray, name+"/"+p)
 			}

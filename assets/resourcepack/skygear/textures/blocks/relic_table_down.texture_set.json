@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "relic_table_down",
-    "metalness_emissive_roughness": "relic_table_down_mer"
-  }
-}

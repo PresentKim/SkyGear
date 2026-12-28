@@ -1,8 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "tree_feller_side",
-    "metalness_emissive_roughness": "tree_feller_side_mer",
-    "heightmap": "tree_feller_side_height"
-  }
-}

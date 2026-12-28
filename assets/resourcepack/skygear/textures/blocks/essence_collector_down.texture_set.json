@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "essence_collector_down",
-    "metalness_emissive_roughness": "essence_collector_down_mer"
-  }
-}

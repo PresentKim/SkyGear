@@ -1,7 +1,0 @@
-{
-  "format_version": "1.16.100",
-  "minecraft:texture_set": {
-    "color": "ore_washer_back_t3",
-    "metalness_emissive_roughness": "ore_washer_back_t3_mer"
-  }
-}
