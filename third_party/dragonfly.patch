@@ -1317,7 +1317,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
 diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_extension.go
 --- a/server/session/inventory_extension.go	1970-01-01 09:00:00.000000000 +0900
 +++ b/server/session/inventory_extension.go	2026-12-25 17:14:32.428262700 +0900
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,205 @@
 +package session
 +
 +// skygear patch: a client-only tail on window zero. Never grow the player's
@@ -1480,6 +1480,12 @@ diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_ext
 +	// Consume actions are hints, not permission to use a slot. Always scan
 +	// the grid and inventory in stable order after these (some clients omit them).
 +	for _, action := range following {
++		// Bedrock 1.26.71 sends the result description before consumption.
++		// It moves no items. Stopping here loses the predicted source slots,
++		// including slots the client reuses immediately for the output.
++		if _, description := action.(*protocol.CraftResultsDeprecatedStackRequestAction); description {
++			continue
++		}
 +		consume, ok := action.(*protocol.ConsumeStackRequestAction)
 +		if !ok {
 +			break
@@ -1520,7 +1526,7 @@ diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_ext
 diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventory_extension_test.go
 --- a/server/session/inventory_extension_test.go	1970-01-01 09:00:00.000000000 +0900
 +++ b/server/session/inventory_extension_test.go	2026-12-25 17:14:32.920230700 +0900
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,238 @@
 +package session
 +
 +// skygear patch: exercise the same request and packet paths as the client.
@@ -1721,6 +1727,43 @@ diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventor
 +	contents(38)
 +	run(false, move)
 +	check(0)
++}
++
++// Bedrock 1.26.71 places the results description before the consume actions.
++// A batch can reuse the ingredient slot for its output in this same request.
++func TestBatchCraftReusesPredictedSlot(t *testing.T) {
++	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
++	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
++	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
++	sticks := item.NewStack(item.Stick{}, 8)
++	coal := item.NewStack(item.Coal{}, 1)
++	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{sticks.Grow(-7), sticks.Grow(-7)}, coal, "crafting_table")}
++	chest := inventory.New(27, nil)
++	s.tail = []ExtendedSlot{{}, {}, {Inventory: chest}}
++	_ = chest.SetItem(0, sticks)
++	_ = s.inv.SetItem(9, sticks.Grow(0))
++	slot := func(id, index byte, net int32) protocol.StackRequestSlotInfo {
++		return protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: index, StackNetworkID: net}
++	}
++	auto := &protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 4}
++	first, second := &protocol.ConsumeStackRequestAction{}, &protocol.ConsumeStackRequestAction{}
++	first.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, item_id(sticks))
++	second.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, -1)
++	first.Count, second.Count = 4, 4
++	out := &protocol.PlaceStackRequestAction{}
++	out.Source = slot(protocol.ContainerCreatedOutput, craftingResult, -1)
++	out.Destination = second.Source
++	out.Count = 4
++	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{auto, &protocol.CraftResultsDeprecatedStackRequestAction{TimesCrafted: 4}, first, second, out}}
++	if err := h.handleRequest(req, s, nil, nil); err != nil {
++		t.Fatal(err)
++	}
++	if got, _ := chest.Item(0); !got.Equal(coal.Grow(3)) {
++		t.Fatal("wrong result in reused slot")
++	}
++	if got, _ := s.inv.Item(9); !got.Equal(sticks) {
++		t.Fatal("wrong source consumed")
++	}
 +}
 diff -ruN a/server/session/player.go b/server/session/player.go
 --- a/server/session/player.go	2026-12-10 23:13:31.816709898 +0000
