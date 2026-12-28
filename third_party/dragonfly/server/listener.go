@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -22,9 +23,11 @@ import (
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/go-nethernet"
 	"github.com/df-mc/go-nethernet/endpoint"
+	"github.com/google/uuid"
 	"github.com/pion/ice/v4"
 	"github.com/pion/webrtc/v4"
 	"github.com/sandertv/gophertunnel/minecraft"
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
 // Listener is a source for connections that may be listened on by a Server using Server.listen. Proxies can use this to
@@ -379,6 +382,25 @@ func logHTTPRequests(log *slog.Logger, next http.Handler) http.Handler {
 	})
 }
 
+// gophertunnel v1.64 does not copy the raytraced capability into the
+// login packet. Only annotate the advertised packs, leaving graphics
+// mode selection to the client.
+type rayTracingProtocol struct {
+	minecraft.Protocol
+	packs map[uuid.UUID]bool
+}
+
+func (p rayTracingProtocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+	if info, ok := pk.(*packet.ResourcePacksInfo); ok {
+		for i, pack := range info.TexturePacks {
+			if p.packs[pack.UUID] {
+				info.TexturePacks[i].RTXEnabled = true
+			}
+		}
+	}
+	return p.Protocol.ConvertFromLatest(pk, conn)
+}
+
 func listenerConfig(conf Config) minecraft.ListenConfig {
 	cfg := minecraft.ListenConfig{
 		MaximumPlayers:         conf.MaxPlayers,
@@ -388,6 +410,15 @@ func listenerConfig(conf Config) minecraft.ListenConfig {
 		TexturePacksRequired:   conf.ResourcesRequired,
 		Compression:            conf.Compression,
 		Allow:                  conf.Allower.Allow,
+	}
+	rtx := make(map[uuid.UUID]bool)
+	for _, pack := range conf.Resources {
+		if slices.Contains(pack.Manifest().Capabilities, "raytraced") {
+			rtx[pack.UUID()] = true
+		}
+	}
+	if len(rtx) > 0 {
+		cfg.AcceptedProtocols = []minecraft.Protocol{rayTracingProtocol{minecraft.DefaultProtocol, rtx}}
 	}
 	if conf.Log.Enabled(context.Background(), slog.LevelDebug) {
 		cfg.ErrorLog = conf.Log.With("net origin", "gophertunnel")

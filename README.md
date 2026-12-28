@@ -20,6 +20,8 @@ Sky Gear is a self-hosted skyblock factory game for **Minecraft: Bedrock Edition
 
 **Joining a friend?** Ask for the server address and port. In Bedrock, go to **Play → Servers → Add Server**, connect and accept the resource packs. The server sends the textures, menus and music. You only need a compatible Bedrock client. The [server download](https://github.com/PresentKim/SkyGear/releases/latest) is for the host.
 
+**Ray tracing on Windows.** On a supported GPU, enable in-game graphics mode switching under Settings → Video on the main menu. Join the server, accept its packs, then select Ray Tracing under Settings → Video. SkyGear advertises the [raytraced capability](https://learn.microsoft.com/en-us/minecraft/creator/documents/deferredlighting/pbrresourcepacks) and leaves graphics mode to the client. Custom textures use default surface properties unless a texture set supplies material maps.
+
 **Hosting?** Extract the Windows x64 ZIP or Linux x64 tarball into its own folder. From that folder run `.\skygear.exe` in PowerShell or `./skygear` on Linux. Join at `127.0.0.1` on the same PC, or use the host's address from another device. The default port is **19132**. See [server settings](#running-a-server) for network and save details.
 
 | Pick a save | Make your first discovery |

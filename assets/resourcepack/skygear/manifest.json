@@ -7,6 +7,7 @@
     "version": [0, 0, 1],
     "min_engine_version": [1, 21, 100]
   },
+  "capabilities": ["raytraced"],
   "modules": [
     {
       "type": "resources",
