@@ -95,7 +95,7 @@ func IsConduit(b world.Block) (int, bool) {
 	if !ok || c.EnergyTier() <= 0 {
 		return 0, false
 	}
-	return c.EnergyTier(), true
+	return min(c.EnergyTier(), len(Rates)-1), true
 }
 
 // Discover finds the network of the conduit at start by walking over the

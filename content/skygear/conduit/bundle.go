@@ -342,11 +342,27 @@ func (b Bundle) FluidTier() int { return b.Fluid }
 
 // BundleLines are the lines of a bundle's WAILA panel: the conduits in it
 // and the mode of every side that has a block with items.
+func energyLines(lang string, s *core.Session, pos cube.Pos, tier int) []string {
+	name := i18n.T(lang, fmt.Sprintf("name.EnergyConduit.%d", tier))
+	if s != nil {
+		if r, ok := network.Energy(s).ReadingAt(pos); ok {
+			lines := []string{name + " " + i18n.T(lang, "conduit.flow", textfmt.Rate(r.Delivered), r.Limit)}
+			if r.Limiting > 0 {
+				low := i18n.T(lang, fmt.Sprintf("name.EnergyConduit.%d", r.Lowest))
+				lines = append(lines, i18n.T(lang, "conduit.limit", low, r.Limiting))
+			} else if r.Delivered >= float64(r.Limit) {
+				lines = append(lines, i18n.T(lang, "conduit.saturated"))
+			}
+			return lines
+		}
+	}
+	return []string{name + " " + i18n.T(lang, "conduit.rated", energy.RateOf(tier))}
+}
+
 func BundleLines(lang string, tx *world.Tx, pos cube.Pos, b Bundle) []string {
 	var lines []string
 	if b.Energy > 0 {
-		lines = append(lines, i18n.T(lang, fmt.Sprintf("name.EnergyConduit.%d", b.Energy))+
-			fmt.Sprintf(" §7%d RE/t", energy.RateOf(b.Energy)))
+		lines = append(lines, energyLines(lang, core.At(tx), pos, b.Energy)...)
 	}
 	if b.Item > 0 {
 		lines = append(lines, i18n.T(lang, fmt.Sprintf("name.ItemConduit.%d", b.Item))+

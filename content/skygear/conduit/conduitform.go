@@ -11,7 +11,6 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/sound"
-	"github.com/presentkim/skygear/common/energy"
 	"github.com/presentkim/skygear/common/fluidnet"
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/itemnet"
@@ -60,17 +59,17 @@ func ShowPlateForm(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos
 	lang := i18n.Of(p)
 	f := Faces[side]
 	title := fmt.Sprintf(i18n.T(lang, "conduitplate.title"), i18n.T(lang, "conduitplate.side."+SideName(f)), neighbourName(lang, tx.Block(pos.Side(f))))
-	ui.Menu(p, title, conduitLines(lang, b, kinds))
+	ui.Menu(p, title, conduitLines(lang, s, pos, b, kinds))
 }
 
 // conduitLines are the lines that tell what each of the kinds of conduits
 // (energy 0, item 1, fluid 2) of b carries.
-func conduitLines(lang string, b Bundle, kinds []int) string {
+func conduitLines(lang string, s *core.Session, pos cube.Pos, b Bundle, kinds []int) string {
 	var lines []string
 	for _, k := range kinds {
 		switch k {
 		case 0:
-			lines = append(lines, fmt.Sprintf("%s §7%d RE/t", i18n.T(lang, fmt.Sprintf("name.EnergyConduit.%d", b.Energy)), energy.RateOf(b.Energy)))
+			lines = append(lines, energyLines(lang, s, pos, b.Energy)...)
 		case 1:
 			lines = append(lines, i18n.T(lang, fmt.Sprintf("name.ItemConduit.%d", b.Item))+" §7"+
 				fmt.Sprintf(i18n.T(lang, "itemconduit.lines.rate"), textfmt.Rate(itemsPerTick(b.Item))))

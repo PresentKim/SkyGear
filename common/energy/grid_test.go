@@ -429,3 +429,30 @@ func TestGridMinuteCheckTierChange(t *testing.T) {
 		t.Fatal("stale tier or unsplit net")
 	}
 }
+
+func TestReadingTracksDeliveryAndWeakestTier(t *testing.T) {
+	supply, have := 40000, 0
+	w := buffered(3, &supply, &have, 40000)
+	p := cube.Pos{1, 0, 0}
+	w[p] = cable{tier: 3}
+	g := gridOf(w)
+	if _, ok := g.ReadingAt(p); ok {
+		t.Fatal("premature reading")
+	}
+	g.Step(w, 4)
+	if r, ok := g.ReadingAt(p); !ok || r.Delivered != 8000 || r.Limit != 8000 || r.Limiting != 2 || r.Lowest != 1 {
+		t.Fatal(r)
+	}
+	for x := 2; x <= 3; x++ {
+		q := cube.Pos{x, 0, 0}
+		w[q] = cable{tier: 3}
+		g.Changed(w, q)
+	}
+	if _, ok := g.ReadingAt(p); ok {
+		t.Fatal("stale reading")
+	}
+	g.Step(w, 4)
+	if r, ok := g.ReadingAt(p); !ok || r.Delivered != 2000 || r.Limit != RateOf(3) || r.Limiting != 0 {
+		t.Fatal(r)
+	}
+}

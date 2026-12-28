@@ -26,13 +26,15 @@ type role struct{ src, snk bool }
 // block beside it changes, and rebuilt only after a merge, a cut or a tier
 // change.
 type netInfo struct {
-	ends    map[Endpoint]role
-	count   int
-	lowest  int // lowest conduit tier
-	rate    int
-	stale   bool // sources and sinks must be sorted out of ends again
-	sources []Endpoint
-	sinks   []Endpoint
+	tiers            [4]int
+	delivered, ticks int
+	ends             map[Endpoint]role
+	count            int
+	lowest           int // lowest conduit tier
+	rate             int
+	stale            bool // sources and sinks must be sorted out of ends again
+	sources          []Endpoint
+	sinks            []Endpoint
 }
 
 // Grid shares out the energy of one world. Conduits are put in and taken out
@@ -107,6 +109,8 @@ func (g *Grid) Place(w World, pos cube.Pos, share int) {
 	}
 	// One new conduit joined one known network: edit its info in place.
 	ni.count++
+	ni.tiers[tier]++
+	ni.ticks = 0
 	ni.stale = true
 	if tier < ni.lowest {
 		ni.lowest, ni.rate = tier, RateOf(tier)
@@ -137,6 +141,8 @@ func (g *Grid) Remove(w World, pos cube.Pos) int {
 	}
 	// The network lost one conduit and was not cut: edit its info in place.
 	ni.count--
+	ni.tiers[tier]--
+	ni.ticks = 0
 	ni.stale = true
 	for _, f := range cube.Faces() {
 		delete(ni.ends, Endpoint{Pos: pos.Side(f), Face: f.Opposite()})
@@ -150,14 +156,13 @@ func (g *Grid) Remove(w World, pos cube.Pos) int {
 			}
 		}
 	}
-	if tier == ni.lowest {
-		ni.lowest = 0
-		g.graph.Each(id, func(p cube.Pos) {
-			if t := g.tiers[p]; ni.lowest == 0 || t < ni.lowest {
-				ni.lowest = t
+	if tier == ni.lowest && ni.tiers[tier] == 0 {
+		for t, n := range ni.tiers {
+			if n > 0 {
+				ni.lowest, ni.rate = t, RateOf(t)
+				break
 			}
-		})
-		ni.rate = RateOf(ni.lowest)
+		}
 	}
 	return share.Amount
 }
@@ -253,6 +258,7 @@ func (g *Grid) netInfoOf(w World, id netgraph.NetID) *netInfo {
 	ni := &netInfo{ends: map[Endpoint]role{}, stale: true}
 	g.graph.Each(id, func(pos cube.Pos) { // ends is a set and sorted later
 		ni.count++
+		ni.tiers[g.tiers[pos]]++
 		if t := g.tiers[pos]; ni.lowest == 0 || t < ni.lowest {
 			ni.lowest = t
 		}
@@ -305,6 +311,27 @@ func (ni *netInfo) sort() {
 	sort.Slice(ni.sinks, less(ni.sinks))
 }
 
+// Reading describes the last completed grid step, excluding buffer charging
+// and direct neighbour transfers. Mixed grids share the lowest tier rate.
+type Reading struct {
+	Delivered               float64
+	Limit, Lowest, Limiting int
+}
+
+// ReadingAt never scans topology from a tooltip.
+func (g *Grid) ReadingAt(pos cube.Pos) (Reading, bool) {
+	id, ok := g.graph.NetOf(pos)
+	n := g.info[id]
+	if !ok || n == nil || n.stale || n.ticks <= 0 {
+		return Reading{}, false
+	}
+	r := Reading{Delivered: float64(n.delivered) / float64(n.ticks), Limit: n.rate, Lowest: n.lowest}
+	if count := n.tiers[n.lowest]; count < n.count {
+		r.Limiting = count
+	}
+	return r, true
+}
+
 // Step moves the energy of ticks ticks. A network carries up to its rate ×
 // ticks into its sinks and up to the same out of its sources. Sources feed
 // sinks first; what the sinks did not take fills the buffer, and what the
@@ -323,7 +350,8 @@ func (g *Grid) Step(w World, ticks int) Stats {
 		ni := g.netInfoOf(w, id)
 		st.Networks++
 		st.Conduits += ni.count
-		st.Moved += g.flow(w, id, ni, ni.rate*ticks)
+		ni.delivered, ni.ticks = g.flow(w, id, ni, ni.rate*ticks), ticks
+		st.Moved += ni.delivered
 	}
 	for pos := range g.sources {
 		src, _ := RolesOf(w.Block(pos))
