@@ -253,10 +253,12 @@ func LayoutOf(key string) string {
 // Shared are the layouts a window opened for a screen of the key's layout
 // also draws, so going between them changes the window in place: the lobby's
 // main screen and the screens of its buttons, a quest book and the details of
-// its quests.
+// its quests, and the catalogue search and sieve tabs.
 var Shared = map[string][]string{
 	KeyHome:  {KeyHome, KeyMenu, KeyCards, KeyListSplit},
 	KeyQuest: {KeyQuest, KeyMenu},
+	KeyGrid:  {KeyGrid, KeyBoard},
+	KeyBoard: {KeyBoard, KeyGrid},
 }
 
 // LayoutsFor returns the layouts a window opened for layout draws.

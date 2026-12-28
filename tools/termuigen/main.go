@@ -56,33 +56,27 @@ func main() {
 
 	// The tooltip of a kind: its show slot's name after the count text, and
 	// its lore, wrapped.
+	readName := obj{"binding_type": "view", "source_control_name": "$sg_kind_latch", "source_property_name": "#saved", "target_property_name": "#hover_text"}
 	d["tip"] = obj{
 		"type": "image", "texture": "textures/ui/sg/tooltip", "size": []any{158, "100%c + 8px"}, "layer": 30,
 		"allow_clipping": false, "anchor_from": "top_left", "anchor_to": "top_left",
 		"bindings": []any{
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always"},
+			readName,
 			obj{"binding_type": "view", "source_property_name": "(not (#hover_text = ''))", "target_property_name": "#visible"},
 		},
 		"controls": []any{obj{"l": obj{
 			"type": "label", "localize": false, "color": []any{1, 1, 1}, "shadow": true, "size": []any{150, "default"},
 			"offset": []any{4, 4}, "anchor_from": "top_left", "anchor_to": "top_left", "text": "#text",
 			"bindings": []any{
-				obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_condition": "always"},
+				readName,
 				obj{"binding_type": "view", "source_property_name": "(" + text + " - " + count + ")", "target_property_name": "#text"},
 			},
 		}}},
 	}
 	d["take_hover"] = obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
 		obj{"highlight@common.highlight_slot": obj{}},
-		obj{"tip": obj{
-			"type": "stack_panel", "orientation": "vertical", "size": []any{158, "100%c"}, "collection_name": "container_items",
-			"layer": 30, "anchor_from": "top_right", "anchor_to": "top_left", "offset": []any{4, 0},
-			// The client rejects collection_index on an image, so the
-			// index goes on a panel around the tooltip.
-			"controls": []any{obj{"t": obj{
-				"type": "panel", "size": []any{158, "100%c"}, "collection_index": "$show_index",
-				"controls": []any{obj{"i@sg_terminal.tip": obj{}}},
-			}}},
+		obj{"tip@sg_terminal.tip": obj{
+			"anchor_from": "$tip_from", "anchor_to": "$tip_to", "offset": "$tip_offset",
 		}},
 	}}
 
@@ -176,9 +170,19 @@ func kindList(kinds, take0, show0 int) obj {
 		cells := []any{}
 		for c := 0; c < columns; c++ {
 			k := r*columns + c
+			// The display and click targets use different slots. Both read the
+			// same display name, even if the highlight has just been created.
+			name := fmt.Sprintf("sg_kind_%d_%d", show0, k)
+			show := at("show", "show", show0+k, obj{"$sg_kind_latch": name})
+			latch := obj{name + "@sg_menu.latch": obj{"collection_index": show0 + k}}
+			from, to, dx := "top_right", "top_left", 4
+			if c >= columns/2 {
+				from, to, dx = to, from, -4
+			}
+			take := at("take", "take", take0+k, obj{"$sg_kind_latch": name, "$tip_from": from, "$tip_to": to, "$tip_offset": []any{dx, 0}})
 			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
-				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{at("show", "show", show0+k, nil)})},
-				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{at("take", "take", take0+k, obj{"$show_index": show0 + k})})},
+				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{latch, show})},
+				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{take})},
 			}}})
 		}
 		rows = append(rows, obj{fmt.Sprintf("r%d", r): obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{columns * 18, 18}, "controls": cells}})

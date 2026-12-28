@@ -108,7 +108,7 @@ func countBytes() string {
 // button is held (the wiki's JSON UI rule HOST-50), and what is shown by a
 // name would go with it.
 func slotText() obj {
-	return obj{"binding_type": "view", "binding_condition": "always", "source_control_name": latchVar, "source_property_name": "#saved", "target_property_name": "#hover_text"}
+	return obj{"binding_type": "view", "source_control_name": latchVar, "source_property_name": "#saved", "target_property_name": "#hover_text"}
 }
 
 // latchVar is the name of the latch of the slot a control is in. latched
@@ -118,19 +118,20 @@ const latchVar = "$sg_latch"
 // latchOf is the name of the latch of the window's slot n.
 func latchOf(n int) string { return fmt.Sprintf("sg_latch_%d", n) }
 
-// latches are a control for every slot of the window that keeps the slot's
-// last name (BND-18): it is shown, and copies the name, except while the
-// name is empty with an item in the slot, the moment of a press. An empty
-// slot copies the empty name. A latch is built in the windows whose layouts
-// reach its slot.
+// One local value per slot. On a press the client can clear all names
+// while item IDs remain (HOST-50). A visible-only copy can still write
+// that first blank frame before visibility updates. Instead, append zero
+// bytes of the previous value on a normal update, or keep it when only
+// the name is missing (EXP-25, BND-30). This stabilises in one change.
+// The trailing empty string separates closing parentheses (EXP-29).
 func latches(d obj) obj {
 	d["latch"] = obj{
 		"type": "panel", "size": []any{0, 0}, "property_bag": obj{"#saved": ""},
+		"$sg_name_collection|default": "container_items",
 		"bindings": []any{
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text"},
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux"},
-			obj{"binding_type": "view", "source_property_name": "(not ((#hover_text = '') and (#item_id_aux > 0)))", "target_property_name": "#visible"},
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visible"},
+			obj{"binding_type": "collection", "binding_collection_name": "$sg_name_collection", "binding_name": "#hover_text"},
+			obj{"binding_type": "collection", "binding_collection_name": "$sg_name_collection", "binding_name": "#item_id_aux"},
+			obj{"binding_type": "view", "source_property_name": "(#hover_text + (('%.' + ((#hover_text = '') * (#item_id_aux > 0) * 65535) + 's') * #saved) + '')", "target_property_name": "#saved"},
 		},
 	}
 	layouts := invui.Layouts()

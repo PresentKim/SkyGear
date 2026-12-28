@@ -12,7 +12,7 @@ JSON UI 는 칸의 아이템 데이터를 읽지 못하고, 칸 컬렉션의 `#h
 | 전면 | 이름 뒤 `§k§l§r§N§r` (N=1~6) | 1~4 단계 점(철·금·다이아·보라), 5 경고(빨간 느낌표), 6 잠금 |
 
 - `§k`(깜빡이는 글자)는 바로 `§r` 로 풀려 화면에 아무것도 남지 않는다. 표식끼리는 서로의 일부가 아니다(`slotdeco_test.go`).
-- 바인딩: `(not ((#hover_text - '표식') = #hover_text)) * 번호` 를 더해 번호 하나를 만들고(`#sg_tier`, 말풍선은 `#sg_rarity`), `('textures/ui/sg/front_' + 번호)` 로 텍스처를 고르고, `번호 > 0` 일 때만 보인다. 칸 하나에 컨트롤 하나(앞), 바인딩 넷이다. 식에 변수를 넣지 않고 표식을 글자로 적는다([json-ui.md](json-ui.md)).
+- 각 칸의 `sg_menu.latch`가 저장한 이름을 같은 칸의 배지만 읽는다(`resolve_sibling_scope`). 표식별로 포함 여부를 먼저 구한 뒤 번호를 곱해 더한다. 중첩 괄호가 이어지면 앞쪽 표식이 무시될 수 있다. 번호가 0이면 숨기고 나머지는 `front_1`부터 `front_6`까지 쓴다. 말풍선도 네 등급을 따로 계산한다. 선택이 풀리면 테두리도 함께 사라져야 하므로 말풍선에는 마지막 이름을 저장하지 않는다.
 - 칸 템플릿 두 곳에 `insert_front` 로 끼운다: `container_item`(상자·기계 창·인벤토리 보기, `ui/ui_common.json`)과 `inventory_container_item`(가방·조합 칸, `ui/inventory_screen.json`; 따로 `controls` 를 가져 앞의 수정이 미치지 않는다). 앞 이미지는 층 9다.
 - 선택한 아이템 말풍선(`item_panel_image`, 터치 UI)에는 등급 테두리(`tip_N`)를 위에 얹는다. PC 의 호버 상자는 엔진(`hover_text_renderer`)이 그려 틀을 바꿀 수 없고, 이름 색만 등급 색이 된다.
 

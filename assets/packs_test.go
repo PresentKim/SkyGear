@@ -203,3 +203,77 @@ func TestLinkedChestRows(t *testing.T) {
 		}
 	}
 }
+
+// A slot press clears #hover_text for the entire collection (HOST-50).
+// Only the shared name reader and the native transient tooltip need it.
+func TestSlotNameReaders(t *testing.T) {
+	raw := regexp.MustCompile(`"binding_name"\s*:\s*"#hover_text"`)
+	for _, pack := range Packs {
+		dir := sub(t, pack)
+		err := fs.WalkDir(dir, "ui", func(path string, entry fs.DirEntry, err error) error {
+			if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".json") {
+				return err
+			}
+			b, err := fs.ReadFile(dir, path)
+			if err != nil {
+				return err
+			}
+			want := 0
+			switch pack + "/" + path {
+			case "inventoryui/ui/sg_menu.json", "skygear/ui/sg_machine.json":
+				want = 1
+			}
+			if n := len(raw.FindAll(b, -1)); n != want {
+				t.Errorf("%s/%s has %d direct name bindings, want %d", pack, path, n, want)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestTerminalDisplayNames(t *testing.T) {
+	type node struct {
+		Controls []map[string]node
+		Index    int    `json:"collection_index"`
+		Latch    string `json:"$sg_kind_latch"`
+		From     string `json:"$tip_from"`
+	}
+	var ui struct {
+		List node
+		Lost node `json:"lost_list"`
+	}
+	readJSON(t, sub(t, "skygear"), "ui/sg_terminal.json", &ui)
+	seen := map[string]bool{}
+	for list, root := range map[string]node{"list": ui.List, "lost_list": ui.Lost} {
+		rows := root.Controls
+		if len(rows) == 0 {
+			t.Fatal("missing rows in", list)
+		}
+		for i, row := range rows {
+			cells := row[fmt.Sprintf("r%d", i)].Controls
+			if len(cells) != 9 {
+				t.Fatalf("%s row %d has %d columns", list, i, len(cells))
+			}
+			for j, cell := range cells {
+				parts := cell[fmt.Sprintf("c%d", j)].Controls
+				if len(parts) != 2 || len(parts[0]["s"].Controls) != 2 || len(parts[1]["t"].Controls) != 1 {
+					t.Fatalf("%s row %d column %d: missing display or take slot", list, i, j)
+				}
+				display := parts[0]["s"].Controls
+				show := display[1]["show@sg_terminal.show"]
+				take := parts[1]["t"].Controls[0]["take@sg_terminal.take"]
+				reader, ok := display[0][show.Latch+"@sg_menu.latch"]
+				if !ok || seen[show.Latch] || reader.Index != show.Index || take.Latch != show.Latch {
+					t.Fatalf("%s row %d column %d: display and tooltip must share a unique display slot reader", list, i, j)
+				}
+				seen[show.Latch] = true
+				if (j < 4 && take.From != "top_right") || (j >= 4 && take.From != "top_left") {
+					t.Errorf("%s column %d: tooltip opens towards the edge", list, j)
+				}
+			}
+		}
+	}
+}

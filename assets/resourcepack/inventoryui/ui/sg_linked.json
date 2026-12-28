@@ -4,17 +4,14 @@
     "type": "collection_panel", "size": [ 0, 0 ],
     "collection_name": "combined_hotbar_and_inventory_items",
     "controls": [
+      { "sg_link_name@sg_menu.latch": { "collection_index": 37, "$sg_name_collection": "combined_hotbar_and_inventory_items" } },
       {
         "sg_link_capacity": {
-          "type": "panel", "size": [ 0, 0 ], "collection_index": 37,
-          "property_bag": { "#hover_text": "", "#saved": "", "#capacity": 0 },
+          "type": "panel", "size": [ 0, 0 ],
+          "property_bag": { "#capacity": 0 },
           "bindings": [
-            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
-              "binding_name": "#hover_text", "binding_condition": "always" },
-            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
-              "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visibility_changed" },
-            { "binding_type": "view", "source_property_name": "((not (#hover_text = '')) and (not (#hover_text = #saved)))",
-              "target_property_name": "#visible" },
+            { "binding_type": "view", "source_control_name": "sg_link_name", "resolve_sibling_scope": true,
+              "source_property_name": "#saved", "target_property_name": "#saved" },
             { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_27') = #saved)) * 27)", "target_property_name": "#size27" },
             { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_54') = #saved)) * 54)", "target_property_name": "#size54" },
             { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_81') = #saved)) * 81)", "target_property_name": "#size81" },

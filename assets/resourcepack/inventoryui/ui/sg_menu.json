@@ -2,7 +2,6 @@
   "action_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -201,7 +200,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -368,7 +366,6 @@
   "bar_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -563,7 +560,6 @@
         "q": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -600,7 +596,6 @@
     "$no_badge|default": true,
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -618,7 +613,6 @@
         "card": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -636,7 +630,6 @@
               "chosen": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -804,7 +797,6 @@
                 "alpha": 0.5,
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -905,7 +897,6 @@
                 "anchor_to": "top_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -952,7 +943,6 @@
         "heading": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -972,7 +962,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -1024,7 +1013,6 @@
   "card_row_0": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1115,7 +1103,6 @@
   "card_row_1": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1206,7 +1193,6 @@
   "card_row_10": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1285,7 +1271,6 @@
   "card_row_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1364,7 +1349,6 @@
   "card_row_2": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1443,7 +1427,6 @@
   "card_row_3": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1522,7 +1505,6 @@
   "card_row_4": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1601,7 +1583,6 @@
   "card_row_5": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1680,7 +1661,6 @@
   "card_row_6": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1759,7 +1739,6 @@
   "card_row_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1838,7 +1817,6 @@
   "card_row_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1917,7 +1895,6 @@
   "card_row_9": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -1999,7 +1976,6 @@
         "slot": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2028,7 +2004,6 @@
         "mini": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2057,7 +2032,6 @@
         "frame": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2094,7 +2068,6 @@
         "arrow": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2131,7 +2104,6 @@
         "text": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2151,7 +2123,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2196,7 +2167,6 @@
         "heading": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2216,7 +2186,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2261,7 +2230,6 @@
         "press": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2356,7 +2324,6 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
-                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -2444,7 +2411,6 @@
         "slot": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2473,7 +2439,6 @@
         "heading": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2493,7 +2458,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2538,7 +2502,6 @@
         "press": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -2573,7 +2536,6 @@
   "cell_list_row_106_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -2712,7 +2674,6 @@
   "cell_list_row_107_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -2791,7 +2752,6 @@
   "cell_list_row_114_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -2870,7 +2830,6 @@
   "cell_list_row_121_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -2949,7 +2908,6 @@
   "cell_list_row_123_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3088,7 +3046,6 @@
   "cell_list_row_128_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3167,7 +3124,6 @@
   "cell_list_row_135_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3246,7 +3202,6 @@
   "cell_list_row_140_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3385,7 +3340,6 @@
   "cell_list_row_142_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3464,7 +3418,6 @@
   "cell_list_row_149_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3543,7 +3496,6 @@
   "cell_list_row_156_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3622,7 +3574,6 @@
   "cell_list_row_157_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3761,7 +3712,6 @@
   "cell_list_row_174_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -3900,7 +3850,6 @@
   "cell_list_row_89_17": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4042,7 +3991,6 @@
         "slot": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -4071,7 +4019,6 @@
         "frame": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -4108,7 +4055,6 @@
         "press": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -4159,7 +4105,6 @@
   "cell_pick_row_59_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4260,7 +4205,6 @@
   "cell_pick_row_67_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4361,7 +4305,6 @@
   "cell_pick_row_75_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4462,7 +4405,6 @@
   "cell_pick_row_83_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4563,7 +4505,6 @@
   "cell_pick_row_91_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4664,7 +4605,6 @@
   "cell_pick_row_99_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4765,7 +4705,6 @@
   "cell_row_109_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4868,7 +4807,6 @@
   "cell_row_120_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -4971,7 +4909,6 @@
   "cell_row_131_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5074,7 +5011,6 @@
   "cell_row_142_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5177,7 +5113,6 @@
   "cell_row_153_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5280,7 +5215,6 @@
   "cell_row_164_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5383,7 +5317,6 @@
   "cell_row_175_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5486,7 +5419,6 @@
   "cell_row_186_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5589,7 +5521,6 @@
   "cell_row_87_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5692,7 +5623,6 @@
   "cell_row_98_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -5844,7 +5774,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -5919,7 +5848,6 @@
   "field_row": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -6165,7 +6093,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -6208,7 +6135,6 @@
   "filled_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -6235,7 +6161,6 @@
   "gate_rows_bd": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -6512,7 +6437,6 @@
   "gate_rows_cd": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -7029,7 +6953,6 @@
   "gate_rows_gd": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -7306,7 +7229,6 @@
   "gate_rows_mn": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -7823,7 +7745,6 @@
   "gate_rows_pk": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -8100,7 +8021,6 @@
   "gate_rows_rs": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -8377,7 +8297,6 @@
   "home_badge": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -8435,7 +8354,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8475,7 +8393,6 @@
   "home_corner": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -8701,7 +8618,6 @@
   "home_feed_line": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -8766,7 +8682,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8814,7 +8729,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8847,7 +8761,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8880,7 +8793,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8913,7 +8825,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8946,7 +8857,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8979,7 +8889,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9012,7 +8921,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9045,7 +8953,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9078,7 +8985,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9111,7 +9017,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9144,7 +9049,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9177,7 +9081,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9210,7 +9113,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9243,7 +9145,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9276,7 +9177,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9309,7 +9209,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9342,7 +9241,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9375,7 +9273,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9408,7 +9305,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9441,7 +9337,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9478,7 +9373,6 @@
   "home_manage": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -9637,7 +9531,6 @@
               "l": {
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -9696,7 +9589,6 @@
               "binding_type": "collection_details"
             },
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9815,7 +9707,6 @@
         "a": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -9847,7 +9738,6 @@
   "home_over_body": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -9899,7 +9789,6 @@
                 "anchor_to": "top_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -9968,7 +9857,6 @@
   "home_over_button": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -10145,7 +10033,6 @@
               "l": {
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -10219,7 +10106,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -10259,7 +10145,6 @@
   "home_overlay_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -11287,7 +11172,6 @@
   "home_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -11475,7 +11359,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11523,7 +11406,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11570,7 +11452,6 @@
               "binding_type": "collection_details"
             },
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11689,7 +11570,6 @@
         "a": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11892,7 +11772,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11935,7 +11814,6 @@
   "home_save_line": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -11955,7 +11833,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -11999,7 +11876,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12043,7 +11919,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12088,7 +11963,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12133,7 +12007,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12173,7 +12046,6 @@
   "home_tile": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -12361,7 +12233,6 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12434,7 +12305,6 @@
         "image": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12472,7 +12342,6 @@
         "item": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12524,7 +12393,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -12561,28 +12429,22 @@
     "type": "panel"
   },
   "latch": {
+    "$sg_name_collection|default": "container_items",
     "bindings": [
       {
-        "binding_collection_name": "container_items",
+        "binding_collection_name": "$sg_name_collection",
         "binding_name": "#hover_text",
         "binding_type": "collection"
       },
       {
-        "binding_collection_name": "container_items",
+        "binding_collection_name": "$sg_name_collection",
         "binding_name": "#item_id_aux",
         "binding_type": "collection"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not ((#hover_text = '') and (#item_id_aux \u003e 0)))",
-        "target_property_name": "#visible"
-      },
-      {
-        "binding_collection_name": "container_items",
-        "binding_condition": "visible",
-        "binding_name": "#hover_text",
-        "binding_name_override": "#saved",
-        "binding_type": "collection"
+        "source_property_name": "(#hover_text + (('%.' + ((#hover_text = '') * (#item_id_aux \u003e 0) * 65535) + 's') * #saved) + '')",
+        "target_property_name": "#saved"
       }
     ],
     "property_bag": {
@@ -14138,7 +14000,6 @@
   "list_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14156,7 +14017,6 @@
         "b": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -14309,7 +14169,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -14378,7 +14237,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -14475,7 +14333,6 @@
   "list_page_bd_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14529,7 +14386,6 @@
   "list_page_cd_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14583,7 +14439,6 @@
   "list_page_gd_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14637,7 +14492,6 @@
   "list_page_mn_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14691,7 +14545,6 @@
   "list_page_pk_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -14745,7 +14598,6 @@
   "list_page_rs_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -15055,7 +14907,6 @@
   "listsplit_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -15085,7 +14936,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15305,7 +15155,6 @@
   "loading_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -15335,7 +15184,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15379,7 +15227,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15423,7 +15270,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15467,7 +15313,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15511,7 +15356,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15555,7 +15399,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15596,7 +15439,6 @@
   "lobby_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -15693,7 +15535,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15739,7 +15580,6 @@
               "image": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -15777,7 +15617,6 @@
               "item": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -15841,7 +15680,6 @@
               "binding_type": "collection_details"
             },
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15961,7 +15799,6 @@
           "alpha": 0.4,
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -17941,7 +17778,6 @@
   "pick_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -17979,7 +17815,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18012,7 +17847,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18255,7 +18089,6 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18331,7 +18164,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18372,7 +18204,6 @@
   "pick_row_0": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -18453,7 +18284,6 @@
   "pick_row_1": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -18534,7 +18364,6 @@
   "plane_action": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -18731,7 +18560,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18835,7 +18663,6 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
-                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -18923,7 +18750,6 @@
         "spot": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18953,7 +18779,6 @@
               "chosen": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -18984,7 +18809,6 @@
               "press": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -19029,7 +18853,6 @@
     "anchor_to": "top_left",
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -19937,7 +19760,6 @@
   "plane_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -19964,7 +19786,6 @@
   "plane_text": {
     "bindings": [
       {
-        "binding_condition": "visible",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -20002,7 +19823,6 @@
               "binding_type": "collection_details"
             },
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -20122,7 +19942,6 @@
           "alpha": 0.4,
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -20225,7 +20044,6 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
-                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -20468,7 +20286,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20501,7 +20318,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20534,7 +20350,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20567,7 +20382,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20600,7 +20414,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20633,7 +20446,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20666,7 +20478,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20699,7 +20510,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20732,7 +20542,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20765,7 +20574,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20798,7 +20606,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20831,7 +20638,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20864,7 +20670,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20897,7 +20702,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20930,7 +20734,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -20963,7 +20766,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21004,7 +20806,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21024,7 +20825,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21057,7 +20857,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21090,7 +20889,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21123,7 +20921,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21159,7 +20956,6 @@
                     "image": {
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -21197,7 +20993,6 @@
                     "item": {
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -21253,7 +21048,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21286,7 +21080,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -21341,7 +21134,6 @@
   "quest_chapter": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -21361,7 +21153,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21514,7 +21305,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21583,7 +21373,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21629,7 +21418,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21701,7 +21489,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21747,7 +21534,6 @@
           "anchor_to": "right_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21792,7 +21578,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -21831,7 +21616,6 @@
   "quest_page": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -21968,7 +21752,6 @@
   "quest_row_0": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22047,7 +21830,6 @@
   "quest_row_1": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22126,7 +21908,6 @@
   "quest_row_10": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22205,7 +21986,6 @@
   "quest_row_11": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22284,7 +22064,6 @@
   "quest_row_12": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22363,7 +22142,6 @@
   "quest_row_13": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22442,7 +22220,6 @@
   "quest_row_14": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22521,7 +22298,6 @@
   "quest_row_2": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22600,7 +22376,6 @@
   "quest_row_3": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22679,7 +22454,6 @@
   "quest_row_4": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22758,7 +22532,6 @@
   "quest_row_5": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22837,7 +22610,6 @@
   "quest_row_6": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22916,7 +22688,6 @@
   "quest_row_7": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -22995,7 +22766,6 @@
   "quest_row_8": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -23074,7 +22844,6 @@
   "quest_row_9": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -23836,7 +23605,6 @@
   "quest_window_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -23863,7 +23631,6 @@
   "radial_center": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24070,7 +23837,6 @@
   "radial_item": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24269,7 +24035,6 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -24650,7 +24415,6 @@
   "radial_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24718,7 +24482,6 @@
   "radial_ring_1_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24818,7 +24581,6 @@
   "radial_ring_2_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24950,7 +24712,6 @@
   "radial_ring_3_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -25114,7 +24875,6 @@
   "radial_ring_4_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -25310,7 +25070,6 @@
   "radial_ring_5_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -25538,7 +25297,6 @@
   "radial_ring_6_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -25798,7 +25556,6 @@
   "radial_ring_7_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26090,7 +25847,6 @@
   "radial_ring_8_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26120,7 +25876,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -26161,7 +25916,6 @@
   "range_heading": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26181,7 +25935,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -26224,7 +25977,6 @@
   "range_minus": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26242,7 +25994,6 @@
         "b": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -26394,7 +26145,6 @@
           "alpha": 0.4,
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -26630,7 +26380,6 @@
   "range_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26657,7 +26406,6 @@
   "range_plus": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -26675,7 +26423,6 @@
         "b": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -26827,7 +26574,6 @@
           "alpha": 0.4,
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -27270,7 +27016,6 @@
   "range_value": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27290,7 +27035,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -27333,7 +27077,6 @@
   "range_view_0": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27411,7 +27154,6 @@
   "range_view_1": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27489,7 +27231,6 @@
   "range_view_2": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27567,7 +27308,6 @@
   "range_view_3": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27645,7 +27385,6 @@
   "range_view_4": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27723,7 +27462,6 @@
   "range_view_5": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27806,7 +27544,6 @@
           "anchor_to": "center",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -27847,7 +27584,6 @@
   "result_line": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -27867,7 +27603,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -27952,7 +27687,6 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -27992,7 +27726,6 @@
   "row_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28010,7 +27743,6 @@
         "row": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28169,7 +27901,6 @@
                 "anchor_to": "top_left",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28243,7 +27974,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28283,7 +28013,6 @@
                 "anchor_to": "right_middle",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28315,7 +28044,6 @@
                 "anchor_to": "right_middle",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28353,7 +28081,6 @@
         "heading": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28373,7 +28100,6 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
-                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28418,7 +28144,6 @@
         "divider": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28476,7 +28201,6 @@
   "side_choice_name": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28496,7 +28220,6 @@
           "anchor_to": "center",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28536,7 +28259,6 @@
   "side_guide": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28567,7 +28289,6 @@
           "anchor_to": "center",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28607,7 +28328,6 @@
   "side_head": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28641,7 +28361,6 @@
               "image": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28679,7 +28398,6 @@
               "item": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -28844,7 +28562,6 @@
   "side_label": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28864,7 +28581,6 @@
           "anchor_to": "center",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28904,7 +28620,6 @@
   "side_name": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -28922,7 +28637,6 @@
         "chosen": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28955,7 +28669,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28999,7 +28712,6 @@
   "side_none": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29019,7 +28731,6 @@
           "anchor_to": "center",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -29059,7 +28770,6 @@
   "side_option": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29079,7 +28789,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -29159,7 +28868,6 @@
               "image": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -29197,7 +28905,6 @@
               "item": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -29405,7 +29112,6 @@
   "side_palette": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29473,7 +29179,6 @@
   "side_pick_row0": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29652,7 +29357,6 @@
   "side_pick_row1": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29721,7 +29425,6 @@
   "side_plus": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29875,7 +29578,6 @@
         "on": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -29927,7 +29629,6 @@
   "side_swatch": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -29983,7 +29684,6 @@
               "image": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -30021,7 +29721,6 @@
               "item": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -30328,7 +30027,6 @@
                       "$sg_latch": "sg_latch_41",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -30465,7 +30163,6 @@
                       "$sg_latch": "sg_latch_43",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -30725,7 +30422,6 @@
                       "$sg_latch": "sg_latch_46",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -30862,7 +30558,6 @@
                       "$sg_latch": "sg_latch_48",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -31122,7 +30817,6 @@
                       "$sg_latch": "sg_latch_51",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -31259,7 +30953,6 @@
                       "$sg_latch": "sg_latch_53",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -31519,7 +31212,6 @@
                       "$sg_latch": "sg_latch_56",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -31656,7 +31348,6 @@
                       "$sg_latch": "sg_latch_58",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -31916,7 +31607,6 @@
                       "$sg_latch": "sg_latch_61",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -32053,7 +31743,6 @@
                       "$sg_latch": "sg_latch_63",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -32313,7 +32002,6 @@
                       "$sg_latch": "sg_latch_66",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -32450,7 +32138,6 @@
                       "$sg_latch": "sg_latch_68",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -32665,7 +32352,6 @@
   "sides_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -32709,7 +32395,6 @@
               "image": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32747,7 +32432,6 @@
               "item": {
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32799,7 +32483,6 @@
           "anchor_to": "bottom_right",
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -32826,7 +32509,6 @@
                 "anchor_to": "bottom_right",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32881,7 +32563,6 @@
                 "anchor_to": "bottom_right",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32936,7 +32617,6 @@
                 "anchor_to": "bottom_right",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32991,7 +32671,6 @@
                 "anchor_to": "bottom_right",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -33046,7 +32725,6 @@
                 "anchor_to": "bottom_right",
                 "bindings": [
                   {
-                    "binding_condition": "always",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -33112,7 +32790,6 @@
         "chosen": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33138,7 +32815,6 @@
         "done": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33170,7 +32846,6 @@
           "alpha": 0.55,
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33687,7 +33362,6 @@
   "slot_window_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -34082,7 +33756,6 @@
   "split_page_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -34391,7 +34064,6 @@
   "tab_cell": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -34409,7 +34081,6 @@
         "on": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -34485,7 +34156,6 @@
         "off": {
           "bindings": [
             {
-              "binding_condition": "always",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -34700,7 +34370,6 @@
   "tab_key_left": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -34765,7 +34434,6 @@
   "tab_key_right": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -34966,7 +34634,6 @@
                       "$sg_latch": "sg_latch_5",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -34990,7 +34657,6 @@
                                   "$sg_latch": "sg_latch_6",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35102,7 +34768,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35126,7 +34791,6 @@
                                   "$sg_latch": "sg_latch_5",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35150,7 +34814,6 @@
                                               "$sg_latch": "sg_latch_6",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -35279,7 +34942,6 @@
                       "$sg_latch": "sg_latch_6",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35303,7 +34965,6 @@
                                   "$sg_latch": "sg_latch_7",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35415,7 +35076,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35439,7 +35099,6 @@
                                   "$sg_latch": "sg_latch_6",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35463,7 +35122,6 @@
                                               "$sg_latch": "sg_latch_7",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -35592,7 +35250,6 @@
                       "$sg_latch": "sg_latch_7",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35616,7 +35273,6 @@
                                   "$sg_latch": "sg_latch_8",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35728,7 +35384,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35752,7 +35407,6 @@
                                   "$sg_latch": "sg_latch_7",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -35776,7 +35430,6 @@
                                               "$sg_latch": "sg_latch_8",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -35905,7 +35558,6 @@
                       "$sg_latch": "sg_latch_8",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -35929,7 +35581,6 @@
                                   "$sg_latch": "sg_latch_9",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36041,7 +35692,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36065,7 +35715,6 @@
                                   "$sg_latch": "sg_latch_8",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36089,7 +35738,6 @@
                                               "$sg_latch": "sg_latch_9",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -36218,7 +35866,6 @@
                       "$sg_latch": "sg_latch_9",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36242,7 +35889,6 @@
                                   "$sg_latch": "sg_latch_10",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36354,7 +36000,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36378,7 +36023,6 @@
                                   "$sg_latch": "sg_latch_9",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36402,7 +36046,6 @@
                                               "$sg_latch": "sg_latch_10",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -36531,7 +36174,6 @@
                       "$sg_latch": "sg_latch_10",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36555,7 +36197,6 @@
                                   "$sg_latch": "sg_latch_11",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36667,7 +36308,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36691,7 +36331,6 @@
                                   "$sg_latch": "sg_latch_10",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -36715,7 +36354,6 @@
                                               "$sg_latch": "sg_latch_11",
                                               "bindings": [
                                                 {
-                                                  "binding_condition": "always",
                                                   "binding_type": "view",
                                                   "source_control_name": "$sg_latch",
                                                   "source_property_name": "#saved",
@@ -36844,7 +36482,6 @@
                       "$sg_latch": "sg_latch_11",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36939,7 +36576,6 @@
                       "$sg_latch": "sg_latch_4",
                       "bindings": [
                         {
-                          "binding_condition": "always",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -36963,7 +36599,6 @@
                                   "$sg_latch": "sg_latch_11",
                                   "bindings": [
                                     {
-                                      "binding_condition": "always",
                                       "binding_type": "view",
                                       "source_control_name": "$sg_latch",
                                       "source_property_name": "#saved",
@@ -37074,7 +36709,6 @@
     "$text_scale|default": 1,
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -37094,7 +36728,6 @@
           "anchor_to": "top_left",
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -37140,7 +36773,6 @@
         "l": {
           "bindings": [
             {
-              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -37827,7 +37459,6 @@
   "window_gate": {
     "bindings": [
       {
-        "binding_condition": "always",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
