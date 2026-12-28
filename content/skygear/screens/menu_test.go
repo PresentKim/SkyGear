@@ -3,6 +3,7 @@ package screens_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/event"
 	"github.com/df-mc/dragonfly/server/item"
@@ -10,6 +11,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/invui"
+	"github.com/presentkim/skygear/common/timed"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -154,4 +156,16 @@ func TestRecoverLostKind(t *testing.T) {
 			t.Fatalf("expected 64+19, got %d+%d", a.Count(), b.Count())
 		}
 	})
+}
+
+func TestLostExpiryDisplay(t *testing.T) {
+	s := coretest.Session(t).Session
+	apple := timed.For(item.NewStack(item.Apple{}, 1), 45*time.Second)
+	island.AddLost(s, apple)
+	inv := island.LostChest(s, "en").Inventory()
+	take, _ := inv.Item(0)
+	show, _ := inv.Item(54)
+	if !take.Comparable(apple) || !strings.Contains(show.CustomName(), "§c!") || !strings.Contains(strings.Join(show.Lore(), " "), "within 1 min") {
+		t.Fatalf("display %v, take %v", show, take)
+	}
 }

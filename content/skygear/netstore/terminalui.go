@@ -159,15 +159,19 @@ func showTerminal(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos,
 
 // shown is the picture of a kind in its show slot: one of it, named with its
 // count text and the item's name, the count and the clicks in its lore.
-func shown(lang string, proto item.Stack, count string, lore ...string) item.Stack {
+func (w *termWindow) shown(lang string, proto item.Stack, count string, lore ...string) item.Stack {
 	st := proto.Grow(1 - proto.Count())
-	st = st.WithCustomName(invui.CountMark(count) + "§r" + i18n.Plain(decor.TipName(lang, proto)))
+	colour := "§r"
+	if w.query != "" {
+		colour += "§e"
+	}
+	st = st.WithCustomName(invui.CountMark(count) + colour + i18n.Plain(decor.TipName(lang, proto)))
 	return st.WithLore(lore...).WithValue(termShown, true)
 }
 
 // termButton is a button of the last row: it named with text and lore.
 func termButton(it world.Item, text string, lore ...string) item.Stack {
-	return item.NewStack(it, 1).WithCustomName(invui.CountMark("") + "§r" + text).WithLore(lore...).WithValue(termShown, true)
+	return item.NewStack(it, 1).WithCustomName(invui.CountMark("")+"§r"+text).WithLore(lore...).WithValue(termShown, true)
 }
 
 // fill writes the window's slots: the insert slots empty, the page of the
@@ -211,11 +215,11 @@ func (w *termWindow) fill(p *player.Player, tx *world.Tx) {
 		case i < len(t.list):
 			e := t.list[i]
 			take = e.Item.Grow(int(min(e.Count, int64(e.Item.MaxCount()))) - e.Item.Count())
-			show = shown(lang, e.Item, ui.CountText(int(e.Count)), fmt.Sprintf(i18n.T(lang, "storage.tip"), e.Count))
+			show = w.shown(lang, e.Item, ui.CountText(int(e.Count)), fmt.Sprintf(i18n.T(lang, "storage.tip"), e.Count))
 		case i < t.size():
 			proto := Proto(t.n.Sess, t.craft[i-len(t.list)])
-			take = proto.Grow(1 - proto.Count()).WithValue(termCraft, true)
-			show = shown(lang, proto, "+", i18n.T(lang, "netstore.terminal.craftTip"))
+			take = proto.Grow(1-proto.Count()).WithValue(termCraft, true)
+			show = w.shown(lang, proto, "+", i18n.T(lang, "netstore.terminal.craftTip"))
 		}
 		set(termlayout.Take0+k, take)
 		set(termlayout.Show0+k, show)

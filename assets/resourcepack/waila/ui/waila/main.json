@@ -348,7 +348,7 @@
 						// missions use it) and the touch pause buttons.
 						{
 							"requires": "($s_anchor = 'top_middle')",
-							"$offset": [ 0, 26 ]
+							"$offset": [ 0, 17 ]
 						},
 						// offset to avoid clipping with the hotbar
 						{

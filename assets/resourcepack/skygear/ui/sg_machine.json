@@ -626,7 +626,7 @@
   // a text that reads as a number gives an empty text, so the reset code's
   // letter stays in front and the clip box cuts it off with the blanks.
   "lost_panel@sg_machine.machine_panel": {
-    "$sg_machine_slots": "sg_terminal.lost_list",
+    "$sg_machine_slots": "sg_terminal.lost_panel",
     "$quick_allow_put": false,
     "$quick_container_size": 54,
     "$sg_machine_outputs": "(#collection_index < 54)",
@@ -693,13 +693,14 @@
       { "binding_type": "view", "binding_condition": "always", "source_property_name": "('%.12s' * (#hover_text - '§o' - '§f'))", "target_property_name": "#count_head" },
       { "binding_type": "view", "binding_condition": "always", "source_property_name": "((not (#count_head = '§ § § § ')) and (not (#hover_text = '')))", "target_property_name": "#visible" }
     ],
-    "controls": [ { "l@sg_machine.net_count_label": { "$net_count_scale": 0.62 } } ]
+    "controls": [ { "l@sg_machine.net_count_label": { "$net_count_scale": 0.66, "$net_color": [ 1, 0.91, 0.6 ] } } ]
   },
   "net_count_label": {
     "$net_count_scale|default": 0.86,
+    "$net_color|default": [ 1, 1, 1 ],
     "type": "label",
     "localize": false,
-    "color": [ 1, 1, 1 ],
+    "color": "$net_color",
     "shadow": true,
     "font_scale_factor": "$net_count_scale",
     "anchor_from": "bottom_right",

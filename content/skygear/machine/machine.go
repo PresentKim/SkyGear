@@ -622,7 +622,7 @@ type State struct {
 	// shownStuck is whether the info icon of the window shows the warning
 	// badge (a stalled machine).
 	ShownStuck bool
-	// shownStop is the stop reason the status slot shows (-1: nothing yet).
+	// shownStop is the state the status slot shows (-1: nothing yet).
 	shownStop stuckKind
 	didWork   bool
 	Mon       monitor
@@ -1286,11 +1286,11 @@ func (st *State) ShowEnergy() {
 // the tooltip hides, by which ui/sg_machine.json draws the battery.
 func GaugeMark(step int) string { return "§g§" + string("0123456789a"[step]) }
 
-// StatusSlot is the window slot under the energy gauge: a barrier named after
-// why the machine stopped, the filler while it runs.
+// StatusSlot is the window slot under the energy gauge: an icon named after
+// the operating state, or a filler while idle.
 const StatusSlot = 8
 
-// StopMark ends the name of the status slot's barrier, by which
+// StopMark ends the name of the status icon, by which
 // ui/sg_machine.json shows the slot.
 const StopMark = "§g§b"
 
@@ -1301,13 +1301,32 @@ var stopReasons = map[stuckKind]string{stuckPower: "monitor.reason.power", Stuck
 // Only the machines drawn by sg_machine.json have it; slot 8 is an input of
 // the storage network's machines.
 func (st *State) showStop() {
-	if st.Def.Marker == "" || st.Role(StatusSlot) != RoleNone || st.Stuck == st.shownStop {
+	if st.Def.Marker == "" || st.Role(StatusSlot) != RoleNone {
 		return
 	}
-	st.shownStop = st.Stuck
+	const working stuckKind = -2
+	state := st.Stuck
+	if state == stuckNone && (st.didWork || st.Mon.Status == StatusWorking) {
+		state = working
+	}
+	if st.shownStop == state {
+		return
+	}
+	st.shownStop = state
 	it := Filler()
-	if key, ok := stopReasons[st.Stuck]; ok {
-		it = wintext.With(item.NewStack(Button{Icon: "stopped"}, 1), wintext.Text{wintext.Raw("§r§c"), wintext.Key(key), wintext.Raw(StopMark)})
+	key := stopReasons[state]
+	colour := "§r§c"
+	var icon world.Item = Button{Icon: "stopped"}
+	switch state {
+	case working:
+		key, colour, icon = "monitor.reason.working", "§r§a", ProgressArrow{Step: 10}
+	case stuckFuel:
+		icon = item.Coal{}
+	case stuckPower:
+		icon = FuelGauge{Step: 0}
+	}
+	if key != "" {
+		it = wintext.With(item.NewStack(icon, 1), wintext.Text{wintext.Raw(colour), wintext.Key(key), wintext.Raw(StopMark)})
 	}
 	_ = st.Inv().SetItem(StatusSlot, it)
 }

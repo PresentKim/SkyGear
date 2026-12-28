@@ -277,6 +277,7 @@
         "icon": {
           "type": "image",
           "texture": "$quick_icon",
+          "variables": [ { "requires": "$hover_state", "$quick_icon_color": [ 0.08, 0.19, 0.28 ] } ],
           "color": "$quick_icon_color",
           "size": [ 12, 12 ],
           "layer": 2

@@ -1,7 +1,7 @@
-sgquick.takeAll=Take All
-sgquick.takeMatching=Take Matching
-sgquick.putAll=Put All
-sgquick.putMatching=Put Matching
+sgquick.takeAll=Take all into inventory
+sgquick.takeMatching=Take types in inventory
+sgquick.putAll=Put all into storage
+sgquick.putMatching=Put types in storage
 sg.search.placeholder=Search
 sgquick.sortInventory=Sort inventory (except hotbar)
 sgquick.sortContainer=Sort container
@@ -11,3 +11,4 @@ sgquick.linked.north=Chest · North
 sgquick.linked.south=Chest · South
 sgquick.linked.west=Chest · West
 sgquick.linked.east=Chest · East
+sgquick.lost.empty=No lost items in storage

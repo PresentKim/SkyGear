@@ -8945,6 +8945,453 @@
     ],
     "type": "stack_panel"
   },
+  "lost_panel": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "list@sg_terminal.lost_list": {}
+      },
+      {
+        "sg_lost_total": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_0",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied0"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_1",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied1"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_2",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied2"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_3",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied3"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_4",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied4"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_5",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied5"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_6",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied6"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_7",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied7"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_8",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied8"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied0 + #occupied1 + #occupied2 + #occupied3 + #occupied4 + #occupied5 + #occupied6 + #occupied7 + #occupied8)",
+              "target_property_name": "#row0"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_9",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied9"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_10",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied10"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_11",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied11"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_12",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied12"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_13",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied13"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_14",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied14"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_15",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied15"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_16",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied16"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_17",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied17"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied9 + #occupied10 + #occupied11 + #occupied12 + #occupied13 + #occupied14 + #occupied15 + #occupied16 + #occupied17)",
+              "target_property_name": "#row1"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_18",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied18"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_19",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied19"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_20",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied20"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_21",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied21"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_22",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied22"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_23",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied23"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_24",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied24"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_25",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied25"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_26",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied26"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied18 + #occupied19 + #occupied20 + #occupied21 + #occupied22 + #occupied23 + #occupied24 + #occupied25 + #occupied26)",
+              "target_property_name": "#row2"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_27",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied27"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_28",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied28"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_29",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied29"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_30",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied30"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_31",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied31"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_32",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied32"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_33",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied33"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_34",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied34"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_35",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied35"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied27 + #occupied28 + #occupied29 + #occupied30 + #occupied31 + #occupied32 + #occupied33 + #occupied34 + #occupied35)",
+              "target_property_name": "#row3"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_36",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied36"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_37",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied37"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_38",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied38"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_39",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied39"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_40",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied40"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_41",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied41"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_42",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied42"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_43",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied43"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_44",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied44"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied36 + #occupied37 + #occupied38 + #occupied39 + #occupied40 + #occupied41 + #occupied42 + #occupied43 + #occupied44)",
+              "target_property_name": "#row4"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_45",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied45"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_46",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied46"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_47",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied47"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_48",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied48"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_49",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied49"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_50",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied50"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_51",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied51"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_52",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied52"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_kind_54_53",
+              "source_property_name": "((not (#saved = '')) * 1)",
+              "target_property_name": "#occupied53"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#occupied45 + #occupied46 + #occupied47 + #occupied48 + #occupied49 + #occupied50 + #occupied51 + #occupied52 + #occupied53)",
+              "target_property_name": "#row5"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#row0 + #row1 + #row2 + #row3 + #row4 + #row5)",
+              "target_property_name": "#kinds"
+            }
+          ],
+          "property_bag": {
+            "#kinds": 0
+          },
+          "size": [
+            0,
+            0
+          ],
+          "type": "panel"
+        }
+      },
+      {
+        "count": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_lost_total",
+              "source_property_name": "#kinds",
+              "target_property_name": "#total"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('§7' + #total + ' / 54')",
+              "target_property_name": "#text"
+            }
+          ],
+          "color": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "layer": 6,
+          "localize": false,
+          "offset": [
+            0,
+            -17
+          ],
+          "text": "#text",
+          "type": "label"
+        }
+      },
+      {
+        "empty": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sg_lost_total",
+              "source_property_name": "(#kinds = 0)",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "message": {
+                "layer": 1,
+                "text": "sgquick.lost.empty",
+                "type": "label"
+              }
+            }
+          ],
+          "layer": 25,
+          "size": [
+            "100%c + 12px",
+            18
+          ],
+          "texture": "textures/ui/sg/tooltip",
+          "type": "image"
+        }
+      }
+    ],
+    "size": [
+      162,
+      108
+    ],
+    "type": "panel"
+  },
   "namespace": "sg_terminal",
   "none": {
     "size": [
@@ -9051,6 +9498,28 @@
             16
           ],
           "type": "custom"
+        }
+      },
+      {
+        "warning": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_kind_latch",
+              "source_property_name": "(not ((#saved - '§c! §r') = #saved))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "layer": 21,
+          "offset": [
+            2,
+            1
+          ],
+          "shadow": true,
+          "text": "§c!",
+          "type": "label"
         }
       },
       {
