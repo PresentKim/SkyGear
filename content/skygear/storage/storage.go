@@ -42,21 +42,58 @@ type storageDrawer struct {
 // network is what a controller reaches: its drawers, nearest first, and
 // its drawer interfaces.
 type network struct {
-	drawers []storageDrawer
+	drawers []cube.Pos
 	ifaces  []cube.Pos
 }
 
 // Network finds the drawers of the controller at pos, or of the controller
 // of the drawer interface at pos.
 func Network(tx *world.Tx, pos cube.Pos) []storageDrawer {
-	if isInterface(tx.Block(pos)) {
-		ctl, ok := interfaceController(tx, pos)
-		if !ok {
-			return nil
-		}
-		pos = ctl
+	var out []storageDrawer
+	for sd := range liveDrawers(tx, pos) {
+		out = append(out, sd)
 	}
-	return controllerNetwork(tx, pos).drawers
+	return out
+}
+
+// liveDrawers shares only topology. Read each value just before use, so a
+// partial transfer never copies the whole network or reuses an old count.
+func liveDrawers(tx *world.Tx, pos cube.Pos) func(func(storageDrawer) bool) {
+	return func(yield func(storageDrawer) bool) {
+		if isInterface(tx.Block(pos)) {
+			ctl, ok := interfaceController(tx, pos)
+			if !ok {
+				return
+			}
+			pos = ctl
+		}
+		ps := controllerNetwork(tx, pos).drawers
+		for i, p := range ps {
+			d, ok := tx.Block(p).(Drawer)
+			if !ok {
+				// Raw world edits can bypass placement hooks. Recheck connectivity
+				// without replaying any transfers already made by the caller.
+				if s := core.At(tx); s != nil {
+					invalidateNetworks(s)
+				}
+				seen := map[cube.Pos]bool{}
+				for _, prev := range ps[:i] {
+					seen[prev] = true
+				}
+				for _, q := range controllerNetwork(tx, pos).drawers {
+					if !seen[q] {
+						if v, ok := tx.Block(q).(Drawer); ok && !yield(storageDrawer{q, v}) {
+							return
+						}
+					}
+				}
+				return
+			}
+			if !yield(storageDrawer{p, d}) {
+				return
+			}
+		}
+	}
 }
 
 func controllerNetwork(tx *world.Tx, pos cube.Pos) network {
@@ -67,41 +104,19 @@ func controllerNetwork(tx *world.Tx, pos cube.Pos) network {
 	l := LocalOf(s)
 	now := networkTick()
 	if c, ok := l.networks[pos]; ok && c.tick == now {
-		if ds, ok := drawersAt(tx, c.pos); ok {
-			return network{ds, c.ifaces}
-		}
+		return c.network
 	}
 	n := findNetwork(tx, pos)
-	ps := make([]cube.Pos, len(n.drawers))
-	for i, sd := range n.drawers {
-		ps[i] = sd.Pos
-	}
 	if l.networks == nil {
 		l.networks = map[cube.Pos]networkCache{}
 	}
-	l.networks[pos] = networkCache{now, ps, n.ifaces}
+	l.networks[pos] = networkCache{now, n}
 	return n
 }
 
-// drawersAt reads the drawers at ps; ok is false when one is gone.
-func drawersAt(tx *world.Tx, ps []cube.Pos) ([]storageDrawer, bool) {
-	out := make([]storageDrawer, 0, len(ps))
-	for _, p := range ps {
-		d, ok := tx.Block(p).(Drawer)
-		if !ok {
-			return nil, false
-		}
-		out = append(out, storageDrawer{p, d})
-	}
-	return out, true
-}
-
-// networkCache is the drawer and interface positions of a controller found
-// at a tick. The drawer values are always read again.
 type networkCache struct {
-	tick   int64
-	pos    []cube.Pos
-	ifaces []cube.Pos
+	tick int64
+	network
 }
 
 // interfaceCache is the controller of a drawer interface found at a tick.
@@ -143,17 +158,16 @@ func findNetwork(tx *world.Tx, pos cube.Pos) network {
 			if seen[next] || !within(next, pos, controllerReach) {
 				continue
 			}
+			seen[next] = true
 			switch b := tx.Block(next).(type) {
 			case Drawer:
-				seen[next] = true
-				n.drawers = append(n.drawers, storageDrawer{next, b})
+				n.drawers = append(n.drawers, next)
 				queue = append(queue, next)
 			case machine.Machine:
 				switch b.Kind {
 				case machine.KindDrawerController:
 					return network{}
 				case machine.KindDrawerTrim, machine.KindDrawerInterface:
-					seen[next] = true
 					queue = append(queue, next)
 					if b.Kind == machine.KindDrawerInterface {
 						n.ifaces = append(n.ifaces, next)
@@ -162,7 +176,7 @@ func findNetwork(tx *world.Tx, pos cube.Pos) network {
 			}
 		}
 	}
-	sort.SliceStable(n.drawers, func(i, j int) bool { return distSq(n.drawers[i].Pos, pos) < distSq(n.drawers[j].Pos, pos) })
+	sort.SliceStable(n.drawers, func(i, j int) bool { return distSq(n.drawers[i], pos) < distSq(n.drawers[j], pos) })
 	return n
 }
 
@@ -258,10 +272,10 @@ func ControllerInsertHeld(tx *world.Tx, pos cube.Pos, st item.Stack) int {
 }
 
 func controllerInsertPasses(tx *world.Tx, pos cube.Pos, st item.Stack, passes int) int {
-	net := Network(tx, pos)
+	net := liveDrawers(tx, pos)
 	taken := 0
 	for pass := 0; pass < passes && taken < st.Count(); pass++ {
-		for _, sd := range net {
+		for sd := range net {
 			if taken >= st.Count() {
 				break
 			}
@@ -281,7 +295,7 @@ func controllerInsertPasses(tx *world.Tx, pos cube.Pos, st item.Stack, passes in
 
 // ControllerPeek returns the first stack in the network that want accepts.
 func ControllerPeek(tx *world.Tx, pos cube.Pos, want func(item.Stack) bool) item.Stack {
-	for _, sd := range Network(tx, pos) {
+	for sd := range liveDrawers(tx, pos) {
 		if sd.D.Count > 0 && (want == nil || want(sd.D.Item)) {
 			return sd.D.Item.Grow(int(min(sd.D.Count, int64(sd.D.Item.MaxCount()))) - sd.D.Item.Count())
 		}
@@ -293,7 +307,7 @@ func ControllerPeek(tx *world.Tx, pos cube.Pos, want func(item.Stack) bool) item
 func ControllerExtract(tx *world.Tx, pos cube.Pos, st item.Stack, n int) item.Stack {
 	var out item.Stack
 	got := 0
-	for _, sd := range Network(tx, pos) {
+	for sd := range liveDrawers(tx, pos) {
 		if got >= n {
 			break
 		}
@@ -318,26 +332,46 @@ type Entry struct {
 	Count int64
 }
 
-func Contents(tx *world.Tx, pos cube.Pos) ([]Entry, int) {
-	net := Network(tx, pos)
-	var list []Entry
-	for _, sd := range net {
-		if sd.D.Count == 0 {
-			continue
-		}
-		merged := false
-		for i := range list {
-			if list[i].Item.Comparable(sd.D.Item) {
-				list[i].Count += sd.D.Count
-				merged = true
-			}
-		}
-		if !merged {
-			list = append(list, Entry{sd.D.Item, sd.D.Count})
+// RangeContents visits non-empty drawers without merging or sorting them.
+// Returning false stops the scan. The result counts visited drawers.
+func RangeContents(tx *world.Tx, pos cube.Pos, yield func(item.Stack, int64) bool) int {
+	drawers := 0
+	for sd := range liveDrawers(tx, pos) {
+		drawers++
+		if sd.D.Count > 0 && !yield(sd.D.Item, sd.D.Count) {
+			break
 		}
 	}
+	return drawers
+}
+
+func Contents(tx *world.Tx, pos cube.Pos) ([]Entry, int) {
+	// Narrow comparisons by identity, but always check Comparable for
+	// collisions (e.g. different tag types with the same printed value).
+	type bucket struct {
+		name, custom, data string
+		meta               int16
+	}
+	index := map[bucket][]int{}
+	var list []Entry
+	drawers := RangeContents(tx, pos, func(st item.Stack, count int64) bool {
+		name, meta := st.Item().EncodeItem()
+		key := bucket{name: name, meta: meta, custom: st.CustomName()}
+		if data := st.Values(); len(data) > 0 {
+			key.data = fmt.Sprint(data)
+		}
+		for _, i := range index[key] {
+			if list[i].Item.Comparable(st) {
+				list[i].Count += count
+				return true
+			}
+		}
+		index[key] = append(index[key], len(list))
+		list = append(list, Entry{st, count})
+		return true
+	})
 	sort.SliceStable(list, func(i, j int) bool { return list[i].Count > list[j].Count })
-	return list, len(net)
+	return list, drawers
 }
 
 // Lines are the WAILA lines of a controller or drawer interface.
@@ -422,6 +456,16 @@ const (
 
 // Sort returns list sorted by o, names in lang.
 func Sort(lang string, list []Entry, o storageOrder) []Entry {
+	if o == OrderCountAsc || o == OrderCountDesc {
+		sorted := slices.Clone(list)
+		slices.SortStableFunc(sorted, func(a, b Entry) int {
+			if o == OrderCountAsc {
+				return cmp.Compare(a.Count, b.Count)
+			}
+			return cmp.Compare(b.Count, a.Count)
+		})
+		return sorted
+	}
 	type named struct {
 		Entry
 		name string
@@ -432,8 +476,6 @@ func Sort(lang string, list []Entry, o storageOrder) []Entry {
 	}
 	slices.SortStableFunc(out, func(a, b named) int {
 		switch o {
-		case OrderCountAsc:
-			return cmp.Compare(a.Count, b.Count)
 		case OrderNameAsc:
 			return strings.Compare(a.name, b.name)
 		case OrderNameDesc:

@@ -100,3 +100,64 @@ func TestLabelBatched(t *testing.T) {
 		}
 	})
 }
+
+func BenchmarkLargeDrawer(b *testing.B) {
+	s := perfSession(b)
+	ctl := cube.Pos{0, 64, 0}
+	s.World.Do(func(tx *world.Tx) {
+		tx.SetBlock(ctl, machine.New(machine.KindDrawerController), nil)
+		for i := range 512 {
+			st := item.NewStack(block.Cobblestone{}, 1).WithValue("variant", int32(i))
+			tx.SetBlock(cube.Pos{1 + i%8, 64 + i/8%8, i / 64}, Drawer{Facing: cube.South, Item: st, Count: 64}, nil)
+		}
+		if len(Network(tx, ctl)) != 512 {
+			b.Fatal("incomplete network")
+		}
+		b.Run("Contents", func(b *testing.B) {
+			for b.Loop() {
+				if list, _ := Contents(tx, ctl); len(list) != 512 {
+					b.Fatal(len(list))
+				}
+			}
+		})
+		b.Run("Peek64", func(b *testing.B) {
+			for b.Loop() {
+				for range 64 {
+					if ControllerPeek(tx, ctl, nil).Count() != 64 {
+						b.Fatal("peek")
+					}
+				}
+			}
+		})
+		b.Run("Discover", func(b *testing.B) {
+			for b.Loop() {
+				invalidateNetworks(s)
+				ControllerPeek(tx, ctl, nil)
+			}
+		})
+	})
+}
+
+func TestDrawerBucketsKeepDistinctTagsAndMergeEqualStacks(t *testing.T) {
+	s := perfSession(t)
+	s.World.Do(func(tx *world.Tx) {
+		ctl := cube.Pos{0, 64, 0}
+		tx.SetBlock(ctl, machine.New(machine.KindDrawerController), nil)
+		a := item.NewStack(block.Stone{}, 1).WithValue("n", int32(1))
+		b := item.NewStack(block.Stone{}, 1).WithValue("n", "1")
+		for i, st := range []item.Stack{a, b, a} {
+			tx.SetBlock(cube.Pos{i + 1, 64, 0}, Drawer{Facing: cube.South, Item: st, Count: 20}, nil)
+		}
+		list, n := Contents(tx, ctl)
+		if n != 3 || len(list) != 2 || list[0].Count != 40 || list[1].Count != 20 {
+			t.Fatal(list)
+		}
+		if got := ControllerExtract(tx, ctl, a, 35); got.Count() != 35 {
+			t.Fatal(got)
+		}
+		list, _ = Contents(tx, ctl)
+		if len(list) != 2 || list[0].Count != 20 || !list[0].Item.Comparable(b) || list[1].Count != 5 {
+			t.Fatal(list)
+		}
+	})
+}
