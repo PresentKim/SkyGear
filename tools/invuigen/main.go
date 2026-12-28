@@ -1459,13 +1459,18 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	}
 	// The client rejects collection_index on an image, so the slot's index
 	// goes on a panel around the box.
-	d["plane_corner"] = with(panel([]any{"100%c", "100%c"},
-		obj{"b": box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(invui.SlotBody)}}},
-			obj{"anchor_from": "top_left", "anchor_to": "top_left"})},
-	), obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{8, 8}, "bindings": shown(filled)})
-
+	corner := func(name, anchor string, slot, x int) obj {
+		d[name] = with(panel([]any{"100%c", "100%c"},
+			obj{"b": box(obj{"type": "stack_panel", "orientation": "horizontal", "size": []any{"100%c", "100%cm"}, "controls": []any{obj{"t": text(slot)}}},
+				obj{"anchor_from": anchor, "anchor_to": anchor})},
+		), obj{"anchor_from": "top_left", "anchor_to": "top_left", "bindings": shown(filled)})
+		return with(slots("vertical", []any{"100%c", "100%c"}, []any{at("g", name, slot, nil)}), obj{"offset": []any{x, 8}, "anchor_from": anchor, "anchor_to": anchor})
+	}
 	d["plane_action"] = with(panel([]any{40, 14},
-		obj{"b": press(button([]any{40, 14}, btnTex, btnHover, btnPress, false), "")},
+		obj{"b": press(button([]any{40, 14}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
+		// Consume clicks over a locked action so the map beneath it cannot move.
+		obj{"block": press(button([]any{40, 14}, "", "", "", false), has(invui.KindStatic))},
+		obj{"off": image(btnTex, []any{40, 14}, 1, obj{"alpha": 0.4, "bindings": shown(has(invui.KindStatic))})},
 		obj{"i": with(panel([]any{10, 10}, obj{"i": icon(10)}), obj{"layer": 3, "offset": []any{2, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		obj{"l": faceLabel(light, 0.8, []any{25, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{14, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 	), obj{"bindings": shown(filled)})
@@ -1482,7 +1487,8 @@ func planeDefs(d obj, keyButton func(string) obj) {
 
 	d["plane_page"] = panel([]any{"100%", "100%"},
 		obj{"square": square},
-		obj{"corner": with(slots("vertical", []any{"100% - 8px", "100% - 8px"}, []any{at("g", "plane_corner", invui.SlotBody, nil)}), obj{"offset": []any{8, 8}, "anchor_from": "top_left", "anchor_to": "top_left"})},
+		obj{"corner": corner("plane_corner", "top_left", invui.SlotBody, 8)},
+		obj{"legend": corner("plane_legend", "top_right", invui.SlotTitle, -8)},
 		obj{"bottom": bottom},
 		ref("arrow_keys", "arrow_keys", nil),
 		obj{"ok": slots("vertical", []any{1, 1}, []any{obj{"b": with(keyButton("button.menu_ok"), obj{"collection_index": ix(invui.RowBtn0 + invui.PlaneOK)})}})},

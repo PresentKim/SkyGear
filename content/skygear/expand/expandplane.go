@@ -27,11 +27,23 @@ const expandPlaneReach = invui.PlaneSize / 2
 
 // showExpandPlane shows p the expansion screen for e.
 func showExpandPlane(s *core.Session, p *player.Player, e *expansion) {
+	ui.PlaneMenu(p, expansionPlane(s, p, e))
+}
+
+func expansionPlane(s *core.Session, p *player.Player, e *expansion) ui.Plane {
 	lang := i18n.Of(p)
 	t := e.Target
 	cx, cz := float64(t[0])*16+8, float64(t[1])*16+8
 	buyable := island.Purchasable(s)
 	cost := island.ChunkCost(len(island.StateOf(s).Chunks))
+	price, short := costLine(lang, p, cost)
+	hover := i18n.T(lang, "expand.plane.hover")
+	describe := func(c island.ChunkPos) string {
+		if short && slices.Contains(buyable, c) {
+			return i18n.T(lang, "expand.plane.eligible")
+		}
+		return ChunkLabel(s, lang, c, buyable)
+	}
 	r := int32(island.Radius)
 	var spots []ui.PlaneSpot
 	for dz := int32(-expandPlaneReach); dz <= expandPlaneReach; dz++ {
@@ -40,7 +52,7 @@ func showExpandPlane(s *core.Session, p *player.Player, e *expansion) {
 			if c[0] < -r || c[0] > r || c[1] < -r || c[1] > r {
 				continue
 			}
-			sp := ui.PlaneSpot{X: float64(c[0])*16 - cx, Z: float64(c[1])*16 - cz, W: 16, H: 16, On: c == t, Tip: ChunkLabel(s, lang, c, buyable)}
+			sp := ui.PlaneSpot{X: float64(c[0])*16 - cx, Z: float64(c[1])*16 - cz, W: 16, H: 16, On: c == t, Tip: fmt.Sprintf("%s  §fX %d  Z %d\n%s", hover, c[0], c[1], describe(c))}
 			if c != t {
 				sp.Run = func(p *player.Player, tx *world.Tx) {
 					if e, ok := Of(s, p); ok && tx.World() == s.World {
@@ -52,21 +64,25 @@ func showExpandPlane(s *core.Session, p *player.Player, e *expansion) {
 			spots = append(spots, sp)
 		}
 	}
-	corner := fmt.Sprintf(i18n.T(lang, "expand.plane.owned"), len(island.StateOf(s).Chunks)) + "\n" + costLine(lang, p, cost)
+	corner := fmt.Sprintf(i18n.T(lang, "expand.plane.owned"), len(island.StateOf(s).Chunks)) + "\n" + price
 	var actions []ui.Option
 	keys := map[ui.Key]func(p *player.Player, tx *world.Tx){
 		ui.KeyUp: Step(s, 0, -1), ui.KeyDown: Step(s, 0, 1), ui.KeyLeft: Step(s, -1, 0), ui.KeyRight: Step(s, 1, 0),
 	}
 	if slices.Contains(buyable, t) {
-		buy := func(p *player.Player, tx *world.Tx) {
-			island.Buy(s, p, tx, t)
-			if e, ok := Of(s, p); ok {
-				DrawMap(s, p, e, true)
-				showExpandPlane(s, p, e)
+		if short {
+			actions = append(actions, ui.Option{Label: i18n.T(lang, "expand.plane.disabled"), Icon: formicon.Locked})
+		} else {
+			buy := func(p *player.Player, tx *world.Tx) {
+				if current, ok := Of(s, p); ok && current == e && e.Target == t && tx.World() == s.World {
+					island.Buy(s, p, tx, t)
+					DrawMap(s, p, e, true)
+					showExpandPlane(s, p, e)
+				}
 			}
+			actions = append(actions, s.Opt(i18n.T(lang, "expand.plane.buy"), formicon.Island, buy))
+			keys[ui.KeyOK] = buy
 		}
-		actions = append(actions, s.Opt(i18n.T(lang, "expand.plane.buy"), formicon.Island, buy))
-		keys[ui.KeyOK] = buy
 	}
 	leave := func(p *player.Player, tx *world.Tx) {
 		if tx.World() == s.World {
@@ -74,7 +90,11 @@ func showExpandPlane(s *core.Session, p *player.Player, e *expansion) {
 		}
 	}
 	actions = append(actions, s.Opt(i18n.T(lang, "expand.plane.leave"), formicon.Back, leave))
-	ui.PlaneMenu(p, ui.Plane{FOV: expandMapFOV, Distance: expandMapCameraHeight, Spots: spots, Info: ChunkLabel(s, lang, t, buyable), Actions: actions, Corner: corner, Close: leave, Keys: keys})
+	return ui.Plane{
+		FOV: expandMapFOV, Distance: expandMapCameraHeight, Spots: spots,
+		Info:   fmt.Sprintf("%s  §fX %d  Z %d  §7· %s", i18n.T(lang, "expand.plane.selected"), t[0], t[1], describe(t)),
+		Legend: i18n.T(lang, "expand.plane.legend"), Actions: actions, Corner: corner, Close: leave, Keys: keys,
+	}
 }
 
 // Step moves the selection of the expansion screen by dx, dz chunks
@@ -103,10 +123,14 @@ func ChunkLabel(s *core.Session, lang string, c island.ChunkPos, buyable []islan
 
 // costLine is the price of the next chunk and how much of it the player
 // holds, compressed cobblestone counted as the cobblestone it is worth.
-func costLine(lang string, p *player.Player, cost progress.Requirement) string {
+func costLine(lang string, p *player.Player, cost progress.Requirement) (string, bool) {
 	have, compressed := island.Worth(p.Inventory(), cost.Item)
+	line := i18n.T(lang, "expand.plane.cost", island.CostText(lang, cost), textfmt.Int(int64(have)))
 	if compressed > 0 {
-		return fmt.Sprintf(i18n.T(lang, "expand.plane.costCompact"), island.CostText(lang, cost), textfmt.Int(int64(have)), textfmt.Int(int64(compressed)))
+		line += "\n" + i18n.T(lang, "expand.plane.costCompact", textfmt.Int(int64(compressed)))
 	}
-	return fmt.Sprintf(i18n.T(lang, "expand.plane.cost"), island.CostText(lang, cost), textfmt.Int(int64(have)))
+	if missing := cost.Count - have; missing > 0 {
+		return line + "\n" + i18n.T(lang, "expand.plane.missing", textfmt.Int(int64(missing))), true
+	}
+	return line, false
 }

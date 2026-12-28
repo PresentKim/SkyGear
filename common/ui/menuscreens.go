@@ -409,6 +409,9 @@ func radialPage(v radialData) *menuPage {
 // camera is cell d of the square from its middle.
 func planePage(v planeData) *menuPage {
 	pg := newMenuPage(invui.KeyPlane)
+	if v.Legend != "" {
+		pg.text(invui.SlotTitle, "§r"+i18n.Plain(v.Legend))
+	}
 	if v.Corner != "" {
 		pg.text(invui.SlotBody, "§r"+i18n.Plain(v.Corner))
 	}

@@ -18540,6 +18540,20 @@
     "controls": [
       {
         "b": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not ((#hover_text - '§z§a') = #hover_text))",
+              "target_property_name": "#visible"
+            }
+          ],
           "controls": [
             {
               "s": {
@@ -18672,6 +18686,146 @@
             14
           ],
           "type": "panel"
+        }
+      },
+      {
+        "block": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not ((#hover_text - '§z§s') = #hover_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "s": {
+                "collection_name": "container_items",
+                "controls": [
+                  {
+                    "b": {
+                      "$sg_latch": "$press_latch",
+                      "bindings": [
+                        {
+                          "binding_collection_name": "container_items",
+                          "binding_type": "collection_details"
+                        }
+                      ],
+                      "button_mappings": [
+                        {
+                          "consume_event": false,
+                          "from_button_id": "button.menu_select",
+                          "mapping_type": "pressed",
+                          "to_button_id": "button.container_auto_place_one"
+                        },
+                        {
+                          "consume_event": false,
+                          "from_button_id": "button.menu_ok",
+                          "mapping_type": "pressed",
+                          "to_button_id": "button.container_auto_place_one"
+                        },
+                        {
+                          "mapping_type": "pressed",
+                          "to_button_id": "button.container_slot_hovered"
+                        }
+                      ],
+                      "collection_index": "$press_index",
+                      "controls": [
+                        {
+                          "default": {
+                            "controls": [],
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "type": "panel"
+                          }
+                        },
+                        {
+                          "hover": {
+                            "controls": [],
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "type": "panel"
+                          }
+                        },
+                        {
+                          "pressed": {
+                            "controls": [],
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "type": "panel"
+                          }
+                        }
+                      ],
+                      "default_control": "default",
+                      "focus_enabled": false,
+                      "focus_magnet_enabled": false,
+                      "hover_control": "hover",
+                      "pressed_control": "pressed",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "sound_name": "random.click",
+                      "sound_pitch": 1,
+                      "sound_volume": 1,
+                      "type": "button"
+                    }
+                  }
+                ],
+                "orientation": "vertical",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "type": "stack_panel"
+              }
+            }
+          ],
+          "layer": 1,
+          "size": [
+            40,
+            14
+          ],
+          "type": "panel"
+        }
+      },
+      {
+        "off": {
+          "alpha": 0.4,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not ((#hover_text - '§z§s') = #hover_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "layer": 1,
+          "size": [
+            40,
+            14
+          ],
+          "texture": "textures/ui/sg/button",
+          "type": "image"
         }
       },
       {
@@ -19090,9 +19244,80 @@
         }
       }
     ],
-    "offset": [
-      8,
-      8
+    "size": [
+      "100%c",
+      "100%c"
+    ],
+    "type": "panel"
+  },
+  "plane_legend": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "controls": [
+            {
+              "c": {
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "controls": [
+                  {
+                    "t": {
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "t@sg_menu.plane_text": {
+                            "$sg_latch": "sg_latch_1",
+                            "collection_index": 1
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        "100%c",
+                        "100%c"
+                      ],
+                      "type": "stack_panel"
+                    }
+                  }
+                ],
+                "orientation": "horizontal",
+                "size": [
+                  "100%c",
+                  "100%cm"
+                ],
+                "type": "stack_panel"
+              }
+            }
+          ],
+          "layer": 10,
+          "size": [
+            "100%c + 10px",
+            "100%cm + 6px"
+          ],
+          "texture": "textures/ui/sg/launcher_button",
+          "type": "image"
+        }
+      }
     ],
     "size": [
       "100%c",
@@ -19912,8 +20137,33 @@
           ],
           "orientation": "vertical",
           "size": [
-            "100% - 8px",
-            "100% - 8px"
+            "100%c",
+            "100%c"
+          ],
+          "type": "stack_panel"
+        }
+      },
+      {
+        "legend": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "g@sg_menu.plane_legend": {
+                "$sg_latch": "sg_latch_1",
+                "collection_index": 1
+              }
+            }
+          ],
+          "offset": [
+            -8,
+            8
+          ],
+          "orientation": "vertical",
+          "size": [
+            "100%c",
+            "100%c"
           ],
           "type": "stack_panel"
         }

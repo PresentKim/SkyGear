@@ -28,6 +28,8 @@ type Plane struct {
 	Actions []Option
 	// Corner is the text of a panel at the top left (none: no panel).
 	Corner string
+	// Legend is the optional key at the top right.
+	Legend string
 	// Close runs when the player closes the screen (Esc).
 	Close func(p *player.Player, tx *world.Tx)
 	// Keys are what the keys of the keyboard do (none: a key moves the
@@ -46,7 +48,7 @@ func PlaneMenu(p *player.Player, v Plane) {
 	for _, k := range keyOrder {
 		l.key(k, v.Keys[k])
 	}
-	d := planeData{FOV: v.FOV, Dist: v.Distance, Spots: make([]dSpot, 0, len(v.Spots)), Info: v.Info, Corner: v.Corner}
+	d := planeData{FOV: v.FOV, Dist: v.Distance, Spots: make([]dSpot, 0, len(v.Spots)), Info: v.Info, Corner: v.Corner, Legend: v.Legend}
 	for _, sp := range v.Spots {
 		d.Spots = append(d.Spots, dSpot{ID: l.id(sp.Run), At: [4]float64{sp.X, sp.Z, sp.W, sp.H}, On: sp.On, Tip: sp.Tip})
 	}
@@ -62,6 +64,7 @@ type planeData struct {
 	Info    string    `json:"info"`
 	Actions []dButton `json:"actions"`
 	Corner  string    `json:"corner"`
+	Legend  string    `json:"legend,omitempty"`
 }
 
 // dSpot is a button over a place of the ground: its rectangle in blocks
