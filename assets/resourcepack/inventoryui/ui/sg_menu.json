@@ -650,7 +650,7 @@
                 "layer": 5,
                 "size": [
                   76,
-                  50
+                  44
                 ],
                 "texture": "textures/ui/sg/frame2",
                 "type": "image"
@@ -787,7 +787,7 @@
                 "layer": 1,
                 "size": [
                   72,
-                  46
+                  40
                 ],
                 "type": "panel"
               }
@@ -817,7 +817,7 @@
                 "layer": 2,
                 "size": [
                   72,
-                  46
+                  40
                 ],
                 "texture": "textures/ui/sg/button",
                 "type": "image"
@@ -837,16 +837,16 @@
                             "$sg_latch": "$icon_latch",
                             "collection_index": "$icon_index",
                             "size": [
-                              22,
-                              22
+                              15,
+                              15
                             ]
                           }
                         }
                       ],
                       "orientation": "vertical",
                       "size": [
-                        22,
-                        22
+                        15,
+                        15
                       ],
                       "type": "stack_panel"
                     }
@@ -881,12 +881,12 @@
                 ],
                 "layer": 3,
                 "offset": [
-                  2,
-                  8
+                  0,
+                  4
                 ],
                 "size": [
-                  22,
-                  22
+                  15,
+                  15
                 ],
                 "type": "panel"
               }
@@ -919,7 +919,7 @@
                 "localize": false,
                 "offset": [
                   0,
-                  33
+                  20
                 ],
                 "shadow": true,
                 "size": [
@@ -934,7 +934,7 @@
           ],
           "size": [
             76,
-            50
+            44
           ],
           "type": "panel"
         }
@@ -997,7 +997,7 @@
           ],
           "size": [
             76,
-            13
+            11
           ],
           "type": "panel"
         }

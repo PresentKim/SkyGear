@@ -734,17 +734,17 @@ func defs() obj {
 	// slots are drawn by the row list instead.
 	isCard := "(((#hover_text - '" + invui.KindText + "') = #hover_text) and ((#hover_text - '" + invui.FamRow + "') = #hover_text))"
 	d["card_cell"] = with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{76, "100%c"}, "controls": []any{
-		obj{"card": with(panel([]any{76, 50},
-			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
-			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
-			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22},
-				obj{"i": icon(22)},
+		obj{"card": with(panel([]any{76, 44},
+			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 44}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
+			obj{"b": press(button([]any{72, 40}, btnTex, btnHover, btnPress, false), "")},
+			obj{"dim": image(btnTex, []any{72, 40}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
+			obj{"i": with(panel([]any{15, 15},
+				obj{"i": icon(15)},
 				obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "ignored": "$no_badge", "offset": []any{4, 2}, "anchor_from": "bottom_right", "anchor_to": "bottom_right"})},
-			), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 33}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+			), obj{"layer": 3, "offset": []any{0, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 20}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
-		obj{"heading": with(panel([]any{76, 13},
+		obj{"heading": with(panel([]any{76, 11},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindText))})},
 	}}, obj{"$no_badge|default": true, "$badge_index|default": 0, "bindings": shown(filled)})
