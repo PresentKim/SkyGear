@@ -187,8 +187,8 @@ func TestLinkedChestRows(t *testing.T) {
 	if !strings.Contains(text, `"cell@common.container_item"`) || !strings.Contains(text, `"$item_collection_name": "combined_hotbar_and_inventory_items"`) {
 		t.Fatal("linked storage must use interactive combined inventory slots")
 	}
-	if len(ui.Rows.Controls) != 42 {
-		t.Fatal("expected 42 full rows")
+	if len(ui.Rows.Controls) != 18 {
+		t.Fatal("expected 18 full rows")
 	}
 	for i, row := range ui.Rows.Controls {
 		r := row[fmt.Sprintf("r%d@sg_linked.row", i)]
@@ -197,7 +197,7 @@ func TestLinkedChestRows(t *testing.T) {
 			t.Fatalf("invalid linked row %d: %+v", i, r)
 		}
 	}
-	for _, n := range []int{27, 54, 81, 108, 126} {
+	for _, n := range []int{27, 54} {
 		if !strings.Contains(text, fmt.Sprintf("'sg_linked_%d'", n)) {
 			t.Errorf("missing capacity %d", n)
 		}

@@ -24,19 +24,27 @@ func TestInventoryControls(t *testing.T) {
 			tx.SetBlock(table.Side(side), block.NewChest(), nil)
 		}
 		tx.SetBlock(table.Side(cube.FaceUp), block.NewChest(), nil)
-		ext := linkedInventory(inventoryLayout())
-		if got := ext(tx, &table)[1].Icon.CustomName(); got != "sg_linked_126" {
-			t.Fatalf("capped empty chest marker %q", got)
+		ext := linkedInventory()
+		for _, face := range []cube.Face{cube.FaceUp, cube.FaceNorth, cube.FaceSouth, cube.FaceWest, cube.FaceEast} {
+			pos := table.Side(face)
+			chest := tx.Block(pos).(block.Chest).Inventory(tx, pos)
+			slots := ext(tx, &table)
+			if len(slots) != 29 || slots[1].Icon.CustomName() != "sg_linked_27_"+face.String() {
+				t.Fatalf("expected only the %s chest, got %d slots and %q", face, len(slots), slots[1].Icon.CustomName())
+			}
+			for i, slot := range slots[2:] {
+				if slot.Inventory != chest || slot.Slot != i {
+					t.Fatalf("wrong inventory or index for %s slot %d", face, i)
+				}
+			}
+			if face == cube.FaceNorth {
+				tx.SetBlock(pos.Side(cube.FaceUp), block.Dirt{}, nil)
+			} else {
+				tx.SetBlock(pos, nil, nil)
+			}
 		}
-		if n := len(ext(tx, &table)); n != 128 {
-			t.Fatalf("buttons and capped sources: %d", n)
-		}
-		tx.SetBlock(table.Side(cube.FaceNorth).Side(cube.FaceUp), block.Dirt{}, nil)
-		if n := len(ext(tx, &table)); n != 110 {
+		if n := len(ext(tx, &table)); n != 2 {
 			t.Fatalf("blocked chest: %d", n)
-		}
-		if got := ext(tx, &table)[1].Icon.CustomName(); got != "sg_linked_108" {
-			t.Fatalf("blocked lid marker %q", got)
 		}
 		if got := ext(tx, nil)[1].Icon.CustomName(); got != "" {
 			t.Fatalf("stale marker after closing %q", got)

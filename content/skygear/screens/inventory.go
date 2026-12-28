@@ -18,34 +18,39 @@ import (
 )
 
 // Keep button indices in sync with sg_quick.json.
-func inventoryLayout() *invext.Layout {
+func linkedInventory() session.InventoryExtension {
 	var l invext.Layout
-	icon := machine.Button{Icon: "sort"}
-	l.Button(36, icon, func(_ *world.Tx, c session.Controllable) { handwork.SortBackpack(c.(*player.Player)) })
-	l.Button(37, icon, sortOpen)
-	l.Crafting(l.Next(), 126, adjacentChests)
-	return &l
-}
-
-// The container sort button is unused at a workbench. Publish the live
-// capacity there so empty slots still render, without reserving another slot.
-// A change in tail length already triggers a full inventory update.
-func linkedInventory(layout *invext.Layout) session.InventoryExtension {
-	base := layout.New()
+	sortIcon := machine.Button{Icon: "sort"}
+	l.Button(36, sortIcon, func(_ *world.Tx, c session.Controllable) { handwork.SortBackpack(c.(*player.Player)) })
+	l.Button(37, sortIcon, sortOpen)
+	// Keep the selected face per player. Resolve it and the physical slots
+	// in the same transaction, including when two chests have equal size.
+	var face cube.Face
+	l.Crafting(l.Next(), 54, func(tx *world.Tx, table cube.Pos) []*inventory.Inventory {
+		inv, side := adjacentChest(tx, table)
+		face = side
+		if inv == nil {
+			return nil
+		}
+		return []*inventory.Inventory{inv}
+	})
+	base := l.New()
 	const marker = 37 - invext.First
 	buttons := base(nil, nil)
 	original := buttons[marker].Icon
 	icon := original
 	last := 0
+	var lastFace cube.Face
 	return func(tx *world.Tx, table *cube.Pos) []session.ExtendedSlot {
 		slots := base(tx, table)
 		n := len(slots) - len(buttons)
-		if n != last {
+		if n != last || (n > 0 && face != lastFace) {
 			icon = original
 			if n > 0 {
-				icon = original.WithCustomName("sg_linked_" + strconv.Itoa(n))
+				// refreshTail compares network IDs, which renaming alone preserves.
+				icon = original.Grow(0).WithCustomName("sg_linked_" + strconv.Itoa(n) + "_" + face.String())
 			}
-			last = n
+			last, lastFace = n, face
 		}
 		slots[marker].Icon = icon
 		return slots
@@ -53,9 +58,8 @@ func linkedInventory(layout *invext.Layout) session.InventoryExtension {
 }
 
 func subscribeInventory() {
-	layout := inventoryLayout()
 	core.Join.On(core.Normal, "screens.inventory", func(e core.Presence) {
-		sghook.Session(e.P).SetInventoryExtension(e.Tx, linkedInventory(layout))
+		sghook.Session(e.P).SetInventoryExtension(e.Tx, linkedInventory())
 	})
 	core.Leave.On(core.Normal, "screens.inventory", func(e core.Presence) {
 		sghook.Session(e.P).SetInventoryExtension(e.Tx, nil)
@@ -83,16 +87,16 @@ func sortOpen(tx *world.Tx, c session.Controllable) {
 	}
 }
 
-func adjacentChests(tx *world.Tx, table cube.Pos) []*inventory.Inventory {
+func adjacentChest(tx *world.Tx, table cube.Pos) (*inventory.Inventory, cube.Face) {
 	s, ok := core.Of(tx)
 	if !ok || !island.CanBuild(s, table) {
-		return nil
+		return nil, 0
 	}
 	if _, ok := tx.Block(table).(block.CraftingTable); !ok {
-		return nil
+		return nil, 0
 	}
-	var out []*inventory.Inventory
-	for _, face := range cube.Faces() {
+	// Face constants are ordered differently from the clockwise Faces().
+	for face := cube.FaceDown; face <= cube.FaceEast; face++ {
 		pos := table.Side(face)
 		chest, ok := tx.Block(pos).(block.Chest)
 		if !ok || !accessible(s, tx, pos) {
@@ -113,9 +117,9 @@ func adjacentChests(tx *world.Tx, table cube.Pos) []*inventory.Inventory {
 				continue
 			}
 		}
-		out = append(out, inv)
+		return inv, face
 	}
-	return out
+	return nil, 0
 }
 
 func accessible(s *core.Session, tx *world.Tx, pos cube.Pos) bool {
