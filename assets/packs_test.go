@@ -248,6 +248,10 @@ func TestTerminalDisplayNames(t *testing.T) {
 	readJSON(t, sub(t, "skygear"), "ui/sg_terminal.json", &ui)
 	seen := map[string]bool{}
 	for list, root := range map[string]node{"list": ui.List, "lost_list": ui.Lost} {
+		action := "take@sg_terminal.take"
+		if list == "lost_list" {
+			action = "take@sg_terminal.recover"
+		}
 		rows := root.Controls
 		if len(rows) == 0 {
 			t.Fatal("missing rows in", list)
@@ -264,7 +268,7 @@ func TestTerminalDisplayNames(t *testing.T) {
 				}
 				display := parts[0]["s"].Controls
 				show := display[1]["show@sg_terminal.show"]
-				take := parts[1]["t"].Controls[0]["take@sg_terminal.take"]
+				take := parts[1]["t"].Controls[0][action]
 				reader, ok := display[0][show.Latch+"@sg_menu.latch"]
 				if !ok || seen[show.Latch] || reader.Index != show.Index || take.Latch != show.Latch {
 					t.Fatalf("%s row %d column %d: display and tooltip must share a unique display slot reader", list, i, j)

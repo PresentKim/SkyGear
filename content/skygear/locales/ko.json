@@ -2652,6 +2652,7 @@
  "menu.help": "도움말",
  "menu.cosmetics": "§e칭호·치장",
  "menu.friends": "§b친구",
+ "lost.tip": "§7총 %d개 · 클릭 시 한 묶음\n§7우클릭 1개 · Shift+클릭 최대한 회수",
  "lost.title": "분실물 보관함",
  "menu.title": "스카이기어",
  "sidebar.time.min": "%d분",

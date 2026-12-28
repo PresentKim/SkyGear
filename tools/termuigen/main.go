@@ -88,9 +88,29 @@ func main() {
 		"$highlight_control": "sg_terminal.take_hover",
 	}
 
-	d["list"] = kindList(termlayout.Kinds, termlayout.Take0, termlayout.Show0)
+	// Lost-and-found only routes to the backpack. Do not inherit the
+	// vanilla cursor pickup, swap or drag mappings from the terminal.
+	d["recover"] = obj{
+		"type": "button", "size": []any{18, 18}, "layer": 3,
+		"focus_enabled": true, "focus_magnet_enabled": true,
+		"default_control": "idle", "hover_control": "hover", "pressed_control": "pressed",
+		"controls": []any{obj{"idle@sg_terminal.none": obj{}}, obj{"hover@sg_terminal.take_hover": obj{}}, obj{"pressed@common.highlight_slot": obj{}}},
+		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
+		"button_mappings": []any{
+			obj{"from_button_id": "button.menu_select", "to_button_id": "button.container_auto_place", "mapping_type": "pressed"},
+			obj{"from_button_id": "button.menu_ok", "to_button_id": "button.container_auto_place", "mapping_type": "focused"},
+			obj{"from_button_id": "button.menu_secondary_select", "to_button_id": "button.container_auto_place_one", "mapping_type": "pressed"},
+			obj{"from_button_id": "button.controller_select", "to_button_id": "button.container_auto_place_one", "mapping_type": "pressed"},
+			obj{"from_button_id": "button.controller_secondary_select", "to_button_id": "button.drop_one", "mapping_type": "pressed"},
+			// Shift-click sends a distinct signal even when the backpack is full.
+			// lostHandler cancels the drop and transfers the aggregate instead.
+			obj{"from_button_id": "button.menu_auto_place", "to_button_id": "button.drop_one", "mapping_type": "pressed"},
+			obj{"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"},
+		},
+	}
+	d["list"] = kindList(termlayout.Kinds, termlayout.Take0, termlayout.Show0, "take")
 	// Lost-and-found has six fixed rows, without inserts or terminal controls.
-	d["lost_list"] = kindList(54, 0, 54)
+	d["lost_list"] = kindList(54, 0, 54, "recover")
 
 	// The insert slots, all at the middle of the list, where what is put in
 	// flies.
@@ -164,7 +184,7 @@ func with(o obj, props obj) obj {
 	return o
 }
 
-func kindList(kinds, take0, show0 int) obj {
+func kindList(kinds, take0, show0 int, action string) obj {
 	rows := []any{}
 	for r := 0; r*columns < kinds; r++ {
 		cells := []any{}
@@ -179,7 +199,7 @@ func kindList(kinds, take0, show0 int) obj {
 			if c >= columns/2 {
 				from, to, dx = to, from, -4
 			}
-			take := at("take", "take", take0+k, obj{"$sg_kind_latch": name, "$tip_from": from, "$tip_to": to, "$tip_offset": []any{dx, 0}})
+			take := at("take", action, take0+k, obj{"$sg_kind_latch": name, "$tip_from": from, "$tip_to": to, "$tip_offset": []any{dx, 0}})
 			cells = append(cells, obj{fmt.Sprintf("c%d", c): obj{"type": "panel", "size": []any{18, 18}, "controls": []any{
 				obj{"s": slots("stack_panel", "vertical", []any{18, 18}, []any{latch, show})},
 				obj{"t": slots("stack_panel", "vertical", []any{18, 18}, []any{take})},

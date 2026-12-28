@@ -5660,7 +5660,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_0",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -5720,7 +5720,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_1",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -5780,7 +5780,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_2",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -5840,7 +5840,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_3",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -5900,7 +5900,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_4",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -5960,7 +5960,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_5",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6020,7 +6020,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_6",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6080,7 +6080,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_7",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6140,7 +6140,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_8",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6212,7 +6212,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_9",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6272,7 +6272,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_10",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6332,7 +6332,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_11",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6392,7 +6392,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_12",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6452,7 +6452,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_13",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6512,7 +6512,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_14",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6572,7 +6572,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_15",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6632,7 +6632,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_16",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6692,7 +6692,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_17",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -6764,7 +6764,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_18",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6824,7 +6824,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_19",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6884,7 +6884,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_20",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -6944,7 +6944,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_21",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7004,7 +7004,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_22",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7064,7 +7064,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_23",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7124,7 +7124,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_24",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7184,7 +7184,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_25",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7244,7 +7244,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_26",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7316,7 +7316,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_27",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7376,7 +7376,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_28",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7436,7 +7436,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_29",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7496,7 +7496,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_30",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7556,7 +7556,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_31",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7616,7 +7616,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_32",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7676,7 +7676,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_33",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7736,7 +7736,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_34",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7796,7 +7796,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_35",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -7868,7 +7868,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_36",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7928,7 +7928,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_37",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -7988,7 +7988,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_38",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8048,7 +8048,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_39",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8108,7 +8108,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_40",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8168,7 +8168,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_41",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8228,7 +8228,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_42",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8288,7 +8288,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_43",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8348,7 +8348,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_44",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8420,7 +8420,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_45",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8480,7 +8480,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_46",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8540,7 +8540,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_47",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8600,7 +8600,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_48",
                             "$tip_from": "top_right",
                             "$tip_offset": [
@@ -8660,7 +8660,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_49",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8720,7 +8720,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_50",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8780,7 +8780,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_51",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8840,7 +8840,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_52",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8900,7 +8900,7 @@
                       "collection_name": "container_items",
                       "controls": [
                         {
-                          "take@sg_terminal.take": {
+                          "take@sg_terminal.recover": {
                             "$sg_kind_latch": "sg_kind_54_53",
                             "$tip_from": "top_left",
                             "$tip_offset": [
@@ -8952,6 +8952,72 @@
       0
     ],
     "type": "panel"
+  },
+  "recover": {
+    "bindings": [
+      {
+        "binding_collection_name": "container_items",
+        "binding_type": "collection_details"
+      }
+    ],
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "mapping_type": "pressed",
+        "to_button_id": "button.container_auto_place"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "mapping_type": "focused",
+        "to_button_id": "button.container_auto_place"
+      },
+      {
+        "from_button_id": "button.menu_secondary_select",
+        "mapping_type": "pressed",
+        "to_button_id": "button.container_auto_place_one"
+      },
+      {
+        "from_button_id": "button.controller_select",
+        "mapping_type": "pressed",
+        "to_button_id": "button.container_auto_place_one"
+      },
+      {
+        "from_button_id": "button.controller_secondary_select",
+        "mapping_type": "pressed",
+        "to_button_id": "button.drop_one"
+      },
+      {
+        "from_button_id": "button.menu_auto_place",
+        "mapping_type": "pressed",
+        "to_button_id": "button.drop_one"
+      },
+      {
+        "mapping_type": "pressed",
+        "to_button_id": "button.container_slot_hovered"
+      }
+    ],
+    "controls": [
+      {
+        "idle@sg_terminal.none": {}
+      },
+      {
+        "hover@sg_terminal.take_hover": {}
+      },
+      {
+        "pressed@common.highlight_slot": {}
+      }
+    ],
+    "default_control": "idle",
+    "focus_enabled": true,
+    "focus_magnet_enabled": true,
+    "hover_control": "hover",
+    "layer": 3,
+    "pressed_control": "pressed",
+    "size": [
+      18,
+      18
+    ],
+    "type": "button"
   },
   "show": {
     "controls": [

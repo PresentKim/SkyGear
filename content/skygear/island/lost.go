@@ -153,7 +153,7 @@ func (w *lostWindow) refreshSlot(slot int) {
 	if l := w.entries[slot]; l != nil && l.Count > 0 {
 		it := l.Decoded()
 		take = it.Grow(min(l.Count, it.MaxCount()) - it.Count())
-		show = it.Grow(1 - it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count)) + "§r" + i18n.Plain(decor.TipName(w.lang, it))).WithLore(fmt.Sprintf(i18n.T(w.lang, "storage.tip"), l.Count))
+		show = it.Grow(1 - it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count)) + "§r" + i18n.Plain(decor.TipName(w.lang, it))).WithLore(fmt.Sprintf(i18n.T(w.lang, "lost.tip"), l.Count))
 	}
 	inv := w.chest.Inventory()
 	_ = inv.SetItem(slot, take)
@@ -171,7 +171,42 @@ func (h lostHandler) HandlePlace(ctx *inventory.Context, _ int, it item.Stack) {
 	}
 }
 func (h lostHandler) HandleDrop(ctx *inventory.Context, slot int, it item.Stack) {
-	h.HandleTake(ctx, slot, it)
+	// Shift-click requests as many of this kind as fit. Never spawn an
+	// entity. Wait for rollback before touching the shared entry or bag.
+	ctx.Cancel()
+	p, ok := ctx.Val().(*player.Player)
+	if !ok || slot < 0 || slot >= len(h.w.entries) || it.Empty() {
+		return
+	}
+	entry := h.w.entries[slot]
+	if entry == nil || !it.Comparable(entry.Decoded()) {
+		return
+	}
+	handle := p.H()
+	p.Tx().Defer(func(tx *world.Tx) {
+		entity, ok := handle.Entity(tx)
+		if !ok {
+			return
+		}
+		p := entity.(*player.Player)
+		if h.w.entries[slot] != entry || entry.Count <= 0 || timed.Expired(entry.Decoded()) || !slices.Contains(StateOf(h.s).Lost, entry) {
+			return
+		}
+		stack := entry.Decoded()
+		n, err := p.Inventory().AddItem(stack.Grow(entry.Count - stack.Count()))
+		if n > 0 {
+			entry.Count -= n
+			if entry.Count == 0 {
+				state := StateOf(h.s)
+				state.Lost = slices.DeleteFunc(state.Lost, func(l *LostItem) bool { return l == entry })
+				h.w.entries[slot] = nil
+			}
+			h.w.refreshSlot(slot)
+		}
+		if err != nil {
+			ui.Notify(p, "%s", i18n.T(i18n.Of(p), "menu.item.inventoryFull"))
+		}
+	})
 }
 func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack) {
 	if slot < 0 || slot >= len(h.w.entries) {

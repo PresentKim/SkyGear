@@ -628,6 +628,7 @@
   "lost_panel@sg_machine.machine_panel": {
     "$sg_machine_slots": "sg_terminal.lost_list",
     "$quick_allow_put": false,
+    "$quick_container_size": 54,
     "$sg_machine_outputs": "(#collection_index < 54)",
     "$sg_machine_root_size": [ 176, 220 ],
     "$sg_machine_top_size": [ "100%", 132 ],

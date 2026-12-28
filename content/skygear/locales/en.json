@@ -406,6 +406,7 @@
  "menu.help": "Help",
  "menu.cosmetics": "§eTitles & Looks",
  "menu.friends": "§bFriends",
+ "lost.tip": "§7%d total · Click for one stack\n§7Right-click for one · Shift-click to fill inventory",
  "lost.title": "Lost and Found",
  "menu.title": "Sky Gear",
  "sidebar.time.min": "%dm",
