@@ -54,8 +54,6 @@ type Counters struct {
 	Scans int64
 	// Visited is how many conduits the BFS walks passed over in all.
 	Visited int64
-	// Checked counts conduits inspected during periodic world checks.
-	Checked int64
 }
 
 // Counters returns the topology work done so far.
@@ -411,7 +409,6 @@ func (g *Grid) verify(w World, ticks int, ids []netgraph.NetID) {
 	g.credit = min(g.credit+conduits*max(1, ticks), conduits*verifyTicks)
 	start := sort.Search(len(ids), func(i int) bool { return ids[i] > g.cursor })
 	isNode := func(p cube.Pos) (int, bool) {
-		g.counters.Checked++
 		tier, ok := IsConduit(w.Block(p))
 		if !ok {
 			delete(g.tiers, p)

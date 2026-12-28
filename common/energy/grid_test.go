@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
+	"github.com/df-mc/dragonfly/server/world"
 )
 
 // buffered returns a world with n tier-1 conduits in a line from x=1, a
@@ -201,6 +202,19 @@ func TestVerifySplitsCutNet(t *testing.T) {
 	}
 }
 
+type countingWorld struct {
+	fakeWorld
+	checked int
+}
+
+func (w *countingWorld) Block(p cube.Pos) world.Block {
+	b := w.fakeWorld.Block(p)
+	if _, ok := b.(cable); ok {
+		w.checked++
+	}
+	return b
+}
+
 // F-T3-1: a Step on an unchanged network walks no conduits and keeps its
 // endpoint info; the check against the world walks the network once a
 // minute of Steps, not once per Step.
@@ -211,15 +225,16 @@ func TestStepOnUnchangedNetWalksOncePerMinute(t *testing.T) {
 	v0 := g.Counters().Visited
 	g.Step(w, 4)
 	ni := g.info[g.graph.Nets()[0]]
+	observed := &countingWorld{fakeWorld: w}
 	for i := 2; i < verifyTicks/4; i++ {
-		g.Step(w, 4)
-		if v := g.Counters().Visited - v0; v != 0 || g.Counters().Checked != 0 {
+		g.Step(observed, 4)
+		if v := g.Counters().Visited - v0; v != 0 || observed.checked != 0 {
 			t.Fatalf("step %d walked %d conduits", i, v)
 		}
 	}
-	g.Step(w, 4) // the minute is full: one check of the whole net
-	if c := g.Counters(); c.Checked != 64 || c.Visited != v0 {
-		t.Fatalf("minute: checked %d conduits, extra BFS visits %d", c.Checked, c.Visited-v0)
+	g.Step(observed, 4) // the minute is full: one check of the whole net
+	if c := g.Counters(); observed.checked != 64 || c.Visited != v0 {
+		t.Fatalf("minute: checked %d conduits, extra BFS visits %d", observed.checked, c.Visited-v0)
 	}
 	if g.info[g.graph.Nets()[0]] != ni {
 		t.Fatal("endpoint info rebuilt for an unchanged net")
