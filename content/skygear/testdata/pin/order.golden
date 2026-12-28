@@ -106,6 +106,7 @@ Second NORMAL fairy.tick
 Second NORMAL farm.barrels
 Second NORMAL farm.growCrops
 Second NORMAL farm.plants
+Second NORMAL island.lostExpiry
 Second NORMAL locator.update
 Second NORMAL machine.monitor
 Second NORMAL tinker.effects
