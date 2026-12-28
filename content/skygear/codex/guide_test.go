@@ -38,10 +38,10 @@ func TestRecipePages(t *testing.T) {
 		return b
 	}
 	pages := recipePages(nil, "ko", []codexBlock{block("A", 2), block("A", 3), block("B", 6)})
-	if len(pages) != 4 {
+	if len(pages) != 2 {
 		t.Fatal(len(pages))
 	}
-	for i, n := range []int{3, 4, 5, 3} {
+	for i, n := range []int{6, 7} {
 		if len(pages[i]) != n || !pages[i][0][(invui.GridColumns-ui.BoardColumns)/2].IsText() {
 			t.Fatal(i, len(pages[i]))
 		}
@@ -88,9 +88,10 @@ func TestCompactRecipeColumns(t *testing.T) {
 	for _, pk := range farm.PlantKinds {
 		plants = append(plants, plantCard(nil, "ko", pk))
 	}
-	for _, cards := range [][]Card{plants, mobGroup(nil, "ko", 0)} {
+	for i, cards := range [][]Card{plants, mobGroup(nil, "ko", 0)} {
+		cols := []int{3, 2}[i]
 		blocks := packCards(cards, invui.GridColumns)
-		if len(blocks) != (len(cards)+1)/2 {
+		if len(blocks) != (len(cards)+cols-1)/cols {
 			t.Fatalf("%d recipes packed into %d rows", len(cards), len(blocks))
 		}
 		n := 0

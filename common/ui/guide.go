@@ -6,7 +6,7 @@ import (
 	"github.com/presentkim/skygear/common/invui"
 )
 
-// Guide places either three actions or a selector above a fixed grid.
+// Guide places either three actions or a selector above a scrolling grid.
 // The footer stays at the same position on short and full pages.
 type Guide struct {
 	Title, Footer string
@@ -51,7 +51,9 @@ func guidePage(d guideData) *menuPage {
 		pg.text(invui.SlotBody, invui.KindBlank)
 	}
 	pg.text(invui.SlotInfo, "§r"+d.footer)
-	pg.pageArrows(d.prev, d.next)
+	if d.prev != "" || d.next != "" {
+		pg.pageArrows(d.prev, d.next)
+	}
 	pg.buttons(0, invui.KindRow, d.actions)
 	b := newBoard(pg, invui.GridColumns)
 	for _, row := range d.rows {

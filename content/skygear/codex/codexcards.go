@@ -258,7 +258,9 @@ func packCards(cards []Card, columns int) []codexBlock {
 			j++
 		}
 		perRow, gap := 1, 0
-		if j-i > 1 && 2*w+1 <= columns {
+		if columns >= 3*w+6 && w == 3 && j-i >= 3 {
+			perRow, gap = 3, 3
+		} else if j-i > 1 && 2*w+1 <= columns {
 			perRow, gap = 2, min(3, columns-2*w)
 		}
 		offset := (columns - (perRow*w + (perRow-1)*gap)) / 2

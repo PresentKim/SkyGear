@@ -8652,6 +8652,83 @@
     ],
     "type": "panel"
   },
+  "guide_body": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "r0@sg_menu.guide_cell_row_47_17": {
+          "$sg_latch": "sg_latch_47",
+          "collection_index": 47
+        }
+      },
+      {
+        "r1@sg_menu.guide_cell_row_64_17_spaced": {
+          "$sg_latch": "sg_latch_64",
+          "collection_index": 64
+        }
+      },
+      {
+        "r2@sg_menu.guide_cell_row_81_17_spaced": {
+          "$sg_latch": "sg_latch_81",
+          "collection_index": 81
+        }
+      },
+      {
+        "r3@sg_menu.guide_cell_row_98_17_spaced": {
+          "$sg_latch": "sg_latch_98",
+          "collection_index": 98
+        }
+      },
+      {
+        "r4@sg_menu.guide_cell_row_115_17_spaced": {
+          "$sg_latch": "sg_latch_115",
+          "collection_index": 115
+        }
+      },
+      {
+        "r5@sg_menu.guide_cell_row_132_17_spaced": {
+          "$sg_latch": "sg_latch_132",
+          "collection_index": 132
+        }
+      },
+      {
+        "r6@sg_menu.guide_cell_row_149_17_spaced": {
+          "$sg_latch": "sg_latch_149",
+          "collection_index": 149
+        }
+      },
+      {
+        "r7@sg_menu.guide_cell_row_166_17_spaced": {
+          "$sg_latch": "sg_latch_166",
+          "collection_index": 166
+        }
+      },
+      {
+        "r8@sg_menu.guide_cell_row_183_17_spaced": {
+          "$sg_latch": "sg_latch_183",
+          "collection_index": 183
+        }
+      },
+      {
+        "r9@sg_menu.guide_cell_row_200_17_spaced": {
+          "$sg_latch": "sg_latch_200",
+          "collection_index": 200
+        }
+      }
+    ],
+    "offset": [
+      2,
+      0
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
   "guide_button": {
     "bindings": [
       {
@@ -9261,6 +9338,43 @@
     ],
     "type": "panel"
   },
+  "guide_cell_row_115_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_115_17": {
+          "$sg_latch": "sg_latch_115",
+          "collection_index": 115
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
   "guide_cell_row_132_17": {
     "bindings": [
       {
@@ -9483,6 +9597,1391 @@
                 "$tip_from": "top_left",
                 "$tip_to": "top_right",
                 "collection_index": 148
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      306,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_cell_row_132_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_132_17": {
+          "$sg_latch": "sg_latch_132",
+          "collection_index": 132
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
+  "guide_cell_row_149_17": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_149",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 149
+              }
+            },
+            {
+              "c1@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_150",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 150
+              }
+            },
+            {
+              "c2@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_151",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 151
+              }
+            },
+            {
+              "c3@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_152",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 152
+              }
+            },
+            {
+              "c4@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_153",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 153
+              }
+            },
+            {
+              "c5@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_154",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 154
+              }
+            },
+            {
+              "c6@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_155",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 155
+              }
+            },
+            {
+              "c7@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_156",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 156
+              }
+            },
+            {
+              "c8@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_157",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 157
+              }
+            },
+            {
+              "c9@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_158",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 158
+              }
+            },
+            {
+              "c10@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_159",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 159
+              }
+            },
+            {
+              "c11@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_160",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 160
+              }
+            },
+            {
+              "c12@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_161",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 161
+              }
+            },
+            {
+              "c13@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_162",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 162
+              }
+            },
+            {
+              "c14@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_163",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 163
+              }
+            },
+            {
+              "c15@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_164",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 164
+              }
+            },
+            {
+              "c16@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_165",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 165
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      306,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_cell_row_149_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_149_17": {
+          "$sg_latch": "sg_latch_149",
+          "collection_index": 149
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
+  "guide_cell_row_166_17": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_166",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 166
+              }
+            },
+            {
+              "c1@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_167",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 167
+              }
+            },
+            {
+              "c2@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_168",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 168
+              }
+            },
+            {
+              "c3@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_169",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 169
+              }
+            },
+            {
+              "c4@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_170",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 170
+              }
+            },
+            {
+              "c5@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_171",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 171
+              }
+            },
+            {
+              "c6@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_172",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 172
+              }
+            },
+            {
+              "c7@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_173",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 173
+              }
+            },
+            {
+              "c8@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_174",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 174
+              }
+            },
+            {
+              "c9@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_175",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 175
+              }
+            },
+            {
+              "c10@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_176",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 176
+              }
+            },
+            {
+              "c11@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_177",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 177
+              }
+            },
+            {
+              "c12@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_178",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 178
+              }
+            },
+            {
+              "c13@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_179",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 179
+              }
+            },
+            {
+              "c14@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_180",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 180
+              }
+            },
+            {
+              "c15@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_181",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 181
+              }
+            },
+            {
+              "c16@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_182",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 182
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      306,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_cell_row_166_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_166_17": {
+          "$sg_latch": "sg_latch_166",
+          "collection_index": 166
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
+  "guide_cell_row_183_17": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_183",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 183
+              }
+            },
+            {
+              "c1@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_184",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 184
+              }
+            },
+            {
+              "c2@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_185",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 185
+              }
+            },
+            {
+              "c3@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_186",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 186
+              }
+            },
+            {
+              "c4@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_187",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 187
+              }
+            },
+            {
+              "c5@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_188",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 188
+              }
+            },
+            {
+              "c6@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_189",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 189
+              }
+            },
+            {
+              "c7@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_190",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 190
+              }
+            },
+            {
+              "c8@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_191",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 191
+              }
+            },
+            {
+              "c9@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_192",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 192
+              }
+            },
+            {
+              "c10@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_193",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 193
+              }
+            },
+            {
+              "c11@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_194",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 194
+              }
+            },
+            {
+              "c12@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_195",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 195
+              }
+            },
+            {
+              "c13@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_196",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 196
+              }
+            },
+            {
+              "c14@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_197",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 197
+              }
+            },
+            {
+              "c15@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_198",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 198
+              }
+            },
+            {
+              "c16@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_199",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 199
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      306,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_cell_row_183_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_183_17": {
+          "$sg_latch": "sg_latch_183",
+          "collection_index": 183
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
+  "guide_cell_row_200_17": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_200",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 200
+              }
+            },
+            {
+              "c1@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_201",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 201
+              }
+            },
+            {
+              "c2@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_202",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 202
+              }
+            },
+            {
+              "c3@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_203",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 203
+              }
+            },
+            {
+              "c4@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_204",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 204
+              }
+            },
+            {
+              "c5@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_205",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 205
+              }
+            },
+            {
+              "c6@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_206",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 206
+              }
+            },
+            {
+              "c7@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_207",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 207
+              }
+            },
+            {
+              "c8@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_208",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 208
+              }
+            },
+            {
+              "c9@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_209",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 209
+              }
+            },
+            {
+              "c10@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_210",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 210
+              }
+            },
+            {
+              "c11@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_211",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 211
+              }
+            },
+            {
+              "c12@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_212",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 212
+              }
+            },
+            {
+              "c13@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_213",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 213
+              }
+            },
+            {
+              "c14@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_214",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 214
+              }
+            },
+            {
+              "c15@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_215",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 215
+              }
+            },
+            {
+              "c16@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_216",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 216
+              }
+            }
+          ],
+          "orientation": "horizontal",
+          "size": [
+            306,
+            18
+          ],
+          "type": "stack_panel"
+        }
+      }
+    ],
+    "size": [
+      306,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_cell_row_200_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_200_17": {
+          "$sg_latch": "sg_latch_200",
+          "collection_index": 200
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
+  "guide_cell_row_217_17": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "cells": {
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "c0@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_217",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 217
+              }
+            },
+            {
+              "c1@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_218",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 218
+              }
+            },
+            {
+              "c2@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_219",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 219
+              }
+            },
+            {
+              "c3@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_220",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 220
+              }
+            },
+            {
+              "c4@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_221",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 221
+              }
+            },
+            {
+              "c5@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_222",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 222
+              }
+            },
+            {
+              "c6@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_223",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 223
+              }
+            },
+            {
+              "c7@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_224",
+                "$tip_delta": [
+                  3,
+                  0
+                ],
+                "$tip_from": "top_right",
+                "$tip_to": "top_left",
+                "collection_index": 224
+              }
+            },
+            {
+              "c8@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_225",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 225
+              }
+            },
+            {
+              "c9@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_226",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 226
+              }
+            },
+            {
+              "c10@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_227",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 227
+              }
+            },
+            {
+              "c11@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_228",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 228
+              }
+            },
+            {
+              "c12@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_229",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 229
+              }
+            },
+            {
+              "c13@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_230",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 230
+              }
+            },
+            {
+              "c14@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_231",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 231
+              }
+            },
+            {
+              "c15@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_232",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 232
+              }
+            },
+            {
+              "c16@sg_menu.guide_cell": {
+                "$sg_latch": "sg_latch_233",
+                "$tip_delta": [
+                  -3,
+                  0
+                ],
+                "$tip_from": "top_left",
+                "$tip_to": "top_right",
+                "collection_index": 233
               }
             }
           ],
@@ -9981,6 +11480,43 @@
     ],
     "type": "panel"
   },
+  "guide_cell_row_64_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_64_17": {
+          "$sg_latch": "sg_latch_64",
+          "collection_index": 64
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
   "guide_cell_row_81_17": {
     "bindings": [
       {
@@ -10220,6 +11756,43 @@
       18
     ],
     "type": "panel"
+  },
+  "guide_cell_row_81_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_81_17": {
+          "$sg_latch": "sg_latch_81",
+          "collection_index": 81
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
   },
   "guide_cell_row_98_17": {
     "bindings": [
@@ -10461,6 +12034,43 @@
     ],
     "type": "panel"
   },
+  "guide_cell_row_98_17_spaced": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "gap@sg_menu.guide_gap": {
+          "$sg_latch": "sg_latch_2",
+          "collection_index": 2
+        }
+      },
+      {
+        "row@sg_menu.guide_cell_row_98_17": {
+          "$sg_latch": "sg_latch_98",
+          "collection_index": 98
+        }
+      }
+    ],
+    "orientation": "vertical",
+    "size": [
+      306,
+      "100%c"
+    ],
+    "type": "stack_panel"
+  },
   "guide_gap": {
     "bindings": [
       {
@@ -10480,6 +12090,33 @@
     "size": [
       306,
       2
+    ],
+    "type": "panel"
+  },
+  "guide_next": {
+    "controls": [
+      {
+        "arrow@sg_menu.next_cell": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#hover_text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ],
+    "size": [
+      18,
+      18
     ],
     "type": "panel"
   },
@@ -10541,9 +12178,9 @@
           "collection_name": "container_items",
           "controls": [
             {
-              "r0@sg_menu.guide_cell_row_132_17": {
-                "$sg_latch": "sg_latch_132",
-                "collection_index": 132
+              "r0@sg_menu.guide_cell_row_217_17": {
+                "$sg_latch": "sg_latch_217",
+                "collection_index": 217
               }
             }
           ],
@@ -10563,73 +12200,20 @@
         "grid": {
           "anchor_from": "top_middle",
           "anchor_to": "top_middle",
-          "collection_name": "container_items",
           "controls": [
             {
-              "r0@sg_menu.guide_cell_row_47_17": {
-                "$sg_latch": "sg_latch_47",
-                "collection_index": 47
-              }
-            },
-            {
-              "gap1@sg_menu.guide_gap": {
-                "$sg_latch": "sg_latch_2",
-                "collection_index": 2
-              }
-            },
-            {
-              "r1@sg_menu.guide_cell_row_64_17": {
-                "$sg_latch": "sg_latch_64",
-                "collection_index": 64
-              }
-            },
-            {
-              "gap2@sg_menu.guide_gap": {
-                "$sg_latch": "sg_latch_2",
-                "collection_index": 2
-              }
-            },
-            {
-              "r2@sg_menu.guide_cell_row_81_17": {
-                "$sg_latch": "sg_latch_81",
-                "collection_index": 81
-              }
-            },
-            {
-              "gap3@sg_menu.guide_gap": {
-                "$sg_latch": "sg_latch_2",
-                "collection_index": 2
-              }
-            },
-            {
-              "r3@sg_menu.guide_cell_row_98_17": {
-                "$sg_latch": "sg_latch_98",
-                "collection_index": 98
-              }
-            },
-            {
-              "gap4@sg_menu.guide_gap": {
-                "$sg_latch": "sg_latch_2",
-                "collection_index": 2
-              }
-            },
-            {
-              "r4@sg_menu.guide_cell_row_115_17": {
-                "$sg_latch": "sg_latch_115",
-                "collection_index": 115
-              }
+              "s@sg_menu.guide_scroll": {}
             }
           ],
           "offset": [
             0,
             24
           ],
-          "orientation": "vertical",
           "size": [
-            306,
-            "100%c"
+            314,
+            98
           ],
-          "type": "stack_panel"
+          "type": "panel"
         }
       },
       {
@@ -10661,7 +12245,7 @@
           "collection_name": "container_items",
           "controls": [
             {
-              "prev@sg_menu.prev_cell": {
+              "prev@sg_menu.guide_prev": {
                 "$sg_latch": "sg_latch_45",
                 "collection_index": 45
               }
@@ -10697,7 +12281,7 @@
               }
             },
             {
-              "next@sg_menu.next_cell": {
+              "next@sg_menu.guide_next": {
                 "$sg_latch": "sg_latch_46",
                 "collection_index": 46
               }
@@ -10747,6 +12331,60 @@
       "100%"
     ],
     "type": "panel"
+  },
+  "guide_prev": {
+    "controls": [
+      {
+        "arrow@sg_menu.prev_cell": {
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
+            },
+            {
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#hover_text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ],
+    "size": [
+      18,
+      18
+    ],
+    "type": "panel"
+  },
+  "guide_scroll@common.scrolling_panel": {
+    "$scroll_bar_right_padding_size": [
+      0,
+      0
+    ],
+    "$scroll_box_mouse_image_control": "sg_menu.scroll_thumb",
+    "$scroll_size": [
+      4,
+      "100%"
+    ],
+    "$scrolling_content": "sg_menu.guide_body",
+    "$scrolling_pane_offset": [
+      0,
+      0
+    ],
+    "$scrolling_pane_size": [
+      "100%",
+      "100%"
+    ],
+    "$show_background": false,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": [
+      "100%",
+      "100%"
+    ]
   },
   "home_badge": {
     "bindings": [
@@ -19365,21 +21003,7 @@
                                   "$sg_latch": "sg_latch_148",
                                   "collection_index": 148
                                 }
-                              }
-                            ],
-                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|gu|' - '|ls|' - '|qk|' - '|sd|' - '|sp|') = $sg_title)",
-                            "orientation": "vertical",
-                            "size": [
-                              0,
-                              0
-                            ],
-                            "type": "stack_panel"
-                          }
-                        },
-                        {
-                          "from_149": {
-                            "collection_name": "container_items",
-                            "controls": [
+                              },
                               {
                                 "sg_latch_149@sg_menu.latch": {
                                   "$sg_latch": "sg_latch_149",
@@ -19441,7 +21065,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|ls|' - '|qk|' - '|sd|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|gu|' - '|ls|' - '|qk|' - '|sd|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19521,7 +21145,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|hm|' - '|qk|' - '|sd|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|gu|' - '|hm|' - '|qk|' - '|sd|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19613,7 +21237,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|hm|' - '|qk|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|gu|' - '|hm|' - '|qk|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19711,7 +21335,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|hm|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|bd|' - '|gd|' - '|gu|' - '|hm|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19737,7 +21361,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|gd|' - '|hm|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|gd|' - '|gu|' - '|hm|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19859,7 +21483,7 @@
                                 }
                               }
                             ],
-                            "ignored": "(($sg_title - '|hm|' - '|sp|') = $sg_title)",
+                            "ignored": "(($sg_title - '|gu|' - '|hm|' - '|sp|') = $sg_title)",
                             "orientation": "vertical",
                             "size": [
                               0,
@@ -19973,7 +21597,21 @@
                                   "$sg_latch": "sg_latch_233",
                                   "collection_index": 233
                                 }
-                              },
+                              }
+                            ],
+                            "ignored": "(($sg_title - '|gu|' - '|hm|') = $sg_title)",
+                            "orientation": "vertical",
+                            "size": [
+                              0,
+                              0
+                            ],
+                            "type": "stack_panel"
+                          }
+                        },
+                        {
+                          "from_234": {
+                            "collection_name": "container_items",
+                            "controls": [
                               {
                                 "sg_latch_234@sg_menu.latch": {
                                   "$sg_latch": "sg_latch_234",
@@ -22858,97 +24496,120 @@
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "r0@sg_menu.quest_row_0": {
-                      "$sg_latch": "sg_latch_78",
-                      "collection_index": 78
+                    "pad@sg_menu.quest_half_gap": {
+                      "$sg_latch": "sg_latch_2",
+                      "collection_index": 2
                     }
                   },
                   {
-                    "r1@sg_menu.quest_row_1": {
-                      "$sg_latch": "sg_latch_85",
-                      "collection_index": 85
-                    }
-                  },
-                  {
-                    "r2@sg_menu.quest_row_2": {
-                      "$sg_latch": "sg_latch_92",
-                      "collection_index": 92
-                    }
-                  },
-                  {
-                    "r3@sg_menu.quest_row_3": {
-                      "$sg_latch": "sg_latch_99",
-                      "collection_index": 99
-                    }
-                  },
-                  {
-                    "r4@sg_menu.quest_row_4": {
-                      "$sg_latch": "sg_latch_106",
-                      "collection_index": 106
-                    }
-                  },
-                  {
-                    "r5@sg_menu.quest_row_5": {
-                      "$sg_latch": "sg_latch_113",
-                      "collection_index": 113
-                    }
-                  },
-                  {
-                    "r6@sg_menu.quest_row_6": {
-                      "$sg_latch": "sg_latch_120",
-                      "collection_index": 120
-                    }
-                  },
-                  {
-                    "r7@sg_menu.quest_row_7": {
-                      "$sg_latch": "sg_latch_127",
-                      "collection_index": 127
-                    }
-                  },
-                  {
-                    "r8@sg_menu.quest_row_8": {
-                      "$sg_latch": "sg_latch_134",
-                      "collection_index": 134
-                    }
-                  },
-                  {
-                    "r9@sg_menu.quest_row_9": {
-                      "$sg_latch": "sg_latch_141",
-                      "collection_index": 141
-                    }
-                  },
-                  {
-                    "r10@sg_menu.quest_row_10": {
-                      "$sg_latch": "sg_latch_148",
-                      "collection_index": 148
-                    }
-                  },
-                  {
-                    "r11@sg_menu.quest_row_11": {
-                      "$sg_latch": "sg_latch_155",
-                      "collection_index": 155
-                    }
-                  },
-                  {
-                    "r12@sg_menu.quest_row_12": {
-                      "$sg_latch": "sg_latch_162",
-                      "collection_index": 162
-                    }
-                  },
-                  {
-                    "r13@sg_menu.quest_row_13": {
-                      "$sg_latch": "sg_latch_169",
-                      "collection_index": 169
-                    }
-                  },
-                  {
-                    "r14@sg_menu.quest_row_14": {
-                      "$sg_latch": "sg_latch_176",
-                      "collection_index": 176
+                    "rows": {
+                      "collection_name": "container_items",
+                      "controls": [
+                        {
+                          "r0@sg_menu.quest_row_0": {
+                            "$sg_latch": "sg_latch_78",
+                            "collection_index": 78
+                          }
+                        },
+                        {
+                          "r1@sg_menu.quest_row_1": {
+                            "$sg_latch": "sg_latch_85",
+                            "collection_index": 85
+                          }
+                        },
+                        {
+                          "r2@sg_menu.quest_row_2": {
+                            "$sg_latch": "sg_latch_92",
+                            "collection_index": 92
+                          }
+                        },
+                        {
+                          "r3@sg_menu.quest_row_3": {
+                            "$sg_latch": "sg_latch_99",
+                            "collection_index": 99
+                          }
+                        },
+                        {
+                          "r4@sg_menu.quest_row_4": {
+                            "$sg_latch": "sg_latch_106",
+                            "collection_index": 106
+                          }
+                        },
+                        {
+                          "r5@sg_menu.quest_row_5": {
+                            "$sg_latch": "sg_latch_113",
+                            "collection_index": 113
+                          }
+                        },
+                        {
+                          "r6@sg_menu.quest_row_6": {
+                            "$sg_latch": "sg_latch_120",
+                            "collection_index": 120
+                          }
+                        },
+                        {
+                          "r7@sg_menu.quest_row_7": {
+                            "$sg_latch": "sg_latch_127",
+                            "collection_index": 127
+                          }
+                        },
+                        {
+                          "r8@sg_menu.quest_row_8": {
+                            "$sg_latch": "sg_latch_134",
+                            "collection_index": 134
+                          }
+                        },
+                        {
+                          "r9@sg_menu.quest_row_9": {
+                            "$sg_latch": "sg_latch_141",
+                            "collection_index": 141
+                          }
+                        },
+                        {
+                          "r10@sg_menu.quest_row_10": {
+                            "$sg_latch": "sg_latch_148",
+                            "collection_index": 148
+                          }
+                        },
+                        {
+                          "r11@sg_menu.quest_row_11": {
+                            "$sg_latch": "sg_latch_155",
+                            "collection_index": 155
+                          }
+                        },
+                        {
+                          "r12@sg_menu.quest_row_12": {
+                            "$sg_latch": "sg_latch_162",
+                            "collection_index": 162
+                          }
+                        },
+                        {
+                          "r13@sg_menu.quest_row_13": {
+                            "$sg_latch": "sg_latch_169",
+                            "collection_index": 169
+                          }
+                        },
+                        {
+                          "r14@sg_menu.quest_row_14": {
+                            "$sg_latch": "sg_latch_176",
+                            "collection_index": 176
+                          }
+                        }
+                      ],
+                      "orientation": "vertical",
+                      "size": [
+                        252,
+                        "100%c"
+                      ],
+                      "type": "stack_panel"
                     }
                   }
                 ],
-                "orientation": "vertical",
+                "offset": [
+                  9,
+                  0
+                ],
+                "orientation": "horizontal",
                 "size": [
                   252,
                   "100%c"
@@ -24564,6 +26225,28 @@
     "size": [
       30,
       10
+    ],
+    "type": "panel"
+  },
+  "quest_half_gap": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not (#hover_text = ''))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [],
+    "size": [
+      18,
+      1
     ],
     "type": "panel"
   },

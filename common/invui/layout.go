@@ -51,7 +51,7 @@ const (
 // item itself named with its tooltip. A grid, board or split screen draws
 // the first GridCells, a quest book a canvas of QuestGrids.
 const (
-	Cells     = 165
+	Cells     = GridColumns * (GuideRows + 1)
 	GridCells = 110
 	Cell0     = RowBtn0 + Rows
 )
@@ -190,7 +190,7 @@ const PreviewY = 256
 const (
 	KeyList      = "L"
 	KeyMenu      = "mn"
-	KeyGuide     = "gu" // Paged reference screen with fixed navigation.
+	KeyGuide     = "gu" // Scrolling reference screen with fixed navigation.
 	KeyPaged     = "pg" // Menu rows above a fixed page selector.
 	KeyCards     = "cd"
 	KeyGrid      = "gd"
@@ -295,12 +295,13 @@ const (
 
 // The columns of the cell grids of the layouts.
 const (
-	GridColumns  = 17
-	GuideRows    = 5
-	GuideActions = 3
-	BoardColumns = 11
-	SplitColumns = 8
-	SplitCells   = 48
+	GridColumns      = 17
+	GuideVisibleRows = 5
+	GuideRows        = 10
+	GuideActions     = 3
+	BoardColumns     = 11
+	SplitColumns     = 8
+	SplitCells       = 48
 	// SplitPress0 is the cell where the press slots of a split screen's grid
 	// start: cell i of the grid is drawn from cell i and pressed at cell
 	// SplitPress0+i, so the client's guess at the press (it moves the item

@@ -717,7 +717,10 @@ func defs() obj {
 			name := fmt.Sprintf("%s_row_%d_%d", def, ix(start), columns)
 			d[name] = with(panel([]any{columns * 18, 18}, obj{"cells": slots("horizontal", []any{columns * 18, 18}, cells)}), obj{"bindings": shown(filled)})
 			if def == "guide_cell" && r > 0 {
-				out = append(out, at(fmt.Sprintf("gap%d", r), "guide_gap", invui.SlotBody, nil))
+				// The spacer must collapse along with an unused row.
+				nameWithGap := name + "_spaced"
+				d[nameWithGap] = with(slots("vertical", []any{columns * 18, "100%c"}, []any{at("gap", "guide_gap", invui.SlotBody, nil), at("row", name, start, nil)}), obj{"bindings": shown(filled)})
+				name = nameWithGap
 			}
 			out = append(out, at(fmt.Sprintf("r%d", r), name, start, nil))
 		}
@@ -954,7 +957,7 @@ func defs() obj {
 	)
 	d["detail_name"] = panel([]any{"fill", 28}, obj{"l": faceLabel(ink, 0.8, []any{"100% - 4px", "default"}, obj{"offset": []any{4, 0}, "anchor_from": "left_middle", "anchor_to": "left_middle"})})
 	layout = invui.KeyGuide
-	// Four optional gaps between five rows keep the last slot above the footer.
+	// Optional gaps between visible rows keep the last slot above the footer.
 	d["guide_gap"] = with(panel([]any{306, 2}), obj{"bindings": shown(filled)})
 	d["guide_action"] = with(panel([]any{102, 21},
 		obj{"b": press(button([]any{100, 20}, btnTex, btnHover, btnPress, false), has(invui.KindRow))},
@@ -967,18 +970,23 @@ func defs() obj {
 	for i := range invui.GuideActions {
 		guideActions = append(guideActions, at(fmt.Sprintf("a%d", i), "guide_action", invui.RowIcon0+i, face(invui.RowIcon0+i, invui.RowBtn0+i)))
 	}
+	for _, direction := range []string{"prev", "next"} {
+		d["guide_"+direction] = panel([]any{18, 18}, ref("arrow", direction+"_cell", obj{"bindings": shown(filled)}))
+	}
 	guideFoot := slots("horizontal", []any{306, 18}, []any{
-		at("prev", "prev_cell", invui.SlotPrev, nil),
+		at("prev", "guide_prev", invui.SlotPrev, nil),
 		obj{"caption": panel([]any{270, 18}, obj{"s": slots("vertical", []any{270, 10}, []any{at("caption", "title_slot", invui.SlotInfo, nil)})})},
-		at("next", "next_cell", invui.SlotNext, nil),
+		at("next", "guide_next", invui.SlotNext, nil),
 	})
 	guideAt := func(o obj, y int) obj {
 		return with(o, obj{"anchor_from": "top_middle", "anchor_to": "top_middle", "offset": []any{0, y}})
 	}
+	d["guide_body"] = with(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), obj{"anchor_from": "top_left", "anchor_to": "top_left", "offset": []any{2, 0}})
+	scroll("guide_scroll", "guide_body")
 	d["guide_page"] = panel([]any{"100%", "100%"},
 		obj{"actions": guideAt(slots("horizontal", []any{306, 21}, guideActions), 0)},
 		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)},
-		obj{"grid": guideAt(cellGrid(0, invui.GuideRows, invui.GridColumns, "guide_cell"), 24)},
+		obj{"grid": guideAt(panel([]any{314, 98}, ref("s", "guide_scroll", nil)), 24)},
 		obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 123}, 1)},
 		obj{"footer": guideAt(guideFoot, 124)})
 	layout = invui.KeySplit
@@ -1612,9 +1620,16 @@ func questDefs(d obj, gap func(int) obj) {
 		d[name] = with(panel(size, obj{"cells": slots("horizontal", size, cells)}), obj{"bindings": shown(filled)})
 		rows = append(rows, at(fmt.Sprintf("r%d", r), name, start, nil))
 	}
+	// The final cell has no outgoing edge. Centre the visible node span
+	// and move the entire grid (lines and hit boxes included) for even trees.
+	d["quest_half_gap"] = with(panel([]any{questCellW / 2, 1}), obj{"bindings": shown(filled)})
+	grid := slots("horizontal", []any{invui.QuestCols * questCellW, "100%c"}, []any{
+		at("pad", "quest_half_gap", invui.SlotBody, nil),
+		obj{"rows": slots("vertical", []any{invui.QuestCols * questCellW, "100%c"}, rows)},
+	})
 	d["quest_canvas"] = with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{canvasW - 6, "100%c"}, "controls": []any{
 		gap(4),
-		obj{"grid": panel([]any{"100%", "100%c"}, obj{"g": with(slots("vertical", []any{invui.QuestCols * questCellW, "100%c"}, rows), obj{"anchor_from": "top_middle", "anchor_to": "top_middle"})})},
+		obj{"grid": panel([]any{"100%", "100%c"}, obj{"g": with(grid, obj{"anchor_from": "top_middle", "anchor_to": "top_middle", "offset": []any{(questCellW - questNode) / 2, 0}})})},
 		gap(4),
 	}}, top)
 	d["quest_scroll@common.scrolling_panel"] = obj{

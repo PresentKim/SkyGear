@@ -462,6 +462,10 @@ func questPage(v questData) *menuPage {
 		w, h = max(w, n.Col+1), max(h, n.Row+1)
 	}
 	left := max(0, (invui.QuestCols-w)/2)
+	// The pack adds half a column when integer centring leaves an odd gap.
+	if w > 0 && (invui.QuestCols-w)%2 == 1 {
+		pg.text(invui.SlotBody, invui.KindBlank)
+	}
 	// cell is the canvas cell of a place, false for one that does not fit.
 	cell := func(col, row int) (int, bool) {
 		col = left + col

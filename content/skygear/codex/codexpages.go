@@ -223,7 +223,7 @@ func showPlantsAt(s *core.Session, p *player.Player, page int) {
 		card.name = ""
 		cards = append(cards, card)
 	}
-	blocks := Blocks(cards)
+	blocks := packCards(cards, invui.GridColumns)
 	header := make([]ui.BoardCell, invui.GridColumns)
 	// Match the headings to the input slots of the packed recipe columns.
 	if len(blocks) > 0 && len(blocks[0].Rows) > 0 {

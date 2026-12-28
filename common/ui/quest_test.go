@@ -140,3 +140,16 @@ func TestAvailableQuestPath(t *testing.T) {
 	}})
 	wantPieces(t, pg, map[[2]int][]string{{(invui.QuestCols - 2) / 2, 0}: {invui.QuestOpenLine(invui.QuestOut), invui.QuestOpenLine(invui.QuestMid), invui.QuestOpenLine(invui.QuestIn)}})
 }
+
+func TestQuestHalfColumn(t *testing.T) {
+	for w := 1; w <= invui.QuestCols; w++ {
+		pg := questCanvas(QuestBook{Nodes: []QuestNode{{ID: "end", Col: w - 1, Run: nopRun}}})
+		pad := !pg.items[invui.SlotBody].Empty()
+		if pad != ((invui.QuestCols-w)%2 == 1) {
+			t.Fatal(w, pad)
+		}
+		if pg.ids[invui.Cell0+(invui.QuestCols-w)/2+w-1] == "" {
+			t.Fatal("lost last node", w)
+		}
+	}
+}

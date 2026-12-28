@@ -336,6 +336,9 @@ func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 		rows[len(rows)-1] = append(rows[len(rows)-1], cell)
 	}
 	footer := fmt.Sprintf("§f%d / %d   §8|   §7%d – %d  /  §f%d", page+1, pages, first+1, end, len(found))
+	if pages == 1 {
+		footer = fmt.Sprintf(i18n.T(lang, "codex.search.all"), len(found))
+	}
 	if len(found) == 0 {
 		footer = i18n.T(lang, []string{"codex.search.none", "codex.guide.noFav", "codex.guide.noRecent"}[filter])
 	}

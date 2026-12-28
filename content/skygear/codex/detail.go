@@ -19,13 +19,13 @@ func detailBlocks(s *core.Session, lang string, cards []Card) []codexBlock {
 	last := ""
 	for _, b := range Blocks(cards) {
 		for len(b.Rows) > 0 {
-			if len(tiles) == 0 || last != b.name || len(tiles[len(tiles)-1].rows)+len(b.Rows) > invui.GuideRows {
+			if len(tiles) == 0 || last != b.name || len(tiles[len(tiles)-1].rows)+len(b.Rows) > invui.GuideVisibleRows {
 				head := codexHeadRow(s, lang, Card{Head: b.Head, name: b.name})
 				tiles = append(tiles, detailTile{rows: guideRows{head}, width: 5})
 				last = b.name
 			}
 			t := &tiles[len(tiles)-1]
-			n := min(len(b.Rows), invui.GuideRows-len(t.rows))
+			n := min(len(b.Rows), invui.GuideVisibleRows-len(t.rows))
 			for _, row := range b.Rows[:n] {
 				r := row[b.Offset:]
 				t.width = max(t.width, cardWidth(Card{Rows: [][]ui.BoardCell{r}}))
@@ -79,7 +79,7 @@ func detailColumns(tiles []detailTile) (best []detailTile, count int) {
 		if n+1 < len(tiles) {
 			next := tiles[n+1]
 			t.width = max(t.width, next.width)
-			if t.width <= room && len(t.rows)+len(next.rows) <= invui.GuideRows {
+			if t.width <= room && len(t.rows)+len(next.rows) <= invui.GuideVisibleRows {
 				t.rows = append(t.rows[:len(t.rows):len(t.rows)], next.rows...)
 				visit(append(cols, t), n+2, room-t.width-1)
 			}
