@@ -919,6 +919,18 @@ func defs() obj {
 	}
 	d["prev_cell"] = pager("left")
 	d["next_cell"] = pager("right")
+
+	// The paged menu shares the menu row indices. Only the list scrolls.
+	layout = invui.KeyPaged
+	footer := slots("horizontal", []any{136, 18}, []any{
+		at("prev", "prev_cell", invui.SlotPrev, nil),
+		obj{"label": panel([]any{100, 18}, obj{"s": slots("vertical", []any{100, 10}, []any{at("page", "title_slot", invui.SlotInfo, nil)})})},
+		at("next", "next_cell", invui.SlotNext, nil),
+	})
+	d["paged_page"] = panel([]any{"100%", "100%"},
+		ref("list", "list_page_"+invui.KeyMenu, with(obj{"size": []any{"100%", "100% - 22px"}}, top)),
+		obj{"footer": with(footer, obj{"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 3})},
+	)
 	d["detail_big"] = panel([]any{28, 28},
 		obj{"f": image("textures/ui/cell_image", []any{28, 28}, 1, nil)},
 		obj{"i": with(icon(22), obj{"layer": 2})},
@@ -1067,7 +1079,7 @@ func defs() obj {
 		pages = append(pages, layoutGate(d, "list_"+l, "list_page_"+l, []any{"100%", "100%"}, l))
 	}
 	for _, p := range []struct{ layout, def string }{
-		{invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"}, {invui.KeySides, "sides_page"},
+		{invui.KeyPaged, "paged_page"}, {invui.KeySplit, "split_page"}, {invui.KeyListSplit, "listsplit_page"}, {invui.KeyRange, "range_page"}, {invui.KeySides, "sides_page"},
 	} {
 		pages = append(pages, layoutGate(d, strings.ReplaceAll(p.def, "_page", ""), p.def, []any{"100%", "100%"}, p.layout))
 	}

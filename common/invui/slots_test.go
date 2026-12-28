@@ -43,3 +43,13 @@ func TestPlacesAreDistinct(t *testing.T) {
 		}
 	}
 }
+
+func TestPagedMenuReusesMenuRows(t *testing.T) {
+	for _, slot := range rows(Rows) {
+		a, ok := Place(KeyPaged, slot)
+		b, _ := Place(KeyMenu, slot)
+		if !ok || a != b {
+			t.Fatalf("shared scrolling row slot %d moved from %d to %d", slot, b, a)
+		}
+	}
+}

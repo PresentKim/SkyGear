@@ -1,7 +1,11 @@
 package ui
 
 import (
+	"strings"
 	"testing"
+
+	"github.com/df-mc/dragonfly/server/player"
+	"github.com/df-mc/dragonfly/server/world"
 
 	"github.com/presentkim/skygear/common/invui"
 )
@@ -46,5 +50,34 @@ func TestArrowPagesPastTheSplitGridsEdge(t *testing.T) {
 	pg.ids[invui.SlotNext] = "next"
 	if got := pg.arrow(1, 0); got != "next" {
 		t.Errorf("arrow right = %q", got)
+	}
+}
+
+func TestMenuFooterPager(t *testing.T) {
+	for page := range 3 {
+		l := newOreLayout()
+		target := -1
+		footer := FooterPager("counter", page, 3, func(_ *player.Player, _ *world.Tx, i int) { target = i })
+		d := l.menuRows(dChrome{}, "", []Option{{Label: "A"}, footer, {Label: "B"}})
+		pg := menuPageOf("menu", d)
+		if len(d.Items) != 2 || !strings.Contains(pg.items[invui.SlotInfo].CustomName(), "counter") || invui.LayoutOf(pg.items[invui.SlotKey].CustomName()) != invui.KeyPaged {
+			t.Fatal("footer did not bind separately from scrolling rows")
+		}
+		for slot, to := range map[int]int{invui.SlotPrev: page - 1, invui.SlotNext: page + 1} {
+			id := pg.ids[slot]
+			if to < 0 || to >= 3 {
+				if id != "" || !strings.Contains(pg.items[slot].CustomName(), invui.KindStatic) {
+					t.Fatalf("page %d has active out-of-bounds arrow", page)
+				}
+				continue
+			}
+			if l.runs[id] == nil {
+				t.Fatalf("missing arrow to %d", to)
+			}
+			l.runs[id](nil, nil)
+			if target != to {
+				t.Fatalf("got %d, want %d", target, to)
+			}
+		}
 	}
 }

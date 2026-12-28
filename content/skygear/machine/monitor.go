@@ -311,7 +311,7 @@ func stallOptions(s *core.Session, p *player.Player, filter machineStatus, page 
 		state = "monitor.alerts.on"
 	}
 	list, counts, page, pages := FactoryOf(s).stallPage(filter, page)
-	body := i18n.T(lang, state) + " · " + i18n.T(lang, "monitor.pages", page+1, pages)
+	body := i18n.T(lang, state)
 	if len(list) == 0 {
 		body += "\n" + i18n.T(lang, "monitor.stalls.none")
 	}
@@ -348,7 +348,9 @@ func stallOptions(s *core.Session, p *player.Player, filter machineStatus, page 
 		}
 		opts = append(opts, s.Opt(label, "", func(p *player.Player, tx *world.Tx) { show(p, tx, which, 0) }))
 	}
-	opts = append(opts, ui.Pager(p, page, pages, func(p *player.Player, tx *world.Tx, index int) { show(p, tx, filter, index) })...)
+	if pages > 1 {
+		opts = append(opts, ui.FooterPager(i18n.T(lang, "monitor.pages", page+1, pages), page, pages, func(p *player.Player, tx *world.Tx, index int) { show(p, tx, filter, index) }))
+	}
 	for _, st := range list {
 		pos := st.pos
 		secs := FactoryOf(s).now - st.Mon.since

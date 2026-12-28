@@ -158,16 +158,30 @@ const windowW, windowH = 326, 166
 
 // menuData is the data of the menu screen: the body text and a row per option.
 type menuData struct {
-	Chrome dChrome `json:"chrome"`
-	Body   string  `json:"body"`
-	Items  []dItem `json:"items"`
+	Chrome           dChrome `json:"chrome"`
+	Body             string  `json:"body"`
+	Items            []dItem `json:"items"`
+	Page, Prev, Next string
 }
 
 // oreMenu is a plain menu: the body text and a list button per option.
 func oreMenu(p *player.Player, title, body string, opts []Option) {
 	l := newOreLayout()
 	chrome, rest := l.chromeOf(title, opts)
-	showScreen(p, l, "menu", menuData{Chrome: chrome, Body: body, Items: l.itemsOf(rest)})
+	showScreen(p, l, "menu", l.menuRows(chrome, body, rest))
+}
+
+func (l *oreLayout) menuRows(chrome dChrome, body string, rest []Option) menuData {
+	d := menuData{Chrome: chrome, Body: body}
+	for i, opt := range rest {
+		if f := opt.footer; f != nil {
+			d.Page, d.Prev, d.Next = opt.Label, l.id(f.prev), l.id(f.next)
+			rest = append(rest[:i:i], rest[i+1:]...)
+			break
+		}
+	}
+	d.Items = l.itemsOf(rest)
+	return d
 }
 
 // cardsData is the data of the cards screen: the body text and four cards to

@@ -64,7 +64,25 @@ type Option struct {
 	toggle, on bool
 	// row is how a list draws an option that is no button (Heading,
 	// Divider); "" is a button.
-	row string
+	row    string
+	footer *pageFooter
+}
+
+type pageFooter struct {
+	prev, next func(*player.Player, *world.Tx)
+}
+
+// FooterPager pins a page label and both arrows below the scrolling Menu rows.
+// Page is zero-based. The arrow at either end stays in place but is inactive.
+func FooterPager(label string, page, pages int, turn func(*player.Player, *world.Tx, int)) Option {
+	f := &pageFooter{}
+	if page > 0 {
+		f.prev = func(p *player.Player, tx *world.Tx) { turn(p, tx, page-1) }
+	}
+	if page+1 < pages {
+		f.next = func(p *player.Player, tx *world.Tx) { turn(p, tx, page+1) }
+	}
+	return Option{Label: label, footer: f}
 }
 
 // Heading is a list's heading over the rows after it, not pressable.

@@ -241,13 +241,33 @@ func (pg *menuPage) mark(i int, text, kind string) {
 	pg.items[invui.Cell0+i] = item.NewStack(item.Paper{}, 1).WithCustomName("§r" + text + kind)
 }
 
+func (pg *menuPage) pageArrows(prev, next string) {
+	pager := func(slot int, id string) {
+		kind := invui.KindRow
+		if id == "" {
+			kind = invui.KindStatic
+		}
+		pg.button(slot, "", kind, id)
+	}
+	pager(invui.SlotPrev, prev)
+	pager(invui.SlotNext, next)
+}
+
 // menuPageOf is the screen name with data as the slots of the menu window.
 // A screen without its own layout shows its body and a row per element that
 // can be pressed (pressRows).
 func menuPageOf(name string, data any) *menuPage {
 	switch v := data.(type) {
 	case menuData:
-		pg := newMenuPage(invui.KeyMenu + invui.KeyRows)
+		layout := invui.KeyMenu
+		if v.Page != "" {
+			layout = invui.KeyPaged
+		}
+		pg := newMenuPage(layout + invui.KeyRows)
+		if layout == invui.KeyPaged {
+			pg.text(invui.SlotInfo, "§r"+ink(v.Page))
+			pg.pageArrows(v.Prev, v.Next)
+		}
 		pg.chrome(v.Chrome)
 		pg.text(invui.SlotBody, "§r"+ink(v.Body))
 		pg.rows(0, v.Items)
@@ -304,15 +324,7 @@ func menuPageOf(name string, data any) *menuPage {
 				pg.mark(i, "", invui.KindFrame)
 			}
 		}
-		pager := func(slot int, id string) {
-			kind := invui.KindRow
-			if id == "" {
-				kind = invui.KindStatic
-			}
-			pg.button(slot, "", kind, id)
-		}
-		pager(invui.SlotPrev, v.Prev)
-		pager(invui.SlotNext, v.Next)
+		pg.pageArrows(v.Prev, v.Next)
 		pg.icon(invui.RowIcon0, v.Detail.Icon, invui.KindStatic)
 		pg.button(invui.RowBtn0, ink(v.Detail.Name), invui.KindStatic, "")
 		pg.buttons(1, invui.KindRow, v.Actions[:min(len(v.Actions), invui.SplitActions)])
