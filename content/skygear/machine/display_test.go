@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/item"
+	"github.com/presentkim/skygear/common/slotdeco"
 )
 
 // displaySlots are the window slots the display writes.
@@ -69,5 +70,26 @@ func TestStatusSlotShowsWhyTheMachineStopped(t *testing.T) {
 	st.prepareDisplay()
 	if it, _ := st.Inv().Item(StatusSlot); !it.Comparable(Filler()) {
 		t.Fatalf("running: slot %d holds %v", StatusSlot, it)
+	}
+}
+
+func TestOperatingIcons(t *testing.T) {
+	st := New(KindCrusher).State
+	for _, tc := range []struct {
+		state stuckKind
+		icon  any
+	}{
+		{stuckPower, FuelGauge{}}, {stuckFuel, item.Coal{}}, {StuckOutput, Button{Icon: "stopped"}}, {stuckNone, ProgressArrow{Step: 10}},
+	} {
+		st.Stuck = tc.state
+		st.didWork = tc.state == stuckNone
+		st.showStop()
+		it, _ := st.Inv().Item(StatusSlot)
+		if _, badge := slotdeco.Of(it.CustomName()); (badge == slotdeco.BadgeWarn) != (tc.state != stuckNone) {
+			t.Fatalf("state %v badge %d", tc.state, badge)
+		}
+		if it.Item() != tc.icon || !strings.HasSuffix(it.CustomName(), StopMark) {
+			t.Fatalf("state %v: got %v", tc.state, it.Item())
+		}
 	}
 }

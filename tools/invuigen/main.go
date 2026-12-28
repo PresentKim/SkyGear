@@ -108,7 +108,7 @@ func countBytes() string {
 // button is held (the wiki's JSON UI rule HOST-50), and what is shown by a
 // name would go with it.
 func slotText() obj {
-	return obj{"binding_type": "view", "binding_condition": "always", "source_control_name": latchVar, "source_property_name": "#saved", "target_property_name": "#hover_text"}
+	return obj{"binding_type": "view", "source_control_name": latchVar, "source_property_name": "#saved", "target_property_name": "#hover_text"}
 }
 
 // latchVar is the name of the latch of the slot a control is in. latched
@@ -118,19 +118,20 @@ const latchVar = "$sg_latch"
 // latchOf is the name of the latch of the window's slot n.
 func latchOf(n int) string { return fmt.Sprintf("sg_latch_%d", n) }
 
-// latches are a control for every slot of the window that keeps the slot's
-// last name (BND-18): it is shown, and copies the name, except while the
-// name is empty with an item in the slot, the moment of a press. An empty
-// slot copies the empty name. A latch is built in the windows whose layouts
-// reach its slot.
+// One local value per slot. On a press the client can clear all names
+// while item IDs remain (HOST-50). A visible-only copy can still write
+// that first blank frame before visibility updates. Instead, append zero
+// bytes of the previous value on a normal update, or keep it when only
+// the name is missing (EXP-25, BND-30). This stabilises in one change.
+// The trailing empty string separates closing parentheses (EXP-29).
 func latches(d obj) obj {
 	d["latch"] = obj{
 		"type": "panel", "size": []any{0, 0}, "property_bag": obj{"#saved": ""},
+		"$sg_name_collection|default": "container_items",
 		"bindings": []any{
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text"},
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#item_id_aux"},
-			obj{"binding_type": "view", "source_property_name": "(not ((#hover_text = '') and (#item_id_aux > 0)))", "target_property_name": "#visible"},
-			obj{"binding_type": "collection", "binding_collection_name": "container_items", "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visible"},
+			obj{"binding_type": "collection", "binding_collection_name": "$sg_name_collection", "binding_name": "#hover_text"},
+			obj{"binding_type": "collection", "binding_collection_name": "$sg_name_collection", "binding_name": "#item_id_aux"},
+			obj{"binding_type": "view", "source_property_name": "(#hover_text + (('%.' + ((#hover_text = '') * (#item_id_aux > 0) * 65535) + 's') * #saved) + '')", "target_property_name": "#saved"},
 		},
 	}
 	layouts := invui.Layouts()
@@ -656,7 +657,7 @@ func defs() obj {
 		"frame":   cellKind("frame", invui.KindFrame, obj{"f": image("textures/ui/cell_image", []any{18, 18}, 1, nil)}),
 		"arrow":   cellKind("arrow", invui.KindArrow, obj{"a": image("textures/ui/arrow_large", []any{15, 10}, 2, nil)}),
 		"text":    cellKind("text", invui.KindText, cellText(194, ink, 0.7)),
-		"heading": cellKind("heading", invui.KindHeading, cellText(300, head, 0.8)),
+		"heading": cellKind("heading", invui.KindHeading, obj{"rule": rect(rgb(0x59, 0x5a, 0x5b), []any{invui.GridColumns*18 - 2, 1}, []any{0, 16}, 1)}, cellText(300, head, 0.8)),
 	}
 	// A cell of a def in pressedAt is pressed at its own slot $press_index,
 	// not at the slot it is drawn from (invui.SplitPress0).
@@ -733,17 +734,17 @@ func defs() obj {
 	// slots are drawn by the row list instead.
 	isCard := "(((#hover_text - '" + invui.KindText + "') = #hover_text) and ((#hover_text - '" + invui.FamRow + "') = #hover_text))"
 	d["card_cell"] = with(obj{"type": "stack_panel", "orientation": "vertical", "size": []any{76, "100%c"}, "controls": []any{
-		obj{"card": with(panel([]any{76, 50},
-			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 50}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
-			obj{"b": press(button([]any{72, 46}, btnTex, btnHover, btnPress, false), "")},
-			obj{"dim": image(btnTex, []any{72, 46}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
-			obj{"i": with(panel([]any{22, 22},
-				obj{"i": icon(22)},
+		obj{"card": with(panel([]any{76, 44},
+			obj{"chosen": image("textures/ui/sg/frame2", []any{76, 44}, 5, obj{"color": chosenGreen, "bindings": shown(has(invui.KindChosen))})},
+			obj{"b": press(button([]any{72, 40}, btnTex, btnHover, btnPress, false), "")},
+			obj{"dim": image(btnTex, []any{72, 40}, 2, obj{"alpha": 0.5, "color": []any{0.6, 0.6, 0.6}, "bindings": shown(has(invui.KindStatic))})},
+			obj{"i": with(panel([]any{15, 15},
+				obj{"i": icon(15)},
 				obj{"badge": with(slots("vertical", []any{11, 9}, []any{ref("b", "home_badge", obj{"collection_index": "$badge_index"})}), obj{"layer": 5, "ignored": "$no_badge", "offset": []any{4, 2}, "anchor_from": "bottom_right", "anchor_to": "bottom_right"})},
-			), obj{"layer": 3, "offset": []any{2, 8}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
-			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 33}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
+			), obj{"layer": 3, "offset": []any{0, 4}, "anchor_from": "top_middle", "anchor_to": "top_middle"})},
+			obj{"l": faceLabel(light, 0.8, []any{66, "default"}, obj{"layer": 4, "shadow": true, "offset": []any{0, 20}, "anchor_from": "top_middle", "anchor_to": "top_middle", "text_alignment": "center"})},
 		), obj{"bindings": shown(isCard)})},
-		obj{"heading": with(panel([]any{76, 13},
+		obj{"heading": with(panel([]any{76, 11},
 			obj{"l": faceLabel(head, 0.8, []any{300, "default"}, obj{"offset": []any{2, 1}, "anchor_from": "left_middle", "anchor_to": "left_middle"})},
 		), obj{"bindings": shown(has(invui.KindText))})},
 	}}, obj{"$no_badge|default": true, "$badge_index|default": 0, "bindings": shown(filled)})
@@ -1513,6 +1514,7 @@ func questDefs(d obj, gap func(int) obj) {
 	} {
 		piece := invui.QuestPiece(p)
 		lines = append(lines,
+			obj{ln.name + "_open": with(rect(rgb(0xe8, 0xb3, 0x45), ln.size, ln.offset, 2), obj{"bindings": shown(has(invui.QuestOpenLine(piece)))})},
 			marked(ln.name, "quest_line", ln.size, ln.offset, 1, has(invui.QuestLine(piece, false))),
 			marked(ln.name+"_done", "quest_line_done", ln.size, ln.offset, 2, has(invui.QuestLine(piece, true))))
 	}
@@ -1623,9 +1625,9 @@ func homeDefs(d obj) {
 
 	// The profile card.
 	pi, pb := row(invui.HomeProfileRow)
-	d["home_profile"] = panel([]any{135, 37},
-		obj{"b": press(flatButton([]any{135, 37}, "lobby", false), "")},
-		obj{"head": with(icon(23), with(obj{"layer": 3, "offset": []any{5, 6}}, top))},
+	d["home_profile"] = panel([]any{135, 41},
+		obj{"b": press(flatButton([]any{135, 41}, "lobby", false), "")},
+		obj{"head": with(icon(23), with(obj{"layer": 3, "offset": []any{5, 8}}, top))},
 		obj{"name": faceLabel(white, 1.14, []any{96, "default"}, with(obj{"layer": 4, "offset": []any{33, 4}}, top))},
 	)
 	// The bar's fill is one of invui.HomeFillSteps widths, chosen by the
@@ -1636,14 +1638,14 @@ func homeDefs(d obj) {
 		fills = append(fills, obj{fmt.Sprintf("w%02d", k): with(rect(rgb(0x38, 0x7e, 0x24), []any{94 * k / invui.HomeFillSteps, 2}, nil, 2), obj{"bindings": shown(has(fmt.Sprintf("w%02d", k)))})})
 	}
 	d["home_fill"] = panel([]any{94, 2}, fills...)
-	profile := with(panel([]any{135, 37},
-		obj{"card": with(slots("vertical", []any{135, 37}, []any{at("c", "home_profile", pi, face(pi, pb))}), top)},
-		textAt("title", cellSlot(invui.HomeTitleCell), lobbyHead, 0.8, []any{96, 7}, with(obj{"layer": 4, "offset": []any{33, 13}}, top)),
+	profile := with(panel([]any{135, 41},
+		obj{"card": with(slots("vertical", []any{135, 41}, []any{at("c", "home_profile", pi, face(pi, pb))}), top)},
+		textAt("title", cellSlot(invui.HomeTitleCell), lobbyHead, 0.8, []any{96, 7}, with(obj{"layer": 4, "offset": []any{33, 15}}, top)),
 		obj{"bar": with(panel([]any{96, 4},
 			obj{"bg": rect(lobbyDark, []any{96, 4}, nil, 1)},
 			obj{"fill": with(slots("vertical", []any{94, 2}, []any{at("f", "home_fill", cellSlot(invui.HomeFillCell), nil)}), with(obj{"offset": []any{1, 1}, "layer": 2}, top))},
-		), with(obj{"layer": 4, "offset": []any{33, 21}}, top))},
-		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 26}}, top)),
+		), with(obj{"layer": 4, "offset": []any{33, 23}}, top))},
+		textAt("line", cellSlot(invui.HomeLineCell), lobbyHead, 0.71, []any{96, 6}, with(obj{"layer": 4, "offset": []any{33, 29}}, top)),
 	), pos("top_left", 8, 7))
 
 	// The square buttons at the top right, the label as the tooltip, the

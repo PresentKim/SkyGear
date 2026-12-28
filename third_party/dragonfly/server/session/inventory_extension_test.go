@@ -2,6 +2,7 @@ package session
 
 // skygear patch: exercise the same request and packet paths as the client.
 import (
+	"errors"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -198,4 +199,62 @@ func TestInventoryExtension(t *testing.T) {
 	contents(38)
 	run(false, move)
 	check(0)
+}
+
+// Bedrock 1.26.71 places the results description before the consume actions.
+// A batch can reuse the ingredient slot for its output in this same request.
+func TestBatchCraftReusesPredictedSlot(t *testing.T) {
+	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
+	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
+	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
+	sticks := item.NewStack(item.Stick{}, 8)
+	coal := item.NewStack(item.Coal{}, 1)
+	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{sticks.Grow(-7), sticks.Grow(-7)}, coal, "crafting_table")}
+	chest := inventory.New(27, nil)
+	s.tail = []ExtendedSlot{{}, {}, {Inventory: chest}}
+	_ = chest.SetItem(0, sticks)
+	_ = s.inv.SetItem(9, sticks.Grow(0))
+	slot := func(id, index byte, net int32) protocol.StackRequestSlotInfo {
+		return protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: index, StackNetworkID: net}
+	}
+	auto := &protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 4}
+	first, second := &protocol.ConsumeStackRequestAction{}, &protocol.ConsumeStackRequestAction{}
+	first.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, item_id(sticks))
+	second.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, -1)
+	first.Count, second.Count = 4, 4
+	out := &protocol.PlaceStackRequestAction{}
+	out.Source = slot(protocol.ContainerCreatedOutput, craftingResult, -1)
+	out.Destination = second.Source
+	out.Count = 4
+	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{auto, &protocol.CraftResultsDeprecatedStackRequestAction{TimesCrafted: 4}, first, second, out}}
+	if err := h.handleRequest(req, s, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := chest.Item(0); !got.Equal(coal.Grow(3)) {
+		t.Fatal("wrong result in reused slot")
+	}
+	if got, _ := s.inv.Item(9); !got.Equal(sticks) {
+		t.Fatal("wrong source consumed")
+	}
+}
+
+func TestRejectedCraftReportsMissingMaterialsAfterRollback(t *testing.T) {
+	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
+	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
+	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
+	stick := item.NewStack(item.Stick{}, 1)
+	_ = s.inv.SetItem(9, stick)
+	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{stick, stick}, item.NewStack(item.Coal{}, 1), "crafting_table")}
+	reports := 0
+	s.HandleCraftRejection(func(_ Controllable, err error) {
+		reports++
+		got, _ := s.inv.Item(9)
+		if !errors.Is(err, ErrCraftMaterials) || !got.Equal(stick) {
+			t.Fatalf("report %v after rollback: %v", err, got)
+		}
+	})
+	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{&protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 1}}}
+	if h.handleRequest(req, s, nil, nil) == nil || reports != 1 {
+		t.Fatal("expected one rejection")
+	}
 }

@@ -33,6 +33,7 @@ func subscribeVoid() {
 // loaded; Dragonfly closes an item entity below the world's lowest height,
 // while a picked-up or expired item despawns above it.
 func subscribeLost() {
+	core.Second.On(core.Normal, "island.lostExpiry", func(e core.Tick) { lostWindows.Of(e.S).tick(e.S) })
 	core.Join.On(core.Normal, "island.purgeLost", func(e core.Presence) {
 		PurgeLost(e.S)
 	})

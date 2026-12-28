@@ -258,6 +258,12 @@ func researchNodeWith(s *core.Session, p *player.Player, r *progress.Research, r
 	case done:
 		d.Status = i18n.T(i18n.Of(p), "researchnode.complete")
 	case progress.Open(s, r):
+		if p != nil {
+			d.Status = i18n.T(i18n.Of(p), "researchnode.ready")
+			if !r.IsCopy() && len(progress.Missing(s, p, r)) != 0 {
+				d.Status = i18n.T(i18n.Of(p), "researchnode.short")
+			}
+		}
 		opts = append(opts, s.Opt(i18n.T(i18n.Of(p), "researchnode.start"), formicon.Mission, func(p *player.Player, tx *world.Tx) {
 			if r.IsCopy() {
 				progress.LocalOf(s).CopiesDone[r.ID] = true
@@ -279,6 +285,8 @@ func researchNodeWith(s *core.Session, p *player.Player, r *progress.Research, r
 			}
 			redo(p)
 		}))
+	default:
+		d.Status = i18n.T(i18n.Of(p), "researchnode.locked")
 	}
 	// What is still to do before it: a button that goes to that research.
 	for _, n := range r.Needs {
@@ -313,6 +321,7 @@ func researchNodeWith(s *core.Session, p *player.Player, r *progress.Research, r
 			mark, tip = "§a", fmt.Sprintf(i18n.T(i18n.Of(p), "researchnode.cost.uses"), naming.UIItemName(i18n.Of(p), st), c.Count)
 			need = c.Count
 		case p != nil:
+			mark = "§e"
 			have := core.CountPlain(p.Inventory(), c.Item)
 			if have >= need {
 				mark = "§a"

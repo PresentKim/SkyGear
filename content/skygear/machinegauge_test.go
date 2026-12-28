@@ -31,15 +31,9 @@ func TestPowerColumnReadsLatches(t *testing.T) {
 			t.Errorf("%s reads #hover_text", name)
 		}
 	}
-	latch := string(doc["slot_latch"])
-	for _, want := range []string{`"#saved"`, `"binding_name_override": "#saved"`, `"binding_condition": "visible"`, `#item_id_aux > 0`} {
-		if !strings.Contains(latch, want) {
-			t.Errorf("slot_latch lacks %s", want)
-		}
-	}
 	column := string(doc["power_column"])
 	for _, latchName := range []string{"sg_gauge_latch", "sg_stop_latch"} {
-		if strings.Count(src, `"`+latchName+`@`) != 1 {
+		if strings.Count(src, `"`+latchName+`@sg_menu.latch`) != 1 {
 			t.Errorf("%s must be defined once: readers find it by name", latchName)
 		}
 		if !strings.Contains(column, latchName) {

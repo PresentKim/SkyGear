@@ -83,6 +83,7 @@ type lostWindow struct {
 	chest   *chestui.Storage
 	lang    string
 	entries [54]*LostItem
+	minutes [54]int
 	filling bool
 }
 
@@ -139,25 +140,69 @@ func (w *lostWindow) fill(s *core.Session) {
 	}
 	w.chest.Batch(func() {
 		for i := range w.entries {
-			w.refreshSlot(i)
+			w.refreshSlot(s, i)
 		}
 	})
 }
 
-// The real stack stays unmodified. Its non-interactive twin supplies
-// the aggregate count and tooltip to the terminal's renderer.
-func (w *lostWindow) refreshSlot(slot int) {
+// Use the earlier of the save clock deadline and a timed item's own expiry.
+func (l *LostItem) minutesLeft(s *core.Session) int {
+	now, _, _ := s.Clock.Now()
+	remaining := s.Clock.DayLength() - (now - l.LastDropped)
+	if end, ok := timed.Expiry(l.Decoded()); ok {
+		remaining = min(remaining, end.Sub(timed.Now()))
+	}
+	return max(0, int((remaining+time.Minute-1)/time.Minute))
+}
+
+// Only refresh the display twin on minute changes. Replacing the real stack
+// while a client is taking it would invalidate its stack request.
+func (w *lostWindow) tick(s *core.Session) {
+	if w.chest == nil || !w.chest.HasViewers() {
+		return
+	}
+	for i, l := range w.entries {
+		if l == nil || l.Count <= 0 {
+			continue
+		}
+		n := l.minutesLeft(s)
+		if n == 0 {
+			PurgeLost(s)
+			return
+		}
+		if w.minutes[i] != n {
+			w.show(s, i)
+		}
+	}
+}
+
+func (w *lostWindow) refreshSlot(s *core.Session, slot int) {
 	w.filling = true
 	defer func() { w.filling = false }()
-	var take, show item.Stack
+	var take item.Stack
 	if l := w.entries[slot]; l != nil && l.Count > 0 {
 		it := l.Decoded()
 		take = it.Grow(min(l.Count, it.MaxCount()) - it.Count())
-		show = it.Grow(1 - it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count)) + "§r" + i18n.Plain(decor.TipName(w.lang, it))).WithLore(fmt.Sprintf(i18n.T(w.lang, "storage.tip"), l.Count))
 	}
-	inv := w.chest.Inventory()
-	_ = inv.SetItem(slot, take)
-	_ = inv.SetItem(slot+len(w.entries), show)
+	_ = w.chest.Inventory().SetItem(slot, take)
+	w.show(s, slot)
+}
+
+func (w *lostWindow) show(s *core.Session, slot int) {
+	var show item.Stack
+	if l := w.entries[slot]; l != nil && l.Count > 0 {
+		it := l.Decoded()
+		n := l.minutesLeft(s)
+		w.minutes[slot] = n
+		expiry := "§e" + fmt.Sprintf(i18n.T(w.lang, "lost.remaining"), n)
+		badge := ""
+		if n <= 1 {
+			expiry = "§c" + i18n.T(w.lang, "lost.soon")
+			badge = "§c! §r"
+		}
+		show = it.Grow(1-it.Count()).WithCustomName(invui.CountMark(ui.CountText(l.Count))+"§r"+badge+i18n.Plain(decor.TipName(w.lang, it))).WithLore(expiry, fmt.Sprintf(i18n.T(w.lang, "lost.tip"), l.Count))
+	}
+	_ = w.chest.Inventory().SetItem(slot+len(w.entries), show)
 }
 
 type lostHandler struct {
@@ -171,7 +216,42 @@ func (h lostHandler) HandlePlace(ctx *inventory.Context, _ int, it item.Stack) {
 	}
 }
 func (h lostHandler) HandleDrop(ctx *inventory.Context, slot int, it item.Stack) {
-	h.HandleTake(ctx, slot, it)
+	// Shift-click requests as many of this kind as fit. Never spawn an
+	// entity. Wait for rollback before touching the shared entry or bag.
+	ctx.Cancel()
+	p, ok := ctx.Val().(*player.Player)
+	if !ok || slot < 0 || slot >= len(h.w.entries) || it.Empty() {
+		return
+	}
+	entry := h.w.entries[slot]
+	if entry == nil || !it.Comparable(entry.Decoded()) {
+		return
+	}
+	handle := p.H()
+	p.Tx().Defer(func(tx *world.Tx) {
+		entity, ok := handle.Entity(tx)
+		if !ok {
+			return
+		}
+		p := entity.(*player.Player)
+		if h.w.entries[slot] != entry || entry.Count <= 0 || timed.Expired(entry.Decoded()) || !slices.Contains(StateOf(h.s).Lost, entry) {
+			return
+		}
+		stack := entry.Decoded()
+		n, err := p.Inventory().AddItem(stack.Grow(entry.Count - stack.Count()))
+		if n > 0 {
+			entry.Count -= n
+			if entry.Count == 0 {
+				state := StateOf(h.s)
+				state.Lost = slices.DeleteFunc(state.Lost, func(l *LostItem) bool { return l == entry })
+				h.w.entries[slot] = nil
+			}
+			h.w.refreshSlot(h.s, slot)
+		}
+		if err != nil {
+			ui.Notify(p, "%s", i18n.T(i18n.Of(p), "menu.item.inventoryFull"))
+		}
+	})
 }
 func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack) {
 	if slot < 0 || slot >= len(h.w.entries) {
@@ -193,7 +273,7 @@ func (h lostHandler) HandleTake(ctx *inventory.Context, slot int, it item.Stack)
 			if h.w.entries[slot] != l {
 				return
 			}
-			h.w.refreshSlot(slot)
+			h.w.refreshSlot(h.s, slot)
 		})
 	}
 }

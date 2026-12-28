@@ -160,6 +160,12 @@ func (s *Session) autoCraftSources(following []protocol.StackRequestAction) []cr
 	// Consume actions are hints, not permission to use a slot. Always scan
 	// the grid and inventory in stable order after these (some clients omit them).
 	for _, action := range following {
+		// Bedrock 1.26.71 sends the result description before consumption.
+		// It moves no items. Stopping here loses the predicted source slots,
+		// including slots the client reuses immediately for the output.
+		if _, description := action.(*protocol.CraftResultsDeprecatedStackRequestAction); description {
+			continue
+		}
 		consume, ok := action.(*protocol.ConsumeStackRequestAction)
 		if !ok {
 			break

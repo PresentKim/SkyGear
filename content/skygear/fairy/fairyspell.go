@@ -44,6 +44,10 @@ func showFairyBoard(s *core.Session, p *player.Player) {
 	now, _, _ := s.Clock.Now()
 	emeralds := core.CountPlain(p.Inventory(), sgitem.FairyEmerald{})
 	weather := climate.WeatherNow(s, now)
+	colour := "§a"
+	if emeralds == 0 {
+		colour = "§c"
+	}
 	cast := func(do func(tx *world.Tx) bool) func(p *player.Player, tx *world.Tx) {
 		return func(p *player.Player, tx *world.Tx) {
 			if core.CountPlain(p.Inventory(), sgitem.FairyEmerald{}) > 0 && do(tx) {
@@ -98,11 +102,11 @@ func showFairyBoard(s *core.Session, p *player.Player) {
 	}
 	ui.ChoiceMenu(p, i18n.T(lang, "fairy.board.title"), ui.ChoiceBoard{
 		Stats: []ui.Stat{
-			{Icon: formicon.Of(item.NewStack(sgitem.FairyEmerald{}, 1)), Label: i18n.T(lang, "fairy.board.emeralds"), Value: fmt.Sprintf(i18n.T(lang, "fairy.board.count"), emeralds)},
+			{Icon: formicon.Of(item.NewStack(sgitem.FairyEmerald{}, 1)), Label: i18n.T(lang, "fairy.board.emeralds"), Value: colour + fmt.Sprintf(i18n.T(lang, "fairy.board.count"), emeralds) + "§r §7(" + i18n.T(lang, "fairy.board.note") + ")"},
 			{Icon: weatherIcon, Label: i18n.T(lang, "fairy.board.weather"), Value: weatherText},
 			{Icon: sunIcon, Label: i18n.T(lang, "fairy.board.sun"), Value: i18n.T(lang, "fairy.sun."+climate.SunKey(climate.StateOf(s).Sun))},
 		},
-		Note:   i18n.T(lang, "fairy.board.note"),
+
 		Groups: []ui.ChoiceGroup{weathers, suns},
 	})
 }

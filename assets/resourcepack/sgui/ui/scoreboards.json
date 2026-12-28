@@ -98,7 +98,7 @@
                 "ignored": "(not $touch)",
                 "size": [
                   0,
-                  4
+                  16
                 ]
               }
             },
@@ -117,7 +117,7 @@
           "ignored": "$touch",
           "offset": [
             -4,
-            -10
+            0
           ]
         }
       }

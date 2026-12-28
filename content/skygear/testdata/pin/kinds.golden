@@ -34,8 +34,8 @@ click/hydro_generator: activate=true screens=machine.ShowMachine
 click/hydro_generator/sneak: activate=true screens=machine.ShowMachine
 click/item_vacuum: activate=true screens=machine.ShowMachine
 click/item_vacuum/sneak: activate=true screens=machine.ShowMachine
-click/laboratory: activate=true screens=machine.showLabOn
-click/laboratory/sneak: activate=true screens=machine.showLabOn
+click/laboratory: activate=true screens=machine.ShowMachine
+click/laboratory/sneak: activate=true screens=machine.ShowMachine
 click/lava_generator: activate=true screens=-
 click/lava_generator/sneak: activate=true screens=-
 click/magic_sieve: activate=true screens=machine.ShowMachine
@@ -89,7 +89,7 @@ info/generator: name="§r§f연소 발전기" lore=["§7연료(석탄·숯·판�
 info/harvester: name="§r§f자동 농작물 수확기" lore=["§7다 자란 작물을 2초마다 하나씩 거둡니다." "§7처음에는 같은 높이 9×9에서 일하고, 단계를 올리면" "§7넓어집니다. 작업 범위 화면에서 크기와 중심을 바꿀" "§7수 있습니다."]
 info/hydro_generator: name="§r§f수력 발전기" lore=["§7닿은 흐르는 물로 에너지를 만듭니다(최대 10 RE/t)" "§7떨어지는 물이 가장 세고, 고인 물로는 만들지" "§7못합니다"]
 info/item_vacuum: name="§r§f아이템 흡수기" lore=["§7둘레에 떨어진 아이템을 거둡니다." "§7처음에는 가로 6칸, 아래 3칸, 위 5칸 안의" "§7아이템을 결과 칸에 모으고, 단계를 올리면" "§7넓어집니다." "§7작업 범위 화면에서 크기와 중심을 바꿀 수 있습니다."]
-info/laboratory: name="§r§f정수 추출기" lore=["§7재료를 넣으면 연구 정수를 만듭니다" "§7유리병 하나와 그 시기의 재료가 필요합니다" "§7정수는 연구대에서 연구할 때 재료와 함께 쓰입니다"]
+info/laboratory: name="§r§f정수 추출기" lore=["§7정수를 누르면 가방에서 1회분을 채웁니다" "§7빨간 밑줄은 부족한 재료입니다. 재료 칸에 직접" "§7넣을 수 있습니다" "§7정수는 연구대에서 연구할 때 재료와 함께 쓰입니다"]
 info/lava_generator: name="§r§f용암 발전기" lore=["§7용암을 태워 에너지를 만듭니다(80 RE/t)" "§72틱마다 용암 1 mB"]
 info/magic_sieve: name="§r§f마법 체" lore=["§7에센스를 넣으면 걸러 나오는 것이 달라집니다" "§7에센스 하나로 24번 걸러집니다" "§7메쉬를 끼워야 걸러집니다"]
 info/mob_simulator: name="§r§f몬스터 시뮬레이터" lore=["§7에센스 하나로 몬스터 드롭을 여덟 번 만듭니다" "§7에너지가 들고 결과는 칸 4개에 쌓입니다"]

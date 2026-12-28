@@ -3,6 +3,7 @@ package screens_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/df-mc/dragonfly/server/event"
 	"github.com/df-mc/dragonfly/server/item"
@@ -10,6 +11,7 @@ import (
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/invui"
+	"github.com/presentkim/skygear/common/timed"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core/coretest"
 	"github.com/presentkim/skygear/content/skygear/island"
@@ -103,5 +105,67 @@ func TestLostRefillAfterTransaction(t *testing.T) {
 		if a.Count() != min(want, 64) || (want == 0 && !b.Empty()) || (want > 0 && !strings.HasPrefix(b.CustomName(), invui.CountMark(ui.CountText(want)))) {
 			t.Fatalf("after take: %d, %q, want total %d", a.Count(), b.CustomName(), want)
 		}
+	}
+}
+
+func TestRecoverLostKind(t *testing.T) {
+	s := coretest.Session(t)
+	coretest.LoadAround(s)
+	h := coretest.SpawnPlayer(s)
+	apple := item.NewStack(item.Apple{}, 1).WithValue("variant", 1)
+	island.AddLost(s.Session, apple.Grow(149))
+	inv := island.LostChest(s.Session, "en").Inventory()
+	recoverKind := func() {
+		coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+			ctx := event.C(inventory.Holder(p))
+			inv.Handler().HandleDrop(ctx, 0, apple)
+			if !ctx.Cancelled() {
+				t.Fatal("recovery must not drop an entity")
+			}
+		})
+	}
+	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+		for i := range p.Inventory().Size() {
+			_ = p.Inventory().SetItem(i, item.NewStack(item.Apple{}, 64))
+		}
+		_ = p.Inventory().SetItem(0, apple.Grow(60))
+		_ = p.Inventory().SetItem(1, item.Stack{})
+	})
+	recoverKind()
+	recoverKind() // Full bag cannot consume the remaining entry.
+	left, _ := inv.Item(54)
+	if entries := island.StateOf(s.Session).Lost; len(entries) != 1 || entries[0].Count != 83 || !strings.HasPrefix(left.CustomName(), invui.CountMark("83")) {
+		t.Fatal("partial recovery did not preserve the remaining total")
+	}
+	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+		for i := range 2 {
+			if it, _ := p.Inventory().Item(i); !it.Equal(apple.Grow(63)) {
+				t.Fatalf("slot %d: lost count or metadata", i)
+			}
+			_ = p.Inventory().SetItem(i, item.Stack{})
+		}
+	})
+	recoverKind()
+	if len(island.StateOf(s.Session).Lost) != 0 || !inv.Empty() {
+		t.Fatal("empty entry retained")
+	}
+	coretest.WithPlayer(t, s, h, func(p *player.Player, tx *world.Tx) {
+		a, _ := p.Inventory().Item(0)
+		b, _ := p.Inventory().Item(1)
+		if a.Count() != 64 || b.Count() != 19 {
+			t.Fatalf("expected 64+19, got %d+%d", a.Count(), b.Count())
+		}
+	})
+}
+
+func TestLostExpiryDisplay(t *testing.T) {
+	s := coretest.Session(t).Session
+	apple := timed.For(item.NewStack(item.Apple{}, 1), 45*time.Second)
+	island.AddLost(s, apple)
+	inv := island.LostChest(s, "en").Inventory()
+	take, _ := inv.Item(0)
+	show, _ := inv.Item(54)
+	if !take.Comparable(apple) || !strings.Contains(show.CustomName(), "§c!") || !strings.Contains(strings.Join(show.Lore(), " "), "within 1 min") {
+		t.Fatalf("display %v, take %v", show, take)
 	}
 }

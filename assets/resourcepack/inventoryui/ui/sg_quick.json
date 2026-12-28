@@ -27,10 +27,11 @@
     "$quick_take_filter|default": "",
     "$quick_take_matching|default": true,
     "$quick_put_hotbar|default": false,
+    "$quick_allow_put|default": true,
     "controls": [
       {
         // These must precede the matching buttons for source_control_name.
-        "sg_quick_ids@sg_quick_match.container_ids": {}
+        "sg_quick_ids@sg_quick_match.container_ids": { "ignored": "(not $quick_allow_put)" }
       },
       {
         "sg_quick_inventory_ids@sg_quick_match.inventory_ids": { "ignored": "(not $quick_take_matching)" }
@@ -77,16 +78,17 @@
           "anchor_to": "top_middle",
           "offset": [ 0, -80 ],
           "controls": [
-            { "put@sg_quick.put_button": {} },
-            { "gap1": { "type": "panel", "size": [ 18, 2 ] } },
+            { "put@sg_quick.put_button": { "ignored": "(not $quick_allow_put)" } },
+            { "gap1": { "ignored": "(not $quick_allow_put)", "type": "panel", "size": [ 18, 2 ] } },
             {
               "put_matching@sg_quick.put_button": {
+                "ignored": "(not $quick_allow_put)",
                 "$moves_control": "sg_quick_match.match_move",
                 "$quick_icon": "textures/ui/sg/quick_take_matching",
                 "$quick_tip": "sgquick.putMatching"
               }
             },
-            { "gap2": { "type": "panel", "size": [ 18, 2 ] } },
+            { "gap2": { "ignored": "(not $quick_allow_put)", "type": "panel", "size": [ 18, 2 ] } },
             { "sort@sg_quick.personal_sort": {} }
           ]
         }
@@ -275,6 +277,7 @@
         "icon": {
           "type": "image",
           "texture": "$quick_icon",
+          "variables": [ { "requires": "$hover_state", "$quick_icon_color": [ 0.08, 0.19, 0.28 ] } ],
           "color": "$quick_icon_color",
           "size": [ 12, 12 ],
           "layer": 2

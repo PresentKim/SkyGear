@@ -1003,7 +1003,11 @@ diff -ruN a/server/session/fake_chunk.go b/server/session/fake_chunk.go
 diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting.go
 --- a/server/session/handler_crafting.go	2026-12-10 23:13:31.815462880 +0000
 +++ b/server/session/handler_crafting.go	2026-12-10 23:13:31.857590788 +0000
-@@ -4,7 +4,6 @@
+@@ -1,10 +1,10 @@
+ package session
+ 
+ import (
++	"errors"
  	"fmt"
  	"github.com/df-mc/dragonfly/server/item"
  	"github.com/df-mc/dragonfly/server/item/creative"
@@ -1011,7 +1015,28 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  	"github.com/df-mc/dragonfly/server/item/recipe"
  	"github.com/df-mc/dragonfly/server/world"
  	"github.com/sandertv/gophertunnel/minecraft/protocol"
-@@ -35,6 +34,21 @@
+@@ -12,6 +12,20 @@
+ 	"slices"
+ )
+ 
++// skygear patch: classify failures without exposing protocol details to players.
++var (
++	ErrCraftMaterials = errors.New("could not consume expected item")
++	ErrCraftShape     = errors.New("the items are not arranged in the shape of the recipe")
++	ErrCraftSpace     = errors.New("craft destination stack full")
++)
++
++// HandleCraftRejection installs a callback invoked after a failed craft rolls back.
++func (s *Session) HandleCraftRejection(f func(Controllable, error)) {
++	if s != Nop {
++		s.craftRejected = f
++	}
++}
++
+ // handleCraft handles the CraftRecipe request action.
+ func (h *ItemStackRequestHandler) handleCraft(a *protocol.CraftRecipeStackRequestAction, s *Session, tx *world.Tx) error {
+ 	craft, ok := s.recipes[a.RecipeNetworkID]
+@@ -35,6 +49,21 @@
  
  	size := s.craftingSize()
  	offset := s.craftingOffset()
@@ -1027,13 +1052,21 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
 +			cols = 2
 +		}
 +		if !shapedArrangementOK(cells, cols, sh) {
-+			return fmt.Errorf("recipe %v: the items are not arranged in the shape of the recipe", a.RecipeNetworkID)
++			return fmt.Errorf("recipe %v: %w", a.RecipeNetworkID, ErrCraftShape)
 +		}
 +	}
  	consumed := make([]bool, size)
  	for _, expected := range craft.Input() {
  		var processed bool
-@@ -68,7 +82,7 @@
+@@ -61,14 +90,14 @@
+ 			break
+ 		}
+ 		if !processed {
+-			return fmt.Errorf("recipe %v: could not consume expected item: %v", a.RecipeNetworkID, expected)
++			return fmt.Errorf("recipe %v: %w: %v", a.RecipeNetworkID, ErrCraftMaterials, expected)
+ 		}
+ 	}
+ 	return h.createResults(s, tx, repeatStacks(craft.Output(), timesCrafted)...)
  }
  
  // handleAutoCraft handles the AutoCraftRecipe request action.
@@ -1042,7 +1075,7 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  	craft, ok := s.recipes[a.RecipeNetworkID]
  	if !ok {
  		// Try dynamic recipes if no static recipe matches
-@@ -104,41 +118,20 @@
+@@ -104,46 +133,25 @@
  		flattenedInputs = append(flattenedInputs, i)
  	}
  
@@ -1095,7 +1128,13 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  				break
  			}
  		}
-@@ -245,6 +238,11 @@
+ 		if remaining != 0 {
+-			return fmt.Errorf("recipe %v: could not consume expected item: %v", a.RecipeNetworkID, expected)
++			return fmt.Errorf("recipe %v: %w: %v", a.RecipeNetworkID, ErrCraftMaterials, expected)
+ 		}
+ 	}
+ 
+@@ -245,6 +253,11 @@
  	if timesCrafted < 1 {
  		return fmt.Errorf("times crafted must be at least 1")
  	}
@@ -1107,7 +1146,7 @@ diff -ruN a/server/session/handler_crafting.go b/server/session/handler_crafting
  
  	size := s.craftingSize()
  	offset := s.craftingOffset()
-@@ -310,3 +308,42 @@
+@@ -310,3 +323,42 @@
  
  	return fmt.Errorf("no matching recipe found for crafting grid")
  }
@@ -1176,7 +1215,20 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  }
  
  // Handle ...
-@@ -72,7 +72,14 @@
+@@ -63,16 +63,27 @@
+ // handleRequest resolves a single item stack request from the client.
+ func (h *ItemStackRequestHandler) handleRequest(req protocol.ItemStackRequest, s *Session, tx *world.Tx, c Controllable) (err error) {
+ 	h.currentRequest = req.RequestID
++	crafting := false
+ 	defer func() {
+ 		if err != nil {
+ 			h.reject(req.RequestID, s, tx)
++			if crafting && s.craftRejected != nil {
++				s.craftRejected(c, err)
++			}
+ 			return
+ 		}
+ 		h.resolve(req.RequestID, s)
  		h.ignoreDestroy = false
  	}()
  
@@ -1192,16 +1244,29 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  		switch a := action.(type) {
  		case *protocol.TakeStackRequestAction:
  			err = h.handleTake(a, s, tx, c)
-@@ -104,7 +111,7 @@
+@@ -102,9 +113,11 @@
+ 					break
+ 				}
  			}
++			crafting = true
  			err = h.handleCraft(a, s, tx)
  		case *protocol.AutoCraftRecipeStackRequestAction:
 -			err = h.handleAutoCraft(a, s, tx)
++			crafting = true
 +			err = h.handleAutoCraft(a, s, tx, req.Actions[actionIndex+1:])
  		case *protocol.CraftRecipeOptionalStackRequestAction:
  			err = h.handleCraftRecipeOptional(a, s, req.FilterStrings, c, tx)
  		case *protocol.CraftLoomRecipeStackRequestAction:
-@@ -166,8 +173,14 @@
+@@ -156,7 +169,7 @@
+ 		return fmt.Errorf("client tried subtracting %v from item count, but there are only %v", count, i.Count())
+ 	}
+ 	if (dest.Count()+int(count) > dest.MaxCount()) && !dest.Empty() {
+-		return fmt.Errorf("client tried adding %v to item count %v, but max is %v", count, dest.Count(), dest.MaxCount())
++		return fmt.Errorf("%w: client tried adding %v to item count %v, but max is %v", ErrCraftSpace, count, dest.Count(), dest.MaxCount())
+ 	}
+ 	if dest.Empty() {
+ 		dest = i.Grow(-math.MaxInt32)
+@@ -166,8 +179,14 @@
  	invB, _ := s.invByID(int32(to.Container.ContainerID), tx)
  
  	ctx := event.C(inventory.Holder(c))
@@ -1218,7 +1283,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  	if err != nil {
  		return err
  	}
-@@ -189,11 +202,14 @@
+@@ -189,11 +208,14 @@
  	invA, _ := s.invByID(int32(a.Source.Container.ContainerID), tx)
  	invB, _ := s.invByID(int32(a.Destination.Container.ContainerID), tx)
  
@@ -1237,7 +1302,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  	if err != nil {
  		return err
  	}
-@@ -408,6 +424,7 @@
+@@ -408,6 +430,7 @@
  		sl = 0
  	}
  
@@ -1245,7 +1310,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  	i, err := inv.Item(sl)
  	if err != nil {
  		return i, err
-@@ -424,8 +441,15 @@
+@@ -424,8 +447,15 @@
  		sl = 0
  	}
  
@@ -1263,7 +1328,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  
  	respSlot := protocol.StackResponseSlotInfo{
  		Slot:                 slot.Slot,
-@@ -438,10 +462,7 @@
+@@ -438,10 +468,7 @@
  	if h.changes[slot.Container.ContainerID] == nil {
  		h.changes[slot.Container.ContainerID] = map[byte]changeInfo{}
  	}
@@ -1275,7 +1340,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  
  	if h.responseChanges[h.currentRequest] == nil {
  		h.responseChanges[h.currentRequest] = map[*inventory.Inventory]map[byte]responseChange{}
-@@ -474,6 +495,16 @@
+@@ -474,6 +501,16 @@
  		ContainerInfo: info,
  	}}})
  
@@ -1292,7 +1357,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
  	h.changes = map[byte]map[byte]changeInfo{}
  	h.pendingResults = nil
  }
-@@ -487,14 +518,13 @@
+@@ -487,14 +524,13 @@
  		}},
  	})
  
@@ -1317,7 +1382,7 @@ diff -ruN a/server/session/handler_item_stack_request.go b/server/session/handle
 diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_extension.go
 --- a/server/session/inventory_extension.go	1970-01-01 09:00:00.000000000 +0900
 +++ b/server/session/inventory_extension.go	2026-12-25 17:14:32.428262700 +0900
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,205 @@
 +package session
 +
 +// skygear patch: a client-only tail on window zero. Never grow the player's
@@ -1480,6 +1545,12 @@ diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_ext
 +	// Consume actions are hints, not permission to use a slot. Always scan
 +	// the grid and inventory in stable order after these (some clients omit them).
 +	for _, action := range following {
++		// Bedrock 1.26.71 sends the result description before consumption.
++		// It moves no items. Stopping here loses the predicted source slots,
++		// including slots the client reuses immediately for the output.
++		if _, description := action.(*protocol.CraftResultsDeprecatedStackRequestAction); description {
++			continue
++		}
 +		consume, ok := action.(*protocol.ConsumeStackRequestAction)
 +		if !ok {
 +			break
@@ -1520,11 +1591,12 @@ diff -ruN a/server/session/inventory_extension.go b/server/session/inventory_ext
 diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventory_extension_test.go
 --- a/server/session/inventory_extension_test.go	1970-01-01 09:00:00.000000000 +0900
 +++ b/server/session/inventory_extension_test.go	2026-12-25 17:14:32.920230700 +0900
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,260 @@
 +package session
 +
 +// skygear patch: exercise the same request and packet paths as the client.
 +import (
++	"errors"
 +	"github.com/df-mc/dragonfly/server/block/cube"
 +	"github.com/df-mc/dragonfly/server/item"
 +	"github.com/df-mc/dragonfly/server/item/inventory"
@@ -1721,6 +1793,64 @@ diff -ruN a/server/session/inventory_extension_test.go b/server/session/inventor
 +	contents(38)
 +	run(false, move)
 +	check(0)
++}
++
++// Bedrock 1.26.71 places the results description before the consume actions.
++// A batch can reuse the ingredient slot for its output in this same request.
++func TestBatchCraftReusesPredictedSlot(t *testing.T) {
++	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
++	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
++	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
++	sticks := item.NewStack(item.Stick{}, 8)
++	coal := item.NewStack(item.Coal{}, 1)
++	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{sticks.Grow(-7), sticks.Grow(-7)}, coal, "crafting_table")}
++	chest := inventory.New(27, nil)
++	s.tail = []ExtendedSlot{{}, {}, {Inventory: chest}}
++	_ = chest.SetItem(0, sticks)
++	_ = s.inv.SetItem(9, sticks.Grow(0))
++	slot := func(id, index byte, net int32) protocol.StackRequestSlotInfo {
++		return protocol.StackRequestSlotInfo{Container: protocol.FullContainerName{ContainerID: id}, Slot: index, StackNetworkID: net}
++	}
++	auto := &protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 4}
++	first, second := &protocol.ConsumeStackRequestAction{}, &protocol.ConsumeStackRequestAction{}
++	first.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, item_id(sticks))
++	second.Source = slot(protocol.ContainerCombinedHotBarAndInventory, 38, -1)
++	first.Count, second.Count = 4, 4
++	out := &protocol.PlaceStackRequestAction{}
++	out.Source = slot(protocol.ContainerCreatedOutput, craftingResult, -1)
++	out.Destination = second.Source
++	out.Count = 4
++	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{auto, &protocol.CraftResultsDeprecatedStackRequestAction{TimesCrafted: 4}, first, second, out}}
++	if err := h.handleRequest(req, s, nil, nil); err != nil {
++		t.Fatal(err)
++	}
++	if got, _ := chest.Item(0); !got.Equal(coal.Grow(3)) {
++		t.Fatal("wrong result in reused slot")
++	}
++	if got, _ := s.inv.Item(9); !got.Equal(sticks) {
++		t.Fatal("wrong source consumed")
++	}
++}
++
++func TestRejectedCraftReportsMissingMaterialsAfterRollback(t *testing.T) {
++	s := &Session{packets: make(chan packet.Packet, 32), inv: inventory.New(36, nil), ui: inventory.New(54, nil)}
++	s.openedContainerID.Store(protocol.ContainerTypeWorkbench)
++	h := &ItemStackRequestHandler{current: time.Now(), changes: map[byte]map[byte]changeInfo{}, responseChanges: map[int32]map[*inventory.Inventory]map[byte]responseChange{}}
++	stick := item.NewStack(item.Stick{}, 1)
++	_ = s.inv.SetItem(9, stick)
++	s.recipes = map[uint32]recipe.Recipe{1: recipe.NewShapeless([]recipe.Item{stick, stick}, item.NewStack(item.Coal{}, 1), "crafting_table")}
++	reports := 0
++	s.HandleCraftRejection(func(_ Controllable, err error) {
++		reports++
++		got, _ := s.inv.Item(9)
++		if !errors.Is(err, ErrCraftMaterials) || !got.Equal(stick) {
++			t.Fatalf("report %v after rollback: %v", err, got)
++		}
++	})
++	req := protocol.ItemStackRequest{RequestID: -1, Actions: []protocol.StackRequestAction{&protocol.AutoCraftRecipeStackRequestAction{RecipeNetworkID: 1, NumberOfCrafts: 1}}}
++	if h.handleRequest(req, s, nil, nil) == nil || reports != 1 {
++		t.Fatal("expected one rejection")
++	}
 +}
 diff -ruN a/server/session/player.go b/server/session/player.go
 --- a/server/session/player.go	2026-12-10 23:13:31.816709898 +0000
@@ -2261,7 +2391,7 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  	// heldSlot is the slot in the inventory that the controllable is holding.
  	heldSlot                     *uint32
  	inv, offHand, enderChest, ui *inventory.Inventory
-@@ -85,6 +89,14 @@
+@@ -85,6 +89,15 @@
  	lastChunkPos world.ChunkPos
  
  	recipes map[uint32]recipe.Recipe
@@ -2270,13 +2400,14 @@ diff -ruN a/server/session/session.go b/server/session/session.go
 +	recipeFilter func(recipe.Recipe) bool
 +
 +	// skygear patch: transaction-local inventory extension.
-+	extension InventoryExtension
-+	tail      []ExtendedSlot
-+	tailIDs   []int32
++	craftRejected func(Controllable, error)
++	extension     InventoryExtension
++	tail          []ExtendedSlot
++	tailIDs       []int32
  
  	blobMu                sync.Mutex
  	blobs                 map[uint64][]byte
-@@ -418,7 +430,10 @@
+@@ -418,7 +431,10 @@
  			if sessionOwnerStopped(err) {
  				return
  			}
@@ -2288,7 +2419,7 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  			return
  		}
  	}
-@@ -464,6 +479,7 @@
+@@ -464,6 +480,7 @@
  						enums, enumValues = s.enums(c)
  					}
  				}
@@ -2296,7 +2427,7 @@ diff -ruN a/server/session/session.go b/server/session/session.go
  				s.sendChunks(tx, c)
  				return nil
  			}); err != nil {
-@@ -501,7 +517,11 @@
+@@ -501,7 +518,11 @@
  	const maxChunkTransactions = 8
  	toLoad := maxChunkTransactions - len(s.openChunkTransactions)
  	s.blobMu.Unlock()

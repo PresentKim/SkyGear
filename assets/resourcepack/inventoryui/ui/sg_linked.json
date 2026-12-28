@@ -4,23 +4,17 @@
     "type": "collection_panel", "size": [ 0, 0 ],
     "collection_name": "combined_hotbar_and_inventory_items",
     "controls": [
+      { "sg_link_name@sg_menu.latch": { "collection_index": 37, "$sg_name_collection": "combined_hotbar_and_inventory_items" } },
       {
         "sg_link_capacity": {
-          "type": "panel", "size": [ 0, 0 ], "collection_index": 37,
-          "property_bag": { "#hover_text": "", "#saved": "", "#capacity": 0 },
+          "type": "panel", "size": [ 0, 0 ],
+          "property_bag": { "#capacity": 0 },
           "bindings": [
-            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
-              "binding_name": "#hover_text", "binding_condition": "always" },
-            { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items",
-              "binding_name": "#hover_text", "binding_name_override": "#saved", "binding_condition": "visibility_changed" },
-            { "binding_type": "view", "source_property_name": "((not (#hover_text = '')) and (not (#hover_text = #saved)))",
-              "target_property_name": "#visible" },
+            { "binding_type": "view", "source_control_name": "sg_link_name", "resolve_sibling_scope": true,
+              "source_property_name": "#saved", "target_property_name": "#saved" },
             { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_27') = #saved)) * 27)", "target_property_name": "#size27" },
             { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_54') = #saved)) * 54)", "target_property_name": "#size54" },
-            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_81') = #saved)) * 81)", "target_property_name": "#size81" },
-            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_108') = #saved)) * 108)", "target_property_name": "#size108" },
-            { "binding_type": "view", "source_property_name": "((not ((#saved - 'sg_linked_126') = #saved)) * 126)", "target_property_name": "#size126" },
-            { "binding_type": "view", "source_property_name": "(#size27 + #size54 + #size81 + #size108 + #size126)",
+            { "binding_type": "view", "source_property_name": "(#size27 + #size54)",
               "target_property_name": "#capacity" }
           ]
         }
@@ -46,6 +40,41 @@
       }
     ]
   },
+  "ingredient": {
+    "type": "panel", "size": [ 0, 0 ],
+    "bindings": [ { "binding_type": "collection", "binding_collection_name": "crafting_input_items", "binding_name": "#item_id_aux" } ]
+  },
+  "ingredients": {
+    "type": "collection_panel", "collection_name": "crafting_input_items", "size": [ 0, 0 ],
+    "controls": [
+      { "sg_ingredient0@sg_linked.ingredient": { "collection_index": 0 } },
+      { "sg_ingredient1@sg_linked.ingredient": { "collection_index": 1 } },
+      { "sg_ingredient2@sg_linked.ingredient": { "collection_index": 2 } },
+      { "sg_ingredient3@sg_linked.ingredient": { "collection_index": 3 } },
+      { "sg_ingredient4@sg_linked.ingredient": { "collection_index": 4 } },
+      { "sg_ingredient5@sg_linked.ingredient": { "collection_index": 5 } },
+      { "sg_ingredient6@sg_linked.ingredient": { "collection_index": 6 } },
+      { "sg_ingredient7@sg_linked.ingredient": { "collection_index": 7 } },
+      { "sg_ingredient8@sg_linked.ingredient": { "collection_index": 8 } }
+    ]
+  },
+  "match": {
+    "type": "image", "texture": "textures/ui/White", "color": [ 0.41, 0.89, 0.65 ],
+    "size": [ 16, 1 ], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 8,
+    "bindings": [
+      { "binding_type": "collection", "binding_collection_name": "combined_hotbar_and_inventory_items", "binding_name": "#item_id_aux" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient0", "source_property_name": "#item_id_aux", "target_property_name": "#in0" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient1", "source_property_name": "#item_id_aux", "target_property_name": "#in1" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient2", "source_property_name": "#item_id_aux", "target_property_name": "#in2" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient3", "source_property_name": "#item_id_aux", "target_property_name": "#in3" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient4", "source_property_name": "#item_id_aux", "target_property_name": "#in4" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient5", "source_property_name": "#item_id_aux", "target_property_name": "#in5" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient6", "source_property_name": "#item_id_aux", "target_property_name": "#in6" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient7", "source_property_name": "#item_id_aux", "target_property_name": "#in7" },
+      { "binding_type": "view", "source_control_name": "sg_ingredient8", "source_property_name": "#item_id_aux", "target_property_name": "#in8" },
+      { "binding_type": "view", "source_property_name": "((#item_id_aux > 0) and ((#item_id_aux = #in0) or (#item_id_aux = #in1) or (#item_id_aux = #in2) or (#item_id_aux = #in3) or (#item_id_aux = #in4) or (#item_id_aux = #in5) or (#item_id_aux = #in6) or (#item_id_aux = #in7) or (#item_id_aux = #in8)))", "target_property_name": "#visible" }
+    ]
+  },
   "sidebar": {
     "type": "panel", "size": [ 76, 166 ], "layer": 5,
     "bindings": [
@@ -56,14 +85,19 @@
     ],
     "controls": [
       {
+        "inputs@sg_linked.ingredients": {}
+      },
+      {
         "window": {
           "type": "image", "texture": "textures/ui/sg/window",
           "size": [ 72, 166 ], "anchor_from": "right_middle", "anchor_to": "right_middle",
           "controls": [
-            { "title": {
-              "type": "label", "text": "sgquick.linked", "color": [ 1, 1, 1 ],
-              "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [ 0, 5 ]
-            } },
+            { "title_down@sg_linked.source_title": { "text": "sgquick.linked.down", "$source_match": "(not ((#saved - '_down') = #saved))" } },
+            { "title_up@sg_linked.source_title": { "text": "sgquick.linked.up", "$source_match": "(not ((#saved - '_up') = #saved))" } },
+            { "title_north@sg_linked.source_title": { "text": "sgquick.linked.north", "$source_match": "(not ((#saved - '_north') = #saved))" } },
+            { "title_south@sg_linked.source_title": { "text": "sgquick.linked.south", "$source_match": "(not ((#saved - '_south') = #saved))" } },
+            { "title_west@sg_linked.source_title": { "text": "sgquick.linked.west", "$source_match": "(not ((#saved - '_west') = #saved))" } },
+            { "title_east@sg_linked.source_title": { "text": "sgquick.linked.east", "$source_match": "(not ((#saved - '_east') = #saved))" } },
             { "scroll@common.container_scroll_panel": {
               "anchor_from": "top_left", "anchor_to": "top_left", "offset": [ 5, 16 ],
               "size": [ 62, 144 ], "$touch": false,
@@ -74,6 +108,13 @@
           ]
         }
       }
+    ]
+  },
+  "source_title": {
+    "type": "label", "color": [ 1, 1, 1 ],
+    "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [ 0, 5 ],
+    "bindings": [
+      { "binding_type": "view", "source_control_name": "sg_link_name", "source_property_name": "$source_match", "target_property_name": "#visible" }
     ]
   },
   "cell@common.container_item": {
@@ -90,6 +131,9 @@
         "source_property_name": "$show", "target_property_name": "#visible" }
     ],
     "controls": [
+      { "match_a@sg_linked.match": { "collection_index": "$a", "offset": [ 1, 1 ] } },
+      { "match_b@sg_linked.match": { "collection_index": "$b", "offset": [ 19, 1 ] } },
+      { "match_c@sg_linked.match": { "collection_index": "$c", "offset": [ 37, 1 ] } },
       { "a@sg_linked.cell": { "collection_index": "$a" } },
       { "b@sg_linked.cell": { "collection_index": "$b", "offset": [ 18, 0 ] } },
       { "c@sg_linked.cell": { "collection_index": "$c", "offset": [ 36, 0 ] } }
@@ -115,31 +159,7 @@
       { "r14@sg_linked.row": { "$show": "(#capacity > 42)", "$a": 80, "$b": 81, "$c": 82 } },
       { "r15@sg_linked.row": { "$show": "(#capacity > 45)", "$a": 83, "$b": 84, "$c": 85 } },
       { "r16@sg_linked.row": { "$show": "(#capacity > 48)", "$a": 86, "$b": 87, "$c": 88 } },
-      { "r17@sg_linked.row": { "$show": "(#capacity > 51)", "$a": 89, "$b": 90, "$c": 91 } },
-      { "r18@sg_linked.row": { "$show": "(#capacity > 54)", "$a": 92, "$b": 93, "$c": 94 } },
-      { "r19@sg_linked.row": { "$show": "(#capacity > 57)", "$a": 95, "$b": 96, "$c": 97 } },
-      { "r20@sg_linked.row": { "$show": "(#capacity > 60)", "$a": 98, "$b": 99, "$c": 100 } },
-      { "r21@sg_linked.row": { "$show": "(#capacity > 63)", "$a": 101, "$b": 102, "$c": 103 } },
-      { "r22@sg_linked.row": { "$show": "(#capacity > 66)", "$a": 104, "$b": 105, "$c": 106 } },
-      { "r23@sg_linked.row": { "$show": "(#capacity > 69)", "$a": 107, "$b": 108, "$c": 109 } },
-      { "r24@sg_linked.row": { "$show": "(#capacity > 72)", "$a": 110, "$b": 111, "$c": 112 } },
-      { "r25@sg_linked.row": { "$show": "(#capacity > 75)", "$a": 113, "$b": 114, "$c": 115 } },
-      { "r26@sg_linked.row": { "$show": "(#capacity > 78)", "$a": 116, "$b": 117, "$c": 118 } },
-      { "r27@sg_linked.row": { "$show": "(#capacity > 81)", "$a": 119, "$b": 120, "$c": 121 } },
-      { "r28@sg_linked.row": { "$show": "(#capacity > 84)", "$a": 122, "$b": 123, "$c": 124 } },
-      { "r29@sg_linked.row": { "$show": "(#capacity > 87)", "$a": 125, "$b": 126, "$c": 127 } },
-      { "r30@sg_linked.row": { "$show": "(#capacity > 90)", "$a": 128, "$b": 129, "$c": 130 } },
-      { "r31@sg_linked.row": { "$show": "(#capacity > 93)", "$a": 131, "$b": 132, "$c": 133 } },
-      { "r32@sg_linked.row": { "$show": "(#capacity > 96)", "$a": 134, "$b": 135, "$c": 136 } },
-      { "r33@sg_linked.row": { "$show": "(#capacity > 99)", "$a": 137, "$b": 138, "$c": 139 } },
-      { "r34@sg_linked.row": { "$show": "(#capacity > 102)", "$a": 140, "$b": 141, "$c": 142 } },
-      { "r35@sg_linked.row": { "$show": "(#capacity > 105)", "$a": 143, "$b": 144, "$c": 145 } },
-      { "r36@sg_linked.row": { "$show": "(#capacity > 108)", "$a": 146, "$b": 147, "$c": 148 } },
-      { "r37@sg_linked.row": { "$show": "(#capacity > 111)", "$a": 149, "$b": 150, "$c": 151 } },
-      { "r38@sg_linked.row": { "$show": "(#capacity > 114)", "$a": 152, "$b": 153, "$c": 154 } },
-      { "r39@sg_linked.row": { "$show": "(#capacity > 117)", "$a": 155, "$b": 156, "$c": 157 } },
-      { "r40@sg_linked.row": { "$show": "(#capacity > 120)", "$a": 158, "$b": 159, "$c": 160 } },
-      { "r41@sg_linked.row": { "$show": "(#capacity > 123)", "$a": 161, "$b": 162, "$c": 163 } }
+      { "r17@sg_linked.row": { "$show": "(#capacity > 51)", "$a": 89, "$b": 90, "$c": 91 } }
     ]
   }
 }

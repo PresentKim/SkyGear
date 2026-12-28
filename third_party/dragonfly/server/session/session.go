@@ -94,9 +94,10 @@ type Session struct {
 	recipeFilter func(recipe.Recipe) bool
 
 	// skygear patch: transaction-local inventory extension.
-	extension InventoryExtension
-	tail      []ExtendedSlot
-	tailIDs   []int32
+	craftRejected func(Controllable, error)
+	extension     InventoryExtension
+	tail          []ExtendedSlot
+	tailIDs       []int32
 
 	blobMu                sync.Mutex
 	blobs                 map[uint64][]byte

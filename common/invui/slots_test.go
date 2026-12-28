@@ -1,6 +1,18 @@
 package invui
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
+
+func TestCatalogueTabsKeepWindow(t *testing.T) {
+	for _, start := range []string{KeyGrid, KeyBoard} {
+		layouts := LayoutsFor(start)
+		if !slices.Contains(layouts, KeyGrid) || !slices.Contains(layouts, KeyBoard) {
+			t.Errorf("catalogue opened with %s must keep search and sieve in one window", start)
+		}
+	}
+}
 
 func TestEveryLayoutFitsTheWindow(t *testing.T) {
 	for _, l := range Layouts() {
