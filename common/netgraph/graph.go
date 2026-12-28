@@ -566,6 +566,16 @@ func (g *Graph) Len() int { return len(g.nodes) }
 // over, and a network that is no longer connected is split. It reports whether
 // anything changed.
 func (g *Graph) Verify(id NetID, links Links, isNode func(cube.Pos) (int, bool)) bool {
+	return g.verify(id, links, isNode, false)
+}
+
+// VerifyFixedLinks is Verify for graphs where edges depend only on the
+// positions of nodes. Without removals the components cannot have changed.
+func (g *Graph) VerifyFixedLinks(id NetID, links Links, isNode func(cube.Pos) (int, bool)) bool {
+	return g.verify(id, links, isNode, true)
+}
+
+func (g *Graph) verify(id NetID, links Links, isNode func(cube.Pos) (int, bool), fixed bool) bool {
 	n, ok := g.nets[id]
 	if !ok {
 		return false
@@ -591,9 +601,11 @@ func (g *Graph) Verify(id NetID, links Links, isNode func(cube.Pos) (int, bool))
 	if len(removed) > 0 {
 		changed = true
 	}
-	_, parts := g.resplit(id, removed, nil, links, false)
-	if len(parts) > 1 {
-		changed = true
+	if !fixed || len(removed) > 0 {
+		_, parts := g.resplit(id, removed, nil, links, false)
+		if len(parts) > 1 {
+			changed = true
+		}
 	}
 	if changed {
 		g.rebuilds++

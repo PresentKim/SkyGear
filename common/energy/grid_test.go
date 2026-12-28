@@ -213,13 +213,13 @@ func TestStepOnUnchangedNetWalksOncePerMinute(t *testing.T) {
 	ni := g.info[g.graph.Nets()[0]]
 	for i := 2; i < verifyTicks/4; i++ {
 		g.Step(w, 4)
-		if v := g.Counters().Visited - v0; v != 0 {
+		if v := g.Counters().Visited - v0; v != 0 || g.Counters().Checked != 0 {
 			t.Fatalf("step %d walked %d conduits", i, v)
 		}
 	}
 	g.Step(w, 4) // the minute is full: one check of the whole net
-	if v := g.Counters().Visited - v0; v != 64 {
-		t.Fatalf("minute walked %d conduits, want 64", v)
+	if c := g.Counters(); c.Checked != 64 || c.Visited != v0 {
+		t.Fatalf("minute: checked %d conduits, extra BFS visits %d", c.Checked, c.Visited-v0)
 	}
 	if g.info[g.graph.Nets()[0]] != ni {
 		t.Fatal("endpoint info rebuilt for an unchanged net")
@@ -387,5 +387,30 @@ func TestMultiFaceSourceConservesEnergy(t *testing.T) {
 		if have != 17 || supply != 0 {
 			t.Fatalf("grid %v: received %d, left %d", grid, have, supply)
 		}
+	}
+}
+
+func BenchmarkGridMinuteCheck(b *testing.B) {
+	w := buffered(4096, nil, nil, 0)
+	g := gridOf(w)
+	g.Step(w, 1)
+	for b.Loop() {
+		g.Step(w, verifyTicks)
+	}
+}
+
+func TestGridMinuteCheckTierChange(t *testing.T) {
+	w := buffered(3, nil, nil, 0)
+	g := gridOf(w)
+	p := cube.Pos{2, 0, 0}
+	w[p] = cable{tier: 2}
+	g.Step(w, verifyTicks)
+	if _, capacity, ok := g.Buffer(p); !ok || capacity != BufferOf(2)+2*BufferOf(1) {
+		t.Fatal(capacity)
+	}
+	delete(w, p)
+	g.Step(w, verifyTicks)
+	if _, ok := g.tiers[p]; ok || len(g.graph.Nets()) != 2 {
+		t.Fatal("stale tier or unsplit net")
 	}
 }
