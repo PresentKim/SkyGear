@@ -240,8 +240,8 @@ const (
 	idHydroGenerator
 )
 
-// Def describes a kind of machine. Slots are window slots of a 27
-// slot (3 row) window; the window inventory is the machine inventory.
+// Def describes a kind of machine. The first 27 window slots include
+// all physical storage. A lab also has a display-only row for its recipe.
 type Def struct {
 	ID                     ID
 	Animated, CycleOnReset bool
@@ -613,15 +613,13 @@ type State struct {
 	// the length of the cycle it is on (0: the kind's interval).
 	tallyCounts map[string]int64
 	Lab         *machinerecipe.Lab
+	labShown    uint64
 	period      int
 	// sess is the session the machine ticks in; stuck why the last tick
 	// could not work, didWork whether a tick worked since the last second,
 	// mon what the stall alerts know of it (monitor.go).
 	Sess  *core.Session
 	Stuck stuckKind
-	// shownStuck is whether the info icon of the window shows the warning
-	// badge (a stalled machine).
-	ShownStuck bool
 	// shownStop is the state the status slot shows (-1: nothing yet).
 	shownStop stuckKind
 	didWork   bool
@@ -720,12 +718,16 @@ func (st *State) DrainLegacy() {
 
 func New(kind string) Machine {
 	k := Kinds[kind]
-	st := &State{Def: k, storage: chestui.NewStorage(27, k.windowTitle(i18n.Default)), ShownPct: -1, shownEnergy: -1, Facing: cube.FaceSouth}
+	size := 27
+	if kind == KindLab {
+		size = labSize
+	}
+	st := &State{Def: k, storage: chestui.NewStorage(size, k.windowTitle(i18n.Default)), ShownPct: -1, shownEnergy: -1, Facing: cube.FaceSouth}
 	if kind == KindMiner {
 		st.Facing = cube.FaceDown
 	}
 	inv := st.storage.Inventory()
-	for slot := range 27 {
+	for slot := range size {
 		if st.Role(slot) == RoleNone && slot != buttonSlot {
 			_ = inv.SetItem(slot, Filler())
 		}
@@ -800,16 +802,11 @@ func (st *State) InfoItem() item.Stack {
 		spec := st.spec()
 		lore = append(lore, wintext.Text{wintext.Key("tier.info", wintext.Key(tierNameKey(st.Tier)), spec.speed, float64(spec.use10)/10)})
 	}
-	badge := 0
-	if st.Stuck != stuckNone {
-		badge = slotdeco.BadgeWarn
-	}
-	st.ShownStuck = badge != 0
 	name := wintext.Text{wintext.Raw(slotdeco.Common.Mark() + "§r§f"), wintext.Key(st.Def.nameKey)}
 	if st.Tier > 0 {
 		name = append(name, wintext.Raw(" ["), wintext.Key(tierNameKey(st.Tier)), wintext.Raw("]"))
 	}
-	name = append(name, wintext.Raw(slotdeco.TierMark(badge)))
+
 	return wintext.With(item.NewStack(Info{}, 1), name, lore...)
 }
 
@@ -946,6 +943,12 @@ func (h machineHandler) HandleTake(ctx *inventory.Context, slot int, _ item.Stac
 	}
 	if h.State.Role(slot) == RoleNone {
 		ctx.Cancel()
+		if h.State.Def.ID == idLab {
+			if p, ok := ctx.Val().(*player.Player); ok {
+				h.State.labClick(p, slot)
+			}
+			return
+		}
 		if slot == buttonSlot {
 			h.later(ctx, h.State.pressButton)
 		}
@@ -1326,7 +1329,11 @@ func (st *State) showStop() {
 		icon = FuelGauge{Step: 0}
 	}
 	if key != "" {
-		it = wintext.With(item.NewStack(icon, 1), wintext.Text{wintext.Raw(colour), wintext.Key(key), wintext.Raw(StopMark)})
+		mark := StopMark
+		if state != working {
+			mark = slotdeco.TierMark(slotdeco.BadgeWarn) + mark
+		}
+		it = wintext.With(item.NewStack(icon, 1), wintext.Text{wintext.Raw(colour), wintext.Key(key), wintext.Raw(mark)})
 	}
 	_ = st.Inv().SetItem(StatusSlot, it)
 }
@@ -1869,20 +1876,15 @@ func (st *State) tickDisplay(currentTick int64, sieve bool) {
 	if !st.storage.HasViewers() {
 		return
 	}
+	if st.Def.ID == idLab && st.labShown != st.invVer {
+		st.drawLabNeeds()
+	}
 	if currentTick%10 == 0 {
 		st.ShowEnergy()
-		st.showStuck()
 		st.showStop()
 	}
 	if !sieve || st.Def.autoSieve {
 		st.ShowProgress()
-	}
-}
-
-// showStuck redraws the info icon when its stuck badge is out of date.
-func (st *State) showStuck() {
-	if (st.Stuck != stuckNone) != st.ShownStuck {
-		_ = st.Inv().SetItem(infoSlot, st.InfoItem())
 	}
 }
 
@@ -1892,7 +1894,6 @@ func (st *State) prepareDisplay() {
 	st.ShownPct, st.shownEnergy, st.shownStop = -1, -1, -1
 	st.ShowProgress()
 	st.ShowEnergy()
-	st.showStuck()
 	st.showStop()
 	st.showButton()
 }

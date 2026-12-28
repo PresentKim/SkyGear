@@ -2,7 +2,8 @@ package machine
 
 import (
 	"fmt"
-	"strings"
+	"math"
+	"slices"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
@@ -11,61 +12,152 @@ import (
 	"github.com/presentkim/skygear/common/i18n"
 	"github.com/presentkim/skygear/common/ui"
 	"github.com/presentkim/skygear/content/skygear/core"
-	"github.com/presentkim/skygear/content/skygear/decor"
-	"github.com/presentkim/skygear/content/skygear/formicon"
 	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 	"github.com/presentkim/skygear/content/skygear/naming"
 	"github.com/presentkim/skygear/content/skygear/progress"
+	"github.com/presentkim/skygear/content/skygear/wintext"
 )
 
-// The laboratory's screen is a split screen like the research screen: the
-// essences research has reached on the left, the chosen one on the right.
-// The essence being made shows its progress, ingredients and products with
-// fill/take/stop buttons; another one shows its recipe and a start button.
+// Recipe controls and ingredient samples are display-only slots. The input,
+// output and power slots keep their saved indices and automation rules.
+var labRecipes = [...]int{3, 4, 5, 12, 14}
 
-// showLab shows the essence extractor's screen on the essence it makes, or
-// the first one.
+const (
+	labFill     = 21
+	labStop     = 22
+	labSample   = 27
+	labSize     = 36
+	labSelected = "§g§d§r"
+)
+
 func showLab(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos, st *State) {
-	showLabOn(s, p, pos, st, st.Lab)
+	st.drawLab(s)
+	ShowMachine(s, p, tx, pos, st)
 }
 
-// showLabOn shows the essence extractor's screen with the recipe r chosen
-// (nil: the first open one).
-func showLabOn(s *core.Session, p *player.Player, pos cube.Pos, st *State, r *machinerecipe.Lab) {
-	lang := i18n.Of(p)
-	open := LabOpenRecipes(s)
-	if r == nil && len(open) > 0 {
-		r = open[0]
+func (st *State) labDisplaySlot(slot int, it item.Stack) {
+	old, _ := st.Inv().Item(slot)
+	if !old.Equal(it) {
+		_ = st.Inv().SetItem(slot, it)
 	}
-	// again runs f on the extractor, if it still stands, and shows the screen
-	// again on the recipe on.
-	again := func(on *machinerecipe.Lab, f func(p *player.Player, tx *world.Tx)) func(p *player.Player, tx *world.Tx) {
-		return func(p *player.Player, tx *world.Tx) {
-			if !labStill(s, tx, pos, st) {
+}
+
+func (st *State) drawLab(s *core.Session) {
+	open := LabOpenRecipes(s)
+	for i, slot := range labRecipes {
+		r := &machinerecipe.Labs[i]
+		if !slices.Contains(open, r) {
+			st.labDisplaySlot(slot, wintext.With(item.NewStack(Button{Icon: "deny"}, 1), wintext.Text{wintext.Key("lab.locked")}))
+			continue
+		}
+		out := item.NewStack(r.Out, r.OutCount)
+		name := wintext.Text{wintext.Raw("§r"), wintext.Item(out)}
+		if st.Lab == r {
+			name = append(name, wintext.Raw(labSelected))
+		}
+		lore := []wintext.Text{{wintext.Key("lab.makes", r.OutCount, r.Ticks/20)}}
+		for _, in := range r.In {
+			lore = append(lore, wintext.Text{wintext.Raw("§7"), wintext.Item(item.NewStack(in.Item, 1)), wintext.Raw(fmt.Sprintf(" ×%d", in.Count))})
+		}
+		lore = append(lore, wintext.Text{wintext.Key("lab.start")})
+		st.labDisplaySlot(slot, wintext.With(out, name, lore...))
+	}
+	st.labDisplaySlot(labFill, wintext.With(item.NewStack(Button{Icon: "put_all"}, 1), wintext.Text{wintext.Key("lab.deposit")}))
+	st.labDisplaySlot(labStop, wintext.With(item.NewStack(Button{Icon: "stopped"}, 1), wintext.Text{wintext.Key("lab.stop")}))
+	st.drawLabNeeds()
+}
+
+// Samples show one batch, with a red or green underline based on the
+// actual ingredients in the machine. Never rewrite the physical inputs.
+func (st *State) drawLabNeeds() {
+	st.labShown = st.invVer
+	have := st.LabHave()
+	for i := range 7 {
+		sample := Filler()
+		if st.Lab != nil && i < len(st.Lab.In) {
+			in := st.Lab.In[i]
+			it := item.NewStack(in.Item, in.Count)
+			n := have[naming.ItemKey(in.Item)]
+			mark := "§c"
+			if n >= in.Count {
+				mark = "§a"
+			}
+			sample = wintext.With(it, wintext.Text{wintext.Raw("§r" + mark), wintext.Item(it)}, wintext.Text{wintext.Key("lab.need", in.Count)}, wintext.Text{wintext.Key("lab.held", n)})
+		}
+		st.labDisplaySlot(labSample+i, sample)
+	}
+}
+
+// Only take gestures on recipe buttons act. A rejected move is rolled
+// back before changing any player or machine stack.
+func (st *State) labClick(p *player.Player, slot int) {
+	idx := slices.Index(labRecipes[:], slot)
+	if idx < 0 && slot != labFill && slot != labStop {
+		return
+	}
+	pos, previous := st.pos, st.Lab
+	handle := p.H()
+	p.Tx().Defer(func(tx *world.Tx) {
+		entity, ok := handle.Entity(tx)
+		if !ok {
+			return
+		}
+		s, ok := core.Of(tx)
+		if !ok || !labStill(s, tx, pos, st) || st.Lab != previous {
+			return
+		}
+		p := entity.(*player.Player)
+		var r *machinerecipe.Lab
+		switch slot {
+		case labFill:
+			r = st.Lab
+			if r == nil {
+				ui.Notify(p, "%s", i18n.T(i18n.Of(p), "lab.none"))
 				return
 			}
-			f(p, tx)
-			showLabOn(s, p, pos, st, on)
+		case labStop:
+		default:
+			r = &machinerecipe.Labs[idx]
 		}
+		if msg := st.SelectLab(s, p, r, slot == labFill); msg != "" {
+			ui.Notify(p, "%s", i18n.T(i18n.Of(p), msg))
+		}
+	})
+}
+
+// SelectLab changes the recipe and tops up one batch, or fills in bulk.
+// Outputs stay in their slots. If inputs cannot be returned, leave the
+// current recipe and its progress intact.
+func (st *State) SelectLab(s *core.Session, p *player.Player, r *machinerecipe.Lab, bulk bool) string {
+	if r != nil && !slices.Contains(LabOpenRecipes(s), r) {
+		return "lab.locked"
 	}
-	var sp ui.Split
-	for _, o := range open {
-		out := item.NewStack(o.Out, 1)
-		tip := decor.TipName(lang, out) + "\n" + fmt.Sprintf(i18n.T(lang, "lab.makes"), o.OutCount, o.Ticks/20)
-		sl := ui.ItemSlot{Icon: formicon.Of(out), Tip: tip, Selected: o == r, Run: again(o, func(*player.Player, *world.Tx) {})}
-		if o == st.Lab {
-			sl.Count = "§a▶"
+	if r != st.Lab {
+		bag := p.Inventory().Clone(nil)
+		for _, slot := range st.Def.Input {
+			it, _ := st.Inv().Item(slot)
+			if _, err := bag.AddItem(it); err != nil {
+				return "menu.item.inventoryFull"
+			}
 		}
-		if o == r {
-			sl.Run = nil
+		for i, it := range bag.Slots() {
+			old, _ := p.Inventory().Item(i)
+			if !old.Equal(it) {
+				_ = p.Inventory().SetItem(i, it)
+			}
 		}
-		sp.Slots = append(sp.Slots, sl)
+		for _, slot := range st.Def.Input {
+			_ = st.Inv().SetItem(slot, item.Stack{})
+		}
+		st.SetLab(r)
+		st.dirty = true
+		st.ShowProgress()
 	}
-	sp.Pages = 1
 	if r != nil {
-		sp.Detail, sp.Rows, sp.Actions = LabDetail(s, lang, st, r, again)
+		st.labDeposit(p, bulk)
 	}
-	ui.SplitMenu(p, i18n.T(lang, "machine.lab.name"), sp)
+	st.drawLab(s)
+	return ""
 }
 
 // LabOpenRecipes are the recipes whose essence the island's research has
@@ -102,77 +194,30 @@ func labOpen(s *core.Session, r *machinerecipe.Lab) bool {
 	return false
 }
 
-// LabDetail is the right side of the screen for recipe r: the card, the
-// rows of the ingredients and the essences made, and the buttons.
-func LabDetail(s *core.Session, lang string, st *State, r *machinerecipe.Lab, again func(*machinerecipe.Lab, func(*player.Player, *world.Tx)) func(*player.Player, *world.Tx)) (ui.Detail, []ui.SlotRow, []ui.Option) {
-	out := item.NewStack(r.Out, 1)
-	d := ui.Detail{Icon: formicon.Of(out), Name: naming.UIItemName(lang, out)}
-	running := st.Lab == r
+func (st *State) labDeposit(p *player.Player, bulk bool) {
 	have := st.LabHave()
-	var ins []ui.ItemSlot
-	for _, in := range r.In {
-		it := item.NewStack(in.Item, 1)
-		sl := ui.ItemSlot{Icon: formicon.Of(it), Count: fmt.Sprint(in.Count), Tip: decor.TipName(lang, it) + "\n" + fmt.Sprintf(i18n.T(lang, "lab.need"), in.Count)}
-		if running {
-			n := have[naming.ItemKey(in.Item)]
-			sl.Count = ui.CountText(n)
-			if n < in.Count {
-				sl.Count = "§c" + sl.Count
-			}
-			sl.Tip += "\n" + fmt.Sprintf(i18n.T(lang, "lab.held"), n)
-			sl.Run = again(r, func(p *player.Player, _ *world.Tx) { labDeposit(s, p, st, in.Item) })
-		}
-		ins = append(ins, sl)
+	// Each click adds one complete set relative to the scarcest ingredient.
+	batches := math.MaxInt
+	for _, in := range st.Lab.In {
+		batches = min(batches, have[naming.ItemKey(in.Item)]/in.Count)
 	}
-	made := ui.ItemSlot{Icon: formicon.Of(out), Count: fmt.Sprint(r.OutCount), Tip: decor.TipName(lang, out) + "\n" + fmt.Sprintf(i18n.T(lang, "lab.makes"), r.OutCount, r.Ticks/20)}
-	rows := []ui.SlotRow{{Heading: i18n.T(lang, "lab.ingredients"), Slots: ins}}
-	if !running {
-		d.Status = fmt.Sprintf(i18n.T(lang, "lab.makes"), r.OutCount, r.Ticks/20)
-		rows = append(rows, ui.SlotRow{Heading: i18n.T(lang, "lab.output"), Slots: []ui.ItemSlot{made}})
-		start := func(p *player.Player, tx *world.Tx) {
-			if st.Lab != nil {
-				labStop(s, p, tx, st)
-			}
-			st.SetLab(r)
-			labDeposit(s, p, st, nil)
-		}
-		key := "lab.start"
-		if st.Lab != nil {
-			key = "lab.switch"
-		}
-		return d, rows, []ui.Option{{Label: i18n.T(lang, key), Icon: formicon.Of(out), Run: again(r, start)}}
-	}
-	n := OutputCount(st, r.Out)
-	made.Count = ui.CountText(n)
-	if n > 0 {
-		made.Run = again(r, func(p *player.Player, tx *world.Tx) { labTake(s, p, tx, st) })
-	}
-	rows = append(rows, ui.SlotRow{Heading: i18n.T(lang, "lab.output"), Slots: []ui.ItemSlot{made}})
-	d.Status = fmt.Sprintf(i18n.T(lang, "lab.progress"), min(100, st.Progress*100/r.Ticks))
-	d.Body = strings.Join(LabLines(lang, st)[1:], "\n")
-	actions := []ui.Option{
-		{Label: i18n.T(lang, "lab.deposit"), Icon: formicon.Of(item.NewStack(r.In[0].Item, 1)), Run: again(r, func(p *player.Player, _ *world.Tx) { labDeposit(s, p, st, nil) })},
-		{Label: i18n.T(lang, "lab.take"), Icon: formicon.Of(out), Run: again(r, func(p *player.Player, tx *world.Tx) { labTake(s, p, tx, st) })},
-		{Label: i18n.T(lang, "lab.stop"), Icon: formicon.Locked, Run: again(r, func(p *player.Player, tx *world.Tx) { labStop(s, p, tx, st) })},
-	}
-	return d, rows, actions
-}
-
-// labDeposit puts the ingredients of the recipe (only, when it is set, the
-// one that is that item) from p's inventory in the laboratory, up to
-// labHandCap of each.
-func labDeposit(s *core.Session, p *player.Player, st *State, only world.Item) {
-	inv := p.Inventory()
-	for slot, it := range inv.Slots() {
-		if it.Empty() || !st.Accepts(it) || (only != nil && naming.ItemKey(it.Item()) != naming.ItemKey(only)) {
+	for slot, it := range p.Inventory().Slots() {
+		if it.Empty() || !st.Accepts(it) {
 			continue
 		}
-		n := min(it.Count(), st.LabHandCap(it)-st.LabHave()[naming.ItemKey(it.Item())], st.inputRoom(it))
+		in, _ := st.Lab.Ingredient(it)
+		k := naming.ItemKey(it.Item())
+		target := st.LabHandCap(it)
+		if !bulk {
+			target = min(target, (batches+1)*in.Count)
+		}
+		n := min(it.Count(), target-have[k], st.inputRoom(it))
 		if n <= 0 {
 			continue
 		}
 		put(st.Inv(), st.Def.Input, it.Grow(n-it.Count()))
-		_ = inv.SetItem(slot, it.Grow(-n))
+		_ = p.Inventory().SetItem(slot, it.Grow(-n))
+		have[k] += n
 	}
 }
 
@@ -189,28 +234,4 @@ func (st *State) inputRoom(it item.Stack) int {
 		}
 	}
 	return room
-}
-
-// labTake gives p the essences made.
-func labTake(s *core.Session, p *player.Player, tx *world.Tx, st *State) {
-	labGive(s, p, tx, st, st.Def.Output)
-}
-
-// labStop stops the laboratory: p gets back what it holds, and it takes
-// nothing until an essence is chosen again.
-func labStop(s *core.Session, p *player.Player, tx *world.Tx, st *State) {
-	labGive(s, p, tx, st, st.Def.Input)
-	labGive(s, p, tx, st, st.Def.Output)
-	st.SetLab(nil)
-}
-
-// labGive empties slots of the laboratory into p's inventory (what does not
-// fit drops at p).
-func labGive(s *core.Session, p *player.Player, tx *world.Tx, st *State, slots []int) {
-	for _, slot := range slots {
-		if it, _ := st.Inv().Item(slot); !it.Empty() {
-			_ = st.Inv().SetItem(slot, item.Stack{})
-			s.GiveItem(p, tx, p.Position(), it)
-		}
-	}
 }

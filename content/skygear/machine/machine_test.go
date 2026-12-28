@@ -745,18 +745,10 @@ func TestQuickMoveIntoMachineGoesToInput(t *testing.T) {
 	})
 }
 
-// TestMachineInfoWarnsWhenStalled: the info icon of a machine window carries
-// the warning badge mark while the machine is stuck, and not otherwise.
-func TestMachineInfoWarnsWhenStalled(t *testing.T) {
+func TestMachineHelpNeverWarns(t *testing.T) {
 	st := machine.New(machine.KindCrusher).State
-	if _, tier := slotdeco.Of(st.InfoItem().CustomName()); tier != 0 {
-		t.Errorf("a working machine shows badge %d", tier)
-	}
 	st.Stuck = machine.StuckOutput
-	if _, tier := slotdeco.Of(st.InfoItem().CustomName()); tier != slotdeco.BadgeWarn {
-		t.Errorf("a stuck machine shows badge %d, want the warning", tier)
-	}
-	if !st.ShownStuck {
-		t.Error("the window state was not recorded")
+	if _, tier := slotdeco.Of(st.InfoItem().CustomName()); tier != 0 {
+		t.Fatal("warning belongs below the battery")
 	}
 }

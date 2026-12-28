@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/item"
+	"github.com/presentkim/skygear/common/slotdeco"
 )
 
 // displaySlots are the window slots the display writes.
@@ -84,6 +85,9 @@ func TestOperatingIcons(t *testing.T) {
 		st.didWork = tc.state == stuckNone
 		st.showStop()
 		it, _ := st.Inv().Item(StatusSlot)
+		if _, badge := slotdeco.Of(it.CustomName()); (badge == slotdeco.BadgeWarn) != (tc.state != stuckNone) {
+			t.Fatalf("state %v badge %d", tc.state, badge)
+		}
 		if it.Item() != tc.icon || !strings.HasSuffix(it.CustomName(), StopMark) {
 			t.Fatalf("state %v: got %v", tc.state, it.Item())
 		}
