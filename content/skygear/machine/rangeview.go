@@ -261,6 +261,7 @@ func (st *State) showRangeScreen(p *player.Player, kind string, back func(p *pla
 			}
 			return func(p *player.Player, tx *world.Tx) {
 				ax.keep(v)
+				st.dirty = true
 				again(p, tx)
 			}
 		}
@@ -279,19 +280,33 @@ func (st *State) showRangeScreen(p *player.Player, kind string, back func(p *pla
 			preview.Clear(s, p, tx, rangeOwner)
 		}
 	}
+	reset := func(key string, centreOnly bool) ui.Option {
+		return s.Opt(i18n.T(lang, key), "", func(p *player.Player, tx *world.Tx) {
+			st.resetArea(centreOnly)
+			again(p, tx)
+		})
+	}
 	ui.ShowRange(p, ui.RangeScreen{
-		Title:         st.Def.Title(lang),
+		Title:         st.Def.Title(lang) + " · " + i18n.T(lang, "machine.range.cost", st.UseTotal()),
 		OffsetHeading: st.offsetLine(lang, kind),
 		ReachHeading:  st.sizeLine(lang, kind),
 		Offset:        offset,
 		Reach:         reach,
 		Preview:       st.showRangePreview(s, p, tx, kind),
-		Options: []ui.Option{st.rangeViewOption(lang, again), ui.Back(i18n.T(lang, "machine.range.back"), func(p *player.Player, tx *world.Tx) {
+		Options: []ui.Option{st.rangeViewOption(lang, again), reset("machine.range.centre", true), reset("machine.range.reset", false), ui.Back(i18n.T(lang, "machine.range.back"), func(p *player.Player, tx *world.Tx) {
 			clear(p, tx)
 			back(p, tx)
 		})},
 		Close: clear,
 	})
+}
+
+func (st *State) resetArea(centreOnly bool) {
+	st.OffsetX, st.OffsetY, st.OffsetZ = 0, 0, 0
+	if !centreOnly {
+		st.RangeX, st.RangeY, st.RangeZ = 0, 0, 0
+	}
+	st.dirty = true
 }
 
 // rangeEdge is the glass that outlines the area in the range screen's

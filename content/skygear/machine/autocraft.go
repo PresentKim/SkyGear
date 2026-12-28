@@ -146,6 +146,7 @@ func runCrafter(s *core.Session, st *State) {
 	st.showRecipe()
 	cr := st.Recipe
 	if cr == nil {
+		st.waiting = "machine.wait.recipe"
 		st.Progress = 0
 		return
 	}
@@ -160,6 +161,7 @@ func runCrafter(s *core.Session, st *State) {
 		*check = craftCheck{recipe: cr, version: st.invVer, plan: plan, valid: ok, ready: ok && Fits(st.Inv(), st.Def.Output, []item.Stack{cr.Out})}
 	}
 	if !check.valid {
+		st.waiting = "monitor.reason.starved"
 		st.Progress = 0
 		return
 	}

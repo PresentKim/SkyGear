@@ -467,6 +467,7 @@ func runAutoSieve(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
 		st.pending = st.pending[1:]
 	}
 	if _, _, ok := st.FirstInput(); !ok {
+		st.waiting = "monitor.reason.starved"
 		st.Progress = 0
 		return
 	}

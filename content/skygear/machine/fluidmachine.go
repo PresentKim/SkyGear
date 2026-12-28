@@ -201,6 +201,10 @@ func FluidLines(lang string, st *State) []string {
 func (st *State) runCrucible() {
 	slot, in, ok := st.FirstInput()
 	if !ok || !st.Accepts(in) || st.FluidAmt+CrucibleLava > st.Def.FluidCap || (st.FluidAmt > 0 && st.Fluid != fluidnet.Lava) {
+		st.waiting = "monitor.reason.starved"
+		if ok {
+			st.waiting = "machine.wait.tank"
+		}
 		st.Progress = 0
 		return
 	}
@@ -240,6 +244,12 @@ const washerWater = 250
 func (st *State) runWasher() {
 	slot, in, ok := st.FirstInput()
 	if !ok || !st.Accepts(in) || st.FluidAmt < washerWater || st.Fluid != fluidnet.Water {
+		st.waiting = "monitor.reason.starved"
+		if ok && !st.Accepts(in) {
+			st.waiting = "machine.wait.invalid"
+		} else if ok {
+			st.waiting = "machine.wait.water"
+		}
 		st.Progress = 0
 		return
 	}

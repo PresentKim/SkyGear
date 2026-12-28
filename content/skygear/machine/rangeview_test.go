@@ -136,3 +136,17 @@ func TestBoxVariantFitsAFloat(t *testing.T) {
 		}
 	}
 }
+
+func TestResetArea(t *testing.T) {
+	st := New(KindFeller).State
+	st.RangeX, st.RangeY, st.RangeZ = 1, 2, 3
+	st.OffsetX, st.OffsetY, st.OffsetZ = 3, -2, 1
+	st.resetArea(true)
+	if !st.dirty || st.OffsetX != 0 || st.OffsetY != 0 || st.OffsetZ != 0 || st.RangeX != 1 || st.RangeY != 2 || st.RangeZ != 3 {
+		t.Fatal("centre reset changed range or left offset")
+	}
+	st.resetArea(false)
+	if st.Area(KindFeller) != (Area{fellerReach, fellerReach, fellerDown, fellerUp}) {
+		t.Fatal("tier range not restored")
+	}
+}

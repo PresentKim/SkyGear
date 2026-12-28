@@ -188,6 +188,7 @@ func runFeller(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
 	if !found {
 		logAt, found = highestLog(tx, centre, reach)
 	}
+	st.LastEmptyScan = !found
 	if found {
 		b := tx.Block(logAt)
 		var drops []item.Stack

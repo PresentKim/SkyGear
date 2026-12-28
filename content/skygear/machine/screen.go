@@ -48,7 +48,7 @@ func (st *State) showButton() {
 	a := st.Area(kind)
 	name := wintext.Text{wintext.Raw("§r"), wintext.Key("machine.range.title")}
 	size := wintext.Text{wintext.Raw("§7"), wintext.Key("machine.range.size", 2*a.X+1, a.Down+a.Up+1, 2*a.Z+1)}
-	_ = st.Inv().SetItem(buttonSlot, wintext.With(item.NewStack(item.Spyglass{}, 1), name, size))
+	_ = st.Inv().SetItem(buttonSlot, wintext.With(item.NewStack(item.Spyglass{}, 1), name, size, wintext.Text{wintext.Raw("§e"), wintext.Key("machine.range.cost", st.UseTotal())}))
 }
 
 // pressButton runs the kind's button, or shows p the range screen, whose

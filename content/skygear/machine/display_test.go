@@ -1,8 +1,12 @@
 package machine
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/df-mc/dragonfly/server/block/cube"
+	"github.com/presentkim/skygear/content/skygear/wintext"
 
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/presentkim/skygear/common/slotdeco"
@@ -91,5 +95,44 @@ func TestOperatingIcons(t *testing.T) {
 		if it.Item() != tc.icon || !strings.HasSuffix(it.CustomName(), StopMark) {
 			t.Fatalf("state %v: got %v", tc.state, it.Item())
 		}
+	}
+}
+
+func TestStallPageBeyondForty(t *testing.T) {
+	f := factory{machines: map[cube.Pos]*State{}}
+	for i := range 46 {
+		st := &State{pos: cube.Pos{i, 0, 0}}
+		st.Mon.Status = StatusOutput
+		if i == 0 {
+			st.Mon.Status = StatusStarved
+		}
+		f.machines[st.pos] = st
+	}
+	list, counts, page, pages := f.stallPage(StatusOutput, 99)
+	if pages != 3 || page != 2 || len(list) != 9 || list[0].pos.X() != 37 || list[8].pos.X() != 45 || counts[statusIdle] != 46 || counts[StatusStarved] != 1 {
+		t.Fatalf("unexpected last page %v/%v, %v rows, %v", page, pages, len(list), counts)
+	}
+	list, _, page, pages = f.stallPage(StatusStarved, 2)
+	if page != 0 || pages != 1 || len(list) != 1 || list[0].pos.X() != 0 {
+		t.Fatal("wrong filtered page")
+	}
+}
+
+func TestWaterWaitRefreshAndFaultPriority(t *testing.T) {
+	st := New(KindWasher).State
+	st.waiting = "machine.wait.water"
+	for _, n := range []int{100, 200} {
+		st.FluidAmt = n
+		st.showStop()
+		it, _ := st.Inv().Item(StatusSlot)
+		_, lines, ok := wintext.Localize("en", it)
+		if !ok || len(lines) != 1 || !strings.Contains(lines[0], fmt.Sprint(washerWater-n)) {
+			t.Fatalf("wrong water deficit %v", lines)
+		}
+	}
+	st.Stuck = StuckOutput
+	st.showStop()
+	if st.shownWaiting != "" || st.shownStop != StuckOutput {
+		t.Fatal("wait hid fault")
 	}
 }

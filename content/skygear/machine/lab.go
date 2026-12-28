@@ -96,6 +96,7 @@ func (st *State) labClosest() (*machinerecipe.Lab, []machinerecipe.Ingredient) {
 func (st *State) runLab() {
 	r := st.Lab
 	if r == nil {
+		st.waiting = "machine.wait.recipe"
 		st.Progress, st.period = 0, 0
 		return
 	}
@@ -107,6 +108,7 @@ func (st *State) runLab() {
 		return
 	}
 	if len(machinerecipe.LabMissing(r, st.LabHave())) > 0 {
+		st.waiting = "monitor.reason.starved"
 		st.Progress = 0
 		return
 	}

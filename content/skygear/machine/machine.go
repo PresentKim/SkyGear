@@ -623,8 +623,13 @@ type State struct {
 	Stuck stuckKind
 	// shownStop is the state the status slot shows (-1: nothing yet).
 	shownStop stuckKind
-	didWork   bool
-	Mon       monitor
+	// LastEmptyScan records a completed area search, never an extra UI scan.
+	LastEmptyScan         bool
+	waiting, shownWaiting string
+	shownWaitVer          uint64
+	shownWaitAmount       int
+	didWork               bool
+	Mon                   monitor
 	// tier is the machine's tier (tier.go); worked counts the ticks of work
 	// done, to tell whether a run did anything.
 	Tier, worked int
@@ -1313,10 +1318,18 @@ func (st *State) showStop() {
 	if state == stuckNone && (st.didWork || st.Mon.Status == StatusWorking) {
 		state = working
 	}
-	if st.shownStop == state {
+	hint := st.waitHint()
+	if state > stuckNone {
+		hint = ""
+	}
+	if hint != "" {
+		state = stuckNone
+	}
+	if st.shownStop == state && st.shownWaiting == hint && (hint == "" || st.shownWaitVer == st.invVer && st.shownWaitAmount == st.FluidAmt) {
 		return
 	}
 	st.shownStop = state
+	st.shownWaiting, st.shownWaitVer, st.shownWaitAmount = hint, st.invVer, st.FluidAmt
 	it := Filler()
 	key := stopReasons[state]
 	colour := "§r§c"
@@ -1329,8 +1342,13 @@ func (st *State) showStop() {
 	case stuckPower:
 		icon = FuelGauge{Step: 0}
 	}
-	if key != "" {
+	if hint != "" {
+		it = wintext.With(item.NewStack(item.Paper{}, 1), wintext.Text{wintext.Raw("§r§e"), wintext.Key(hint), wintext.Raw(StopMark)}, st.waitLore(hint)...)
+	} else if key != "" {
 		mark := StopMark
+		if state == stuckFuel && st.Def.ID == idLavaGenerator {
+			key = "machine.wait.lava"
+		}
 		if state != working {
 			mark = slotdeco.TierMark(slotdeco.BadgeWarn) + mark
 		}
@@ -1903,6 +1921,7 @@ func (st *State) prepareDisplay() {
 
 // runMachine runs the work of a machine once.
 func runMachine(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
+	st.waiting = ""
 	switch st.Def.ID {
 	case idCrusher:
 		st.process(func(in item.Stack) []item.Stack {
@@ -1973,6 +1992,10 @@ func (st *State) process(possible, roll func(in item.Stack) []item.Stack) {
 	}
 	slot, in, ok := st.FirstInput()
 	if !ok || !st.Accepts(in) {
+		st.waiting = "monitor.reason.starved"
+		if ok {
+			st.waiting = "machine.wait.invalid"
+		}
 		st.Progress = 0
 		return
 	}
@@ -2024,6 +2047,7 @@ func runMiner(s *core.Session, st *State, pos cube.Pos, tx *world.Tx) {
 	below := pos.Side(st.Facing)
 	info, ok := Mineable(tx.Block(below))
 	if !ok {
+		st.waiting = "machine.wait.mine"
 		if st.cracking {
 			viewCrack(tx, below, block.StopCrackAction{})
 			st.cracking = false

@@ -54,6 +54,7 @@ func RunHarvester(s *core.Session, st *machine.State, pos cube.Pos, tx *world.Tx
 		return
 	}
 	st.Progress = 0
+	st.LastEmptyScan = false
 	a, centre := st.Area(machine.KindHarvester), st.Centre(machine.KindHarvester, pos)
 	for x := -a.X; x <= a.X; x++ {
 		for z := -a.Z; z <= a.Z; z++ {
@@ -98,6 +99,7 @@ func RunHarvester(s *core.Session, st *machine.State, pos cube.Pos, tx *world.Tx
 			return
 		}
 	}
+	st.LastEmptyScan = st.Stuck != machine.StuckOutput
 }
 
 // harvestMagicPlant picks a blooming magic plant: the yield goes to the

@@ -104,7 +104,7 @@ func (st *State) judge(now int) machineStatus {
 		cur = StatusOutput
 	case st.Stuck == stuckFuel && m.lastWork > 0:
 		cur = statusFuel
-	case m.lastWork > 0 && now-m.lastWork < starvedWindow:
+	case len(st.Def.Input) > 0 && st.Def.Generates == 0 && st.Def.ID != idFeller && m.lastWork > 0 && now-m.lastWork < starvedWindow:
 		cur = StatusStarved
 	}
 	st.didWork = false
@@ -118,6 +118,9 @@ func (st *State) judge(now int) machineStatus {
 // misses.
 func (st *State) reason(lang string) string {
 	text := i18n.T(lang, st.Mon.Status.reasonKey())
+	if hint := st.waitHint(); st.Mon.Status == StatusStarved && hint != "" {
+		text = i18n.T(lang, hint)
+	}
 	if st.Mon.Status == StatusStarved && st.Def.Crafter && st.Recipe != nil {
 		if missing := CrafterMissing(lang, st); missing != "" {
 			text += ": " + missing
@@ -131,7 +134,7 @@ func (st *State) reason(lang string) string {
 func StalledCount(s *core.Session) int {
 	n := 0
 	for _, st := range FactoryOf(s).machines {
-		if st.Mon.Status.alerts() {
+		if st.Mon.Status.listed() {
 			n++
 		}
 	}
@@ -259,30 +262,65 @@ func minuteRecords(s *core.Session, tx *world.Tx, b statBucket) {
 	}
 }
 
-// StallOptions are the page of the stuck machines: a button each that takes
-// the player there, the alert switch above.
+const stallPageSize = 18
+
+func (m machineStatus) listed() bool { return m.alerts() || m == StatusStarved }
+
+// StallOptions opens the first page. Waiting for materials is listed
+// separately from faults and does not generate alerts.
 func StallOptions(s *core.Session, p *player.Player) (string, []ui.Option) {
+	return stallOptions(s, p, statusIdle, 0)
+}
+
+func (f *factory) stallPage(filter machineStatus, page int) ([]*State, map[machineStatus]int, int, int) {
+	var list []*State
+	counts := map[machineStatus]int{}
+	for _, st := range f.machines {
+		status := st.Mon.Status
+		if !status.listed() {
+			continue
+		}
+		counts[statusIdle]++
+		counts[status]++
+		if filter == statusIdle || filter == status {
+			list = append(list, st)
+		}
+	}
+	sort.Slice(list, func(i, j int) bool {
+		a, b := list[i], list[j]
+		if a.Mon.since != b.Mon.since {
+			return a.Mon.since < b.Mon.since
+		}
+		for axis := range 3 {
+			if a.pos[axis] != b.pos[axis] {
+				return a.pos[axis] < b.pos[axis]
+			}
+		}
+		return false
+	})
+	pages := max(1, (len(list)+stallPageSize-1)/stallPageSize)
+	page = max(0, min(page, pages-1))
+	return list[page*stallPageSize : min(len(list), (page+1)*stallPageSize)], counts, page, pages
+}
+
+func stallOptions(s *core.Session, p *player.Player, filter machineStatus, page int) (string, []ui.Option) {
 	lang := i18n.Of(p)
 	id := instance.AccountID(p)
 	state := "monitor.alerts.off"
 	if FactorySaved.Of(s).AlertsOn[id] {
 		state = "monitor.alerts.on"
 	}
-	var list []*State
-	for _, st := range FactoryOf(s).machines {
-		if st.Mon.Status.alerts() {
-			list = append(list, st)
-		}
-	}
-	sort.Slice(list, func(i, j int) bool {
-		if list[i].Mon.since != list[j].Mon.since {
-			return list[i].Mon.since < list[j].Mon.since
-		}
-		return list[i].pos.X() < list[j].pos.X()
-	})
-	body := i18n.T(lang, state)
+	list, counts, page, pages := FactoryOf(s).stallPage(filter, page)
+	body := i18n.T(lang, state) + " · " + i18n.T(lang, "monitor.pages", page+1, pages)
 	if len(list) == 0 {
 		body += "\n" + i18n.T(lang, "monitor.stalls.none")
+	}
+	show := func(p *player.Player, tx *world.Tx, which machineStatus, index int) {
+		if tx.World() != s.World {
+			return
+		}
+		body, options := stallOptions(s, p, which, index)
+		ui.Menu(p, i18n.T(i18n.Of(p), "monitor.title"), body, append(options, statsTabs(s, p, StatsStalls)...)...)
 	}
 	opts := []ui.Option{s.Opt(i18n.T(lang, "monitor.alerts.toggle"), "textures/ui/icon_bell", func(p *player.Player, _ *world.Tx) {
 		if FactorySaved.Of(s).AlertsOn == nil {
@@ -294,12 +332,24 @@ func StallOptions(s *core.Session, p *player.Player) (string, []ui.Option) {
 			FactorySaved.Of(s).AlertsOn[id] = true
 		}
 		s.MarkDirty()
-		showStatsPage(s, p, StatsStalls)
+		show(p, p.Tx(), filter, page)
 	})}
-	for i, st := range list {
-		if i >= 40 {
-			break
+	for _, which := range []machineStatus{statusIdle, statusPower, StatusOutput, statusFuel, StatusStarved} {
+		if which != statusIdle && counts[which] == 0 && filter != which {
+			continue
 		}
+		key := which.reasonKey()
+		if which == statusIdle {
+			key = "monitor.all"
+		}
+		label := fmt.Sprintf("%s (%d)", i18n.T(lang, key), counts[which])
+		if filter == which {
+			label = "§a> " + label
+		}
+		opts = append(opts, s.Opt(label, "", func(p *player.Player, tx *world.Tx) { show(p, tx, which, 0) }))
+	}
+	opts = append(opts, ui.Pager(p, page, pages, func(p *player.Player, tx *world.Tx, index int) { show(p, tx, filter, index) })...)
+	for _, st := range list {
 		pos := st.pos
 		secs := FactoryOf(s).now - st.Mon.since
 		label := fmt.Sprintf("%s (%d, %d, %d)\n§7%s · %s", st.Def.Title(lang), pos.X(), pos.Y(), pos.Z(), st.reason(lang), textfmt.Span(lang, secs))
@@ -313,7 +363,7 @@ func StallOptions(s *core.Session, p *player.Player) (string, []ui.Option) {
 func goToMachine(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos) {
 	for _, d := range []cube.Pos{{0, 1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}} {
 		at := pos.Add(d)
-		if core.SolidAt(tx, at) || core.SolidAt(tx, at.Add(cube.Pos{0, 1, 0})) {
+		if !core.SolidAt(tx, at.Side(cube.FaceDown)) || core.SolidAt(tx, at) || core.SolidAt(tx, at.Add(cube.Pos{0, 1, 0})) {
 			continue
 		}
 		if !island.Owns(s, island.ChunkPos{int32(at.X() >> 4), int32(at.Z() >> 4)}) {
@@ -324,6 +374,7 @@ func goToMachine(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos) 
 		faceTowards(p, from.Add(mgl64.Vec3{0, 1.62, 0}), pos.Vec3Centre())
 		return
 	}
+	p.Message(i18n.T(i18n.Of(p), "monitor.noSpot"))
 }
 
 // faceTowards turns p, standing at from (its eyes), to look at target.

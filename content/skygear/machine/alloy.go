@@ -16,12 +16,14 @@ import (
 func (st *State) runAlloy() {
 	a, _ := st.Inv().Item(st.Def.Input[0])
 	if a.Empty() {
+		st.waiting = "machine.wait.alloy"
 		st.Progress = 0
 		return
 	}
 	b, _ := st.Inv().Item(st.Def.Input[1])
 	r, ok := machinerecipe.MatchAlloy(a, b)
 	if !ok {
+		st.waiting = "machine.wait.alloy"
 		st.Progress = 0
 		return
 	}
