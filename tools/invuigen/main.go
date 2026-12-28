@@ -1420,7 +1420,11 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	b := button([]any{"100%", "100%"}, "", "", "", false)
 	b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"] = append(b["controls"].([]any)[1].(obj)["hover"].(obj)["controls"].([]any),
 		obj{"lit": image("textures/ui/White", []any{"100%", "100%"}, 4, obj{"alpha": 0.15})},
-		obj{"tip": cellTip()},
+		// A map cell can be almost entirely off screen. Move the hover
+		// text to the top edge of the selected (centre) cell.
+		obj{"tip_anchor": with(panel([]any{"100%", "100%"}, obj{"tip": with(cellTip(), obj{
+			"anchor_from": "top_middle", "anchor_to": "bottom_middle", "offset": []any{0, -4},
+		})}), obj{"offset": "$tip_offset"})},
 	)
 	d["plane_button"] = b
 	// A hidden child of a stack panel takes no room, so a cell keeps its place
@@ -1436,7 +1440,8 @@ func planeDefs(d obj, keyButton func(string) obj) {
 	for r := 0; r < invui.PlaneSize; r++ {
 		cells := []any{}
 		for c := 0; c < invui.PlaneSize; c++ {
-			cells = append(cells, at(fmt.Sprintf("c%d", c), "plane_cell", invui.Cell0+r*invui.PlaneSize+c, obj{"size": []any{pct(side), "100%"}}))
+			cells = append(cells, at(fmt.Sprintf("c%d", c), "plane_cell", invui.Cell0+r*invui.PlaneSize+c, obj{"size": []any{pct(side), "100%"},
+				"$tip_offset": []any{fmt.Sprintf("%d%%", 100*(invui.PlaneSize/2-c)), fmt.Sprintf("%d%%", 100*(invui.PlaneSize/2-r))}}))
 		}
 		rows = append(rows, obj{fmt.Sprintf("r%d", r): slots("horizontal", []any{"100%", pct(side)}, cells)})
 	}
