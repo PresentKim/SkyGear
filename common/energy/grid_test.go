@@ -322,3 +322,70 @@ func TestChangedKeepsOneEndpoint(t *testing.T) {
 		t.Errorf("sources %v, fresh %v", a, b)
 	}
 }
+
+func BenchmarkGridScale(b *testing.B) {
+	for _, mode := range []string{"Shared", "Separate", "Direct"} {
+		b.Run(mode, func(b *testing.B) {
+			w := fakeWorld{}
+			var supply, have [512]int
+			for i := range supply {
+				x := i
+				if mode != "Shared" {
+					x *= 3
+				}
+				if mode != "Direct" {
+					w[cube.Pos{x, 0, 0}] = cable{tier: 3}
+				}
+				w[cube.Pos{x, 1, 0}] = gen{store: &supply[i]}
+				y := -1
+				if mode == "Direct" {
+					y = 0
+				}
+				w[cube.Pos{x, y, 0}] = machine{have: &have[i], room: 100}
+			}
+			g := gridOf(w)
+			if mode == "Direct" {
+				for i := range supply {
+					g.AddSource(cube.Pos{i * 3, 1, 0})
+				}
+			}
+			g.Step(w, 4)
+			for b.Loop() {
+				for i := range supply {
+					supply[i], have[i] = 100, 0
+				}
+				if st := g.Step(w, 4); st.Moved != 51200 {
+					b.Fatal(st)
+				}
+				for i := range have {
+					if supply[i] != 0 || have[i] != 100 {
+						b.Fatal(i)
+					}
+				}
+			}
+		})
+	}
+}
+
+type sharedGen struct{ gen }
+
+func (s sharedGen) StoredEnergy() int { return *s.store }
+
+func TestMultiFaceSourceConservesEnergy(t *testing.T) {
+	for _, grid := range []bool{false, true} {
+		supply, have := 17, 0
+		w := fakeWorld{
+			{0, 0, 0}: sharedGen{gen{store: &supply}},
+			{1, 0, 0}: cable{tier: 1}, {0, 0, 1}: cable{tier: 1}, {1, 0, 1}: cable{tier: 1},
+			{2, 0, 1}: machine{have: &have, room: 100},
+		}
+		if grid {
+			gridOf(w).Step(w, 4)
+		} else {
+			Discover(w, cube.Pos{1, 0, 0}, 10).Transfer(w, 100)
+		}
+		if have != 17 || supply != 0 {
+			t.Fatalf("grid %v: received %d, left %d", grid, have, supply)
+		}
+	}
+}

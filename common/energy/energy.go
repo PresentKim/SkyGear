@@ -151,79 +151,161 @@ func (n *Network) Transfer(w World, budget int) int {
 	if budget <= 0 || len(n.Sources) == 0 || len(n.Sinks) == 0 {
 		return 0
 	}
-	supply := 0
-	for _, s := range n.Sources {
-		supply += w.Block(s.Pos).(Source).ExtractEnergy(w, s.Pos, s.Face, budget, true)
+	var t transfer
+	t.resolve(w, n.Sources, n.Sinks, false)
+	return t.move(w, budget)
+}
+
+// SharedSource exposes a single energy store shared across all faces.
+// Its supply must only be counted once even if several cables touch it.
+type SharedSource interface {
+	Source
+	StoredEnergy() int
+}
+
+type liveSource struct {
+	Endpoint
+	src Source
+}
+
+type liveSink struct {
+	Endpoint
+	sink       Sink
+	want, give int
+}
+
+// transfer belongs to a single step. Only the backing arrays survive it.
+type transfer struct {
+	sources []liveSource
+	sinks   []liveSink
+	open    []int
+}
+
+func (t *transfer) reset() {
+	clear(t.sources)
+	clear(t.sinks)
+	t.sources = t.sources[:0]
+	t.sinks = t.sinks[:0]
+}
+
+func (t *transfer) resolve(w World, sources, sinks []Endpoint, sorted bool) {
+	var shared map[cube.Pos]bool
+	for _, e := range sources {
+		src, _ := RolesOf(w.Block(e.Pos))
+		if src == nil {
+			continue
+		}
+		if s, ok := src.(SharedSource); ok {
+			if s.StoredEnergy() <= 0 {
+				continue
+			}
+			// Grid endpoints are already grouped by position. Discover also
+			// serves callers with unordered endpoints.
+			if sorted {
+				if n := len(t.sources); n > 0 && t.sources[n-1].Pos == e.Pos {
+					continue
+				}
+			} else {
+				if shared[e.Pos] {
+					continue
+				}
+				if shared == nil {
+					shared = make(map[cube.Pos]bool)
+				}
+				shared[e.Pos] = true
+			}
+		}
+		t.sources = append(t.sources, liveSource{e, src})
 	}
-	want := make([]int, len(n.Sinks))
-	demand := 0
-	for i, k := range n.Sinks {
-		want[i] = w.Block(k.Pos).(Sink).ReceiveEnergy(w, k.Pos, k.Face, budget, true)
-		demand += want[i]
+	for _, e := range sinks {
+		if _, snk := RolesOf(w.Block(e.Pos)); snk != nil {
+			t.sinks = append(t.sinks, liveSink{Endpoint: e, sink: snk})
+		}
 	}
-	total := min(budget, supply, demand)
-	if total <= 0 {
+}
+
+func (t *transfer) move(w World, budget int) int {
+	if budget <= 0 || len(t.sinks) == 0 {
 		return 0
 	}
-	// Water filling: the smallest wants are served in full, the rest share
-	// what is left equally.
-	give := make([]int, len(n.Sinks))
-	left := total
-	open := make([]int, 0, len(want))
-	for i := range want {
-		if want[i] > 0 {
-			open = append(open, i)
-		}
-	}
-	for len(open) > 0 && left > 0 {
-		share := left / len(open)
-		if share == 0 {
-			// Fewer RE than sinks: the first sinks get one each.
-			for _, i := range open[:min(left, len(open))] {
-				give[i]++
-			}
-			left = 0
+	supply := 0
+	for _, s := range t.sources {
+		supply += s.src.ExtractEnergy(w, s.Pos, s.Face, budget-supply, true)
+		if supply >= budget {
 			break
 		}
-		next := open[:0:0]
+	}
+	moved := t.drain(w, budget, supply)
+	left := moved
+	for _, s := range t.sources {
+		if left <= 0 {
+			break
+		}
+		left -= s.src.ExtractEnergy(w, s.Pos, s.Face, left, false)
+	}
+	return moved
+}
+
+func (t *transfer) drain(w World, budget, supply int) int {
+	if supply <= 0 {
+		return 0
+	}
+	demand := 0
+	t.open = t.open[:0]
+	for i := range t.sinks {
+		k := &t.sinks[i]
+		k.want = k.sink.ReceiveEnergy(w, k.Pos, k.Face, budget, true)
+		k.give = 0
+		if k.want > 0 {
+			demand += k.want
+			t.open = append(t.open, i)
+		}
+	}
+	if demand == 0 {
+		return 0
+	}
+	if demand <= supply {
+		for _, i := range t.open {
+			t.sinks[i].give = t.sinks[i].want
+		}
+	} else {
+		t.fill(supply)
+	}
+	moved := 0
+	for _, k := range t.sinks {
+		if k.give > 0 {
+			moved += k.sink.ReceiveEnergy(w, k.Pos, k.Face, k.give, false)
+		}
+	}
+	return moved
+}
+
+// fill satisfies the small demands first, then shares the remainder in
+// endpoint order. Compact the unfinished indices in place on each pass.
+func (t *transfer) fill(left int) {
+	open := t.open
+	for len(open) > 0 && left > 0 {
+		share := left / len(open)
+		next := open[:0]
 		for _, i := range open {
-			if want[i]-give[i] <= share {
-				left -= want[i] - give[i]
-				give[i] = want[i]
+			k := &t.sinks[i]
+			if k.want <= share {
+				left -= k.want
+				k.give = k.want
 			} else {
 				next = append(next, i)
 			}
 		}
 		if len(next) == len(open) {
-			for _, i := range open {
-				give[i] += share
-				left -= share
-			}
-			// The remainder goes one RE at a time to the first of them.
-			for _, i := range open {
-				if left == 0 {
-					break
-				}
-				if give[i] < want[i] {
-					give[i]++
-					left--
+			extra := left % len(open)
+			for j, i := range open {
+				t.sinks[i].give = share
+				if j < extra {
+					t.sinks[i].give++
 				}
 			}
-			break
+			return
 		}
 		open = next
 	}
-	moved := 0
-	for i, k := range n.Sinks {
-		moved += w.Block(k.Pos).(Sink).ReceiveEnergy(w, k.Pos, k.Face, give[i], false)
-	}
-	// Take from the sources what the sinks took.
-	left = moved
-	for _, s := range n.Sources {
-		if left == 0 {
-			break
-		}
-		left -= w.Block(s.Pos).(Source).ExtractEnergy(w, s.Pos, s.Face, left, false)
-	}
-	return moved
 }

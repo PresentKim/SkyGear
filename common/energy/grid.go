@@ -38,6 +38,7 @@ type netInfo struct {
 // Grid shares out the energy of one world. Conduits are put in and taken out
 // by events (Place, Remove, Changed); no scan runs on its own.
 type Grid struct {
+	scratch  transfer
 	graph    *netgraph.Graph
 	tiers    map[cube.Pos]int
 	info     map[netgraph.NetID]*netInfo
@@ -313,12 +314,8 @@ func (ni *netInfo) sort() {
 func (g *Grid) Step(w World, ticks int) Stats {
 	var st Stats
 	ids := g.graph.Nets()
-	alive := make(map[netgraph.NetID]struct{}, len(ids))
-	for _, id := range ids {
-		alive[id] = struct{}{}
-	}
 	for id := range g.info {
-		if _, ok := alive[id]; !ok {
+		if g.graph.Size(id) == 0 {
 			delete(g.info, id)
 		}
 	}
@@ -329,24 +326,41 @@ func (g *Grid) Step(w World, ticks int) Stats {
 		st.Moved += g.flow(w, id, ni, ni.rate*ticks)
 	}
 	for pos := range g.sources {
-		if src, _ := RolesOf(w.Block(pos)); src == nil {
+		src, _ := RolesOf(w.Block(pos))
+		if src == nil {
 			delete(g.sources, pos)
 			continue
 		}
-		n := &Network{Rate: DirectRate}
+		left := DirectRate * ticks
+		if s, ok := src.(SharedSource); ok {
+			left = min(left, s.StoredEnergy())
+		}
 		for _, f := range cube.Faces() {
+			if left <= 0 {
+				break
+			}
 			next := pos.Side(f)
 			b := w.Block(next)
-			if _, isConduit := IsConduit(b); isConduit {
+			if isConduitBlock(b) {
 				continue
 			}
-			if _, snk := RolesOf(b); snk != nil {
-				n.Sinks = append(n.Sinks, Endpoint{Pos: next, Face: f.Opposite()})
+			_, sink := RolesOf(b)
+			if sink == nil {
+				continue
+			}
+			offered := src.ExtractEnergy(w, pos, f, left, true)
+			if offered <= 0 {
+				continue
+			}
+			got := sink.ReceiveEnergy(w, next, f.Opposite(), offered, false)
+			if got > 0 {
+				src.ExtractEnergy(w, pos, f, got, false)
+				st.Moved += got
+				left -= got
 			}
 		}
-		st.Moved += n.transferDirect(w, pos, DirectRate*ticks)
 	}
-	g.verify(w, ticks)
+	g.verify(w, ticks, ids)
 	return st
 }
 
@@ -354,24 +368,26 @@ func (g *Grid) Step(w World, ticks int) Stats {
 // returns what reached the sinks.
 func (g *Grid) flow(w World, id netgraph.NetID, ni *netInfo, limit int) int {
 	ni.sort()
-	n := (&Network{Sources: ni.sources, Sinks: ni.sinks, Rate: ni.rate}).live(w)
+	t := &g.scratch
+	t.resolve(w, ni.sources, ni.sinks, true)
+	defer t.reset()
 	store := g.graph.Store(id).Amount
 	capacity := g.graph.Capacity(id)
-	direct := n.Transfer(w, limit)
+	direct := t.move(w, limit)
 	moved := direct
 	// What the sinks left of the supply fills the buffer.
 	want := min(limit-direct, capacity-store)
-	for _, s := range n.Sources {
+	for _, s := range t.sources {
 		if want <= 0 {
 			break
 		}
-		got := w.Block(s.Pos).(Source).ExtractEnergy(w, s.Pos, s.Face, want, false)
+		got := s.src.ExtractEnergy(w, s.Pos, s.Face, want, false)
 		store += got
 		want -= got
 	}
 	// What the sinks still want comes from the buffer.
-	if budget := min(limit-direct, store); budget > 0 && len(n.Sinks) > 0 {
-		out := drain(w, n.Sinks, budget)
+	if budget := min(limit-direct, store); budget > 0 && len(t.sinks) > 0 {
+		out := t.drain(w, budget, budget)
 		store -= out
 		moved += out
 	}
@@ -379,90 +395,18 @@ func (g *Grid) flow(w World, id netgraph.NetID, ni *netInfo, limit int) int {
 	return moved
 }
 
-// drain gives up to budget RE to sinks by the same water filling Transfer
-// does, and returns what they took.
-func drain(w World, sinks []Endpoint, budget int) int {
-	want := make([]int, len(sinks))
-	demand := 0
-	for i, k := range sinks {
-		want[i] = w.Block(k.Pos).(Sink).ReceiveEnergy(w, k.Pos, k.Face, budget, true)
-		demand += want[i]
-	}
-	total := min(budget, demand)
-	if total <= 0 {
-		return 0
-	}
-	give := fill(want, total)
-	moved := 0
-	for i, k := range sinks {
-		if give[i] > 0 {
-			moved += w.Block(k.Pos).(Sink).ReceiveEnergy(w, k.Pos, k.Face, give[i], false)
-		}
-	}
-	return moved
-}
-
-// fill divides total over the wants: small wants in full, the rest equally.
-func fill(want []int, total int) []int {
-	give := make([]int, len(want))
-	left := total
-	open := make([]int, 0, len(want))
-	for i := range want {
-		if want[i] > 0 {
-			open = append(open, i)
-		}
-	}
-	for len(open) > 0 && left > 0 {
-		share := left / len(open)
-		if share == 0 {
-			for _, i := range open[:min(left, len(open))] {
-				give[i]++
-			}
-			break
-		}
-		next := open[:0:0]
-		for _, i := range open {
-			if want[i]-give[i] <= share {
-				left -= want[i] - give[i]
-				give[i] = want[i]
-			} else {
-				next = append(next, i)
-			}
-		}
-		if len(next) == len(open) {
-			for _, i := range open {
-				give[i] += share
-				left -= share
-			}
-			for _, i := range open {
-				if left == 0 {
-					break
-				}
-				if give[i] < want[i] {
-					give[i]++
-					left--
-				}
-			}
-			break
-		}
-		open = next
-	}
-	return give
-}
-
 // verify checks networks against the world, going round so that all of them
 // are seen about once in a minute. Every Step earns conduits × ticks of
 // credit; checking a network costs its conduits × verifyTicks, so a whole
 // round costs one minute of Steps. A network is only checked once the credit
 // pays for all of it, so a Step on unchanged networks usually walks nothing.
-func (g *Grid) verify(w World, ticks int) {
+func (g *Grid) verify(w World, ticks int, ids []netgraph.NetID) {
 	conduits := g.graph.Len()
 	if conduits == 0 {
 		g.credit = 0
 		return
 	}
 	g.credit = min(g.credit+conduits*max(1, ticks), conduits*verifyTicks)
-	ids := g.graph.Nets()
 	start := sort.Search(len(ids), func(i int) bool { return ids[i] > g.cursor })
 	isNode := func(p cube.Pos) (int, bool) {
 		tier, ok := IsConduit(w.Block(p))
@@ -490,40 +434,4 @@ func (g *Grid) verify(w World, ticks int) {
 			}
 		}
 	}
-}
-
-// live is n without the endpoints that stopped being a Source or a Sink since
-// they were read.
-func (n *Network) live(w World) *Network {
-	out := &Network{Conduits: n.Conduits, Rate: n.Rate}
-	for _, e := range n.Sources {
-		if src, _ := RolesOf(w.Block(e.Pos)); src != nil {
-			out.Sources = append(out.Sources, e)
-		}
-	}
-	for _, e := range n.Sinks {
-		if _, snk := RolesOf(w.Block(e.Pos)); snk != nil {
-			out.Sinks = append(out.Sinks, e)
-		}
-	}
-	return out
-}
-
-// transferDirect moves energy from the source at pos to the sinks of n.
-func (n *Network) transferDirect(w World, pos cube.Pos, budget int) int {
-	if len(n.Sinks) == 0 {
-		return 0
-	}
-	// Each sink is reached through the source's face that touches it.
-	moved := 0
-	left := budget
-	for _, k := range n.Sinks {
-		face := k.Face.Opposite()
-		src := Endpoint{Pos: pos, Face: face}
-		one := &Network{Sources: []Endpoint{src}, Sinks: []Endpoint{k}}
-		got := one.Transfer(w, left)
-		moved += got
-		left -= got
-	}
-	return moved
 }

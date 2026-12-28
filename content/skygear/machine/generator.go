@@ -119,6 +119,14 @@ func (m Machine) EnergyPorts() (source, sink bool) {
 	return m.State.Def.Generates > 0 || m.State.Def.Cell, m.State.Def.Use > 0 || m.State.Def.Cell
 }
 
+// StoredEnergy reports the common supply of all output faces.
+func (m Machine) StoredEnergy() int {
+	if m.State == nil {
+		return 0
+	}
+	return m.State.Energy
+}
+
 // ExtractEnergy implements energy.Source.
 func (m Machine) ExtractEnergy(_ energy.World, _ cube.Pos, _ cube.Face, max int, simulate bool) int {
 	if m.State == nil || (m.State.Def.Generates == 0 && !m.State.Def.Cell) {
