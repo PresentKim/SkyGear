@@ -254,17 +254,10 @@ func ShowTerminal(s *core.Session, p *player.Player, tx *world.Tx, pos cube.Pos)
 
 // entriesOf is every entry of n, in key order.
 func entriesOf(n *Network) []storage.Entry {
-	var ks []storagenet.Key
-	n.Root.Each(func(k storagenet.Key, c int64) {
-		if c > 0 {
-			ks = append(ks, k)
-		}
-	})
-	sort.Slice(ks, func(i, j int) bool { return ks[i] < ks[j] })
 	var out []storage.Entry
-	for _, k := range ks {
+	for k, count := range n.Root.Ordered {
 		if p := Proto(n.Sess, k); !p.Empty() {
-			out = append(out, storage.Entry{Item: p, Count: n.Root.Count(k)})
+			out = append(out, storage.Entry{Item: p, Count: count})
 		}
 	}
 	return out
@@ -300,9 +293,14 @@ func peekAt(tx *world.Tx, pos cube.Pos, want func(item.Stack) bool) item.Stack {
 	if n == nil || !n.Online() {
 		return item.Stack{}
 	}
-	for _, e := range entriesOf(n) {
-		if want == nil || want(e.Item) {
-			return e.Item.Grow(int(min(e.Count, int64(e.Item.MaxCount()))) - 1)
+	for k, count := range n.Root.Ordered {
+		st := Proto(n.Sess, k)
+		if st.Empty() {
+			continue
+		}
+		st = st.Grow(int(min(count, int64(st.MaxCount()))) - st.Count())
+		if want == nil || want(st) {
+			return st
 		}
 	}
 	return item.Stack{}

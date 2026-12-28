@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
+	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/itemio"
 	"github.com/presentkim/skygear/common/netgraph"
@@ -148,7 +149,7 @@ func Discover(tx *world.Tx, start cube.Pos, limit int) *Network {
 	return n
 }
 
-// Step moves up to the network's rate of items, one at a time round robin so
+// Step moves up to the network's rate of items, round robin so
 // destinations share evenly (EnderIO's default mode), and returns how many.
 func (n *Network) Step(tx *world.Tx) int {
 	var sources, dests []Endpoint
@@ -170,31 +171,83 @@ func (n *Network) Step(tx *world.Tx) int {
 	moved := 0
 	// a block that got items this step does not give them on in the same step
 	received := map[cube.Pos]bool{}
+	// Remember failed routes only for this step. An output that gives away
+	// items may have room again, so invalidate its refusals on extraction.
+	type route struct{ src, dst int }
+	refused := map[route]int{}
+	freed := map[cube.Pos]int{}
+	var offers []item.Stack
+	truncated := make([]bool, len(sources))
 	for left > 0 {
 		progressed := false
 		for i := range sources {
 			if left <= 0 {
 				break
 			}
-			src := sources[(n.turn+i)%len(sources)]
+			si := (n.turn + i) % len(sources)
+			src := sources[si]
 			if received[src.Pos] {
 				continue
 			}
 			key := endKey{src.Pos, src.Face}
+			offers = offers[:0]
+			var ex itemio.Extractor
+			scanned := false
 			for j := range dests {
 				idx := (n.next[key] + j) % len(dests)
 				dst := dests[idx]
 				if dst.Pos == src.Pos || dst.Insert != src.Extract {
 					continue
 				}
-				if itemio.Transfer(tx, src.Pos, src.Face, dst.Pos, dst.Face, 1, nil) > 0 {
-					n.next[key] = idx + 1
-					received[dst.Pos] = true
-					left--
-					moved++
-					progressed = true
-					break
+				r := route{si, idx}
+				if generation, ok := refused[r]; ok && generation == freed[dst.Pos] {
+					continue
 				}
+				if ex == nil {
+					_, ex = itemio.IO(tx, src.Pos)
+					if ex == nil {
+						break
+					}
+					first := ex.PeekItems(tx, src.Pos, src.Face, nil)
+					if first.Empty() {
+						break
+					}
+					offers = append(offers, first)
+				}
+				// A single remaining route needs no round robin.
+				limit := 1
+				if len(sources) == 1 && len(dests)-len(refused) == 1 {
+					limit = left
+				}
+				movedNow, exhausted := send(tx, src, dst, ex, offers, limit)
+				// Most routes take the first stack. Only enumerate the rest
+				// on refusal, then share those offers with the other outputs.
+				if movedNow == 0 && !scanned {
+					scanned = true
+					offers = available(tx, src, ex, offers)
+					truncated[si] = len(offers) == maxKinds
+					movedNow, exhausted = send(tx, src, dst, ex, offers[1:], limit)
+				}
+				if movedNow == 0 {
+					refused[r] = freed[dst.Pos]
+					continue
+				}
+				freed[src.Pos]++
+				// Depleting one of 64 candidates can expose a previously unseen kind.
+				if exhausted && truncated[si] {
+					for k := range refused {
+						if k.src == si {
+							delete(refused, k)
+						}
+					}
+					truncated[si] = false
+				}
+				n.next[key] = idx + 1
+				received[dst.Pos] = true
+				left -= movedNow
+				moved += movedNow
+				progressed = true
+				break
 			}
 		}
 		if !progressed {
@@ -203,6 +256,46 @@ func (n *Network) Step(tx *world.Tx) int {
 	}
 	n.turn++
 	return moved
+}
+
+// Use the same distinct-kind bound as itemio.Transfer. A peek visits
+// eligible stacks in extraction order. Rejecting each candidate lets us
+// gather the alternatives without repeatedly listing the source network.
+// Discard this snapshot after the first successful transfer.
+const maxKinds = 64
+
+func available(tx *world.Tx, src Endpoint, ex itemio.Extractor, out []item.Stack) []item.Stack {
+	ex.PeekItems(tx, src.Pos, src.Face, func(st item.Stack) bool {
+		if st.Empty() {
+			return false
+		}
+		for _, v := range out {
+			if v.Comparable(st) {
+				return false
+			}
+		}
+		out = append(out, st)
+		return len(out) == maxKinds
+	})
+	return out
+}
+
+func send(tx *world.Tx, src, dst Endpoint, ex itemio.Extractor, offers []item.Stack, limit int) (moved int, exhausted bool) {
+	if len(offers) == 0 {
+		return 0, false
+	}
+	in, _ := itemio.IO(tx, dst.Pos)
+	if in == nil {
+		return 0, false
+	}
+	for _, st := range offers {
+		offer := st.Grow(min(limit, st.Count()) - st.Count())
+		if n := min(offer.Count(), in.InsertItems(tx, dst.Pos, dst.Face, offer)); n > 0 {
+			got := ex.ExtractItems(tx, src.Pos, src.Face, offer, n).Count()
+			return got, got == st.Count()
+		}
+	}
+	return 0, false
 }
 
 // endKey identifies a source: the face of a block a conduit takes items from.
