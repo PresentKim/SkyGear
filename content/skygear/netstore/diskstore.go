@@ -1,7 +1,7 @@
 package netstore
 
 import (
-	"reflect"
+	"maps"
 	"strconv"
 
 	"github.com/df-mc/dragonfly/server/item"
@@ -25,9 +25,10 @@ var (
 // DiskStore holds the open disks of a session and writes their contents to
 // the save.
 type DiskStore struct {
-	s      *core.Session
-	open   map[string]*storagenet.Disk
-	protos map[storagenet.Key]item.Stack
+	s       *core.Session
+	flushed map[string]uint64
+	open    map[string]*storagenet.Disk
+	protos  map[storagenet.Key]item.Stack
 }
 
 // Disks is the disk store of s.
@@ -35,6 +36,7 @@ func Disks(s *core.Session) *DiskStore {
 	d := diskPart.Of(s)
 	if d.s == nil {
 		d.s = s
+		d.flushed = map[string]uint64{}
 		d.open = map[string]*storagenet.Disk{}
 		d.protos = map[storagenet.Key]item.Stack{}
 	}
@@ -75,8 +77,12 @@ func (d *DiskStore) NewID() string {
 func (d *DiskStore) Flush() {
 	st := diskSaved.Of(d.s)
 	for id, disk := range d.open {
+		if rev, ok := d.flushed[id]; ok && rev == disk.Revision() {
+			continue
+		}
+		d.flushed[id] = disk.Revision()
 		c := disk.Contents()
-		if old, ok := st.Disks[id]; ok && reflect.DeepEqual(old, c) || !ok && len(c) == 0 {
+		if old, ok := st.Disks[id]; ok && maps.Equal(old, c) || !ok && len(c) == 0 {
 			continue
 		}
 		if st.Disks == nil {

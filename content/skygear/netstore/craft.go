@@ -17,7 +17,6 @@ import (
 	"github.com/presentkim/skygear/common/storagenet"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/machine"
-	"github.com/presentkim/skygear/content/skygear/machinerecipe"
 )
 
 const (
@@ -228,29 +227,68 @@ func (cs *craftState) save() {
 	cs.n.Sess.MarkDirty()
 }
 
-// keysFor gives the keys that fill a tag slot: the stored items that match
-// it, and the extra keys (outputs of other patterns).
-func (cs *craftState) keysFor(extra map[storagenet.Key]bool) func(recipe.Item) []storagenet.Key {
-	return func(need recipe.Item) []storagenet.Key {
-		req := machinerecipe.CrafterReq{Need: need}
-		seen := map[storagenet.Key]bool{}
-		var out []storagenet.Key
-		test := func(k storagenet.Key) {
-			if seen[k] {
-				return
-			}
-			seen[k] = true
-			if st := Proto(cs.n.Sess, k); !st.Empty() && machinerecipe.MatchReq(st, req) {
-				out = append(out, k)
-			}
-		}
-		cs.n.Root.Each(func(k storagenet.Key, _ int64) { test(k) })
-		for k := range extra {
-			test(k)
-		}
-		sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
-		return out
+// recipeKeys indexes variants and tags lazily for one rescan. Published
+// option slices are immutable: later outputs and scans must not change
+// the repository used by a running planner.
+type recipeKeys struct {
+	n       *Network
+	names   map[string][]storagenet.Key
+	seen    map[storagenet.Key]bool
+	pending []storagenet.Key
+	options map[string][]storagenet.Key
+}
+
+func (r *recipeKeys) add(k storagenet.Key) {
+	if r.seen[k] {
+		return
 	}
+	r.seen[k] = true
+	if st := Proto(r.n.Sess, k); !st.Empty() {
+		name, _ := st.Item().EncodeItem()
+		r.names[name] = append(r.names[name], k)
+		clear(r.options)
+	}
+}
+
+func (r *recipeKeys) match(need recipe.Item) []storagenet.Key {
+	if r.names == nil {
+		r.names = map[string][]storagenet.Key{}
+		r.seen = map[storagenet.Key]bool{}
+		r.options = map[string][]storagenet.Key{}
+		r.n.Root.Each(func(k storagenet.Key, _ int64) { r.add(k) })
+	}
+	for _, k := range r.pending {
+		r.add(k)
+	}
+	r.pending = r.pending[:0]
+	var id string
+	switch v := need.(type) {
+	case item.Stack:
+		name, _ := v.Item().EncodeItem()
+		id = "item:" + name
+	case recipe.ItemTag:
+		id = "tag:" + v.Tag()
+	default:
+		return nil
+	}
+	if keys, ok := r.options[id]; ok {
+		return keys
+	}
+	var out []storagenet.Key
+	switch v := need.(type) {
+	case item.Stack:
+		name, _ := v.Item().EncodeItem()
+		out = append(out, r.names[name]...)
+	case recipe.ItemTag:
+		for name, keys := range r.names {
+			if v.Contains(name) {
+				out = append(out, keys...)
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
+	r.options[id] = out
+	return out
 }
 
 // rescan reads the patterns of the autocrafters again. The Repo it makes is
@@ -273,19 +311,19 @@ func (cs *craftState) rescan(tx *world.Tx) {
 			}
 		}
 	}
-	extra := map[storagenet.Key]bool{}
+	keys := recipeKeys{n: cs.n}
 	for pass := 0; pass < 2; pass++ {
 		repo := storagenet.NewRepo()
 		crafters := map[string][]cube.Pos{}
 		for _, h := range stacks {
-			p, ok := PatternOf(h.st, cs.keysFor(extra))
+			p, ok := PatternOf(h.st, keys.match)
 			if !ok {
 				continue
 			}
 			repo.Add(p)
 			crafters[p.ID] = append(crafters[p.ID], h.pos)
 			for _, o := range p.Outputs {
-				extra[o.Key] = true
+				keys.pending = append(keys.pending, o.Key)
 			}
 		}
 		cs.repo, cs.crafters = repo, crafters

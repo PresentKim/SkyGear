@@ -226,12 +226,12 @@ func (n *Network) syncDrives(tx *world.Tx) {
 		}
 		cfg := Config(n.Sess, pos)
 		for slot := range 8 {
-			rid := driveID(pos, slot)
 			stack, _ := st.Inv().Item(slot)
 			d, isDisk := stack.Item().(Disk)
 			if !isDisk {
 				continue
 			}
+			rid := driveID(pos, slot)
 			id := DiskID(stack)
 			if id == "" {
 				id = ds.NewID()

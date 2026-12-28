@@ -69,7 +69,12 @@ func TestTerminalPagesBeyond240(t *testing.T) {
 		if len(list) != 300 || len(keys) != 300 || found != 300 {
 			t.Fatalf("list %d keys %d found %d", len(list), len(keys), found)
 		}
-		kept, ordered := keepOrder(n, keys, list)
+		for i, e := range list {
+			if keys[i] != KeyOf(e.Item) {
+				t.Fatalf("wrong key at %d", i)
+			}
+		}
+		kept, ordered := keepOrder(n, keys, list, keys)
 		if len(kept) != 300 || len(ordered) != 300 || (len(ordered)+termPage-1)/termPage != 7 {
 			t.Fatal("incomplete terminal pages")
 		}
@@ -85,8 +90,8 @@ func TestTerminalKeepsOrder(t *testing.T) {
 		_, kept, _ := terminalList(n, "en_US", "", 0)
 		netExtract(n, KeyOf(stone), 30)
 		netInsert(n, sand)
-		list, _, _ := terminalList(n, "en_US", "", 0)
-		list, keys := keepOrder(n, kept, list)
+		list, ids, _ := terminalList(n, "en_US", "", 0)
+		list, keys := keepOrder(n, kept, list, ids)
 		want := []storagenet.Key{KeyOf(stone), KeyOf(dirt), KeyOf(sand)}
 		if fmt.Sprint(keys) != fmt.Sprint(want) {
 			t.Fatalf("keys %v, want %v", keys, want)

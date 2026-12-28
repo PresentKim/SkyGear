@@ -35,18 +35,23 @@ func copyCounts(m map[Key]int64) map[Key]int64 {
 
 // Poll rereads the source and reports whether the listing changed.
 func (e *External) Poll() bool {
-	next := copyCounts(e.src.List())
-	changed := len(next) != len(e.cache)
-	if !changed {
-		for k, n := range next {
-			if e.cache[k] != n {
-				changed = true
-				break
-			}
+	next := e.src.List()
+	positive := 0
+	for k, n := range next {
+		if n <= 0 {
+			continue
 		}
+		if e.cache[k] != n {
+			e.cache = copyCounts(next)
+			return true
+		}
+		positive++
 	}
-	e.cache = next
-	return changed
+	if positive == len(e.cache) {
+		return false
+	}
+	e.cache = copyCounts(next)
+	return true
 }
 
 func (e *External) adjust(k Key, d int64) {

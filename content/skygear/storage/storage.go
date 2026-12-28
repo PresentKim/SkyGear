@@ -272,22 +272,32 @@ func ControllerInsertHeld(tx *world.Tx, pos cube.Pos, st item.Stack) int {
 }
 
 func controllerInsertPasses(tx *world.Tx, pos cube.Pos, st item.Stack, passes int) int {
-	net := liveDrawers(tx, pos)
 	taken := 0
-	for pass := 0; pass < passes && taken < st.Count(); pass++ {
-		for sd := range net {
-			if taken >= st.Count() {
-				break
+	var empty []cube.Pos
+	insert := func(p cube.Pos, d Drawer) {
+		if n := d.Insert(st, st.Count()-taken); n > 0 {
+			taken += n
+			storeDrawer(tx, p, d)
+		}
+	}
+	for sd := range liveDrawers(tx, pos) {
+		if sd.D.Item.Empty() {
+			if passes > 1 && !sd.D.Locked {
+				empty = append(empty, sd.Pos)
 			}
-			holds := !sd.D.Item.Empty()
-			if (pass == 0) != holds || !sd.D.TakesAutomated(st) {
-				continue
-			}
-			d := sd.D
-			if n := d.Insert(st, st.Count()-taken); n > 0 {
-				taken += n
-				storeDrawer(tx, sd.Pos, d)
-			}
+			continue
+		}
+		insert(sd.Pos, sd.D)
+		if taken >= st.Count() {
+			return taken
+		}
+	}
+	for _, p := range empty {
+		if d, ok := tx.Block(p).(Drawer); ok && d.Item.Empty() && !d.Locked {
+			insert(p, d)
+		}
+		if taken >= st.Count() {
+			break
 		}
 	}
 	return taken
@@ -436,11 +446,16 @@ func Filter(lang string, list []Entry, query string) []Entry {
 	}
 	var out []Entry
 	for _, e := range list {
-		if textsearch.Match(query, naming.ItemName(lang, e.Item)) {
+		if Matches(lang, e.Item, query) {
 			out = append(out, e)
 		}
 	}
 	return out
+}
+
+// Matches reports whether the item passes the storage search.
+func Matches(lang string, st item.Stack, query string) bool {
+	return query == "" || textsearch.Match(query, naming.ItemName(lang, st))
 }
 
 // storageOrder is how a storage list is sorted; the zero value is the most
@@ -456,36 +471,37 @@ const (
 
 // Sort returns list sorted by o, names in lang.
 func Sort(lang string, list []Entry, o storageOrder) []Entry {
-	if o == OrderCountAsc || o == OrderCountDesc {
-		sorted := slices.Clone(list)
-		slices.SortStableFunc(sorted, func(a, b Entry) int {
-			if o == OrderCountAsc {
-				return cmp.Compare(a.Count, b.Count)
-			}
-			return cmp.Compare(b.Count, a.Count)
-		})
-		return sorted
-	}
-	type named struct {
-		Entry
-		name string
-	}
-	out := make([]named, len(list))
-	for i, e := range list {
-		out[i] = named{e, textfmt.PlainName(naming.ItemName(lang, e.Item))}
-	}
-	slices.SortStableFunc(out, func(a, b named) int {
-		switch o {
-		case OrderNameAsc:
-			return strings.Compare(a.name, b.name)
-		case OrderNameDesc:
-			return strings.Compare(b.name, a.name)
-		}
-		return cmp.Compare(b.Count, a.Count)
-	})
-	sorted := make([]Entry, len(out))
-	for i, n := range out {
-		sorted[i] = n.Entry
+	sorted := make([]Entry, len(list))
+	for i, j := range SortIndices(lang, list, o) {
+		sorted[i] = list[j]
 	}
 	return sorted
+}
+
+// SortIndices keeps associated data (such as network keys) in the same
+// stable order without re-encoding items or moving stacks during sorting.
+func SortIndices(lang string, list []Entry, o storageOrder) []int {
+	order := make([]int, len(list))
+	for i := range order {
+		order[i] = i
+	}
+	var names []string
+	if o == OrderNameAsc || o == OrderNameDesc {
+		names = make([]string, len(list))
+		for i, e := range list {
+			names[i] = textfmt.PlainName(naming.ItemName(lang, e.Item))
+		}
+	}
+	slices.SortStableFunc(order, func(a, b int) int {
+		switch o {
+		case OrderCountAsc:
+			return cmp.Compare(list[a].Count, list[b].Count)
+		case OrderNameAsc:
+			return strings.Compare(names[a], names[b])
+		case OrderNameDesc:
+			return strings.Compare(names[b], names[a])
+		}
+		return cmp.Compare(list[b].Count, list[a].Count)
+	})
+	return order
 }
