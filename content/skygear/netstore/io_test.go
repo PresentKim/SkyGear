@@ -1,6 +1,7 @@
 package netstore
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/df-mc/dragonfly/server/block"
@@ -8,6 +9,7 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/itemio"
+	"github.com/presentkim/skygear/common/storagenet"
 	"github.com/presentkim/skygear/content/skygear/core"
 	"github.com/presentkim/skygear/content/skygear/machine"
 	"github.com/presentkim/skygear/content/skygear/storage"
@@ -256,6 +258,9 @@ func TestExternalDrawerController(t *testing.T) {
 			t.Fatalf("mirrored %d, want 150 (once)", got)
 		}
 		defer Touch(n, tx)()
+		if got := n.Root.Extract(KeyOf(stoneS), 140, true); got != 140 || n.Root.Count(KeyOf(stoneS)) != 150 {
+			t.Fatal("multi-drawer simulation", got)
+		}
 		if got := n.Root.Extract(KeyOf(stoneS), 30, false); got != 30 {
 			t.Fatalf("extracted %d", got)
 		}
@@ -387,4 +392,109 @@ func TestExternalStaleTx(t *testing.T) {
 	if rt.cur() != nil || rt.tx != nil {
 		t.Fatal("stale transaction still in use")
 	}
+}
+
+func BenchmarkNetworkScale(b *testing.B) {
+	netEnv(b, func(s *core.Session, tx *world.Tx) {
+		ds := Disks(s)
+		for range 128 {
+			d := ds.Open(ds.NewID(), 10000)
+			for j := range 256 {
+				d.Insert(storagenet.Key(strconv.Itoa(j)), 1, false)
+			}
+		}
+		ds.Flush()
+		b.Run("FlushWith128Idle", func(b *testing.B) {
+			d := ds.Open(ds.NewID(), 10000)
+			for b.Loop() {
+				d.Insert("test", 1, false)
+				ds.Flush()
+				d.Extract("test", 1, false)
+				ds.Flush()
+			}
+		})
+		rt := &ioRT{ext: map[cube.Pos]*extSource{}}
+		n := &Network{Sess: s, Root: storagenet.NewRoot()}
+		for i := range 256 {
+			addExternal(tx, n, rt, p(i))
+		}
+		b.Run("Mirrored256", func(b *testing.B) {
+			for b.Loop() {
+				for i := range 256 {
+					if rt.mirrored(p(i)) {
+						b.Fatal(i)
+					}
+				}
+			}
+		})
+	})
+}
+
+func TestDiskFlushRevisions(t *testing.T) {
+	netEnv(t, func(s *core.Session, _ *world.Tx) {
+		ds := Disks(s)
+		d := ds.Open("a", 100)
+		d.Insert("one", 12, false)
+		ds.Flush()
+		rev := d.Revision()
+		d.Extract("one", 4, true)
+		d.Insert("two", 1, true)
+		if d.Revision() != rev {
+			t.Fatal("simulation advanced revision")
+		}
+		d.Extract("one", 12, false)
+		d.Insert("two", 12, false)
+		ds.Flush()
+		saved := diskSaved.Of(s)
+		if saved.Disks["a"]["two"] != 12 || len(saved.Disks["a"]) != 1 {
+			t.Fatal(saved.Disks)
+		}
+		d.Load(nil)
+		ds.Flush()
+		if len(saved.Disks) != 0 {
+			t.Fatal(saved.Disks)
+		}
+	})
+}
+
+func TestRecipeKeysSnapshot(t *testing.T) {
+	netEnv(t, func(s *core.Session, _ *world.Tx) {
+		n := &Network{Sess: s, Root: storagenet.NewRoot()}
+		n.Root.Add("source", storagenet.NewDisk(64), 0, nil)
+		n.Root.Insert(KeyOf(stoneS), 1, false)
+		r := recipeKeys{n: n}
+		need := stoneS.WithValue("variants", true)
+		old := r.match(need)
+		r.pending = []storagenet.Key{KeyOf(stoneS), KeyOf(dirtS), KeyOf(stoneS.WithCustomName("variant"))}
+		next := r.match(need)
+		if len(old) != 1 || old[0] != KeyOf(stoneS) || len(next) != 2 || next[0] >= next[1] {
+			t.Fatal(old, next)
+		}
+	})
+}
+
+func TestLargeImporterBatchSpreadsWithoutLosingTransfers(t *testing.T) {
+	netEnv(t, func(s *core.Session, tx *world.Tx) {
+		kinds := make([]string, 36)
+		for i := range kinds {
+			kinds[i] = machine.KindNetImporter
+		}
+		n, ps := ioNet(tx, kinds...)
+		for _, pos := range ps {
+			fill(tx, pos, stoneS.Grow(2))
+		}
+		for range 2 * ioRate {
+			if ran := step(s, tx, n, ps...); ran >= len(ps) {
+				t.Fatal("synchronized batch", ran)
+			}
+		}
+		if got := n.Root.Count(KeyOf(stoneS)); got != 72 {
+			t.Fatal(got)
+		}
+		for _, pos := range ps {
+			if held(tx, pos, stoneS) != 1 {
+				t.Fatal(pos)
+			}
+		}
+	})
 }

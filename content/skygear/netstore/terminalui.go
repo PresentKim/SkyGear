@@ -91,7 +91,7 @@ func openTerminal(p *player.Player, tx *world.Tx, s *core.Session, pos cube.Pos,
 	if CraftableHook != nil && RequestHook != nil {
 		for _, k := range CraftableHook(n) {
 			pr := Proto(n.Sess, k)
-			if pr.Empty() || len(storage.Filter(lang, []storage.Entry{{Item: pr}}, query)) == 0 {
+			if pr.Empty() || !storage.Matches(lang, pr, query) {
 				continue
 			}
 			t.craft = append(t.craft, k)
@@ -130,7 +130,7 @@ func (w *termWindow) list(p *player.Player, tx *world.Tx) terminal {
 		w.kept = t.keys
 		return t
 	}
-	list, keys := keepOrder(t.n, w.kept, t.list)
+	list, keys := keepOrder(t.n, w.kept, t.list, t.keys)
 	t.list, t.keys = t.list[:0], t.keys[:0]
 	for i, e := range list {
 		if e.Count > 0 {
@@ -240,8 +240,14 @@ func (w *termWindow) fill(p *player.Player, tx *world.Tx) {
 		return
 	}
 	var items int64
-	t.n.Root.Each(func(_ storagenet.Key, c int64) { items += c })
-	info := strings.Split(terminalInfo(lang, len(entriesOf(t.n)), items, w.query, t.found), "\n")
+	kinds := 0
+	t.n.Root.Each(func(k storagenet.Key, c int64) {
+		items += c
+		if !Proto(t.n.Sess, k).Empty() {
+			kinds++
+		}
+	})
+	info := strings.Split(terminalInfo(lang, kinds, items, w.query, t.found), "\n")
 	set(termlayout.Info, termButton(machine.Info{}, i18n.T(lang, "netstore.terminal.title"), append(info, page)...))
 	if _, ok := gridOf(tx, w.pos); ok {
 		set(termlayout.Grid, termButton(machine.Button{Icon: "grid"}, i18n.T(lang, "netstore.terminal.grid")))
@@ -285,7 +291,14 @@ var sortKeys = [4]string{"netstore.terminal.sortCountDesc", "netstore.terminal.s
 func (w *termWindow) press(slot int) {
 	w.h.Do(func(tx *world.Tx, e world.Entity) {
 		p := e.(*player.Player)
-		t := w.list(p, tx)
+		var t terminal
+		if slot >= termlayout.Take0 && slot < termlayout.Show0 || slot == termlayout.TakeMatching {
+			t = w.list(p, tx)
+		} else if slot == termlayout.Tasks || slot == termlayout.PutAll {
+			if n := At(tx, w.pos); n != nil && n.Online() {
+				t.n = n
+			}
+		}
 		lang := i18n.Of(p)
 		switch {
 		case slot >= termlayout.Take0 && slot < termlayout.Show0:

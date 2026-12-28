@@ -3,6 +3,7 @@ package storagenet
 // Disk is a capacity-limited Storage.
 type Disk struct {
 	capacity int64
+	revision uint64
 	stored   int64
 	items    map[Key]int64
 }
@@ -14,6 +15,9 @@ func NewDisk(capacity int64) *Disk {
 	}
 	return &Disk{capacity: capacity, items: make(map[Key]int64)}
 }
+
+// Revision changes only on load or a successful, non-simulated write.
+func (d *Disk) Revision() uint64 { return d.revision }
 
 // Capacity returns the maximum number of items the disk holds.
 func (d *Disk) Capacity() int64 { return d.capacity }
@@ -34,6 +38,7 @@ func (d *Disk) Contents() map[Key]int64 {
 // truncating anything beyond the capacity.
 func (d *Disk) Load(m map[Key]int64) {
 	d.items = make(map[Key]int64, len(m))
+	d.revision++
 	d.stored = 0
 	for k, v := range m {
 		if v <= 0 {
@@ -62,6 +67,7 @@ func (d *Disk) Insert(k Key, n int64, sim bool) int64 {
 		return 0
 	}
 	if !sim {
+		d.revision++
 		d.items[k] += n
 		d.stored += n
 	}
@@ -81,6 +87,7 @@ func (d *Disk) Extract(k Key, n int64, sim bool) int64 {
 		return 0
 	}
 	if !sim {
+		d.revision++
 		if n == have {
 			delete(d.items, k)
 		} else {

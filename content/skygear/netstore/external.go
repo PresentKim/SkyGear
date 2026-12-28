@@ -2,9 +2,11 @@ package netstore
 
 import (
 	"github.com/df-mc/dragonfly/server/block/cube"
+	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/itemio"
 	"github.com/presentkim/skygear/common/storagenet"
+	"github.com/presentkim/skygear/content/skygear/storage"
 )
 
 // extSource is the block in front of an external storage as a
@@ -29,6 +31,10 @@ func addExternal(tx *world.Tx, n *Network, rt *ioRT, pos cube.Pos) {
 	src := &extSource{n: n, rt: rt, target: target, face: face}
 	src.ext = storagenet.NewExternal(src)
 	rt.ext[pos] = src
+	if rt.targets == nil {
+		rt.targets = map[cube.Pos]bool{}
+	}
+	rt.targets[target] = true
 	cfg := Config(n.Sess, pos)
 	var filter func(storagenet.Key) bool
 	if f := cfg.filterOf(); f != nil {
@@ -51,6 +57,15 @@ func (e *extSource) List() map[storagenet.Key]int64 {
 	out := map[storagenet.Key]int64{}
 	tx := e.rt.cur()
 	if tx == nil {
+		return out
+	}
+	if storage.IsDrawerController(tx.Block(e.target)) {
+		storage.RangeContents(tx, e.target, func(st item.Stack, count int64) bool {
+			if k := KeyOf(st); k != "" {
+				out[k] += count
+			}
+			return true
+		})
 		return out
 	}
 	for _, st := range itemio.List(tx, e.target, e.face) {
@@ -97,6 +112,16 @@ func (e *extSource) Extract(k storagenet.Key, n int64, sim bool) int64 {
 		return 0
 	}
 	if sim {
+		if storage.IsDrawerController(tx.Block(e.target)) {
+			var available int64
+			storage.RangeContents(tx, e.target, func(st item.Stack, count int64) bool {
+				if st.Comparable(proto) {
+					available += count
+				}
+				return available < n
+			})
+			return min(n, available)
+		}
 		for _, st := range itemio.List(tx, e.target, e.face) {
 			if st.Comparable(proto) {
 				return min(n, int64(st.Count()))

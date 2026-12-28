@@ -15,7 +15,7 @@ import (
 )
 
 // netEnv runs f in a synchronous world with a session.
-func netEnv(t *testing.T, f func(s *core.Session, tx *world.Tx)) {
+func netEnv(t testing.TB, f func(s *core.Session, tx *world.Tx)) {
 	t.Helper()
 	w := world.Config{Synchronous: true}.New()
 	t.Cleanup(func() { _ = w.Close() })

@@ -42,9 +42,10 @@ type ioJob struct {
 // ioRT is the io state of one network.
 type ioRT struct {
 	// tx is the transaction of the work in progress (nil between runs).
-	tx   *world.Tx
-	jobs map[cube.Pos]*ioJob
-	ext  map[cube.Pos]*extSource
+	tx      *world.Tx
+	jobs    map[cube.Pos]*ioJob
+	ext     map[cube.Pos]*extSource
+	targets map[cube.Pos]bool
 }
 
 var (
@@ -133,10 +134,18 @@ func buildIO(tx *world.Tx, n *Network) {
 	rts[n] = rt
 	rtMu.Unlock()
 	defer func() { rt.tx = nil }()
+	// Spread large batches across the first interval; subsequent rates
+	// and the scheduler's idle backoff are unchanged.
+	phases := map[int64]int64{}
 	add := func(pos cube.Pos, lo, hi int64) {
 		j := &ioJob{}
 		rt.jobs[pos] = j
-		n.Sched.Add(jobID(pos), lo, hi, n.Tick, func(int64) bool {
+		start := n.Tick
+		if len(rt.jobs) > 8 {
+			start += 1 + phases[lo]%lo
+			phases[lo]++
+		}
+		n.Sched.Add(jobID(pos), lo, hi, start, func(int64) bool {
 			w := j.worked
 			j.worked, j.ready = false, true
 			return w
@@ -174,12 +183,7 @@ func ioAmountOf(st *machine.State) int {
 // an importer or exporter there would only move its items out of the
 // network and back in.
 func (rt *ioRT) mirrored(target cube.Pos) bool {
-	for _, e := range rt.ext {
-		if e.target == target {
-			return true
-		}
-	}
-	return false
+	return rt.targets[target]
 }
 
 // nodeRun is the run of an importer, exporter or external storage.
@@ -268,9 +272,6 @@ func exportWork(tx *world.Tx, n *Network, rt *ioRT, pos cube.Pos) bool {
 			continue
 		}
 		want := int64(min(amount, proto.MaxCount()))
-		if n.Root.Extract(k, want, true) == 0 {
-			continue
-		}
 		got := int(n.Root.Extract(k, want, false))
 		if got == 0 {
 			continue

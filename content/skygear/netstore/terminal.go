@@ -78,8 +78,21 @@ func netExtract(n *Network, k storagenet.Key, cnt int) item.Stack {
 // terminalList is the entries of n in the order o, filtered by query. Only the
 // visible page is materialised into container slots.
 func terminalList(n *Network, lang, query string, o int) (list []storage.Entry, keys []storagenet.Key, found int) {
-	found0 := storage.Filter(lang, entriesOf(n), query)
-	found = len(found0)
+	var entries []storage.Entry
+	var ids []storagenet.Key
+	for k, count := range n.Root.Ordered {
+		st := Proto(n.Sess, k)
+		if st.Empty() {
+			continue
+		}
+		e := storage.Entry{Item: st, Count: count}
+		if !storage.Matches(lang, st, query) {
+			continue
+		}
+		entries = append(entries, e)
+		ids = append(ids, k)
+	}
+	found = len(entries)
 	ord := storage.OrderCountDesc
 	switch o {
 	case 1:
@@ -89,16 +102,17 @@ func terminalList(n *Network, lang, query string, o int) (list []storage.Entry, 
 	case 3:
 		ord = storage.OrderNameDesc
 	}
-	list = storage.Sort(lang, found0, ord)
-	for _, e := range list {
-		keys = append(keys, KeyOf(e.Item))
+	list = make([]storage.Entry, found)
+	keys = make([]storagenet.Key, found)
+	for i, j := range storage.SortIndices(lang, entries, ord) {
+		list[i], keys[i] = entries[j], ids[j]
 	}
 	return list, keys, found
 }
 
 // keepOrder is the list in the order of kept, each kind with what n holds
 // now (0 when it ran out), then the kinds of list not in kept.
-func keepOrder(n *Network, kept []storagenet.Key, list []storage.Entry) ([]storage.Entry, []storagenet.Key) {
+func keepOrder(n *Network, kept []storagenet.Key, list []storage.Entry, ids []storagenet.Key) ([]storage.Entry, []storagenet.Key) {
 	var out []storage.Entry
 	var keys []storagenet.Key
 	in := map[storagenet.Key]bool{}
@@ -109,8 +123,8 @@ func keepOrder(n *Network, kept []storagenet.Key, list []storage.Entry) ([]stora
 			in[k] = true
 		}
 	}
-	for _, e := range list {
-		if k := KeyOf(e.Item); !in[k] {
+	for i, e := range list {
+		if k := ids[i]; !in[k] {
 			out = append(out, e)
 			keys = append(keys, k)
 		}
