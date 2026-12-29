@@ -68,7 +68,8 @@ func showRecipes(s *core.Session, p *player.Player, tab Tab, g ui.Guide, blocks 
 	lang := i18n.Of(p)
 	pages := recipePages(s, lang, blocks)
 	page = max(0, min(page, len(pages)-1))
-	codexAt(s, p, func(p *player.Player) { reopen(p, page) })
+	g.Scroll = int(tab) + 1
+	codexAt(s, p, tab, func(p *player.Player) { reopen(p, page) })
 	g.Spaced = tab != codexNoTab
 	g.Tabs = append(codexTabs(s, p, tab), codexBack(s, p))
 	g.Rows, g.Page, g.Pages = pages[page], page, len(pages)

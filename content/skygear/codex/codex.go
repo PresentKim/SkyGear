@@ -39,7 +39,10 @@ func SieveInputs() []world.Item {
 }
 
 // Show is the front page of the codex: the search tab.
-func Show(s *core.Session, p *player.Player) { showCodexSearch(s, p, "") }
+func Show(s *core.Session, p *player.Player) {
+	Start(s, p)
+	showCodexSearch(s, p, "")
+}
 
 func n1(lang string, w world.Item) string { return naming.UIItemName(lang, item.NewStack(w, 1)) }
 

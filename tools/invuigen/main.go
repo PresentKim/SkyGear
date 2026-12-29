@@ -987,9 +987,17 @@ func defs() obj {
 		obj{"actions": guideAt(slots("horizontal", []any{306, 21}, guideActions), 0)},
 		obj{"selector": guideAt(cellGrid(invui.GridColumns*invui.GuideRows, 1, invui.GridColumns, "guide_cell"), 1)}), obj{"bindings": shown(filled)})
 	d["guide_footer"] = with(panel([]any{314, 20}, obj{"line": rect(cardEdge, []any{306, 1}, []any{4, 1}, 1)}, obj{"footer": guideAt(guideFoot, 2)}), obj{"bindings": shown(filled)})
+	// Each view keeps its native scroll position. All read the same grid
+	// slots, so the server still sends only the current page.
+	guideViews := []any{}
+	for i := range invui.GuideScrolls {
+		name := fmt.Sprintf("guide_view_%d", i)
+		d[name] = with(panel([]any{"100%", "100%"}, ref("s", "guide_scroll", nil)), obj{"bindings": shown(has(invui.GuideScrollKey(i)))})
+		guideViews = append(guideViews, at(fmt.Sprintf("v%d", i), name, invui.SlotGame, nil))
+	}
 	d["guide_page"] = slots("vertical", []any{314, 142}, []any{
 		at("header", "guide_header", invui.SlotLogo, nil),
-		obj{"grid": panel([]any{314, "fill"}, ref("s", "guide_scroll", nil))},
+		obj{"grid": slots("horizontal", []any{314, "fill"}, guideViews)},
 		at("footer", "guide_footer", invui.SlotInfo, nil),
 	})
 	layout = invui.KeySplit

@@ -9,6 +9,12 @@ import (
 	"github.com/presentkim/skygear/content/skygear/farm"
 )
 
+func TestCodexScrollViews(t *testing.T) {
+	if codexNoTab+1 != 0 || int(CodexTabCount)+1 != invui.GuideScrolls {
+		t.Fatal("expected one detail view and one scroll view per tab")
+	}
+}
+
 func TestIndexRange(t *testing.T) {
 	for _, n := range []int{0, 1, indexSize, indexSize + 1, 605} {
 		next := 0

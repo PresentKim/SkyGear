@@ -59,9 +59,14 @@ func codexTabs(s *core.Session, p *player.Player, cur Tab) []ui.Option {
 	return out
 }
 
-// showCodexTab shows the first page of a tab.
+// Return to the last selection and page in this tab, with a fresh back stack.
 func showCodexTab(s *core.Session, p *player.Player, t Tab) {
-	Start(s, p)
+	n := codexNavOf(s, p)
+	n.cur, n.hist = nil, nil
+	if resume := n.tabs[t]; resume != nil {
+		resume(p)
+		return
+	}
 	switch t {
 	case codexSieveTab:
 		showCodexSieve(s, p)
@@ -78,10 +83,11 @@ func showCodexTab(s *core.Session, p *player.Player, t Tab) {
 
 // The codex keeps where each player came from like a browser's history: a
 // page reached by pressing a slot (an item of a recipe, a research's
-// material) can go back to the page it was reached from, and back again. A
-// tab or /도감 starts over. The research screen goes into the codex with
+// material) can go back to the page it was reached from, and back again. Switching
+// tabs clears history but retains each tab’s page. The research screen goes into the codex with
 // itself as the page to go back to (codexFrom).
 type codexNav struct {
+	tabs [CodexTabCount]func(*player.Player)
 	cur  func(*player.Player)
 	hist []func(*player.Player)
 }
@@ -99,8 +105,12 @@ func codexNavOf(s *core.Session, p *player.Player) *codexNav {
 }
 
 // codexAt records the page p is shown now.
-func codexAt(s *core.Session, p *player.Player, show func(p *player.Player)) {
-	codexNavOf(s, p).cur = show
+func codexAt(s *core.Session, p *player.Player, tab Tab, show func(p *player.Player)) {
+	n := codexNavOf(s, p)
+	n.cur = show
+	if tab != codexNoTab {
+		n.tabs[tab] = show
+	}
 }
 
 // codexGo shows next and keeps the page p is on to go back to.
@@ -115,17 +125,17 @@ func codexGo(s *core.Session, p *player.Player, next func(p *player.Player)) {
 	next(p)
 }
 
-// Start forgets where p came from: a tab or /도감 starts over.
+// Start begins a new catalogue session.
 func Start(s *core.Session, p *player.Player) {
 	n := codexNavOf(s, p)
-	n.cur, n.hist = nil, nil
+	*n = codexNav{}
 }
 
 // From shows an item's page with back as the page to go back to (the
 // research screen).
 func From(s *core.Session, p *player.Player, back func(p *player.Player), it item.Stack) {
 	n := codexNavOf(s, p)
-	n.cur, n.hist = nil, []func(*player.Player){back}
+	*n = codexNav{hist: []func(*player.Player){back}}
 	ShowItem(s, p, it)
 }
 

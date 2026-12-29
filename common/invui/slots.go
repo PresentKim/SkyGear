@@ -122,3 +122,8 @@ func concat(parts ...[]int) []int {
 	}
 	return out
 }
+
+// GuideScrollKey selects one native scroll view without changing the window.
+func GuideScrollKey(i int) string {
+	return fmt.Sprintf("guide%d", i)
+}

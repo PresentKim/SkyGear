@@ -10,6 +10,7 @@ import (
 // The footer stays at the same position on short and full pages.
 type Guide struct {
 	Title, Footer string
+	Scroll        int // Client scroll view to keep while other views are shown.
 	Tabs, Actions []Option
 	Selector      []BoardCell
 	Rows          [][]BoardCell
@@ -20,6 +21,7 @@ type Guide struct {
 
 type guideData struct {
 	chrome             dChrome
+	scroll             int
 	actions            []dButton
 	selector           []dCell
 	rows               [][]dCell
@@ -30,7 +32,7 @@ type guideData struct {
 func ShowGuide(p *player.Player, g Guide) {
 	l := newOreLayout()
 	chrome, _ := l.chromeOf(g.Title, g.Tabs)
-	d := guideData{spaced: g.Spaced, chrome: chrome, actions: l.buttonsOf(g.Actions), footer: g.Footer}
+	d := guideData{scroll: g.Scroll, spaced: g.Spaced, chrome: chrome, actions: l.buttonsOf(g.Actions), footer: g.Footer}
 	if len(g.Selector) > 0 {
 		d.selector = l.cellsAcross(g.Selector, invui.GridColumns)
 	}
@@ -47,6 +49,7 @@ func ShowGuide(p *player.Player, g Guide) {
 func guidePage(d guideData) *menuPage {
 	pg := newMenuPage(invui.KeyGuide)
 	pg.chrome(d.chrome)
+	pg.text(invui.SlotGame, invui.GuideScrollKey(d.scroll))
 	if d.spaced {
 		pg.text(invui.SlotBody, invui.KindBlank)
 	}

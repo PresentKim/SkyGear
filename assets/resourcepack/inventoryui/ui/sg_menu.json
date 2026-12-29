@@ -12334,16 +12334,51 @@
       },
       {
         "grid": {
+          "collection_name": "container_items",
           "controls": [
             {
-              "s@sg_menu.guide_scroll": {}
+              "v0@sg_menu.guide_view_0": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
+            },
+            {
+              "v1@sg_menu.guide_view_1": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
+            },
+            {
+              "v2@sg_menu.guide_view_2": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
+            },
+            {
+              "v3@sg_menu.guide_view_3": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
+            },
+            {
+              "v4@sg_menu.guide_view_4": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
+            },
+            {
+              "v5@sg_menu.guide_view_5": {
+                "$sg_latch": "sg_latch_33",
+                "collection_index": 33
+              }
             }
           ],
+          "orientation": "horizontal",
           "size": [
             314,
             "fill"
           ],
-          "type": "panel"
+          "type": "stack_panel"
         }
       },
       {
@@ -12439,6 +12474,162 @@
       "100%",
       "100%"
     ]
+  },
+  "guide_view_0": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide0') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "guide_view_1": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide1') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "guide_view_2": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide2') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "guide_view_3": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide3') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "guide_view_4": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide4') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
+  },
+  "guide_view_5": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$sg_latch",
+        "source_property_name": "#saved",
+        "target_property_name": "#hover_text"
+      },
+      {
+        "binding_condition": "always",
+        "binding_type": "view",
+        "source_property_name": "(not ((#hover_text - 'guide5') = #hover_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "s@sg_menu.guide_scroll": {}
+      }
+    ],
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "type": "panel"
   },
   "home_badge": {
     "bindings": [

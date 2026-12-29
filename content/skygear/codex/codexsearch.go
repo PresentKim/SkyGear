@@ -304,7 +304,7 @@ func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 	first, end, pages := indexRange(len(found), page)
 	page = first / indexSize
 	turn := func(p *player.Player, _ *world.Tx, n int) { showIndex(s, p, q, filter, n) }
-	codexAt(s, p, func(p *player.Player) { turn(p, nil, page) })
+	codexAt(s, p, codexSearchTab, func(p *player.Player) { turn(p, nil, page) })
 	search := ui.Option{Label: i18n.T(lang, "codex.guide.search"), Icon: "textures/ui/sg/icon_search", Run: func(p *player.Player, _ *world.Tx) {
 		ui.Input(p, i18n.T(lang, "codex.title"), i18n.T(lang, "codex.search.label"), q, func(p *player.Player, _ *world.Tx, v string) { showCodexSearch(s, p, v) }, func(p *player.Player, _ *world.Tx) { turn(p, nil, page) })
 	}}
@@ -342,7 +342,7 @@ func showIndex(s *core.Session, p *player.Player, q string, filter, page int) {
 	if len(found) == 0 {
 		footer = i18n.T(lang, []string{"codex.search.none", "codex.guide.noFav", "codex.guide.noRecent"}[filter])
 	}
-	ui.ShowGuide(p, ui.Guide{Title: title, Tabs: append(codexTabs(s, p, codexSearchTab), codexBack(s, p)), Actions: actions, Rows: rows, Footer: footer, Page: page, Pages: pages, Turn: turn})
+	ui.ShowGuide(p, ui.Guide{Scroll: int(codexSearchTab) + 1, Title: title, Tabs: append(codexTabs(s, p, codexSearchTab), codexBack(s, p)), Actions: actions, Rows: rows, Footer: footer, Page: page, Pages: pages, Turn: turn})
 }
 
 // codexLink is an item linked from a page with how many of it the recipe

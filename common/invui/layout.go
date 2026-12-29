@@ -299,6 +299,7 @@ const (
 	GuideVisibleRows = 5
 	GuideRows        = 10
 	GuideActions     = 3
+	GuideScrolls     = 6 // Item detail and five independent catalogue tabs.
 	BoardColumns     = 11
 	SplitColumns     = 8
 	SplitCells       = 48
