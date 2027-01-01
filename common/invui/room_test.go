@@ -28,3 +28,13 @@ func TestRoomSlotStaysEmptyWhenTheInventoryIsSentAgain(t *testing.T) {
 		t.Error("another slot was emptied")
 	}
 }
+
+func TestMenuSourceIgnoresUnrelatedDrop(t *testing.T) {
+	take := &protocol.TakeStackRequestAction{}
+	take.Source.Container.ContainerID = protocol.ContainerLevelEntity
+	take.Source.Slot = 42
+	req := protocol.ItemStackRequest{Actions: []protocol.StackRequestAction{&protocol.DropStackRequestAction{}, take}}
+	if slot, drop, ok := menuSource(req); !ok || slot != 42 || drop {
+		t.Fatalf("source = %d drop = %v ok = %v", slot, drop, ok)
+	}
+}

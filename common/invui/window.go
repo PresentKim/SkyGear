@@ -27,10 +27,12 @@ type window struct {
 	// empties #hover_text of all its slots until a new window opens.
 	stale   bool
 	layouts []string
-	// pressed are the screen's slots of the window's slots (Place).
-	pressed map[int]int
-	press   func(p *player.Player, tx *world.Tx, slot int)
-	closed  func(p *player.Player, tx *world.Tx)
+	// A page can change without reopening the chest.
+	page, chest uint64
+	layout      string
+	size        int
+	press       func(p *player.Player, tx *world.Tx, slot int)
+	closed      func(p *player.Player, tx *world.Tx)
 }
 
 var windows = struct {
@@ -84,37 +86,47 @@ func Show(p *player.Player, items []item.Stack, press func(p *player.Player, tx 
 		Close(p)
 		open = false
 	}
-	slots := map[int]item.Stack{}
-	first, end := Region(layout)
-	for i := first; i < end; i++ {
-		slots[i] = item.Stack{}
-	}
-	pressed := map[int]int{}
-	for v, it := range items {
-		if at, ok := Place(layout, v); ok {
-			slots[at], pressed[at] = it, v
-		}
-	}
 	w.mu.Lock()
-	w.press, w.closed, w.pressed = press, closed, pressed
+	w.page++
+	w.layout, w.size = layout, len(items)
+	w.press, w.closed = press, closed
 	if !open {
 		w.layouts = LayoutsFor(layout)
 	}
 	layouts := w.layouts
 	w.mu.Unlock()
-	inv := w.st.Inventory()
-	w.st.Batch(func() {
-		for at, it := range slots {
-			if old, _ := inv.Item(at); !same(old, it) {
-				_ = inv.SetItem(at, it)
-			}
-		}
-	})
+	w.refresh(layout, items)
 	w.keepRoom(p)
 	if open {
 		return
 	}
 	w.show(p, layouts)
+}
+
+// refresh walks the same slot lists used by the pack generator. Leave the
+// other regions intact (the lobby can stay behind an overlay).
+func (w *window) refresh(layout string, items []item.Stack) {
+	inv := w.st.Inventory()
+	write := func(at, v int) {
+		var it item.Stack
+		if v < len(items) {
+			it = items[v]
+		}
+		if old, _ := inv.Item(at); !same(old, it) {
+			_ = inv.SetItem(at, it)
+		}
+	}
+	w.st.Batch(func() {
+		for at, v := range Common {
+			if v < len(items) {
+				write(at, v)
+			}
+		}
+		first, _ := Region(layout)
+		for i, v := range own[layout] {
+			write(first+i, v)
+		}
+	})
 }
 
 // reopen opens p's window again with its slots as they are.
@@ -129,6 +141,7 @@ func (w *window) reopen(p *player.Player) {
 
 func (w *window) show(p *player.Player, layouts []string) {
 	w.mu.Lock()
+	w.chest++
 	w.open, w.quiet, w.stale = true, false, false
 	w.mu.Unlock()
 	w.st.SetTitle(Title(layouts))
@@ -212,20 +225,24 @@ func (h handler) press(ctx *inventory.Context, slot int, drop bool) {
 	if !ok {
 		return
 	}
-	h.w.pressSlot(p.H(), slot, drop)
+	h.w.pressSlots(p.H(), []menuPress{{slot, drop}})
 }
 
-// pressSlot runs the press of window slot slot in the player's transaction.
-func (w *window) pressSlot(h *world.EntityHandle, slot int, drop bool) {
+type menuPress struct {
+	slot int
+	drop bool
+}
+
+// Capture the page before scheduling. A second request in the same packet
+// must never activate the next page's button at the same physical slot.
+func (w *window) pressSlots(h *world.EntityHandle, presses []menuPress) {
+	w.mu.Lock()
+	page, chest := w.page, w.chest
+	w.mu.Unlock()
 	h.Do(func(tx *world.Tx, e world.Entity) {
 		p := e.(*player.Player)
-		w.mu.Lock()
-		w.stale = w.stale || drop
-		press := w.press
-		v, ok := w.pressed[slot]
-		w.mu.Unlock()
-		if press != nil && ok {
-			press(p, tx, v)
+		for _, input := range presses {
+			w.dispatch(p, tx, page, chest, input)
 		}
 		w.mu.Lock()
 		again := w.open && w.stale
@@ -234,4 +251,21 @@ func (w *window) pressSlot(h *world.EntityHandle, slot int, drop bool) {
 			w.reopen(p)
 		}
 	})
+}
+
+func (w *window) dispatch(p *player.Player, tx *world.Tx, page, chest uint64, input menuPress) {
+	w.mu.Lock()
+	if !w.open || w.quiet || chest != w.chest {
+		w.mu.Unlock()
+		return
+	}
+	// Drops invalidate hover text even if the page has since changed.
+	w.stale = w.stale || input.drop
+	press := w.press
+	v, ok := screenSlot(w.layout, input.slot)
+	current := page == w.page && ok && v < w.size
+	w.mu.Unlock()
+	if current && press != nil {
+		press(p, tx, v)
+	}
 }

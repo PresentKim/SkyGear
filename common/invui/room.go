@@ -95,26 +95,20 @@ func init() {
 			return false
 		}
 		room := v.(roomOf)
-		type press struct {
-			slot int
-			drop bool
-		}
-		presses := make([]press, 0, len(r.Requests))
+		presses := make([]menuPress, 0, len(r.Requests))
 		for _, req := range r.Requests {
 			slot, drop, ok := menuSource(req)
 			if !ok {
 				return false
 			}
-			presses = append(presses, press{slot, drop})
+			presses = append(presses, menuPress{slot, drop})
 		}
 		resp := &packet.ItemStackResponse{}
 		for _, req := range r.Requests {
 			resp.Responses = append(resp.Responses, protocol.ItemStackResponse{Status: protocol.ItemStackResponseStatusError, RequestID: req.RequestID})
 		}
 		_ = c.WritePacket(resp)
-		for _, p := range presses {
-			room.w.pressSlot(room.h, p.slot, p.drop)
-		}
+		room.w.pressSlots(room.h, presses)
 		return true
 	})
 }
@@ -124,6 +118,7 @@ func init() {
 func menuSource(req protocol.ItemStackRequest) (slot int, drop, ok bool) {
 	for _, a := range req.Actions {
 		var src protocol.StackRequestSlotInfo
+		drop = false
 		switch a := a.(type) {
 		case *protocol.TakeStackRequestAction:
 			src = a.Source

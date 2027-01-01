@@ -84,6 +84,18 @@ func Place(layout string, slot int) (int, bool) {
 	return p, ok
 }
 
+// screenSlot reverses Place for an incoming window slot.
+func screenSlot(layout string, at int) (int, bool) {
+	if at >= 0 && at < len(Common) {
+		return Common[at], true
+	}
+	first, end := Region(layout)
+	if at < first || at >= end {
+		return 0, false
+	}
+	return own[layout][at-first], true
+}
+
 // Region returns the window slots a layout's own slots take.
 func Region(layout string) (first, end int) {
 	first = len(Common) + offset(layout)

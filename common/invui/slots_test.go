@@ -39,6 +39,9 @@ func TestPlacesAreDistinct(t *testing.T) {
 			if !ok || seen[p] {
 				t.Errorf("%s slot %d at %d", l, v, p)
 			}
+			if got, ok := screenSlot(l, p); !ok || got != v {
+				t.Errorf("%s slot %d returned %d, %v", l, v, got, ok)
+			}
 			seen[p] = true
 		}
 	}
