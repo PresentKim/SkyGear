@@ -1172,8 +1172,6 @@ func defs() obj {
 		)
 	}
 	d["window"] = window(326, 166, pages)
-	// The tab keys press the tab left or right of the one shown: the key
-	// of tab i is drawn while tab i+1 (or i-1) is the one shown.
 	keyButton := func(from string) obj {
 		return obj{
 			"type": "button", "size": []any{1, 1}, "layer": 0, "collection_index": "$press_index",
@@ -1182,44 +1180,13 @@ func defs() obj {
 			"bindings":        []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 		}
 	}
-	for _, k := range []string{"left", "right"} {
-		d["tab_key_"+k] = with(panel([]any{1, 1}, obj{"s": slots("vertical", []any{1, 1}, []any{obj{"b": keyButton("button.menu_tab_" + k)}})}), obj{"bindings": shown(has(invui.KindTabOn))})
-	}
-	tabKeys := []any{}
-	for i := 0; i+1 < invui.Tabs; i++ {
-		tabKeys = append(tabKeys,
-			at(fmt.Sprintf("l%d", i), "tab_key_left", invui.TabIcon0+i+1, obj{"$press_index": ix(invui.TabBtn0 + i)}),
-			at(fmt.Sprintf("r%d", i), "tab_key_right", invui.TabIcon0+i, obj{"$press_index": ix(invui.TabBtn0 + i + 1)}),
-		)
-	}
-	// From the last tab the right key presses the first, and from the first
-	// the left key presses the last: a chain of slots that must hold.
-	type need struct {
-		slot int
-		cond string
-	}
-	chain := func(key string, press int, needs ...need) obj {
-		var c any = obj{"k": slots("vertical", []any{1, 1}, []any{obj{"b": with(keyButton("button.menu_tab_"+key), obj{"$press_index": ix(press)})}})}
-		for k := len(needs) - 1; k >= 0; k-- {
-			c = obj{"s": slots("vertical", []any{1, 1}, []any{obj{"g": with(panel([]any{1, 1}, c), obj{
-				"collection_index": ix(needs[k].slot), "bindings": shown(needs[k].cond),
-			})}})}
-		}
-		return panel([]any{1, 1}, c)
-	}
-	empty := "(#hover_text = '')"
-	wraps := []any{}
-	for j := 1; j < invui.Tabs; j++ {
-		last := []need{{invui.TabIcon0 + j, filled}}
-		if j+1 < invui.Tabs {
-			last = append(last, need{invui.TabIcon0 + j + 1, empty})
-		}
-		wraps = append(wraps,
-			obj{fmt.Sprintf("wr%d", j): chain("right", invui.TabBtn0, append([]need{{invui.TabIcon0 + j, has(invui.KindTabOn)}}, last[1:]...)...)},
-			obj{fmt.Sprintf("wl%d", j): chain("left", invui.TabBtn0+j, append([]need{{invui.TabIcon0, has(invui.KindTabOn)}}, last...)...)},
-		)
-	}
-	d["tab_keys"] = panel([]any{1, 1}, append([]any{obj{"steps": slots("vertical", []any{1, 1}, tabKeys)}}, wraps...)...)
+	// Only show shortcuts when there are at least two tabs. The server
+	// resolves neighbours and wraparound from the same tabs as touch.
+	d["tab_keys"] = slots("vertical", []any{1, 1}, []any{obj{"gate": with(panel([]any{1, 1},
+		obj{"keys": slots("vertical", []any{1, 1}, []any{
+			obj{"left": with(keyButton("button.menu_tab_left"), obj{"collection_index": ix(invui.TabIcon0)})},
+			obj{"right": with(keyButton("button.menu_tab_right"), obj{"collection_index": ix(invui.TabIcon0 + 1)})},
+		})}), obj{"collection_index": ix(invui.TabIcon0 + 1), "bindings": shown(filled)})}})
 	// The arrow keys press the arrow slots, and the server moves the chosen
 	// cell. The client sends menu_up/down/left/right for them and for the
 	// d-pad, with arrow_* only for the keys (bedrock-research INP-21).
@@ -1237,6 +1204,7 @@ func defs() obj {
 		"default_control": "", "hover_control": "", "pressed_control": "",
 		"button_mappings": []any{
 			obj{"from_button_id": "button.menu_cancel", "to_button_id": quickMove, "mapping_type": "global"},
+			obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": quickMove, "mapping_type": "global"},
 		},
 		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 	}
@@ -1963,7 +1931,7 @@ func onlyWhenVisible(v any) any {
 				for k, x := range bm {
 					c[k] = x
 				}
-				if c["binding_condition"] == "always" {
+				if c["binding_condition"] == "always" || c["source_control_name"] == latchVar {
 					c["binding_condition"] = "visible"
 				}
 				copied[i] = c

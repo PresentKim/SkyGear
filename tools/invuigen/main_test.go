@@ -180,3 +180,42 @@ func TestPressTakesOneItem(t *testing.T) {
 		t.Error("no control presses a slot")
 	}
 }
+
+func TestLatchReadsFollowVisibility(t *testing.T) {
+	shared := slotText()
+	d := onlyWhenVisible(obj{
+		"label": obj{"bindings": []any{shared, view("#hover_text", "#text")}},
+		"gate":  obj{"bindings": []any{shared, view(filled, "#visible")}},
+	}).(obj)
+	for _, b := range d["label"].(obj)["bindings"].([]any) {
+		if b.(obj)["binding_condition"] != "visible" {
+			t.Fatal("hidden label still reads its slot")
+		}
+	}
+	for _, b := range d["gate"].(obj)["bindings"].([]any) {
+		if b.(obj)["binding_condition"] == "visible" {
+			t.Fatal("gate cannot reappear")
+		}
+	}
+	if shared["binding_condition"] != nil {
+		t.Fatal("shared binding mutated")
+	}
+}
+
+func TestMenuShortcuts(t *testing.T) {
+	d := defs()
+	for name, keys := range map[string][]string{"tab_keys": {"button.menu_tab_left", "button.menu_tab_right"}, "esc_button": {"button.menu_cancel", "button.menu_inventory_cancel"}} {
+		data, err := json.Marshal(d[name])
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range keys {
+			if bytes.Count(data, []byte(key)) != 1 {
+				t.Errorf("%s must bind %s once", name, key)
+			}
+		}
+		if bytes.Count(data, []byte(quickMove)) != len(keys) {
+			t.Errorf("%s must use quick move", name)
+		}
+	}
+}

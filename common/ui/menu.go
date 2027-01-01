@@ -95,13 +95,17 @@ func (pg *menuPage) faces() {
 
 func (pg *menuPage) chrome(c dChrome) {
 	pg.text(invui.SlotTitle, "§r"+ink(c.Title))
-	for i, t := range c.Tabs {
-		if i >= invui.Tabs {
-			break
-		}
+	// The two shortcut buttons use the first two occupied icon slots.
+	// Clicks and taps still use TabBtn0+i. Resolve both to the same IDs.
+	tabs := c.Tabs[:min(len(c.Tabs), invui.Tabs)]
+	for i, t := range tabs {
 		kind := invui.KindTab
 		if t.On {
 			kind = invui.KindTabOn
+			if n := len(tabs); n > 1 {
+				pg.ids[invui.TabIcon0] = tabs[(i+n-1)%n].ID
+				pg.ids[invui.TabIcon0+1] = tabs[(i+1)%n].ID
+			}
 		}
 		pg.icon(invui.TabIcon0+i, t.Icon, kind)
 		pg.button(invui.TabBtn0+i, t.Tip, kind, t.ID)

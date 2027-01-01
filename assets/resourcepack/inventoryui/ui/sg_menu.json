@@ -200,6 +200,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -897,6 +898,7 @@
                 "anchor_to": "top_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -962,6 +964,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2123,6 +2126,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2208,6 +2212,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -2346,6 +2351,7 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
+                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -2502,6 +2508,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -5818,6 +5825,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -5875,6 +5883,11 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_cancel",
+        "mapping_type": "global",
+        "to_button_id": "button.container_auto_place_one"
+      },
+      {
+        "from_button_id": "button.menu_inventory_cancel",
         "mapping_type": "global",
         "to_button_id": "button.container_auto_place_one"
       }
@@ -6137,6 +6150,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8612,6 +8626,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -8792,6 +8807,7 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
+                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -9023,6 +9039,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -12691,6 +12708,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -13019,6 +13037,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -13868,6 +13887,7 @@
               "l": {
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -14126,6 +14146,7 @@
                 "anchor_to": "top_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -14370,6 +14391,7 @@
               "l": {
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -14443,6 +14465,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15696,6 +15719,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -15743,6 +15767,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16109,6 +16134,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16170,6 +16196,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16213,6 +16240,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16256,6 +16284,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16300,6 +16329,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16344,6 +16374,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16570,6 +16601,7 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -16730,6 +16762,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -18574,6 +18607,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19273,6 +19307,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19521,6 +19556,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19564,6 +19600,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19607,6 +19644,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19650,6 +19688,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19693,6 +19732,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19736,6 +19776,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -19872,6 +19913,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -22557,6 +22599,7 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -22632,6 +22675,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -23182,6 +23226,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -23278,6 +23323,7 @@
                 "allow_clipping": false,
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -24378,6 +24424,7 @@
   "plane_text": {
     "bindings": [
       {
+        "binding_condition": "visible",
         "binding_type": "view",
         "source_control_name": "$sg_latch",
         "source_property_name": "#saved",
@@ -24636,6 +24683,7 @@
                       "anchor_to": "top_left",
                       "bindings": [
                         {
+                          "binding_condition": "visible",
                           "binding_type": "view",
                           "source_control_name": "$sg_latch",
                           "source_property_name": "#saved",
@@ -26437,6 +26485,7 @@
           "anchor_to": "right_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -28892,6 +28941,7 @@
           "anchor_to": "top_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -30733,6 +30783,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -30792,6 +30843,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -31892,6 +31944,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -32401,6 +32454,7 @@
           "anchor_to": "center",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -32460,6 +32514,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -32544,6 +32599,7 @@
           "anchor_to": "left_middle",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -32831,6 +32887,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -32957,6 +33014,7 @@
                 "anchor_to": "left_middle",
                 "bindings": [
                   {
+                    "binding_condition": "visible",
                     "binding_type": "view",
                     "source_control_name": "$sg_latch",
                     "source_property_name": "#saved",
@@ -33077,6 +33135,7 @@
           "anchor_to": "center",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33146,6 +33205,7 @@
           "anchor_to": "center",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33438,6 +33498,7 @@
           "anchor_to": "center",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33526,6 +33587,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -33588,6 +33650,7 @@
           "anchor_to": "center",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -39224,2318 +39287,86 @@
     ],
     "type": "panel"
   },
-  "tab_key_left": {
-    "bindings": [
-      {
-        "binding_type": "view",
-        "source_control_name": "$sg_latch",
-        "source_property_name": "#saved",
-        "target_property_name": "#hover_text"
-      },
-      {
-        "binding_condition": "always",
-        "binding_type": "view",
-        "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-        "target_property_name": "#visible"
-      }
-    ],
-    "controls": [
-      {
-        "s": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "b": {
-                "$sg_latch": "$press_latch",
-                "bindings": [
-                  {
-                    "binding_collection_name": "container_items",
-                    "binding_type": "collection_details"
-                  }
-                ],
-                "button_mappings": [
-                  {
-                    "from_button_id": "button.menu_tab_left",
-                    "mapping_type": "global",
-                    "to_button_id": "button.container_auto_place_one"
-                  }
-                ],
-                "collection_index": "$press_index",
-                "default_control": "",
-                "hover_control": "",
-                "layer": 0,
-                "pressed_control": "",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "button"
-              }
-            }
-          ],
-          "orientation": "vertical",
-          "size": [
-            1,
-            1
-          ],
-          "type": "stack_panel"
-        }
-      }
-    ],
-    "size": [
-      1,
-      1
-    ],
-    "type": "panel"
-  },
-  "tab_key_right": {
-    "bindings": [
-      {
-        "binding_type": "view",
-        "source_control_name": "$sg_latch",
-        "source_property_name": "#saved",
-        "target_property_name": "#hover_text"
-      },
-      {
-        "binding_condition": "always",
-        "binding_type": "view",
-        "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-        "target_property_name": "#visible"
-      }
-    ],
-    "controls": [
-      {
-        "s": {
-          "collection_name": "container_items",
-          "controls": [
-            {
-              "b": {
-                "$sg_latch": "$press_latch",
-                "bindings": [
-                  {
-                    "binding_collection_name": "container_items",
-                    "binding_type": "collection_details"
-                  }
-                ],
-                "button_mappings": [
-                  {
-                    "from_button_id": "button.menu_tab_right",
-                    "mapping_type": "global",
-                    "to_button_id": "button.container_auto_place_one"
-                  }
-                ],
-                "collection_index": "$press_index",
-                "default_control": "",
-                "hover_control": "",
-                "layer": 0,
-                "pressed_control": "",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "button"
-              }
-            }
-          ],
-          "orientation": "vertical",
-          "size": [
-            1,
-            1
-          ],
-          "type": "stack_panel"
-        }
-      }
-    ],
-    "size": [
-      1,
-      1
-    ],
-    "type": "panel"
-  },
   "tab_keys": {
+    "collection_name": "container_items",
     "controls": [
       {
-        "steps": {
-          "collection_name": "container_items",
-          "controls": [
+        "gate": {
+          "$sg_latch": "sg_latch_5",
+          "bindings": [
             {
-              "l0@sg_menu.tab_key_left": {
-                "$press_index": 12,
-                "$press_latch": "sg_latch_12",
-                "$sg_latch": "sg_latch_5",
-                "collection_index": 5
-              }
+              "binding_type": "view",
+              "source_control_name": "$sg_latch",
+              "source_property_name": "#saved",
+              "target_property_name": "#hover_text"
             },
             {
-              "r0@sg_menu.tab_key_right": {
-                "$press_index": 13,
-                "$press_latch": "sg_latch_13",
-                "$sg_latch": "sg_latch_4",
-                "collection_index": 4
-              }
-            },
-            {
-              "l1@sg_menu.tab_key_left": {
-                "$press_index": 13,
-                "$press_latch": "sg_latch_13",
-                "$sg_latch": "sg_latch_6",
-                "collection_index": 6
-              }
-            },
-            {
-              "r1@sg_menu.tab_key_right": {
-                "$press_index": 14,
-                "$press_latch": "sg_latch_14",
-                "$sg_latch": "sg_latch_5",
-                "collection_index": 5
-              }
-            },
-            {
-              "l2@sg_menu.tab_key_left": {
-                "$press_index": 14,
-                "$press_latch": "sg_latch_14",
-                "$sg_latch": "sg_latch_7",
-                "collection_index": 7
-              }
-            },
-            {
-              "r2@sg_menu.tab_key_right": {
-                "$press_index": 15,
-                "$press_latch": "sg_latch_15",
-                "$sg_latch": "sg_latch_6",
-                "collection_index": 6
-              }
-            },
-            {
-              "l3@sg_menu.tab_key_left": {
-                "$press_index": 15,
-                "$press_latch": "sg_latch_15",
-                "$sg_latch": "sg_latch_8",
-                "collection_index": 8
-              }
-            },
-            {
-              "r3@sg_menu.tab_key_right": {
-                "$press_index": 16,
-                "$press_latch": "sg_latch_16",
-                "$sg_latch": "sg_latch_7",
-                "collection_index": 7
-              }
-            },
-            {
-              "l4@sg_menu.tab_key_left": {
-                "$press_index": 16,
-                "$press_latch": "sg_latch_16",
-                "$sg_latch": "sg_latch_9",
-                "collection_index": 9
-              }
-            },
-            {
-              "r4@sg_menu.tab_key_right": {
-                "$press_index": 17,
-                "$press_latch": "sg_latch_17",
-                "$sg_latch": "sg_latch_8",
-                "collection_index": 8
-              }
-            },
-            {
-              "l5@sg_menu.tab_key_left": {
-                "$press_index": 17,
-                "$press_latch": "sg_latch_17",
-                "$sg_latch": "sg_latch_10",
-                "collection_index": 10
-              }
-            },
-            {
-              "r5@sg_menu.tab_key_right": {
-                "$press_index": 18,
-                "$press_latch": "sg_latch_18",
-                "$sg_latch": "sg_latch_9",
-                "collection_index": 9
-              }
-            },
-            {
-              "l6@sg_menu.tab_key_left": {
-                "$press_index": 18,
-                "$press_latch": "sg_latch_18",
-                "$sg_latch": "sg_latch_11",
-                "collection_index": 11
-              }
-            },
-            {
-              "r6@sg_menu.tab_key_right": {
-                "$press_index": 19,
-                "$press_latch": "sg_latch_19",
-                "$sg_latch": "sg_latch_10",
-                "collection_index": 10
-              }
+              "binding_condition": "always",
+              "binding_type": "view",
+              "source_property_name": "(not (#hover_text = ''))",
+              "target_property_name": "#visible"
             }
           ],
-          "orientation": "vertical",
-          "size": [
-            1,
-            1
-          ],
-          "type": "stack_panel"
-        }
-      },
-      {
-        "wr1": {
+          "collection_index": 5,
           "controls": [
             {
-              "s": {
+              "keys": {
                 "collection_name": "container_items",
                 "controls": [
                   {
-                    "g": {
+                    "left": {
+                      "$sg_latch": "sg_latch_4",
+                      "bindings": [
+                        {
+                          "binding_collection_name": "container_items",
+                          "binding_type": "collection_details"
+                        }
+                      ],
+                      "button_mappings": [
+                        {
+                          "from_button_id": "button.menu_tab_left",
+                          "mapping_type": "global",
+                          "to_button_id": "button.container_auto_place_one"
+                        }
+                      ],
+                      "collection_index": 4,
+                      "default_control": "",
+                      "hover_control": "",
+                      "layer": 0,
+                      "pressed_control": "",
+                      "size": [
+                        1,
+                        1
+                      ],
+                      "type": "button"
+                    }
+                  },
+                  {
+                    "right": {
                       "$sg_latch": "sg_latch_5",
                       "bindings": [
                         {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
+                          "binding_collection_name": "container_items",
+                          "binding_type": "collection_details"
+                        }
+                      ],
+                      "button_mappings": [
                         {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
+                          "from_button_id": "button.menu_tab_right",
+                          "mapping_type": "global",
+                          "to_button_id": "button.container_auto_place_one"
                         }
                       ],
                       "collection_index": 5,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_6",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 6,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
+                      "default_control": "",
+                      "hover_control": "",
+                      "layer": 0,
+                      "pressed_control": "",
                       "size": [
                         1,
                         1
                       ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl1": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_5",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 5,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_6",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 6,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 13,
-                                                          "$press_latch": "sg_latch_13",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr2": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_6",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 6,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_7",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 7,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl2": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_6",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 6,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_7",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 7,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 14,
-                                                          "$press_latch": "sg_latch_14",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr3": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_7",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 7,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_8",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 8,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl3": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_7",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 7,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_8",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 8,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 15,
-                                                          "$press_latch": "sg_latch_15",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr4": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_8",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 8,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_9",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 9,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl4": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_8",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 8,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_9",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 9,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 16,
-                                                          "$press_latch": "sg_latch_16",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr5": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_9",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 9,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_10",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 10,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl5": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_9",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 9,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_10",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 10,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 17,
-                                                          "$press_latch": "sg_latch_17",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr6": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_10",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 10,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_11",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(#hover_text = '')",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 11,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 12,
-                                              "$press_latch": "sg_latch_12",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_right",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl6": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_10",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 10,
-                                  "controls": [
-                                    {
-                                      "s": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "g": {
-                                              "$sg_latch": "sg_latch_11",
-                                              "bindings": [
-                                                {
-                                                  "binding_type": "view",
-                                                  "source_control_name": "$sg_latch",
-                                                  "source_property_name": "#saved",
-                                                  "target_property_name": "#hover_text"
-                                                },
-                                                {
-                                                  "binding_condition": "always",
-                                                  "binding_type": "view",
-                                                  "source_property_name": "(#hover_text = '')",
-                                                  "target_property_name": "#visible"
-                                                }
-                                              ],
-                                              "collection_index": 11,
-                                              "controls": [
-                                                {
-                                                  "k": {
-                                                    "collection_name": "container_items",
-                                                    "controls": [
-                                                      {
-                                                        "b": {
-                                                          "$press_index": 18,
-                                                          "$press_latch": "sg_latch_18",
-                                                          "$sg_latch": "$press_latch",
-                                                          "bindings": [
-                                                            {
-                                                              "binding_collection_name": "container_items",
-                                                              "binding_type": "collection_details"
-                                                            }
-                                                          ],
-                                                          "button_mappings": [
-                                                            {
-                                                              "from_button_id": "button.menu_tab_left",
-                                                              "mapping_type": "global",
-                                                              "to_button_id": "button.container_auto_place_one"
-                                                            }
-                                                          ],
-                                                          "collection_index": "$press_index",
-                                                          "default_control": "",
-                                                          "hover_control": "",
-                                                          "layer": 0,
-                                                          "pressed_control": "",
-                                                          "size": [
-                                                            1,
-                                                            1
-                                                          ],
-                                                          "type": "button"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "orientation": "vertical",
-                                                    "size": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "type": "stack_panel"
-                                                  }
-                                                }
-                                              ],
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "panel"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wr7": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_11",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 11,
-                      "controls": [
-                        {
-                          "k": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "b": {
-                                  "$press_index": 12,
-                                  "$press_latch": "sg_latch_12",
-                                  "$sg_latch": "$press_latch",
-                                  "bindings": [
-                                    {
-                                      "binding_collection_name": "container_items",
-                                      "binding_type": "collection_details"
-                                    }
-                                  ],
-                                  "button_mappings": [
-                                    {
-                                      "from_button_id": "button.menu_tab_right",
-                                      "mapping_type": "global",
-                                      "to_button_id": "button.container_auto_place_one"
-                                    }
-                                  ],
-                                  "collection_index": "$press_index",
-                                  "default_control": "",
-                                  "hover_control": "",
-                                  "layer": 0,
-                                  "pressed_control": "",
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "button"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
-                    }
-                  }
-                ],
-                "orientation": "vertical",
-                "size": [
-                  1,
-                  1
-                ],
-                "type": "stack_panel"
-              }
-            }
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "type": "panel"
-        }
-      },
-      {
-        "wl7": {
-          "controls": [
-            {
-              "s": {
-                "collection_name": "container_items",
-                "controls": [
-                  {
-                    "g": {
-                      "$sg_latch": "sg_latch_4",
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "source_control_name": "$sg_latch",
-                          "source_property_name": "#saved",
-                          "target_property_name": "#hover_text"
-                        },
-                        {
-                          "binding_condition": "always",
-                          "binding_type": "view",
-                          "source_property_name": "(not ((#hover_text - '§z§u') = #hover_text))",
-                          "target_property_name": "#visible"
-                        }
-                      ],
-                      "collection_index": 4,
-                      "controls": [
-                        {
-                          "s": {
-                            "collection_name": "container_items",
-                            "controls": [
-                              {
-                                "g": {
-                                  "$sg_latch": "sg_latch_11",
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_control_name": "$sg_latch",
-                                      "source_property_name": "#saved",
-                                      "target_property_name": "#hover_text"
-                                    },
-                                    {
-                                      "binding_condition": "always",
-                                      "binding_type": "view",
-                                      "source_property_name": "(not (#hover_text = ''))",
-                                      "target_property_name": "#visible"
-                                    }
-                                  ],
-                                  "collection_index": 11,
-                                  "controls": [
-                                    {
-                                      "k": {
-                                        "collection_name": "container_items",
-                                        "controls": [
-                                          {
-                                            "b": {
-                                              "$press_index": 19,
-                                              "$press_latch": "sg_latch_19",
-                                              "$sg_latch": "$press_latch",
-                                              "bindings": [
-                                                {
-                                                  "binding_collection_name": "container_items",
-                                                  "binding_type": "collection_details"
-                                                }
-                                              ],
-                                              "button_mappings": [
-                                                {
-                                                  "from_button_id": "button.menu_tab_left",
-                                                  "mapping_type": "global",
-                                                  "to_button_id": "button.container_auto_place_one"
-                                                }
-                                              ],
-                                              "collection_index": "$press_index",
-                                              "default_control": "",
-                                              "hover_control": "",
-                                              "layer": 0,
-                                              "pressed_control": "",
-                                              "size": [
-                                                1,
-                                                1
-                                              ],
-                                              "type": "button"
-                                            }
-                                          }
-                                        ],
-                                        "orientation": "vertical",
-                                        "size": [
-                                          1,
-                                          1
-                                        ],
-                                        "type": "stack_panel"
-                                      }
-                                    }
-                                  ],
-                                  "size": [
-                                    1,
-                                    1
-                                  ],
-                                  "type": "panel"
-                                }
-                              }
-                            ],
-                            "orientation": "vertical",
-                            "size": [
-                              1,
-                              1
-                            ],
-                            "type": "stack_panel"
-                          }
-                        }
-                      ],
-                      "size": [
-                        1,
-                        1
-                      ],
-                      "type": "panel"
+                      "type": "button"
                     }
                   }
                 ],
@@ -41556,11 +39387,12 @@
         }
       }
     ],
+    "orientation": "vertical",
     "size": [
       1,
       1
     ],
-    "type": "panel"
+    "type": "stack_panel"
   },
   "text_slot": {
     "$text_scale|default": 1,
@@ -41585,6 +39417,7 @@
           "anchor_to": "top_left",
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",
@@ -41630,6 +39463,7 @@
         "l": {
           "bindings": [
             {
+              "binding_condition": "visible",
               "binding_type": "view",
               "source_control_name": "$sg_latch",
               "source_property_name": "#saved",

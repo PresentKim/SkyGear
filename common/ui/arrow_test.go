@@ -81,3 +81,27 @@ func TestMenuFooterPager(t *testing.T) {
 		}
 	}
 }
+
+func TestTabShortcutsMatchTap(t *testing.T) {
+	for n := 1; n <= invui.Tabs+1; n++ {
+		for selected := 0; selected < n; selected++ {
+			tabs := make([]dTab, n)
+			for i := range tabs {
+				tabs[i] = dTab{ID: string(rune('a' + i)), On: i == selected}
+			}
+			pg := newMenuPage(invui.KeyMenu)
+			pg.chrome(dChrome{Tabs: tabs})
+			pg.faces()
+			count := min(n, invui.Tabs)
+			for i, step := range []int{-1, 1} {
+				want := ""
+				if selected < count && count > 1 {
+					want = pg.ids[invui.TabBtn0+(selected+count+step)%count]
+				}
+				if got := pg.ids[invui.TabIcon0+i]; got != want {
+					t.Fatalf("%d tabs active %d step %d got %q want %q", n, selected, step, got, want)
+				}
+			}
+		}
+	}
+}
