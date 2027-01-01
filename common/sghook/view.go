@@ -21,6 +21,12 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
+// SendWindowSlot explicitly synchronises a server-owned window, including
+// during a cancelled inventory request where ViewSlotChange is suppressed.
+func SendWindowSlot(s *session.Session, windowID byte, slot int, it item.Stack) {
+	WritePacket(s, &packet.InventorySlot{WindowID: uint32(windowID), Slot: uint32(slot), NewItem: session_instanceFromItem(*field[world.BlockRegistry](s, "br"), it)})
+}
+
 // cameraPresetFree is the index of the free camera preset sent on spawn.
 const cameraPresetFree = 0
 

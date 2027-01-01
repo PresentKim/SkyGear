@@ -560,13 +560,20 @@ func encodeWithIdentifier(data []byte) ([]byte, bool) {
 // is its open window. It may be used outside the player's transaction.
 type viewer struct{ cl *client }
 
-// viewContent sends the whole of inv if it is the viewer's window.
-func (v viewer) viewContent(inv *inventory.Inventory) {
+// viewContent updates the viewer's open window. An empty slot list requests a full refresh.
+func (v viewer) viewContent(inv *inventory.Inventory, slots []int) {
 	if v.cl == nil {
 		return
 	}
 	if w := v.cl.win.Load(); w != nil && w.inv == inv && w.current() != waitingActor {
-		sghook.SendInventory(w.cl.s, w.inv, w.windowID)
+		if len(slots) == 0 {
+			sghook.SendInventory(w.cl.s, w.inv, w.windowID)
+			return
+		}
+		for _, slot := range slots {
+			it, _ := inv.Item(slot)
+			sghook.SendWindowSlot(w.cl.s, w.windowID, slot, it)
+		}
 	}
 }
 

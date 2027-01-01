@@ -179,3 +179,18 @@ func TestPairItems(t *testing.T) {
 		t.Errorf("another window shows %v", got)
 	}
 }
+
+func TestSlotChanges(t *testing.T) {
+	var c slotChanges
+	for _, i := range []int{8, 2, 8, 1, 0, 2} {
+		c.add(i)
+	}
+	if got := c.delta(); !slices.Equal(got, []int{8, 2, 1, 0}) {
+		t.Fatalf("delta = %v", got)
+	}
+	c.add(242)
+	c.add(1)
+	if c.delta() != nil {
+		t.Fatal("large batch should send full content")
+	}
+}

@@ -46,6 +46,7 @@ type Storage struct {
 	onChange func(slot int, before, after item.Stack)
 	batching int
 	batched  bool
+	changes  slotChanges
 }
 
 // NewStorage returns an empty storage with size slots. size must be at
@@ -155,23 +156,61 @@ func (s *Storage) CloseAll() {
 // Batch runs f, which changes slots of s, and shows the viewers the result as
 // one content update instead of an update a slot: the client redraws its
 // window once for it, not once a slot.
-func (s *Storage) Batch(f func()) {
+func (s *Storage) Batch(f func()) { s.batch(false, f) }
+
+// BatchSlots sends small in-place edits as individual slots. Use Batch for
+// a page transition so the client never renders a partially updated page.
+func (s *Storage) BatchSlots(f func()) { s.batch(true, f) }
+
+// Limit separate redraws. Overflow selects a single content packet.
+type slotChanges struct {
+	slots [4]int
+	n     int
+}
+
+func (c *slotChanges) add(slot int) {
+	if c.n > len(c.slots) {
+		return
+	}
+	for _, v := range c.slots[:c.n] {
+		if slot == v {
+			return
+		}
+	}
+	if c.n < len(c.slots) {
+		c.slots[c.n] = slot
+	}
+	c.n++
+}
+
+func (c *slotChanges) delta() []int {
+	if c.n > len(c.slots) {
+		return nil
+	}
+	return c.slots[:c.n]
+}
+
+func (s *Storage) batch(sparse bool, f func()) {
 	s.mu.Lock()
 	s.batching++
 	s.mu.Unlock()
 	f()
 	s.mu.Lock()
 	s.batching--
-	changed := s.batching == 0 && s.batched
-	if s.batching == 0 {
-		s.batched = false
+	if s.batching != 0 || !s.batched {
+		s.mu.Unlock()
+		return
 	}
+	changes := s.changes
+	s.batched, s.changes = false, slotChanges{}
 	viewers := s.viewerList()
 	s.mu.Unlock()
-	if changed {
-		for _, v := range viewers {
-			v.viewContent(s.inv)
-		}
+	var slots []int
+	if sparse {
+		slots = changes.delta()
+	}
+	for _, v := range viewers {
+		v.viewContent(s.inv, slots)
 	}
 }
 
@@ -185,9 +224,12 @@ func (s *Storage) viewerList() []viewer {
 
 func (s *Storage) slotChanged(slot int, before, after item.Stack) {
 	s.mu.Lock()
-	viewers := s.viewerList()
+	var viewers []viewer
 	if s.batching > 0 {
-		s.batched, viewers = true, nil
+		s.batched = true
+		s.changes.add(slot)
+	} else {
+		viewers = s.viewerList()
 	}
 	f := s.onChange
 	s.mu.Unlock()

@@ -37,6 +37,7 @@ HUD·입력 폼처럼 게임과 상관없는 것은 `assets/resourcepack/sgui` �
 섬과 로비의 메뉴는 모두 메뉴 창에 그린다(`common/invui`, `common/ui`). 메뉴 창은 `invui.Size` 칸짜리 `chestui.Storage` 이고 제목에 `invui.Marker` 와 레이아웃 이름(`invui.Title`, 화면 키의 앞 두 글자)이 있다. 같은 레이아웃의 화면으로 바꾸거나 다시 그리면 바뀐 칸만 다시 쓰고 창은 그 자리에서 바뀐다. 레이아웃이 다른 화면은 창을 닫고 그 레이아웃 제목으로 다시 연다.
 
 - `common/ui` 의 화면 함수(`Menu`, `CardMenu`, `ItemBoard`, `SplitMenu`, `SieveBoard`, `ListSplitMenu`, `ItemGrid`, `SearchGrid`, `SlotMenu`, `ChoiceMenu`, `SidesMenu`, `PlaneMenu`, `QuestBookMenu`, `HomeScreen`, `LoadingScreen`, `ConsoleScreen` 등)가 화면 이름과 데이터를 만들어 `showScreen` 으로 넘기고, `menuPageOf` 가 그 데이터를 메뉴 창의 칸으로 바꾼다. 버튼의 `Run` 은 그 플레이어 월드에서 돈다.
+- 화면 키가 같고 바뀐 칸이 1~4개면 서버는 각 칸의 마지막 값을 `InventorySlot`으로 한 번씩 보낸다. 키가 바뀌거나 5칸 이상 바뀌면 `InventoryContent` 한 번으로 갱신한다. 4칸은 한 번에 따로 그리는 횟수를 제한하기 위해 정한 값이다. 변화가 없으면 메뉴 내용을 보내지 않는다. 두 방식 모두 번역과 단일 아이템 개수 보정을 거친다.
 - 칸: 0번은 화면 키(어느 레이아웃을 그릴지), 1번은 제목, 2번은 본문이다. 탭·컨트롤 막대 버튼·목록 줄은 아이콘 칸과 버튼 칸을 하나씩 쓰고, 칸 격자(`invui.Cell0` 부터)는 칸마다 아이템 하나다.
   - 버튼 칸은 글을 이름으로 단 종이이고, 이름 끝에 종류 표식(`invui.Kind*`, 보이지 않는 색 코드)이 붙는다. 팩은 표식으로 모양(줄, 탭, 스위치, 머리글, 고른 칸 등)을 고른다.
   - 요소는 아이콘 칸에서 그리고 누름만 버튼 칸으로 간다(`invui.Faces`). 퀵 무브는 서버가 답할 때까지 클라이언트에서 누른 칸을 비우기 때문이다. 아이콘 칸 이름은 얼굴(`invui.Face`: 빈 개수 글, `invui.FacePathBytes` 바이트로 채운 그림 경로) 뒤에 버튼 칸 이름을 붙인 것이고, 팩은 앞의 고정 바이트를 잘라 경로로, 나머지를 종류와 글로 읽는다.

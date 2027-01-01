@@ -116,7 +116,7 @@ func (w *window) refresh(layout string, items []item.Stack) {
 			_ = inv.SetItem(at, it)
 		}
 	}
-	w.st.Batch(func() {
+	update := func() {
 		for at, v := range Common {
 			if v < len(items) {
 				write(at, v)
@@ -126,7 +126,13 @@ func (w *window) refresh(layout string, items []item.Stack) {
 		for i, v := range own[layout] {
 			write(first+i, v)
 		}
-	})
+	}
+	key, _ := Place(layout, SlotKey)
+	if old, _ := inv.Item(key); len(items) > SlotKey && !old.Empty() && same(old, items[SlotKey]) {
+		w.st.BatchSlots(update)
+	} else {
+		w.st.Batch(update)
+	}
 }
 
 // reopen opens p's window again with its slots as they are.
