@@ -1,9 +1,12 @@
 package invui
 
 import (
+	"slices"
 	"testing"
 
+	"github.com/df-mc/dragonfly/server/event"
 	"github.com/df-mc/dragonfly/server/item"
+	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/presentkim/skygear/common/chestui"
@@ -30,18 +33,36 @@ func TestPressStaysOnOriginalPage(t *testing.T) {
 		calls++
 		w.page++
 	}
-	w.dispatch(nil, nil, 0, 0, menuPress{slot: at})
-	w.dispatch(nil, nil, 0, 0, menuPress{slot: at, drop: true})
-	if calls != 1 || !w.stale {
-		t.Fatalf("calls=%d stale=%v", calls, w.stale)
+	w.dispatch(nil, nil, 0, at)
+	w.dispatch(nil, nil, 0, at)
+	w.quiet = true
+	w.dispatch(nil, nil, 1, at)
+	w.open, w.quiet = false, false
+	w.dispatch(nil, nil, 1, at)
+	if calls != 1 {
+		t.Fatalf("got %d presses", calls)
 	}
-	w.stale = false
-	w.chest++
-	w.dispatch(nil, nil, 1, 0, menuPress{slot: at, drop: true})
-	w.open = false
-	w.dispatch(nil, nil, 1, 1, menuPress{slot: at, drop: true})
-	if calls != 1 || w.stale {
-		t.Fatalf("closed or replaced chest received input")
+}
+
+func TestMenuItemsNeverMove(t *testing.T) {
+	h := handler{}
+	for _, handle := range []func(*inventory.Context, int, item.Stack){h.HandleDrop, h.HandleTake, h.HandlePlace} {
+		ctx := event.C[inventory.Holder](nil)
+		handle(ctx, 0, item.NewStack(item.Paper{}, 1))
+		if !ctx.Cancelled() {
+			t.Fatal("menu item movement was not cancelled")
+		}
+	}
+}
+
+func TestLobbyGuideReturnsWithoutReopening(t *testing.T) {
+	if !slices.Equal(windowLayouts(KeyMenu+KeyList+KeyLobby), LayoutsFor(KeyHome)) {
+		t.Fatal("guide cannot return to home in place")
+	}
+	for _, layout := range []string{KeyMenu, KeyQuest, KeyPlane} {
+		if !slices.Equal(windowLayouts(layout), LayoutsFor(layout)) {
+			t.Fatalf("unrelated layout %s changed", layout)
+		}
 	}
 }
 

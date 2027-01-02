@@ -2,6 +2,7 @@ package invui
 
 import (
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/df-mc/dragonfly/server/item"
@@ -17,22 +18,16 @@ import (
 type window struct {
 	st *chestui.Storage
 
-	mu    sync.Mutex
-	open  bool
-	quiet bool
-	// hidden is set while the client sees slot RoomSlot of the player's
-	// inventory empty (keepRoom).
-	hidden bool
-	// stale is set once a drop reached the open window: the client then
-	// empties #hover_text of all its slots until a new window opens.
-	stale   bool
+	mu      sync.Mutex
+	open    bool
+	quiet   bool
 	layouts []string
 	// A page can change without reopening the chest.
-	page, chest uint64
-	layout      string
-	size        int
-	press       func(p *player.Player, tx *world.Tx, slot int)
-	closed      func(p *player.Player, tx *world.Tx)
+	page   uint64
+	layout string
+	size   int
+	press  func(p *player.Player, tx *world.Tx, slot int)
+	closed func(p *player.Player, tx *world.Tx)
 }
 
 var windows = struct {
@@ -73,14 +68,15 @@ func Forget(id uuid.UUID) {
 // screen's slot when p presses one, closed when p closes the window. It must
 // run in p's transaction.
 func Show(p *player.Player, items []item.Stack, press func(p *player.Player, tx *world.Tx, slot int), closed func(p *player.Player, tx *world.Tx)) {
-	layout := ""
+	key := ""
 	if len(items) > SlotKey {
-		layout = LayoutOf(items[SlotKey].CustomName())
+		key = items[SlotKey].CustomName()
 	}
+	layout := LayoutOf(key)
 	w := windowOf(p)
 	w.mu.Lock()
 	open := w.open
-	moved := open && (!slices.Contains(w.layouts, layout) || w.stale)
+	moved := open && !slices.Contains(w.layouts, layout)
 	w.mu.Unlock()
 	if moved {
 		Close(p)
@@ -91,12 +87,11 @@ func Show(p *player.Player, items []item.Stack, press func(p *player.Player, tx 
 	w.layout, w.size = layout, len(items)
 	w.press, w.closed = press, closed
 	if !open {
-		w.layouts = LayoutsFor(layout)
+		w.layouts = windowLayouts(key)
 	}
 	layouts := w.layouts
 	w.mu.Unlock()
 	w.refresh(layout, items)
-	w.keepRoom(p)
 	if open {
 		return
 	}
@@ -135,20 +130,19 @@ func (w *window) refresh(layout string, items []item.Stack) {
 	}
 }
 
-// reopen opens p's window again with its slots as they are.
-func (w *window) reopen(p *player.Player) {
-	Close(p)
-	w.mu.Lock()
-	layouts := w.layouts
-	w.mu.Unlock()
-	w.show(p, layouts)
-	w.keepRoom(p)
+// A lobby can open on the welcome guide before the home screen. Build
+// the shared controls immediately so Back can keep the same chest.
+func windowLayouts(key string) []string {
+	layout := LayoutOf(key)
+	if strings.HasSuffix(key, KeyLobby) && slices.Contains(Shared[KeyHome], layout) {
+		return LayoutsFor(KeyHome)
+	}
+	return LayoutsFor(layout)
 }
 
 func (w *window) show(p *player.Player, layouts []string) {
 	w.mu.Lock()
-	w.chest++
-	w.open, w.quiet, w.stale = true, false, false
+	w.open, w.quiet = true, false
 	w.mu.Unlock()
 	w.st.SetTitle(Title(layouts))
 	w.st.Open(p, func(p *player.Player, tx *world.Tx) {
@@ -156,9 +150,6 @@ func (w *window) show(p *player.Player, layouts []string) {
 		w.open = false
 		quiet, closed := w.quiet, w.closed
 		w.mu.Unlock()
-		if p != nil {
-			w.unhide(p)
-		}
 		if !quiet && closed != nil && p != nil {
 			closed(p, tx)
 		}
@@ -196,15 +187,6 @@ func Open(p *player.Player) bool {
 	return w.open
 }
 
-func inventoryFull(p *player.Player) bool {
-	for _, it := range p.Inventory().Slots() {
-		if it.Empty() {
-			return false
-		}
-	}
-	return true
-}
-
 func same(a, b item.Stack) bool {
 	if a.Empty() || b.Empty() {
 		return a.Empty() == b.Empty()
@@ -212,64 +194,34 @@ func same(a, b item.Stack) bool {
 	return a.Comparable(b) && a.Count() == b.Count() && a.CustomName() == b.CustomName()
 }
 
-// handler keeps every item in place: taking a slot's item (the quick move a
-// slot button sends) or dropping it is a press of the slot. A window a drop
-// reached opens again unless the press opened a new one.
+// Menu items never move. Only a drop from this inventory is a press.
 type handler struct{ w *window }
 
-func (h handler) HandleTake(ctx *inventory.Context, slot int, _ item.Stack) {
-	h.press(ctx, slot, false)
-}
-func (h handler) HandleDrop(ctx *inventory.Context, slot int, _ item.Stack) {
-	h.press(ctx, slot, true)
-}
+func (h handler) HandleTake(ctx *inventory.Context, _ int, _ item.Stack)  { ctx.Cancel() }
 func (h handler) HandlePlace(ctx *inventory.Context, _ int, _ item.Stack) { ctx.Cancel() }
 
-func (h handler) press(ctx *inventory.Context, slot int, drop bool) {
+func (h handler) HandleDrop(ctx *inventory.Context, slot int, _ item.Stack) {
 	ctx.Cancel()
 	p, ok := ctx.Val().(*player.Player)
 	if !ok {
 		return
 	}
-	h.w.pressSlots(p.H(), []menuPress{{slot, drop}})
-}
-
-type menuPress struct {
-	slot int
-	drop bool
-}
-
-// Capture the page before scheduling. A second request in the same packet
-// must never activate the next page's button at the same physical slot.
-func (w *window) pressSlots(h *world.EntityHandle, presses []menuPress) {
+	// Capture the page before scheduling so a queued press cannot activate
+	// the same slot on a replacement page (including a reopened window).
+	w := h.w
 	w.mu.Lock()
-	page, chest := w.page, w.chest
+	page := w.page
 	w.mu.Unlock()
-	h.Do(func(tx *world.Tx, e world.Entity) {
-		p := e.(*player.Player)
-		for _, input := range presses {
-			w.dispatch(p, tx, page, chest, input)
-		}
-		w.mu.Lock()
-		again := w.open && w.stale
-		w.mu.Unlock()
-		if again {
-			w.reopen(p)
-		}
+	p.H().Do(func(tx *world.Tx, e world.Entity) {
+		w.dispatch(e.(*player.Player), tx, page, slot)
 	})
 }
 
-func (w *window) dispatch(p *player.Player, tx *world.Tx, page, chest uint64, input menuPress) {
+func (w *window) dispatch(p *player.Player, tx *world.Tx, page uint64, slot int) {
 	w.mu.Lock()
-	if !w.open || w.quiet || chest != w.chest {
-		w.mu.Unlock()
-		return
-	}
-	// Drops invalidate hover text even if the page has since changed.
-	w.stale = w.stale || input.drop
 	press := w.press
-	v, ok := screenSlot(w.layout, input.slot)
-	current := page == w.page && ok && v < w.size
+	v, ok := screenSlot(w.layout, slot)
+	current := w.open && !w.quiet && page == w.page && ok && v < w.size
 	w.mu.Unlock()
 	if current && press != nil {
 		press(p, tx, v)

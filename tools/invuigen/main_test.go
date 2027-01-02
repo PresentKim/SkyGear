@@ -165,18 +165,18 @@ func TestSlotTextReadsTheLatchOfItsSlot(t *testing.T) {
 	}
 }
 
-// TestPressTakesOneItem: every press of a slot takes one item of it.
-func TestPressTakesOneItem(t *testing.T) {
+// TestPressDropsOneItem: every menu press must work with no free inventory slot.
+func TestPressDropsOneItem(t *testing.T) {
 	data, err := json.Marshal(defs())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{`"button.container_auto_place"`, `"button.drop_one"`, `"button.container_take_all_place_all"`} {
+	for _, id := range []string{`"button.container_auto_place"`, `"button.container_auto_place_one"`, `"button.drop_all"`, `"button.container_take_all_place_all"`} {
 		if bytes.Contains(data, []byte(id)) {
 			t.Errorf("a control sends %s", id)
 		}
 	}
-	if !bytes.Contains(data, []byte(quickMove)) {
+	if !bytes.Contains(data, []byte("button.drop_one")) {
 		t.Error("no control presses a slot")
 	}
 }
@@ -214,8 +214,8 @@ func TestMenuShortcuts(t *testing.T) {
 				t.Errorf("%s must bind %s once", name, key)
 			}
 		}
-		if bytes.Count(data, []byte(quickMove)) != len(keys) {
-			t.Errorf("%s must use quick move", name)
+		if bytes.Count(data, []byte("button.drop_one")) != len(keys) {
+			t.Errorf("%s must drop one item", name)
 		}
 	}
 }

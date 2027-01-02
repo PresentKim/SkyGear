@@ -321,22 +321,15 @@ func image(texture string, size []any, layer int, props obj) obj {
 	return with(obj{"type": "image", "texture": texture, "size": size, "layer": layer}, props)
 }
 
-// quickMove presses a slot: it moves one of the slot's item to the player's
-// inventory, which the server cancels and answers. The client sees two of
-// every item (chestui.Storage.PairItems), so the slot stays filled until the
-// answer comes.
-const quickMove = "button.container_auto_place_one"
+// dropOne needs no free player slot. PairItems leaves a visible item
+// during prediction, and the server cancels the drop in the same window.
+const dropOne = "button.drop_one"
 
-// button is a slot pressed by a quick move, the press that reaches the server
-// on touch screens too (entity-inventory-ui 2.5). Dropping one item
-// (button.drop_one) leaves the slot filled as well, but the client then
-// does not draw the whole window for about 120 ms (the wiki's
-// menu-press-probes) and lost every slot's name in this window. Its states
-// draw only backgrounds and the tooltip; what it shows sits over it.
+// button draws backgrounds and the tooltip. Its content sits over it.
 func button(size any, def, hover, pressed string, tip bool) obj {
 	mappings := []any{}
 	for _, from := range []string{"button.menu_select", "button.menu_ok"} {
-		mappings = append(mappings, obj{"from_button_id": from, "to_button_id": quickMove, "mapping_type": "pressed", "consume_event": false})
+		mappings = append(mappings, obj{"from_button_id": from, "to_button_id": dropOne, "mapping_type": "pressed", "consume_event": false})
 	}
 	mappings = append(mappings, obj{"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"})
 	state := func(texture string, withTip bool) obj {
@@ -1176,7 +1169,7 @@ func defs() obj {
 		return obj{
 			"type": "button", "size": []any{1, 1}, "layer": 0, "collection_index": "$press_index",
 			"default_control": "", "hover_control": "", "pressed_control": "",
-			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": quickMove, "mapping_type": "global"}},
+			"button_mappings": []any{obj{"from_button_id": from, "to_button_id": dropOne, "mapping_type": "global"}},
 			"bindings":        []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 		}
 	}
@@ -1203,8 +1196,8 @@ func defs() obj {
 		"type": "button", "size": []any{1, 1}, "layer": 0,
 		"default_control": "", "hover_control": "", "pressed_control": "",
 		"button_mappings": []any{
-			obj{"from_button_id": "button.menu_cancel", "to_button_id": quickMove, "mapping_type": "global"},
-			obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": quickMove, "mapping_type": "global"},
+			obj{"from_button_id": "button.menu_cancel", "to_button_id": dropOne, "mapping_type": "global"},
+			obj{"from_button_id": "button.menu_inventory_cancel", "to_button_id": dropOne, "mapping_type": "global"},
 		},
 		"bindings": []any{obj{"binding_type": "collection_details", "binding_collection_name": "container_items"}},
 	}
